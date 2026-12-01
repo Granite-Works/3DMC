@@ -1,0 +1,25 @@
+---
+description: Keep each 3DMC thread in its own worktree and owned paths
+alwaysApply: true
+---
+
+# Worktree isolation and ownership
+
+Use only this repository. `docs/coordination/OWNERSHIP.md` is the path list.
+
+| Directory | Branch | May change |
+|---|---|---|
+| `F:\3DMCWorld` | `main` | Integration-owned files |
+| `F:\3DMCWorld-core` | `core` | Thread A paths |
+| `F:\3DMCWorld-frontend` | `frontend` | Thread B paths |
+
+- Do not commit feature work on `main`.
+- Do not merge `core` into `frontend` or `frontend` into `core`.
+- Do not edit the other thread's paths, the Phase 3 specification, the ledger, root manifests, or `docs/coordination/INTEGRATION_CONTRACT.md` from a feature worktree.
+- Thread notes go in that thread's handoff file.
+- If the current directory is not the assigned worktree, stop.
+
+```text
+Bad: implement a generator inside the frontend worktree.
+Good: add the adapter under the core worktree and consume the committed contract.
+```

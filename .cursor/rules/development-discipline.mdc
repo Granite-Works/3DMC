@@ -1,0 +1,21 @@
+---
+description: Constrain 3DMC code changes to owned paths and pinned dependencies
+alwaysApply: true
+---
+
+# Development discipline
+
+Read the existing implementation and the affected specification before editing. Prefer a small change that can be tested and reverted.
+
+- Stay inside the ownership paths in `docs/coordination/OWNERSHIP.md` and the worktree named by the handoff.
+- Keep production code in `src/` and feasibility work in `prototypes/` once a task is authorized. Do not promote prototype code by copying it into `src/` without an approved architecture decision.
+- Do not add a second implementation of a contract that already exists.
+- Root package manifests and lockfiles change only on `main`. pnpm is the preferred package manager when a manifest is approved. Do not install shared dependencies from a feature branch.
+- PostgreSQL is not an approved production dependency. Cloudflare Workers, Static Assets, and D1 remain the infrastructure direction, and creating those resources is not authorized.
+- Pin versions in a lockfile when a package is introduced. Record SPDX license and source in `docs/development/DEPENDENCIES.md` before use.
+- React, TypeScript, and Vite are frontend candidates, not an approved stack.
+
+```text
+Bad: add a root dependency from the frontend worktree.
+Good: request the package in FRONTEND_HANDOFF.md and wait for an integration change on main.
+```

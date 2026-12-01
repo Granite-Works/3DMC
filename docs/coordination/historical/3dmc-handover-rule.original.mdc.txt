@@ -1,0 +1,12 @@
+---
+description: 3DMC project requirements and development guardrails
+globs: "**/*"
+alwaysApply: true
+---
+# 3DMC
+Read README.md, docs/REQUIREMENTS.md, docs/ARCHITECTURE.md, docs/DEVELOPMENT.md and docs/DECISIONS.md before implementation. Follow approved scope, not speculative additions.
+- Build the real React/TypeScript/Vite application, not another mockup. Use Three.js, Node/TS, PostgreSQL as needed; hybrid world processing, Java first, Bedrock required. Java from 1.7, Bedrock from 1.14.
+- Preserve V14 layout, V3 interaction fixes and all approved assets/themes. Do not edit reference files or redesign without approval. Initial Living Atlas V2 light, Creative Explorer V1 dark. Modal hidden when closed, centered and themed when open.
+- Never invent Minecraft data, coordinates, version support, engine accuracy or test results. Catalog search is not seed location search. Label demo/approximate/unavailable data. Precision planning requires verified block-level terrain.
+- Never access user's Minecraft directories or import world archives; explicit schematic uploads only. No live players, analytics, tracking, resource icon library or material lists. No secrets in code; no paid services/deployments without approval.
+- Implement incrementally, run actual local checks, report failures and limitations; maintain implementation status. Preserve unrelated functionality. Do not overwrite existing repo or uncommitted changes. Ask only for decisions that genuinely block progress. No separate pre-development testing phase.

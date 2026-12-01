@@ -1,0 +1,11 @@
+{
+  "name": "3dmc-assets",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "import-icons": "node interface/import-icons.cjs"
+  },
+  "dependencies": {
+    "lucide-static": "0.456.0"
+  }
+}

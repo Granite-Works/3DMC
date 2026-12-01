@@ -1,0 +1,23 @@
+---
+description: Keep 3DMC work inside the approved specification and scope exclusions
+alwaysApply: true
+---
+
+# Scope discipline
+
+Read `docs/coordination/CONFLICT_RESOLUTIONS.md` for documentation authority.
+
+- Explicit user decisions take precedence.
+- The Phase 3 specification governs product functionality, scope, privacy, security, and acceptance.
+- Approved Thread B references govern visual design, layout, themes, icons, and frontend interactions.
+- Proposed technical architecture stays provisional until approved.
+- Handover instructions outside those design references are historical.
+
+Binding product rules include `SCOPE_EXCLUSIONS.md` and approved decision-log entries. Do not implement an exclusion, including behind a flag or alternate endpoint. If binding documents conflict, stop and record the conflict.
+
+Do not add unapproved features. Do not drop unfinished behavior from the ledger or compatibility matrix. Do not refactor outside the authorized task.
+
+```text
+Bad: add a contour layer because elevation numbers already exist.
+Good: show elevation in analysis readouts and do not add a topographic view (EX-08, D-005).
+```

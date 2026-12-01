@@ -1,0 +1,218 @@
+[
+  {
+    "id": "village",
+    "name": "Village",
+    "category": "Overworld",
+    "asset": "structures/village.svg",
+    "editionIds": null,
+    "versionAvailability": null
+  },
+  {
+    "id": "abandoned-village",
+    "name": "Abandoned Village",
+    "category": "Overworld",
+    "asset": "structures/abandoned-village.svg",
+    "editionIds": null,
+    "versionAvailability": null
+  },
+  {
+    "id": "abandoned-camp",
+    "name": "Abandoned Camp",
+    "category": "Overworld",
+    "asset": "structures/abandoned-camp.svg",
+    "editionIds": null,
+    "versionAvailability": null
+  },
+  {
+    "id": "pillager-outpost",
+    "name": "Pillager Outpost",
+    "category": "Overworld",
+    "asset": "structures/pillager-outpost.svg",
+    "editionIds": null,
+    "versionAvailability": null
+  },
+  {
+    "id": "woodland-mansion",
+    "name": "Woodland Mansion",
+    "category": "Overworld",
+    "asset": "structures/woodland-mansion.svg",
+    "editionIds": null,
+    "versionAvailability": null
+  },
+  {
+    "id": "desert-pyramid",
+    "name": "Desert Pyramid",
+    "category": "Overworld",
+    "asset": "structures/desert-pyramid.svg",
+    "editionIds": null,
+    "versionAvailability": null
+  },
+  {
+    "id": "jungle-pyramid",
+    "name": "Jungle Pyramid",
+    "category": "Overworld",
+    "asset": "structures/jungle-pyramid.svg",
+    "editionIds": null,
+    "versionAvailability": null
+  },
+  {
+    "id": "swamp-hut",
+    "name": "Swamp Hut",
+    "category": "Overworld",
+    "asset": "structures/swamp-hut.svg",
+    "editionIds": null,
+    "versionAvailability": null
+  },
+  {
+    "id": "igloo",
+    "name": "Igloo",
+    "category": "Overworld",
+    "asset": "structures/igloo.svg",
+    "editionIds": null,
+    "versionAvailability": null
+  },
+  {
+    "id": "ancient-city",
+    "name": "Ancient City",
+    "category": "Overworld",
+    "asset": "structures/ancient-city.svg",
+    "editionIds": null,
+    "versionAvailability": null
+  },
+  {
+    "id": "mineshaft",
+    "name": "Mineshaft",
+    "category": "Overworld",
+    "asset": "structures/mineshaft.svg",
+    "editionIds": null,
+    "versionAvailability": null
+  },
+  {
+    "id": "stronghold",
+    "name": "Stronghold",
+    "category": "Overworld",
+    "asset": "structures/stronghold.svg",
+    "editionIds": null,
+    "versionAvailability": null
+  },
+  {
+    "id": "trial-chambers",
+    "name": "Trial Chambers",
+    "category": "Overworld",
+    "asset": "structures/trial-chambers.svg",
+    "editionIds": null,
+    "versionAvailability": null
+  },
+  {
+    "id": "trail-ruins",
+    "name": "Trail Ruins",
+    "category": "Overworld",
+    "asset": "structures/trail-ruins.svg",
+    "editionIds": null,
+    "versionAvailability": null
+  },
+  {
+    "id": "buried-treasure",
+    "name": "Buried Treasure",
+    "category": "Overworld",
+    "asset": "structures/buried-treasure.svg",
+    "editionIds": null,
+    "versionAvailability": null
+  },
+  {
+    "id": "shipwreck",
+    "name": "Shipwreck",
+    "category": "Overworld",
+    "asset": "structures/shipwreck.svg",
+    "editionIds": null,
+    "versionAvailability": null
+  },
+  {
+    "id": "ocean-ruins",
+    "name": "Ocean Ruins",
+    "category": "Overworld",
+    "asset": "structures/ocean-ruins.svg",
+    "editionIds": null,
+    "versionAvailability": null
+  },
+  {
+    "id": "ocean-monument",
+    "name": "Ocean Monument",
+    "category": "Overworld",
+    "asset": "structures/ocean-monument.svg",
+    "editionIds": null,
+    "versionAvailability": null
+  },
+  {
+    "id": "ruined-portal",
+    "name": "Ruined Portal",
+    "category": "Overworld / Nether",
+    "asset": "structures/ruined-portal.svg",
+    "editionIds": null,
+    "versionAvailability": null
+  },
+  {
+    "id": "nether-fortress",
+    "name": "Nether Fortress",
+    "category": "Nether",
+    "asset": "structures/nether-fortress.svg",
+    "editionIds": null,
+    "versionAvailability": null
+  },
+  {
+    "id": "bastion-remnant",
+    "name": "Bastion Remnant",
+    "category": "Nether",
+    "asset": "structures/bastion-remnant.svg",
+    "editionIds": null,
+    "versionAvailability": null
+  },
+  {
+    "id": "nether-fossil",
+    "name": "Nether Fossil",
+    "category": "Nether",
+    "asset": "structures/nether-fossil.svg",
+    "editionIds": null,
+    "versionAvailability": null
+  },
+  {
+    "id": "end-city",
+    "name": "End City",
+    "category": "End",
+    "asset": "structures/end-city.svg",
+    "editionIds": null,
+    "versionAvailability": null
+  },
+  {
+    "id": "end-ship",
+    "name": "End Ship",
+    "category": "End",
+    "asset": "structures/end-ship.svg",
+    "editionIds": null,
+    "versionAvailability": null
+  },
+  {
+    "id": "monster-room",
+    "name": "Monster Room",
+    "category": "Additional world-generation features",
+    "asset": "structures/monster-room.svg",
+    "editionIds": null,
+    "versionAvailability": null
+  },
+  {
+    "id": "fossil",
+    "name": "Fossil",
+    "category": "Additional world-generation features",
+    "asset": "structures/fossil.svg",
+    "editionIds": null,
+    "versionAvailability": null
+  },
+  {
+    "id": "desert-well",
+    "name": "Desert Well",
+    "category": "Additional world-generation features",
+    "asset": "structures/desert-well.svg",
+    "editionIds": null,
+    "versionAvailability": null
+  }
+]

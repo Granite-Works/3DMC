@@ -1,0 +1,156 @@
+[
+  {
+    "id": "village-plains",
+    "name": "Plains",
+    "parent": "village",
+    "asset": "variants/village-plains.svg",
+    "status": "new material treatment; visual review pending"
+  },
+  {
+    "id": "village-desert",
+    "name": "Desert",
+    "parent": "village",
+    "asset": "variants/village-desert.svg",
+    "status": "new material treatment; visual review pending"
+  },
+  {
+    "id": "village-savanna",
+    "name": "Savanna",
+    "parent": "village",
+    "asset": "variants/village-savanna.svg",
+    "status": "new material treatment; visual review pending"
+  },
+  {
+    "id": "village-taiga",
+    "name": "Taiga",
+    "parent": "village",
+    "asset": "variants/village-taiga.svg",
+    "status": "new material treatment; visual review pending"
+  },
+  {
+    "id": "village-snowy",
+    "name": "Snowy",
+    "parent": "village",
+    "asset": "variants/village-snowy.svg",
+    "status": "new material treatment; visual review pending"
+  },
+  {
+    "id": "mineshaft-standard",
+    "name": "Standard",
+    "parent": "mineshaft",
+    "asset": "variants/mineshaft-standard.svg",
+    "status": "new material treatment; visual review pending"
+  },
+  {
+    "id": "mineshaft-badlands",
+    "name": "Badlands",
+    "parent": "mineshaft",
+    "asset": "variants/mineshaft-badlands.svg",
+    "status": "new material treatment; visual review pending"
+  },
+  {
+    "id": "ocean-ruins-warm",
+    "name": "Warm",
+    "parent": "ocean-ruins",
+    "asset": "variants/ocean-ruins-warm.svg",
+    "status": "new material treatment; visual review pending"
+  },
+  {
+    "id": "ocean-ruins-cold",
+    "name": "Cold",
+    "parent": "ocean-ruins",
+    "asset": "variants/ocean-ruins-cold.svg",
+    "status": "new material treatment; visual review pending"
+  },
+  {
+    "id": "shipwreck-submerged",
+    "name": "Submerged",
+    "parent": "shipwreck",
+    "asset": "variants/shipwreck-submerged.svg",
+    "status": "new material treatment; visual review pending"
+  },
+  {
+    "id": "shipwreck-beached",
+    "name": "Beached",
+    "parent": "shipwreck",
+    "asset": "variants/shipwreck-beached.svg",
+    "status": "new material treatment; visual review pending"
+  },
+  {
+    "id": "bastion-remnant-bridge",
+    "name": "Bridge",
+    "parent": "bastion-remnant",
+    "asset": "variants/bastion-remnant-bridge.svg",
+    "status": "new material treatment; visual review pending"
+  },
+  {
+    "id": "bastion-remnant-hoglin-stables",
+    "name": "Hoglin Stables",
+    "parent": "bastion-remnant",
+    "asset": "variants/bastion-remnant-hoglin-stables.svg",
+    "status": "new material treatment; visual review pending"
+  },
+  {
+    "id": "bastion-remnant-housing-units",
+    "name": "Housing Units",
+    "parent": "bastion-remnant",
+    "asset": "variants/bastion-remnant-housing-units.svg",
+    "status": "new material treatment; visual review pending"
+  },
+  {
+    "id": "bastion-remnant-treasure-room",
+    "name": "Treasure Room",
+    "parent": "bastion-remnant",
+    "asset": "variants/bastion-remnant-treasure-room.svg",
+    "status": "new material treatment; visual review pending"
+  },
+  {
+    "id": "ruined-portal-standard",
+    "name": "Standard",
+    "parent": "ruined-portal",
+    "asset": "variants/ruined-portal-standard.svg",
+    "status": "new material treatment; visual review pending"
+  },
+  {
+    "id": "ruined-portal-giant",
+    "name": "Giant",
+    "parent": "ruined-portal",
+    "asset": "variants/ruined-portal-giant.svg",
+    "status": "new material treatment; visual review pending"
+  },
+  {
+    "id": "abandoned-village-plains",
+    "name": "Plains",
+    "parent": "abandoned-village",
+    "asset": "variants/abandoned-village-plains.svg",
+    "status": "new material treatment; visual review pending"
+  },
+  {
+    "id": "abandoned-village-desert",
+    "name": "Desert",
+    "parent": "abandoned-village",
+    "asset": "variants/abandoned-village-desert.svg",
+    "status": "new material treatment; visual review pending"
+  },
+  {
+    "id": "abandoned-village-savanna",
+    "name": "Savanna",
+    "parent": "abandoned-village",
+    "asset": "variants/abandoned-village-savanna.svg",
+    "status": "new material treatment; visual review pending"
+  },
+  {
+    "id": "abandoned-village-taiga",
+    "name": "Taiga",
+    "parent": "abandoned-village",
+    "asset": "variants/abandoned-village-taiga.svg",
+    "status": "new material treatment; visual review pending"
+  },
+  {
+    "id": "abandoned-village-snowy",
+    "name": "Snowy",
+    "parent": "abandoned-village",
+    "asset": "variants/abandoned-village-snowy.svg",
+    "status": "new material treatment; visual review pending"
+  }
+]

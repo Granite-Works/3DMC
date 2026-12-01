@@ -1,0 +1,20 @@
+---
+description: Apply approved Thread B design references without expanding product scope
+alwaysApply: true
+---
+
+# Frontend design authority
+
+Within approved product scope, Thread B references govern visual design and interaction. The inventory is `docs/coordination/CONFLICT_RESOLUTIONS.md`.
+
+- Master V14 is the layout reference. Phase 3A V3 is the functional interface reference.
+- Six interface themes remain supported. Living Atlas V2 is the default light theme. Creative Explorer V1 is the default dark theme.
+- Use the approved biome, structure, and variant icons, the compass, and the 30 Lucide name mappings. Do not redraw approved assets.
+- Themes are interface appearance. They are not graphics quality presets or cache controls.
+- Simulated planning controls are allowed only when the interface states that the data is simulated.
+- Do not present a simulated coordinate as a generated Minecraft location.
+
+```text
+Bad: add a render-distance preset beside the theme list.
+Good: switch Living Atlas V2 and Creative Explorer V1 without adding graphics settings.
+```

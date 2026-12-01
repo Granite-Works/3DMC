@@ -1,0 +1,22 @@
+---
+description: Block unauthorized world access, tracking, excluded discovery, and unapproved spend
+alwaysApply: true
+---
+
+# Privacy and financial discipline
+
+- Do not search for, open, or copy Minecraft world files unless the user names an explicit path for an authorized fixture task.
+- Do not detect a Minecraft installation or import a world folder, ZIP, or `.mcworld` archive (CORE-06, EX-06).
+- Do not implement player locations, movement, presence, or online indicators (EX-03, D-022).
+- Do not add usage analytics, advertising, or device fingerprinting (EX-07, D-025).
+- Buried treasure discovery stays excluded (EX-02). Do not copy `buried-treasure.svg` into an active production asset registry.
+- Do not transmit a seed, hidden terrain, ore, chest, buried treasure, or loot payload to an unauthorized client (EX-01, EX-13).
+- Do not modify an actual Minecraft world or cause chunk generation (EX-05).
+- Manual graphics presets and cache-management controls stay excluded (EX-09). Interface themes are not graphics settings.
+- Do not create paid infrastructure or upgrade a cloud plan without explicit approval (CORE-11, D-026).
+- Do not put credentials, tokens, or pairing codes in the repository, logs, or evidence files.
+
+```text
+Bad: register the historical buried-treasure icon as a searchable structure.
+Good: leave that icon in the historical handover and omit it from the production registry.
+```

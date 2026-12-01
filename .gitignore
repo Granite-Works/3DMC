@@ -1,0 +1,91 @@
+# Secrets and local environment
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials.json
+*.secret
+
+# Editor and OS
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.swp
+.idea/
+.vscode/
+
+# Cursor local state; keep shared project rules
+.cursor/*
+!.cursor/rules/
+!.cursor/rules/**
+
+# JavaScript toolchains (not introduced during initialization)
+node_modules/
+dist/
+.npm/
+.pnpm-store/
+npm-debug.log*
+pnpm-debug.log*
+
+# Python
+__pycache__/
+.venv/
+venv/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+
+# Rust
+target/
+
+# Java and Gradle
+build/
+.gradle/
+*.class
+*.jar
+!tests/fixtures/schematics/**/*.jar
+
+# Native and WebAssembly build products
+*.o
+*.obj
+*.exe
+*.dll
+*.wasm
+*.pdb
+
+# Logs
+*.log
+
+# Minecraft world data. Never commit saves, region files, or archives.
+# Explicit schematic fixtures under tests/fixtures/schematics/ remain eligible.
+*.mca
+*.mcr
+*.mcworld
+*.dat_old
+level.dat
+level.dat_old
+session.lock
+**/region/
+**/entities/
+**/poi/
+tests/fixtures/reference-worlds/worlds/
+
+# Local-only evidence that may contain restricted terrain or secrets.
+# Commit written reports. Do not commit raw captures dropped in this bucket.
+tests/evidence/local/
+tests/benchmarks/results/local/
+
+# Duplicate archive and temporary extraction scripts. Files stay on disk.
+/3DMC-Cursor-Handover.zip
+/tmp-extract-v3.mjs
+/tmp-extract-v3.txt
+/tmp-npm-meta.mjs
+/tmp-raw.mjs
+/tmp-scale.svg
+
+# Reference HTML and screenshots embed illustrative terrain rasters.
+# Redistribution rights are unresolved. Both worktrees read the local copy at
+# F:\3DMCWorld\3DMC-Cursor-Handover\3DMC-Cursor-Handover\reference\
+3DMC-Cursor-Handover/**/reference/*.html
+3DMC-Cursor-Handover/**/reference/*.png

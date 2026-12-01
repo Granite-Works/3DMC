@@ -1,0 +1,35 @@
+{
+  "initial": "living-atlas-v2",
+  "themes": [
+    {
+      "id": "living-atlas-v1",
+      "css": "themes/living-atlas-v1.css",
+      "role": "alternate"
+    },
+    {
+      "id": "living-atlas-v2",
+      "css": "themes/living-atlas-v2.css",
+      "role": "default-light"
+    },
+    {
+      "id": "worldcraft-v1",
+      "css": "themes/worldcraft-v1.css",
+      "role": "alternate"
+    },
+    {
+      "id": "worldcraft-v2",
+      "css": "themes/worldcraft-v2.css",
+      "role": "alternate"
+    },
+    {
+      "id": "creative-explorer-v1",
+      "css": "themes/creative-explorer-v1.css",
+      "role": "default-dark"
+    },
+    {
+      "id": "creative-explorer-v2",
+      "css": "themes/creative-explorer-v2.css",
+      "role": "alternate"
+    }
+  ]
+}

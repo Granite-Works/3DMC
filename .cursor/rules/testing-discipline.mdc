@@ -1,0 +1,19 @@
+---
+description: Tie 3DMC work to requirement IDs and recorded test evidence
+alwaysApply: true
+---
+
+# Testing discipline
+
+Every implementation change names the requirement IDs and acceptance-test IDs it addresses. The completion ledger and compatibility matrix in the Phase 3 specification are authoritative. Do not duplicate them.
+
+- Run the applicable functional and regression checks. Record the command, environment, expected result, and observed result under `tests/evidence/`.
+- Never invent a pass, a benchmark number, or a log.
+- Implementation is not acceptance. `PASS` requires the applicable criteria and evidence. `VERIFIED` requires a separate review recorded in the ledger.
+- Simulated data may drive a labeled frontend demonstration. A simulated result is not evidence of Minecraft generation accuracy and cannot move a `GEN-*` row or a compatibility cell.
+- Update the ledger and matrix only from executed evidence. Preserve earlier failed rows.
+
+```text
+Bad: set GEN-02 to PASS because a labeled sample village appeared on the map.
+Good: leave GEN-02 NOT STARTED until a reference-world comparison is recorded.
+```

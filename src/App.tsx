@@ -62,7 +62,7 @@ const tools = [
   { id: "measure", label: "Measure", icon: Ruler, connected: true },
   { id: "build", label: "Build planning", icon: LayoutGrid, connected: true },
   { id: "foundation", label: "Foundation", icon: Blocks, connected: true },
-  { id: "infrastructure", label: "Infrastructure", icon: Route, connected: false },
+  { id: "infrastructure", label: "Infrastructure", icon: Route, connected: true },
   { id: "terraforming", label: "Terraforming", icon: Mountain, connected: false },
   { id: "layers", label: "Layers", icon: Layers, connected: false },
 ] as const;
@@ -434,6 +434,12 @@ export function App() {
                 <button type="submit">Measure distance</button>
                 <strong>{distance === null ? "Distance not measured" : `Distance ${distance}`}</strong>
               </form>
+            ) : null}
+            {tool === "infrastructure" ? (
+              <div className="foundation-panel">
+                <small>Simulated span. Not a built route.</small>
+                <strong>From 0, 0 to the simulated view: {horizontalDistance(0, 0, view.x, view.z)}</strong>
+              </div>
             ) : null}
             {tool === "markers" ? (
               <form

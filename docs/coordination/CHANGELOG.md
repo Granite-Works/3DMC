@@ -80,3 +80,4 @@ Coordination history only. Product acceptance results stay in the completion led
 - Inspected 117 original SVG files. None contained external or active content. Buried treasure stays out of the application and the repository.
 - Showed the approved icons in the shell and added a fictional local account with a browser-only outbox.
 - Saved named local projects as seed and dimension metadata. A project is not a Minecraft world.
+- Showed the infrastructure span from the origin to the simulated view. It is not a built route.

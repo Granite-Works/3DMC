@@ -19,6 +19,13 @@ describe("exploration shell", () => {
     expect(screen.getByText("Data origin: simulated. Not a validated world.")).toBeTruthy();
   });
 
+  it("shows a simulated span for infrastructure", () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Infrastructure" }));
+    expect(screen.getByText("Simulated span. Not a built route.")).toBeTruthy();
+    expect(screen.getByText("From 0, 0 to the simulated view: 0")).toBeTruthy();
+  });
+
   it("saves a local project without storing a world", () => {
     render(<App />);
     fireEvent.click(screen.getByRole("button", { name: "My Worlds" }));

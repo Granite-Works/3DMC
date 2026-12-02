@@ -1,0 +1,23 @@
+Fixture ID: hold-java-1.21.11
+Edition: java
+Version: 1.21.11
+Build and data version: official server 1.21.11, data version 4671, observed in level.dat
+Seed: 7483274039274618531
+Dimension: Overworld
+Profile fingerprint: vanilla
+Generator settings: minecraft:normal, structures enabled, no datapack
+Split: holdout
+Restricted data: none
+Observed by: official server region decode on 2026-12-02, checked against WORLD_SURFACE
+Evidence path: tests/evidence/GEN-02/2026-12-02-java-1.21.11.md
+
+Same coordinates as hold-java-26.3. This split was not used to change the library.
+
+x=200 z=-200 surface_y=66 block=minecraft:grass_block biome=minecraft:flower_forest
+x=-512 z=128 surface_y=62 block=minecraft:sand biome=minecraft:beach
+x=1000 z=1000 surface_y=62 block=minecraft:water biome=minecraft:ocean
+x=-33 z=17 surface_y=71 block=minecraft:grass_block biome=minecraft:flower_forest
+x=255 z=-1 surface_y=62 block=minecraft:water biome=minecraft:ocean
+x=8 z=-8 surface_y=78 block=minecraft:oak_leaves biome=minecraft:flower_forest
+x=4096 z=16 surface_y=72 block=minecraft:snow biome=minecraft:snowy_plains
+x=-2048 z=2048 surface_y=62 block=minecraft:water biome=minecraft:warm_ocean

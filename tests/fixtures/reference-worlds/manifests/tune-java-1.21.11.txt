@@ -1,0 +1,23 @@
+Fixture ID: tune-java-1.21.11
+Edition: java
+Version: 1.21.11
+Build and data version: official server 1.21.11, data version 4671, observed in level.dat
+Seed: 7483274039274618531
+Dimension: Overworld
+Profile fingerprint: vanilla
+Generator settings: minecraft:normal, structures enabled, no datapack
+Split: tuning
+Restricted data: none
+Observed by: official server region decode on 2026-12-02, checked against WORLD_SURFACE
+Evidence path: tests/evidence/GEN-02/2026-12-02-java-1.21.11.md
+
+Same coordinates as tune-java-26.3. Samples are the game's surface block, its Y, and the biome at that block.
+
+x=0 z=0 surface_y=74 block=minecraft:birch_leaves biome=minecraft:windswept_hills
+x=15 z=0 surface_y=74 block=minecraft:oak_leaves biome=minecraft:flower_forest
+x=-1 z=-1 surface_y=70 block=minecraft:grass_block biome=minecraft:flower_forest
+x=31 z=-17 surface_y=62 block=minecraft:water biome=minecraft:flower_forest
+x=128 z=256 surface_y=75 block=minecraft:grass_block biome=minecraft:windswept_hills
+x=-100 z=64 surface_y=68 block=minecraft:oak_leaves biome=minecraft:flower_forest
+x=63 z=64 surface_y=78 block=minecraft:grass_block biome=minecraft:windswept_hills
+x=7 z=8 surface_y=73 block=minecraft:grass_block biome=minecraft:windswept_hills

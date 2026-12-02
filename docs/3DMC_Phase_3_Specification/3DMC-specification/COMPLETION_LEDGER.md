@@ -18,14 +18,14 @@ Initial baseline: all tests NOT STARTED; no implementation, test evidence or ben
 | Test ID | Objective | Status | Evidence / revision |
 |---|---|---|---|
 | GEN-01 | Seed interpretation | NOT STARTED | — |
-| GEN-02 | Biome identification | FAIL | Java 26.3: 15 of 16 block samples matched. See `tests/evidence/GEN-02/2026-12-02-java-26.3.md`. |
+| GEN-02 | Biome identification | FAIL | Java 26.3 and 1.21.11: 15 of 16 matched. Block 0,0 differed in both. See `tests/evidence/GEN-02/`. |
 | GEN-03 | Structure location | NOT STARTED | One placed village matched a candidate. See `tests/evidence/GEN-03/2026-12-02-java-26.3-village.md`. |
-| GEN-04 | Surface elevation | FAIL | Java 26.3 land Y is within one block, not exact. See `tests/evidence/GEN-04/2026-12-02-java-26.3-surface.md`. |
+| GEN-04 | Surface elevation | FAIL | Ground is within one block. Tree canopies are not. See `tests/evidence/GEN-04/2026-12-02-java-26.3-surface.md`. |
 | GEN-05 | Water boundaries | NOT STARTED | — |
 | GEN-06 | Vegetation | NOT STARTED | — |
 | GEN-07 | Dimensions | NOT STARTED | — |
 | GEN-08 | Negative coordinates | PASS | Java 26.3 negative samples and chunk edges matched. See `tests/evidence/GEN-02/2026-12-02-java-26.3.md`. |
-| GEN-09 | Versions | NOT STARTED | — |
+| GEN-09 | Versions | NOT STARTED | Both priority versions were queried explicitly. See `tests/evidence/GEN-02/2026-12-02-java-1.21.11.md`. |
 | GEN-10 | Datapacks | NOT STARTED | — |
 | GEN-11 | Repeatability | NOT STARTED | — |
 | GEN-12 | Unsupported generation | NOT STARTED | — |

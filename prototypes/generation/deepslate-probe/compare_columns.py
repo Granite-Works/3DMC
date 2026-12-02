@@ -41,6 +41,7 @@ def main() -> None:
     preliminary_shift: dict[int, int] = {}
     preliminary_direct_shift: dict[int, int] = {}
     preliminary_upper_shift: dict[int, int] = {}
+    surface_mismatches: dict[str, int] = {}
     water_delta_counts: dict[str, int] = {}
     water_rows = dry_rows = 0
     farthest = 0
@@ -90,6 +91,9 @@ def main() -> None:
                 water_delta_counts[key] = water_delta_counts.get(key, 0) + 1
         if got["surface"] == surface:
             surface_match += 1
+        else:
+            pair = f"{_biome} {surface}->{got['surface']}"
+            surface_mismatches[pair] = surface_mismatches.get(pair, 0) + 1
         if got["bandlands"] != "not_invoked":
             bandlands += 1
     print(
@@ -97,7 +101,7 @@ def main() -> None:
         f"{f'density_ground_equal={density_match} aquifer_shift={dict(sorted(aquifer_shift.items()))} preliminary_minus_official={dict(sorted(preliminary_shift.items()))} preliminary_direct_minus_official={dict(sorted(preliminary_direct_shift.items()))} preliminary_upper_minus_official={dict(sorted(preliminary_upper_shift.items()))} ' if density_rows else ''}"
         f"ground_within_one={ground_within_one} farthest_ground_delta={farthest} "
         f"water_rows={water_rows} dry_rows={dry_rows} water_equal={water_match} "
-        f"surface_equal={surface_match} water_deltas={water_delta_counts} bandlands_invoked_columns={bandlands} "
+        f"surface_equal={surface_match} surface_mismatches={surface_mismatches} water_deltas={water_delta_counts} bandlands_invoked_columns={bandlands} "
         f"biome_origin=official_column ore_placement=unsupported"
     )
 

@@ -43,6 +43,7 @@ import {
   supportingGroundY,
   terrainCutFill,
   terrainCutFillForPlacement,
+  withinCutFillLimit,
   terrainSpan,
   unresolvedConstraints,
   type ConstraintEvidence,
@@ -206,8 +207,12 @@ export function App() {
   const recommendedPlacement = firstPlacementY(recommendation.groundY);
   const [placementOverride, setPlacementOverride] = useState<number | null>(null);
   const [placementDraft, setPlacementDraft] = useState(String(recommendedPlacement));
-  const placementY = placementOverride ?? recommendedPlacement;
-  const foundationVolumes = terrainCutFillForPlacement(footprint, placementY);
+  const [cutFillLimit, setCutFillLimit] = useState<number | null>(null);
+  const [cutFillLimitDraft, setCutFillLimitDraft] = useState("");
+  const recommendedVolumes = terrainCutFill(footprint, recommendation.groundY);
+  const recommendationAllowed = withinCutFillLimit(recommendedVolumes, cutFillLimit);
+  const placementY = placementOverride ?? (recommendationAllowed ? recommendedPlacement : null);
+  const foundationVolumes = placementY === null ? null : terrainCutFillForPlacement(footprint, placementY);
 
   const theme = themes.find((item) => item.id === themeId) ?? themes[1];
   const matches = useMemo(() => searchCatalog(catalog, dimension, query), [dimension, query]);
@@ -621,11 +626,37 @@ export function App() {
                 <small>Synthetic fixture. Fifty solid columns. Not a generated Minecraft world.</small>
                 <small>Span minimum {terrainSpan(footprint).minimum}, maximum {terrainSpan(footprint).maximum}, variation {terrainSpan(footprint).variation}. Not a biome classification.</small>
                 <small>Recommendation objective: smallest cut plus fill, reported separately. {recommendation.tie ? "Tied; the lower ground is used." : "No tie on this fixture."}</small>
-                <div><span>Applied placement Y</span><strong>{placementY}</strong></div>
-                <div><span>Supporting ground Y</span><strong>{supportingGroundY(placementY)}</strong></div>
-                <div><span>Cut</span><strong>{foundationVolumes.cut}</strong></div>
-                <div><span>Fill</span><strong>{foundationVolumes.fill}</strong></div>
-                <p>{placementOverride === null ? "Using the recommendation." : "Manual override."}</p>
+                {recommendationAllowed ? null : <p>No valid match on this fixture.</p>}
+                <div><span>Applied placement Y</span><strong>{placementY === null ? "none" : placementY}</strong></div>
+                <div><span>Supporting ground Y</span><strong>{placementY === null ? "none" : supportingGroundY(placementY)}</strong></div>
+                <div><span>Cut</span><strong>{foundationVolumes === null ? "none" : foundationVolumes.cut}</strong></div>
+                <div><span>Fill</span><strong>{foundationVolumes === null ? "none" : foundationVolumes.fill}</strong></div>
+                <p>{placementOverride !== null ? "Manual override." : recommendationAllowed ? "Using the recommendation." : "The recommendation exceeds the cut plus fill limit."}</p>
+                <label>
+                  Maximum cut plus fill
+                  <input
+                    aria-label="Maximum cut plus fill"
+                    inputMode="numeric"
+                    value={cutFillLimitDraft}
+                    onChange={(event) => setCutFillLimitDraft(event.target.value)}
+                  />
+                </label>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (cutFillLimitDraft.trim() === "") {
+                      setCutFillLimit(null);
+                      return;
+                    }
+                    if (!/^\d+$/.test(cutFillLimitDraft.trim())) {
+                      notify("Enter a whole number for the cut plus fill limit.");
+                      return;
+                    }
+                    setCutFillLimit(Number(cutFillLimitDraft.trim()));
+                  }}
+                >
+                  Apply limit
+                </button>
                 <label>
                   First placement block Y
                   <input

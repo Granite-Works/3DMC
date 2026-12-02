@@ -13,6 +13,7 @@ import {
   supportingGroundY,
   terrainCutFill,
   terrainCutFillForPlacement,
+  withinCutFillLimit,
   unresolvedConstraints,
 } from "./foundation";
 
@@ -41,6 +42,12 @@ describe("foundation elevation", () => {
   it("recommends the unique minimum cut plus fill and records a tie", () => {
     expect(recommendGroundY(footprint)).toEqual({ groundY: 66, tie: false });
     expect(recommendGroundY([0, 2])).toEqual({ groundY: 0, tie: true });
+  });
+
+  it("rejects a recommendation whose cut plus fill exceeds a set limit", () => {
+    expect(withinCutFillLimit({ cut: 30, fill: 30 }, null)).toBe(true);
+    expect(withinCutFillLimit({ cut: 30, fill: 30 }, 60)).toBe(true);
+    expect(withinCutFillLimit({ cut: 30, fill: 30 }, 59)).toBe(false);
   });
 
   it("shows the first placement block and converts it back to ground", () => {

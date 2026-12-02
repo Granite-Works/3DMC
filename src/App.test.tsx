@@ -154,6 +154,26 @@ describe("exploration shell", () => {
     expect(screen.getByText("Simulated picture. This is not a generated Minecraft world.")).toBeTruthy();
   });
 
+  it("hides the synthetic recommendation when it exceeds the cut plus fill limit", () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Foundation" }));
+    fireEvent.change(screen.getByLabelText("Maximum cut plus fill"), { target: { value: "0" } });
+    fireEvent.click(screen.getByRole("button", { name: "Apply limit" }));
+    expect(screen.getByText("No valid match on this fixture.")).toBeTruthy();
+    expect(screen.getByText("Applied placement Y").nextElementSibling?.textContent).toBe("none");
+    expect(screen.queryByText("Using the recommendation.")).toBeNull();
+
+    fireEvent.change(screen.getByLabelText("First placement block Y"), { target: { value: "65" } });
+    fireEvent.click(screen.getByRole("button", { name: "Apply elevation" }));
+    expect(screen.getByText("Manual override.")).toBeTruthy();
+    expect(screen.getByText("Applied placement Y").nextElementSibling?.textContent).toBe("65");
+
+    fireEvent.change(screen.getByLabelText("Maximum cut plus fill"), { target: { value: "" } });
+    fireEvent.click(screen.getByRole("button", { name: "Apply limit" }));
+    expect(screen.getByText("Manual override.")).toBeTruthy();
+    expect(screen.getByText("Applied placement Y").nextElementSibling?.textContent).toBe("65");
+  });
+
   it("drops example villages when the dimension changes", () => {
     render(<App />);
     fireEvent.change(screen.getByLabelText("Dimension"), { target: { value: "Nether" } });

@@ -56,6 +56,12 @@ export function terrainCutFillForPlacement(
  * Chooses the supporting ground Y with the smallest cut plus fill.
  * Cut and fill stay separate. A tie keeps the lower ground and is reported.
  */
+/** A blank limit allows every total. A set limit rejects a larger cut plus fill. */
+export function withinCutFillLimit(volumes: CutFill, maximumTotal: number | null): boolean {
+  if (maximumTotal === null) return true;
+  return volumes.cut + volumes.fill <= maximumTotal;
+}
+
 export function recommendGroundY(columnGroundHeights: readonly number[]): { groundY: number; tie: boolean } {
   const lowest = Math.min(...columnGroundHeights);
   const highest = Math.max(...columnGroundHeights);

@@ -314,6 +314,7 @@ export function App() {
               <div><small>Z</small><b>{example ? example.z : "—"}</b></div>
             </div>
             <div className="biome"><span>Biome</span><span>{example?.biome ?? "—"}</span></div>
+            <p className="origin">Data origin: simulated. Not a validated world.</p>
             <button className="action" type="button" disabled={!example} onClick={() => void copyExample()}><Copy {...iconProps} />Copy</button>
             <button className="action marker" type="button" disabled={!example} onClick={() => notify("Markers are not connected.")}><MapPinPlus {...iconProps} />Add marker</button>
           </div>

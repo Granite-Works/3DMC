@@ -62,3 +62,5 @@ Coordination history only. Product acceptance results stay in the completion led
 - Collected the open user-owned decisions in `docs/coordination/USER_DECISIONS.md`.
 - Repeated the same seed and coordinates on official Java 1.21.11 with Temurin 21. The same 15 of 16 biomes matched, including the same border miss. GEN-02 stays failed.
 - Added shell tests for rejected coordinates and a dimension change. Nine shell tests passed. The map remains simulated.
+- Compared stored biome cells with Cubiomes scale 4. The preliminary GEN-02 failure stays in place. A fresh seed matched the cells that were generated. The engine is not selected.
+- Labelled the shell detail as simulated data. It is not a validated world.

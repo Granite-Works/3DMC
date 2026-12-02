@@ -52,12 +52,20 @@ def main() -> None:
         request_id, _, _ = receive(sock)
         if request_id == -1:
             raise SystemExit("RCON authentication failed")
-        chunks = sorted({(point["x"] >> 4, point["z"] >> 4) for point in points["points"]})
-        for chunk_x, chunk_z in chunks:
+        chunks = sorted({
+            (point.get("dimension", "overworld"), point["x"] >> 4, point["z"] >> 4)
+            for point in points["points"]
+        })
+        for dimension, chunk_x, chunk_z in chunks:
             x = chunk_x << 4
             z = chunk_z << 4
-            print(command(sock, f"forceload add {x} {z} {x + 15} {z + 15}"))
-        time.sleep(3)
+            load = f"forceload add {x} {z} {x + 15} {z + 15}"
+            if dimension == "nether":
+                load = f"execute in minecraft:the_nether run {load}"
+            elif dimension == "end":
+                load = f"execute in minecraft:the_end run {load}"
+            print(command(sock, load))
+        time.sleep(15)
         print(command(sock, "save-all flush"))
         time.sleep(1)
 

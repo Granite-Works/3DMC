@@ -13,6 +13,8 @@ Initial state: UNTESTED everywhere. Priority version identifiers are from user r
 
 U = untested; no tested profiles yet. Each release row must identify version/build, edition, dimension, profile hash, engine revision, feature/locator, supported detail, source, limitations and evidence/test IDs. Maintain separate rows for all DISC-01–09 individual features; a biome pass cannot imply structure or terrain pass. Approximate vegetation cannot imply exact tree removal count. Unsupported/unknown mandatory evidence cannot satisfy a site filter as verified.
 
+Measured fixtures stay untested in this table. On 2026-12-02, stored overworld biome cells matched scale 4 on 4463 of 4464 preliminary columns and 4016 of 4016 holdout columns. One beach cell missed. Density height missed water, and no production engine is selected. Those measurements are in `tests/evidence/GEN-02/2026-12-02-biome-cells.md`. They do not move a row to EXACT.
+
 | Companion profile | Transport | Actual terrain | Modded blocks | Sync | Permission filtering | Generation history |
 |---|---|---|---|---|---|---|
 | Java dedicated server (loader TBD) | U | U | U | U | U | U |

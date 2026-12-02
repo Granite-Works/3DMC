@@ -27,6 +27,11 @@
   font-weight: 700;
 }
 
+.origin {
+  margin: 8px 0 0;
+  font-size: 12px;
+}
+
 .notice {
   position: fixed;
   left: 50%;

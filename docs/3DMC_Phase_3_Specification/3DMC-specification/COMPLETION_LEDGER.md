@@ -18,14 +18,14 @@ Initial baseline: all tests NOT STARTED; no implementation, test evidence or ben
 | Test ID | Objective | Status | Evidence / revision |
 |---|---|---|---|
 | GEN-01 | Seed interpretation | NOT STARTED | — |
-| GEN-02 | Biome identification | FAIL | Java 26.3 and 1.21.11: 15 of 16 matched. Block 0,0 differed in both. See `tests/evidence/GEN-02/`. |
-| GEN-03 | Structure location | NOT STARTED | One placed village matched a candidate. See `tests/evidence/GEN-03/2026-12-02-java-26.3-village.md`. |
+| GEN-02 | Biome identification | FAIL | Java 26.3 and 1.21.11: 15 of 16 scale-1 samples matched. One beach cell also differs at scale 4. See `tests/evidence/GEN-02/`. |
+| GEN-03 | Structure location | NOT STARTED | Placed starts matched candidates for a village, ocean ruin, ruined portal, shipwreck, and two mineshafts. Not an inventory. See `tests/evidence/GEN-02/2026-12-02-biome-cells.md`. |
 | GEN-04 | Surface elevation | FAIL | Ground is within one block. Tree canopies are not. See `tests/evidence/GEN-04/2026-12-02-java-26.3-surface.md`. |
-| GEN-05 | Water boundaries | NOT STARTED | — |
-| GEN-06 | Vegetation | NOT STARTED | — |
-| GEN-07 | Dimensions | NOT STARTED | — |
+| GEN-05 | Water boundaries | NOT STARTED | Density height is not the fluid surface. That observation is not an acceptance result. See `tests/evidence/GEN-02/2026-12-02-biome-cells.md`. |
+| GEN-06 | Vegetation | NOT STARTED | The density call does not place canopies. Not an acceptance result. |
+| GEN-07 | Dimensions | NOT STARTED | Holdout seed: Nether floors 1453 of 1453 and End surfaces 1146 of 1146 at scale 4. Not a dimension pass. See `tests/evidence/GEN-02/2026-12-02-biome-cells.md`. |
 | GEN-08 | Negative coordinates | PASS | Java 26.3 negative samples and chunk edges matched. See `tests/evidence/GEN-02/2026-12-02-java-26.3.md`. |
-| GEN-09 | Versions | NOT STARTED | Both priority versions were queried explicitly. See `tests/evidence/GEN-02/2026-12-02-java-1.21.11.md`. |
+| GEN-09 | Versions | NOT STARTED | Both priority versions were queried explicitly. Stored cells matched on the holdout seed; scale-1 misses differed. See `tests/evidence/GEN-02/2026-12-02-biome-cells.md`. |
 | GEN-10 | Datapacks | NOT STARTED | — |
 | GEN-11 | Repeatability | NOT STARTED | — |
 | GEN-12 | Unsupported generation | NOT STARTED | — |

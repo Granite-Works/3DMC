@@ -12,6 +12,7 @@ describe("exploration shell", () => {
     const seed = screen.getByLabelText("Seed");
     expect(seed).toHaveProperty("value", "847291630");
     expect(seed.getAttribute("inputmode")).toBe("decimal");
+    expect(screen.getByText("Data origin: simulated. Not a validated world.")).toBeTruthy();
   });
 
   it("offers six themes without an account", () => {

@@ -16,4 +16,4 @@ These choices stay with the user. A recommendation is not a resolution. Product 
 | O-18 | Where schematic bytes live | This browser only. Optional metadata sync with the file remaining local. A cloud copy. | Sharing a schematic file stays manual. | Keep bytes local. Cloud storage needs a separate approval. |
 | O-19 | What seed secrecy means | Promise only that 3DMC does not transmit a seed without authorization. Promise that a seed cannot be inferred. | The narrower promise is already the project rule. | Keep the narrower promise. An outside tool can still infer a seed. |
 
-O-01 and the other technical choices can be closed from evidence. None is closed. The Minecraft EULA was accepted by the user on 2026-12-02 for official Java server jars used in the disposable fixture directory.
+O-01 and the other technical choices can be closed from evidence. None is closed. The 2026-12-02 reference measurements did not select an engine, so O-01 stays open. The Minecraft EULA was accepted by the user on 2026-12-02 for official Java server jars used in the disposable fixture directory.

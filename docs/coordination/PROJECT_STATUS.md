@@ -9,9 +9,9 @@ This is the only project status document. The task queue is [ACTIVE_TASKS.md](AC
 | Branch | `main` |
 | Git remote | Private `https://github.com/Discount152/3DMC`. Local `main` is pushed there. |
 | Contract | 0.1 |
-| Acceptance ledger | Every row remains `NOT STARTED` |
+| Acceptance ledger | 108 tests; 1 passed; 2 failed; 0 verified. GEN-02 and GEN-04 stay failed. |
 | M0-03 | Complete. Evidence: `tests/evidence/M0-03/2026-12-02-ucrt64-gcc.md` |
-| Java fixtures | 26.3 and 1.21.11 measured on one shared seed. Evidence: `tests/evidence/GEN-02/`. |
+| Java fixtures | 26.3 and 1.21.11 measured on two seeds. Evidence: `tests/evidence/GEN-02/`. |
 | Ledger | 108 acceptance tests; 1 passed; 2 failed; 0 verified |
 | Xpple `c4d818d` | Compared, not selected. |
 | Production application | Interface shell on `main`. Terrain is simulated and labelled. |

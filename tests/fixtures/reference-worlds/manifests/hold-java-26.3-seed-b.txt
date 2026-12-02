@@ -1,0 +1,31 @@
+Fixture ID: hold-java-26.3-seed-b
+Edition: java
+Version: 26.3
+Build and data version: official server 26.3, data version 5023, observed in world_gen_settings.dat
+Seed: 5901847263319052847
+Dimension: Overworld, Nether, and End
+Profile fingerprint: vanilla
+Generator settings: minecraft:normal, structures enabled, no datapack
+Split: holdout
+Restricted data: none
+Observed by: official server region decode on 2026-12-02, then the library
+Evidence path: tests/evidence/GEN-02/2026-12-02-biome-cells.md
+
+This seed was not used to choose the scale-4 comparison. The original seed 7483274039274618531 stays the preliminary sample. Fixed columns were written before the library ran. The twelve boundary columns below were taken from official chunks before the library ran, and none was removed.
+
+Scale 4 matched the 27 fixed overworld columns and these 12 boundaries. The comparison is in the evidence file.
+
+x=484 z=-544 surface_y=62 block=minecraft:water biome=minecraft:frozen_ocean
+x=472 z=-540 surface_y=62 block=minecraft:water biome=minecraft:frozen_ocean
+x=472 z=-536 surface_y=62 block=minecraft:water biome=minecraft:frozen_ocean
+x=468 z=-532 surface_y=62 block=minecraft:water biome=minecraft:frozen_ocean
+x=524 z=-500 surface_y=62 block=minecraft:water biome=minecraft:cold_ocean
+x=528 z=-500 surface_y=62 block=minecraft:water biome=minecraft:frozen_ocean
+x=540 z=-500 surface_y=62 block=minecraft:water biome=minecraft:cold_ocean
+x=520 z=-496 surface_y=62 block=minecraft:water biome=minecraft:cold_ocean
+x=520 z=-492 surface_y=62 block=minecraft:water biome=minecraft:cold_ocean
+x=512 z=-488 surface_y=62 block=minecraft:ice biome=minecraft:cold_ocean
+x=508 z=-484 surface_y=62 block=minecraft:water biome=minecraft:cold_ocean
+x=508 z=-480 surface_y=62 block=minecraft:water biome=minecraft:cold_ocean
+
+The point list is hold-java-26.3-seed-b.json.

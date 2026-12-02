@@ -45,6 +45,30 @@ export function terrainCutFillForPlacement(
 }
 
 /**
+ * Chooses the supporting ground Y with the smallest cut plus fill.
+ * Cut and fill stay separate. A tie keeps the lower ground and is reported.
+ */
+export function recommendGroundY(columnGroundHeights: readonly number[]): { groundY: number; tie: boolean } {
+  const lowest = Math.min(...columnGroundHeights);
+  const highest = Math.max(...columnGroundHeights);
+  let groundY = lowest;
+  let bestTotal = Number.POSITIVE_INFINITY;
+  let tie = false;
+  for (let candidate = lowest; candidate <= highest; candidate += 1) {
+    const volumes = terrainCutFill(columnGroundHeights, candidate);
+    const total = volumes.cut + volumes.fill;
+    if (total < bestTotal) {
+      groundY = candidate;
+      bestTotal = total;
+      tie = false;
+    } else if (total === bestTotal) {
+      tie = true;
+    }
+  }
+  return { groundY, tie };
+}
+
+/**
  * Layers are ordered from the bottom. Occupied means solid.
  * Air is ignored. Unknown stays unknown and does not become cut or fill.
  */

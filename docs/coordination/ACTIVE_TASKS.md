@@ -10,6 +10,7 @@ Ordinary roadmap work proceeds without a separate task approval. A row in the us
 | 1 | Java 26.3 reference comparison | Recorded. 15 of 16 biomes matched. Surface is not block-accurate. |
 | 2 | Java 1.21.11 reference comparison | Recorded. Same 15 of 16 biome result. |
 | 3 | Interface shell | Simulated terrain remains labelled. Generation is not connected. |
+| 4 | Synthetic foundation elevation | Passed PLN-06 and PLN-07 on the specification footprint. Not a world site. |
 
 Ore, chest contents, and buried treasure stay out of every comparison. Contract 0.1 stays unchanged until a task needs a new field.
 

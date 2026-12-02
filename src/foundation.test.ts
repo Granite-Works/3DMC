@@ -3,6 +3,7 @@ import {
   accountSchematic,
   firstPlacementY,
   mirrorHorizontal,
+  recommendGroundY,
   rotateQuarterTurn,
   specificationFootprint,
   supportingGroundY,
@@ -25,6 +26,11 @@ describe("foundation elevation", () => {
     expect(terrainCutFill(footprint, 66)).toEqual({ cut: 30, fill: 30 });
     expect(terrainCutFill(footprint, 67)).toEqual({ cut: 10, fill: 60 });
     expect(terrainCutFill(footprint, 68)).toEqual({ cut: 0, fill: 100 });
+  });
+
+  it("recommends the unique minimum cut plus fill and records a tie", () => {
+    expect(recommendGroundY(footprint)).toEqual({ groundY: 66, tie: false });
+    expect(recommendGroundY([0, 2])).toEqual({ groundY: 0, tie: true });
   });
 
   it("shows the first placement block and converts it back to ground", () => {

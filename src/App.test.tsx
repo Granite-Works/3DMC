@@ -34,15 +34,34 @@ describe("exploration shell", () => {
     expect(screen.getByText("Simulated picture. This is not a generated Minecraft world.")).toBeTruthy();
   });
 
-  it("states the foundation elevation when that tool is selected", () => {
+  it("overrides the synthetic foundation elevation and restores the recommendation", () => {
     render(<App />);
     fireEvent.click(screen.getByRole("button", { name: "Foundation" }));
-    expect(screen.getByText("Foundation is not connected.")).toBeTruthy();
-    expect(
-      screen.getByText(
-        "Foundation elevation is the first placement block. Supporting ground is one block below. Not a validated site.",
-      ),
-    ).toBeTruthy();
+    expect(screen.getByText("Synthetic fixture. Fifty solid columns. Not a generated Minecraft world.")).toBeTruthy();
+    expect(screen.getByText("Using the recommendation.")).toBeTruthy();
+    expect(screen.getByText("Applied placement Y").nextElementSibling?.textContent).toBe("67");
+    expect(screen.getByText("Supporting ground Y").nextElementSibling?.textContent).toBe("66");
+    expect(screen.getByText("Cut").nextElementSibling?.textContent).toBe("30");
+    expect(screen.getByText("Fill").nextElementSibling?.textContent).toBe("30");
+
+    fireEvent.change(screen.getByLabelText("First placement block Y"), { target: { value: "65" } });
+    fireEvent.click(screen.getByRole("button", { name: "Apply elevation" }));
+    expect(screen.getByText("Manual override.")).toBeTruthy();
+    expect(screen.getByText("Applied placement Y").nextElementSibling?.textContent).toBe("65");
+    expect(screen.getByText("Supporting ground Y").nextElementSibling?.textContent).toBe("64");
+    expect(screen.getByText("Cut").nextElementSibling?.textContent).toBe("100");
+    expect(screen.getByText("Fill").nextElementSibling?.textContent).toBe("0");
+
+    fireEvent.change(screen.getByLabelText("First placement block Y"), { target: { value: "high" } });
+    fireEvent.click(screen.getByRole("button", { name: "Apply elevation" }));
+    expect(screen.getByRole("status").textContent).toBe("Enter an integer first-placement Y.");
+    expect(screen.getByText("Cut").nextElementSibling?.textContent).toBe("100");
+
+    fireEvent.click(screen.getByRole("button", { name: "Restore recommendation" }));
+    expect(screen.getByText("Using the recommendation.")).toBeTruthy();
+    expect(screen.getByText("Applied placement Y").nextElementSibling?.textContent).toBe("67");
+    expect(screen.getByText("Cut").nextElementSibling?.textContent).toBe("30");
+    expect(screen.getByText("Fill").nextElementSibling?.textContent).toBe("30");
     expect(screen.getByText("Simulated picture. This is not a generated Minecraft world.")).toBeTruthy();
   });
 

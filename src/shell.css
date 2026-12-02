@@ -27,6 +27,24 @@
   font-weight: 700;
 }
 
+.foundation-panel {
+  display: grid;
+  gap: 6px;
+  justify-items: start;
+  max-width: 420px;
+  text-align: left;
+}
+
+.foundation-panel div {
+  display: flex;
+  gap: 8px;
+}
+
+.foundation-panel input,
+.foundation-panel button {
+  min-height: 32px;
+}
+
 .origin {
   margin: 8px 0 0;
   font-size: 12px;

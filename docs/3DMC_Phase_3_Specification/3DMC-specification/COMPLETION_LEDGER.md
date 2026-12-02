@@ -47,8 +47,8 @@ Initial baseline: all tests NOT STARTED; no implementation, test evidence or ben
 | PLN-03 | Candidate ranking | NOT STARTED | — |
 | PLN-04 | Mandatory constraints | NOT STARTED | — |
 | PLN-05 | Exclusions | NOT STARTED | — |
-| PLN-06 | Foundation recommendation | NOT STARTED | — |
-| PLN-07 | Manual elevation | NOT STARTED | Supporting-ground arithmetic matches the specification table. The interface does not yet place a foundation. See `tests/evidence/PLN-07/2026-12-02-placement-convention.md`. |
+| PLN-06 | Foundation recommendation | PASS | Synthetic fixture: unique minimum is ground Y 66. Ties keep the lower ground. See `tests/evidence/PLN-07/2026-12-02-manual-elevation.md`. |
+| PLN-07 | Manual elevation | PASS | Placement Y converts to supporting ground. Override and restore match the specification counts. See `tests/evidence/PLN-07/2026-12-02-manual-elevation.md`. |
 | PLN-08 | Scenic | NOT STARTED | — |
 | PLN-09 | Continuous search | NOT STARTED | — |
 | PLN-10 | Pause/cancel | NOT STARTED | — |
@@ -161,7 +161,7 @@ Initial baseline: all tests NOT STARTED; no implementation, test evidence or ben
 
 ## Baseline totals
 
-- Acceptance tests: 108; passed 1; failed 2; verified 0.
+- Acceptance tests: 108; passed 3; failed 2; verified 0.
 - Competitor benchmarks: 20; completed 0.
 - Milestones: 6; completed 0.
 - Open decisions: see DECISION_LOG.md.

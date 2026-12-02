@@ -29,6 +29,13 @@ import {
   SunMoon,
 } from "lucide-react";
 import { filterCatalog, productionCatalog, villageExamples, type CatalogEntry, type Dimension } from "./catalog";
+import {
+  firstPlacementY,
+  recommendGroundY,
+  specificationFootprint,
+  supportingGroundY,
+  terrainCutFillForPlacement,
+} from "./foundation";
 import { defaultThemeId, themes, type ThemeId } from "./themes";
 import "./shell.css";
 
@@ -41,7 +48,7 @@ const tools = [
   { id: "markers", label: "Markers", icon: MapPin, connected: false },
   { id: "measure", label: "Measure", icon: Ruler, connected: false },
   { id: "build", label: "Build planning", icon: LayoutGrid, connected: false },
-  { id: "foundation", label: "Foundation", icon: Blocks, connected: false },
+  { id: "foundation", label: "Foundation", icon: Blocks, connected: true },
   { id: "infrastructure", label: "Infrastructure", icon: Route, connected: false },
   { id: "terraforming", label: "Terraforming", icon: Mountain, connected: false },
   { id: "layers", label: "Layers", icon: Layers, connected: false },
@@ -72,6 +79,13 @@ export function App() {
   const [jumpX, setJumpX] = useState("");
   const [jumpZ, setJumpZ] = useState("");
   const [notice, setNotice] = useState("");
+  const footprint = specificationFootprint();
+  const recommendation = recommendGroundY(footprint);
+  const recommendedPlacement = firstPlacementY(recommendation.groundY);
+  const [placementOverride, setPlacementOverride] = useState<number | null>(null);
+  const [placementDraft, setPlacementDraft] = useState(String(recommendedPlacement));
+  const placementY = placementOverride ?? recommendedPlacement;
+  const foundationVolumes = terrainCutFillForPlacement(footprint, placementY);
 
   const theme = themes.find((item) => item.id === themeId) ?? themes[1];
   const matches = useMemo(() => filterCatalog(catalog, dimension, query), [dimension, query]);
@@ -231,7 +245,44 @@ export function App() {
             <span>Demo terrain · no live seed</span>
             <small>Simulated picture. This is not a generated Minecraft world.</small>
             {tool === "foundation" ? (
-              <small>Foundation elevation is the first placement block. Supporting ground is one block below. Not a validated site.</small>
+              <form
+                className="foundation-panel"
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  if (!/^-?\d+$/.test(placementDraft.trim())) {
+                    notify("Enter an integer first-placement Y.");
+                    return;
+                  }
+                  setPlacementOverride(Number(placementDraft.trim()));
+                }}
+              >
+                <small>Synthetic fixture. Fifty solid columns. Not a generated Minecraft world.</small>
+                <small>Recommendation objective: smallest cut plus fill, reported separately. {recommendation.tie ? "Tied; the lower ground is used." : "No tie on this fixture."}</small>
+                <div><span>Applied placement Y</span><strong>{placementY}</strong></div>
+                <div><span>Supporting ground Y</span><strong>{supportingGroundY(placementY)}</strong></div>
+                <div><span>Cut</span><strong>{foundationVolumes.cut}</strong></div>
+                <div><span>Fill</span><strong>{foundationVolumes.fill}</strong></div>
+                <p>{placementOverride === null ? "Using the recommendation." : "Manual override."}</p>
+                <label>
+                  First placement block Y
+                  <input
+                    aria-label="First placement block Y"
+                    inputMode="numeric"
+                    value={placementDraft}
+                    onChange={(event) => setPlacementDraft(event.target.value)}
+                  />
+                </label>
+                <button type="submit">Apply elevation</button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPlacementOverride(null);
+                    setPlacementDraft(String(recommendedPlacement));
+                  }}
+                >
+                  Restore recommendation
+                </button>
+              </form>
             ) : null}
           </div>
           <div className="compass-mark" aria-label="Compass">N</div>

@@ -66,3 +66,4 @@ Coordination history only. Product acceptance results stay in the completion led
 - Labelled the shell detail as simulated data. It is not a validated world.
 - Recorded the 2026-12-02 product resolutions as amendments. Engine selection and the legal gates stay open.
 - Checked the foundation elevation conversion against the specification footprint. PLN-07 stays open.
+- Added the synthetic foundation override. PLN-06 and PLN-07 passed on that fixture. The map stays simulated.

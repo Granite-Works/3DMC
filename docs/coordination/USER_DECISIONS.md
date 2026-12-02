@@ -25,7 +25,7 @@ The user resolved these policies on 2026-12-02. Earlier recommendations from the
 | O-01 | No generation engine is selected. A combination is required for biomes, terrain, water, vegetation, and structures. Accuracy requirements stay as written. |
 | O-03 | No secure rented-server transport has been validated. |
 | O-07 | Hardware, browsers, workloads, thresholds, and budgets are not measured. |
-| O-08 | The elevation rule is decided: the user sees the first placement block, and supporting ground is one block below. The interface does not yet offer manual placement. |
+| O-08 | The synthetic fixture accepts a first-placement override and restores the recommendation. A real site and a saved project are not implemented. |
 | O-09 | Measurable ranking is required and confidence percentages are forbidden. The metrics are not calibrated. |
 | O-11 | Java and Bedrock companions are unevaluated. No loader is selected. |
 | O-12 | Expiry, stale data, and invalidation are not implemented. Remote erasure is not promised. |

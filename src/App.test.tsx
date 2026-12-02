@@ -117,6 +117,21 @@ describe("exploration shell", () => {
     expect(screen.getByText("Data origin: simulated. Not a validated world.")).toBeTruthy();
   });
 
+  it("measures a simulated plan and stores a simulated marker", () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Measure" }));
+    expect(screen.getByText("Simulated distance. Not a measured Minecraft path.")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Measure distance" }));
+    expect(screen.getByText("Distance 5")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Markers" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save marker here" }));
+    expect(screen.getByText("Simulated marker. Not a generated location.")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Camp 0, 0" })).toBeTruthy();
+    expect(JSON.parse(localStorage.getItem("3dmc.markers.v1") ?? "[]")).toEqual([
+      expect.objectContaining({ name: "Camp", x: 0, z: 0, origin: "simulated" }),
+    ]);
+  });
+
   it("covers a hand-written footprint only when every cell is included", () => {
     render(<App />);
     fireEvent.click(screen.getByRole("button", { name: "Build planning" }));

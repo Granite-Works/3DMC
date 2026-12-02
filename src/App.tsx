@@ -43,6 +43,8 @@ import {
 } from "./foundation";
 import { themes, type ThemeId } from "./themes";
 import { MapCanvas, type MapCameraHandle } from "./map/MapCanvas";
+import { readMarkers, writeMarkers, type SimulatedMarker } from "./markers";
+import { horizontalDistance } from "./measure";
 import { readWorkspace, writeWorkspace } from "./workspace";
 import "./shell.css";
 
@@ -52,8 +54,8 @@ const groups = ["Biomes", "Structures and features", "Structure variants"] as co
 
 const tools = [
   { id: "explore", label: "Explore", icon: Compass, connected: true },
-  { id: "markers", label: "Markers", icon: MapPin, connected: false },
-  { id: "measure", label: "Measure", icon: Ruler, connected: false },
+  { id: "markers", label: "Markers", icon: MapPin, connected: true },
+  { id: "measure", label: "Measure", icon: Ruler, connected: true },
   { id: "build", label: "Build planning", icon: LayoutGrid, connected: true },
   { id: "foundation", label: "Foundation", icon: Blocks, connected: true },
   { id: "infrastructure", label: "Infrastructure", icon: Route, connected: false },
@@ -150,6 +152,13 @@ export function App() {
     const stored = readWorkspace(window.localStorage);
     return { x: stored.viewX, z: stored.viewZ, zoom: stored.zoom };
   });
+  const [markers, setMarkers] = useState<SimulatedMarker[]>(() => readMarkers(window.localStorage));
+  const [markerName, setMarkerName] = useState("Camp");
+  const [measureFromX, setMeasureFromX] = useState("0");
+  const [measureFromZ, setMeasureFromZ] = useState("0");
+  const [measureToX, setMeasureToX] = useState("3");
+  const [measureToZ, setMeasureToZ] = useState("4");
+  const [distance, setDistance] = useState<number | null>(null);
   const footprint = specificationFootprint();
   const recommendation = recommendGroundY(footprint);
   const recommendedPlacement = firstPlacementY(recommendation.groundY);
@@ -370,6 +379,71 @@ export function App() {
             <small>Simulated picture. This is not a generated Minecraft world.</small>
             <small>Simulated view X {view.x} Z {view.z}. Zoom {view.zoom}×. The picture is the synthetic fixture, not terrain at that coordinate.</small>
             {tool === "build" ? <BuildPlanning /> : null}
+            {tool === "measure" ? (
+              <form
+                className="foundation-panel"
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  const values = [measureFromX, measureFromZ, measureToX, measureToZ];
+                  if (!values.every((value) => /^-?\d+$/.test(value.trim()))) {
+                    notify("Enter integer measure coordinates.");
+                    return;
+                  }
+                  const [fromX, fromZ, toX, toZ] = values.map((value) => Number(value.trim()));
+                  setDistance(horizontalDistance(fromX, fromZ, toX, toZ));
+                }}
+              >
+                <small>Simulated distance. Not a measured Minecraft path.</small>
+                <label>From X<input aria-label="Measure from X" value={measureFromX} onChange={(event) => setMeasureFromX(event.target.value)} /></label>
+                <label>From Z<input aria-label="Measure from Z" value={measureFromZ} onChange={(event) => setMeasureFromZ(event.target.value)} /></label>
+                <label>To X<input aria-label="Measure to X" value={measureToX} onChange={(event) => setMeasureToX(event.target.value)} /></label>
+                <label>To Z<input aria-label="Measure to Z" value={measureToZ} onChange={(event) => setMeasureToZ(event.target.value)} /></label>
+                <button type="submit">Measure distance</button>
+                <strong>{distance === null ? "Distance not measured" : `Distance ${distance}`}</strong>
+              </form>
+            ) : null}
+            {tool === "markers" ? (
+              <form
+                className="foundation-panel"
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  const next = [
+                    ...markers,
+                    {
+                      id: crypto.randomUUID(),
+                      name: markerName.trim() || "Marker",
+                      x: view.x,
+                      z: view.z,
+                      origin: "simulated" as const,
+                    },
+                  ];
+                  setMarkers(next);
+                  try {
+                    writeMarkers(window.localStorage, next);
+                    notify("Saved a simulated marker in this browser.");
+                  } catch {
+                    notify("This browser did not keep the marker.");
+                  }
+                }}
+              >
+                <small>Simulated marker. Not a generated location.</small>
+                <label>Name<input aria-label="Marker name" value={markerName} onChange={(event) => setMarkerName(event.target.value)} /></label>
+                <button type="submit">Save marker here</button>
+                {markers.map((marker) => (
+                  <button
+                    key={marker.id}
+                    type="button"
+                    onClick={() => {
+                      const next = markers.filter((item) => item.id !== marker.id);
+                      setMarkers(next);
+                      writeMarkers(window.localStorage, next);
+                    }}
+                  >
+                    {marker.name} {marker.x}, {marker.z}
+                  </button>
+                ))}
+              </form>
+            ) : null}
             {tool === "foundation" ? (
               <form
                 className="foundation-panel"
@@ -503,7 +577,20 @@ export function App() {
             <div className="biome"><span>Biome</span><span>{example?.biome ?? "—"}</span></div>
             <p className="origin">Data origin: simulated. Not a validated world.</p>
             <button className="action" type="button" disabled={!example} onClick={() => void copyExample()}><Copy {...iconProps} />Copy</button>
-            <button className="action marker" type="button" disabled={!example} onClick={() => notify("Markers are not connected.")}><MapPinPlus {...iconProps} />Add marker</button>
+            <button className="action marker" type="button" disabled={!example} onClick={() => {
+              if (!example) return;
+              const next = [
+                ...markers,
+                { id: crypto.randomUUID(), name: example.name, x: example.x, z: example.z, origin: "simulated" as const },
+              ];
+              setMarkers(next);
+              try {
+                writeMarkers(window.localStorage, next);
+                notify("Saved a simulated marker in this browser.");
+              } catch {
+                notify("This browser did not keep the marker.");
+              }
+            }}><MapPinPlus {...iconProps} />Add marker</button>
           </div>
         </section>
       </main>

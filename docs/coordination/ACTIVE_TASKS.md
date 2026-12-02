@@ -36,12 +36,12 @@ Release scope and milestone gates stay in the roadmap. This order prefers integr
 | Continuous map presentation | The shell draws the labelled fixture. ADR 0005. REN rows stay not started. | A validated terrain provider can replace the meshes. |
 | Exploration and navigation | Simulated pan, zoom, and go are in the shell. | The map picture. |
 | Descriptive search | Catalog matches have reasons and no coordinates. | None. |
-| Geographical analysis | Not started. | A labelled coordinate surface. |
+| Geographical analysis | Horizontal distance works on simulated integers. Not a world path. | Validated terrain for a real profile. |
 | Construction-site identification | Footprint coverage exists. Ranking is not calibrated. | Synthetic heights. O-09 stays open. |
 | Foundation and earthworks | PLN-06 and PLN-07 passed on the fixture. | None for the fixture. A real site stays blocked on generation. |
 | Schematic processing | SCH-07 and SCH-10 passed on hand-written cells. File parsing is not started. | No third-party format is approved. |
 | Infrastructure planning | Not connected. | Synthetic distances only. |
-| Local workspace | Seed, view, and theme save locally. Markers and projects do not. | None. |
+| Local workspace | Seed, view, theme, and simulated markers save locally. Projects do not. | None for the local records. |
 | Accounts and sync | Blocked for registration and mail. | Legal review and a €0 mail check. Local save continues. |
 | Companion integration | Blocked. No host and no loader. | A named host or a consent note. No mod toolchain. |
 | Collaboration | Later than local projects. | Accounts. |

@@ -19,7 +19,7 @@ This is the only project status document. The task queue is [ACTIVE_TASKS.md](AC
 | Frontend framework | React 19.3.1, TypeScript 7.0.2, and Vite 8.4.0 for the shell. ADR 0004. |
 | Themes | All six approved themes are available without an account |
 | C compiler | MSYS2 UCRT64 GCC 16.2.0 at `C:\msys64\ucrt64\bin\gcc.exe` |
-| Synthetic scene | `prototypes/render` uses Three.js 0.187.0 for a labelled fixture. Pan and zoom keep analytical height. REN rows stay not started. |
+| Synthetic scene | The shell and `prototypes/render` use Three.js 0.187.0 for the labelled fixture. ADR 0005. REN rows stay not started. |
 | Shell navigation | Simulated pan, zoom, catalog match reasons, and local save. Not a generated world. |
 
 Execution follows `.cursor/rules/agentic-execution.mdc` and the plan in `ACTIVE_TASKS.md`. The project stop hook remains installed. Its diagnostic record is in `docs/development/CONTINUATION.md`. Progression inside a turn does not depend on that hook.

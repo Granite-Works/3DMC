@@ -33,7 +33,7 @@ Release scope and milestone gates stay in the roadmap. This order prefers integr
 | Deliverable | State | Depends on |
 |---|---|---|
 | Generation validation | Open. GEN-02 and GEN-04 failed. GEN-03 not an inventory. | Reference worlds already exist. Do not repeat a failed sample without a new method. |
-| Continuous map presentation | Shell coordinates are simulated. The Three.js fixture is still a prototype. | ADR before the shell imports Three.js. Not a generation claim. |
+| Continuous map presentation | The shell draws the labelled fixture. ADR 0005. REN rows stay not started. | A validated terrain provider can replace the meshes. |
 | Exploration and navigation | Simulated pan, zoom, and go are in the shell. | The map picture. |
 | Descriptive search | Catalog matches have reasons and no coordinates. | None. |
 | Geographical analysis | Not started. | A labelled coordinate surface. |

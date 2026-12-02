@@ -42,6 +42,7 @@ import {
   type ConstraintEvidence,
 } from "./foundation";
 import { themes, type ThemeId } from "./themes";
+import { MapCanvas, type MapCameraHandle } from "./map/MapCanvas";
 import { readWorkspace, writeWorkspace } from "./workspace";
 import "./shell.css";
 
@@ -126,6 +127,7 @@ export function App() {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const searchRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<HTMLElement>(null);
+  const mapCameraRef = useRef<MapCameraHandle>(null);
   const noticeTimer = useRef<number | undefined>(undefined);
   const dragRef = useRef<{ id: number; x: number; y: number; originX: number; originZ: number } | null>(null);
   const searchFieldId = useId();
@@ -235,6 +237,7 @@ export function App() {
   }
 
   function changeZoom(direction: 1 | -1) {
+    mapCameraRef.current?.zoomBy(direction === 1 ? 1.4 : 1 / 1.4);
     setView((current) => {
       const steps = [1, 2, 4, 8];
       const index = Math.max(0, steps.indexOf(current.zoom));
@@ -360,11 +363,12 @@ export function App() {
           onPointerMove={movePan}
           onPointerUp={() => { dragRef.current = null; }}
         >
+          <MapCanvas ref={mapCameraRef} />
           <div className="map-placeholder">
             <strong>Illustrative Minecraft terrain reference</strong>
             <span>Demo terrain · no live seed</span>
             <small>Simulated picture. This is not a generated Minecraft world.</small>
-            <small>Simulated view X {view.x} Z {view.z}. Zoom {view.zoom}×. Drag empty map space to pan.</small>
+            <small>Simulated view X {view.x} Z {view.z}. Zoom {view.zoom}×. The picture is the synthetic fixture, not terrain at that coordinate.</small>
             {tool === "build" ? <BuildPlanning /> : null}
             {tool === "foundation" ? (
               <form

@@ -71,3 +71,7 @@ Coordination history only. Product acceptance results stay in the completion led
 - Compared allowlisted structure candidates with generated chunks on two seeds. No generated false positive. GEN-03 stays not started.
 - Required the full footprint boundary after a quarter turn. PLN-02 and PLN-04 passed on hand-written cells.
 - Replaced synthetic column detail without changing the analytical height. No rented-server connection was opened.
+- Checked 29 previously skipped structure candidates after a local force-load. No false positive. GEN-03 stays not started.
+- Added labelled simulated map navigation, catalog match reasons, local workspace save, and hand-written build planning.
+- Panned and zoomed the synthetic scene without changing fixture heights. Recorded a 50-sample startup time and left every benchmark row not started.
+- Recorded that biome cells, density height, and structure candidates do not replace one another. No engine was selected.

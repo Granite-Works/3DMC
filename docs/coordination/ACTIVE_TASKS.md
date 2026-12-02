@@ -18,6 +18,11 @@ Ordinary roadmap work proceeds without a separate task approval. A row in the us
 | 9 | Footprint boundary | Passed PLN-02 and PLN-04 on hand-written cells. Not a world search. |
 | 10 | Synthetic detail replacement | Analytical height stayed constant. Not a REN pass. No frame-time sample. |
 | 11 | Rented-server transport | Blocked. No host is named, and no relay or paid resource is authorized. |
+| 12 | Unchecked structure candidates | The 29 skipped chunks were generated and checked. No false positive. Newly exposed regions remain, so GEN-03 stays not started. |
+| 13 | Simulated map and workspace | Pan, zoom, go, and local save stay labelled simulated. Catalog hits still have no world coordinate. |
+| 14 | Synthetic build planning | A hand-written footprint reports coverage and unresolved constraints. Not a schematic file. |
+| 15 | Synthetic camera | Top-down pan and zoom keep the fixture heights. Not a REN pass. |
+| 16 | Scene startup measurement | 50 fixture scenes took 26.167 ms. No benchmark row moved. |
 
 Ore, chest contents, and buried treasure stay out of every comparison. Contract 0.1 stays unchanged until a task needs a new field.
 
@@ -26,6 +31,6 @@ Ore, chest contents, and buried treasure stay out of every comparison. Contract 
 The project stop hook reads only this section. `status: active` allows another eligible increment. Any other status, a `next` of `none`, or a `next` that starts with `BLOCKED:` ends the run. Release blockers stay in `RELEASE_BLOCKERS.md` and are not eligible next items.
 
 status: active
-next: Generate the unchecked candidate chunks for the preliminary seed village, ocean ruin, shipwreck, ruined portal, and mineshaft regions that the false-positive survey skipped, then repeat that comparison. Do not query buried treasure, ore, or loot. Do not select an engine.
+next: Draft the single-player consent options note. No mod toolchain, no disk scan, and no claim that a Java mod serves Bedrock. Do not select an engine.
 
 Product policies and the gates that remain open are in [USER_DECISIONS.md](USER_DECISIONS.md). External release blockers are in [RELEASE_BLOCKERS.md](RELEASE_BLOCKERS.md). The user accepted the Minecraft EULA on 2026-12-02 for disposable official server jars.

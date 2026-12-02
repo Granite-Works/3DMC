@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { createSyntheticView, frameTopDown } from "./scene.mjs";
+import { createSyntheticView, frameTopDown, panTopDown, zoomTopDown } from "./scene.mjs";
 
 const view = createSyntheticView();
 const canvas = document.querySelector("#scene");
@@ -27,5 +27,29 @@ document.querySelector("#inspection").addEventListener("click", () => {
   view.show("inspection");
   draw();
 });
+
+let drag = null;
+canvas.addEventListener("pointerdown", (event) => {
+  if (view.camera.name !== "top-down") return;
+  drag = { x: event.clientX, y: event.clientY };
+});
+canvas.addEventListener("pointermove", (event) => {
+  if (!drag || view.camera.name !== "top-down") return;
+  panTopDown(view.camera, (drag.x - event.clientX) * 0.02, (event.clientY - drag.y) * 0.02);
+  drag = { x: event.clientX, y: event.clientY };
+  draw();
+});
+canvas.addEventListener("pointerup", () => {
+  drag = null;
+});
+canvas.addEventListener("pointerleave", () => {
+  drag = null;
+});
+canvas.addEventListener("wheel", (event) => {
+  if (view.camera.name !== "top-down") return;
+  event.preventDefault();
+  zoomTopDown(view.camera, event.deltaY > 0 ? 1 / 1.1 : 1.1);
+  draw();
+}, { passive: false });
 
 draw();

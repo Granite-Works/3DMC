@@ -83,8 +83,22 @@ export function replaceColumnDetail(mesh, heightSegments) {
   return mesh.userData.analyticalHeight;
 }
 
-export function frameTopDown(camera, aspect) {
-  const halfHeight = 5;
+export function panTopDown(camera, east, south) {
+  camera.position.x += east;
+  camera.position.z += south;
+  camera.lookAt(camera.position.x, 0, camera.position.z);
+  camera.up.set(0, 0, -1);
+}
+
+export function zoomTopDown(camera, multiplier) {
+  const current = camera.userData.halfHeight ?? 5;
+  const next = Math.min(20, Math.max(1.5, current / multiplier));
+  camera.userData.halfHeight = next;
+  return next;
+}
+
+export function frameTopDown(camera, aspect, halfHeight = camera.userData.halfHeight ?? 5) {
+  camera.userData.halfHeight = halfHeight;
   const halfWidth = halfHeight * aspect;
   camera.left = -halfWidth;
   camera.right = halfWidth;

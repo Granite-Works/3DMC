@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { FIXTURE_HEIGHTS, SYNTHETIC_LABEL, createSyntheticView, replaceColumnDetail } from "./scene.mjs";
+import { FIXTURE_HEIGHTS, SYNTHETIC_LABEL, createSyntheticView, frameTopDown, panTopDown, replaceColumnDetail, zoomTopDown } from "./scene.mjs";
 import * as THREE from "three";
 
 test("one scene switches between top-down and inspection", () => {
@@ -42,4 +42,21 @@ test("coarser detail keeps the analytical fixture height", () => {
   assert.notEqual(column.geometry, previous);
   assert.equal(column.geometry.parameters.heightSegments, 4);
   assert.equal(previous.parameters.height, column.geometry.parameters.height);
+});
+
+test("panning and zooming keep the analytical fixture", () => {
+  const view = createSyntheticView();
+  const camera = view.scene.getObjectByName("top-down");
+  panTopDown(camera, 2, -1);
+  assert.equal(camera.position.x, 6.5);
+  assert.equal(camera.position.z, 1);
+  const halfHeight = zoomTopDown(camera, 2);
+  frameTopDown(camera, 16 / 9, halfHeight);
+  assert.ok(camera.top < 5);
+  assert.deepEqual(camera.up.toArray(), [0, 0, -1]);
+  const columns = view.scene.children.filter((child) => child.name.startsWith("column-"));
+  assert.deepEqual(
+    columns.map((child) => child.userData.analyticalHeight),
+    FIXTURE_HEIGHTS,
+  );
 });

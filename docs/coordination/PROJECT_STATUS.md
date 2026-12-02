@@ -11,8 +11,9 @@ This is the only project status document. The task queue is [ACTIVE_TASKS.md](AC
 | Contract | 0.1 |
 | Acceptance ledger | Every row remains `NOT STARTED` |
 | M0-03 | Complete. Evidence: `tests/evidence/M0-03/2026-12-02-ucrt64-gcc.md` |
-| M0-04 | Blocked on Minecraft EULA acceptance. Evidence: `tests/evidence/M0-04/2026-12-02-reference-fixture.md` |
-| Xpple `c4d818d` | Compiles. Not selected. Evidence: `tests/evidence/M0-05/2026-12-02-xpple-compile.md` |
+| Java 26.3 fixture | Measured. Evidence: `tests/evidence/GEN-02/2026-12-02-java-26.3.md` |
+| Ledger | 108 acceptance tests; 1 passed; 2 failed; 0 verified |
+| Xpple `c4d818d` | Compared, not selected. |
 | Production application | Interface shell on `main`. Terrain is simulated and labelled. |
 | Engine | Not selected |
 | Frontend framework | React 19.3.1, TypeScript 7.0.2, and Vite 8.4.0 for the shell. ADR 0004. |

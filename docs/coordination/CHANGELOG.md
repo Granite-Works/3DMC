@@ -53,3 +53,10 @@ Coordination history only. Product acceptance results stay in the completion led
 - Selected React, TypeScript, Vite, and pnpm for the interface shell in ADR 0004.
 - Built the approved exploration workspace with six themes and labelled simulated terrain.
 - Production search omits buried treasure. No acceptance row moved.
+
+## 2026-12-02 — Java 26.3 reference comparison
+
+- Generated a disposable vanilla world with the official 26.3 server after the user accepted the EULA.
+- Compared 16 biome samples and surface columns with pinned Xpple Cubiomes. Fifteen biomes matched. One border sample did not. Land height stayed within one block.
+- Marked GEN-08 passed, and GEN-02 and GEN-04 failed, from that evidence. The engine is not selected.
+- Collected the open user-owned decisions in `docs/coordination/USER_DECISIONS.md`.

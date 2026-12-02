@@ -1,0 +1,24 @@
+{
+  "edition": "java",
+  "version": "26.3",
+  "seed": "7483274039274618531",
+  "dimension": "Overworld",
+  "points": [
+    {"split": "tuning", "x": 0, "z": 0},
+    {"split": "tuning", "x": 15, "z": 0},
+    {"split": "tuning", "x": -1, "z": -1},
+    {"split": "tuning", "x": 31, "z": -17},
+    {"split": "tuning", "x": 128, "z": 256},
+    {"split": "tuning", "x": -100, "z": 64},
+    {"split": "tuning", "x": 63, "z": 64},
+    {"split": "tuning", "x": 7, "z": 8},
+    {"split": "holdout", "x": 200, "z": -200},
+    {"split": "holdout", "x": -512, "z": 128},
+    {"split": "holdout", "x": 1000, "z": 1000},
+    {"split": "holdout", "x": -33, "z": 17},
+    {"split": "holdout", "x": 255, "z": -1},
+    {"split": "holdout", "x": 8, "z": -8},
+    {"split": "holdout", "x": 4096, "z": 16},
+    {"split": "holdout", "x": -2048, "z": 2048}
+  ]
+}

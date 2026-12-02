@@ -75,6 +75,9 @@ tests/fixtures/reference-worlds/disposable/
 # Third-party feasibility checkouts and their build trees.
 prototypes/generation/vendor/
 
+# Local JDKs downloaded for fixture servers. Not project source.
+/tools/
+
 # Local-only evidence that may contain restricted terrain or secrets.
 # Commit written reports. Do not commit raw captures dropped in this bucket.
 tests/evidence/local/

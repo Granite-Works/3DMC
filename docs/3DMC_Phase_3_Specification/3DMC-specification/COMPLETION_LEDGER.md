@@ -6,7 +6,7 @@ Initial baseline: all tests NOT STARTED; no implementation, test evidence or ben
 
 | Milestone | Status | Evidence / blocker |
 |---|---|---|
-| M0 Feasibility | NOT STARTED | None |
+| M0 Feasibility | NOT STARTED | Java 26.3 fixture measured. Engine not selected. |
 | M1 Alpha | NOT STARTED | None |
 | M2 Beta | NOT STARTED | None |
 | M3 v1.0 | NOT STARTED | None |
@@ -18,13 +18,13 @@ Initial baseline: all tests NOT STARTED; no implementation, test evidence or ben
 | Test ID | Objective | Status | Evidence / revision |
 |---|---|---|---|
 | GEN-01 | Seed interpretation | NOT STARTED | — |
-| GEN-02 | Biome identification | NOT STARTED | — |
-| GEN-03 | Structure location | NOT STARTED | — |
-| GEN-04 | Surface elevation | NOT STARTED | — |
+| GEN-02 | Biome identification | FAIL | Java 26.3: 15 of 16 block samples matched. See `tests/evidence/GEN-02/2026-12-02-java-26.3.md`. |
+| GEN-03 | Structure location | NOT STARTED | One placed village matched a candidate. See `tests/evidence/GEN-03/2026-12-02-java-26.3-village.md`. |
+| GEN-04 | Surface elevation | FAIL | Java 26.3 land Y is within one block, not exact. See `tests/evidence/GEN-04/2026-12-02-java-26.3-surface.md`. |
 | GEN-05 | Water boundaries | NOT STARTED | — |
 | GEN-06 | Vegetation | NOT STARTED | — |
 | GEN-07 | Dimensions | NOT STARTED | — |
-| GEN-08 | Negative coordinates | NOT STARTED | — |
+| GEN-08 | Negative coordinates | PASS | Java 26.3 negative samples and chunk edges matched. See `tests/evidence/GEN-02/2026-12-02-java-26.3.md`. |
 | GEN-09 | Versions | NOT STARTED | — |
 | GEN-10 | Datapacks | NOT STARTED | — |
 | GEN-11 | Repeatability | NOT STARTED | — |
@@ -161,7 +161,7 @@ Initial baseline: all tests NOT STARTED; no implementation, test evidence or ben
 
 ## Baseline totals
 
-- Acceptance tests: 108; passed 0; verified 0.
+- Acceptance tests: 108; passed 1; failed 2; verified 0.
 - Competitor benchmarks: 20; completed 0.
 - Milestones: 6; completed 0.
 - Open decisions: see DECISION_LOG.md.

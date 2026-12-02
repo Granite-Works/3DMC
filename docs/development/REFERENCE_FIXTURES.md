@@ -6,9 +6,9 @@ Acceptance testing requires Minecraft-generated references for supported edition
 
 `CORE-06` and `EX-06` forbid scanning for a Minecraft installation and importing world folders or archives. The privacy rule forbids opening world files the user has not authorized.
 
-No fixture work starts until the user approves a procedure and, when a save is involved, names the directory that may be read. Personal worlds are not an implicit source. Competitor maps are not a substitute.
+Personal worlds are not a source. Competitor maps are not a substitute. Disposable worlds stay in the gitignored directory the user named.
 
-Proposed procedure, not yet approved and not executed:
+The user accepted the Minecraft EULA on 2026-12-02 and authorized official Java server jars in `tests/fixtures/reference-worlds/disposable`. Java 26.3 has been generated there. The procedure used:
 
 1. The user creates a disposable world with a stated seed, edition, and version, or supplies an official server jar and asks for a dedicated fixture directory.
 2. The agent reads only that directory.

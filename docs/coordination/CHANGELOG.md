@@ -40,3 +40,10 @@ Coordination history only. Product acceptance results stay in the completion led
 - Recorded private synchronization with `https://github.com/Discount152/3DMC` as the workflow for completed reviewed work.
 - Did not change repository visibility or select an engine.
 - Pushed `main` as a fast-forward from the GitHub starter commit `12ce0e9`. The repository stayed private.
+
+## 2026-12-02 — standing development mandate
+
+- Replaced per-task authorization with the standing mandate. Product exclusions, privacy, licensing, and financial limits stay in force.
+- Recorded the user-owned decision queue. Did not close `O-01` through `O-19`.
+- Confirmed Java 1.21.11 and Java 26.3 in the public version manifest. Did not download a server jar because that download agrees to the Minecraft EULA.
+- Compiled pinned Xpple Cubiomes `c4d818d` and ran a biome-only probe. The library is not selected, and no acceptance row moved.

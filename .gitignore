@@ -70,6 +70,10 @@ session.lock
 **/entities/
 **/poi/
 tests/fixtures/reference-worlds/worlds/
+tests/fixtures/reference-worlds/disposable/
+
+# Third-party feasibility checkouts and their build trees.
+prototypes/generation/vendor/
 
 # Local-only evidence that may contain restricted terrain or secrets.
 # Commit written reports. Do not commit raw captures dropped in this bucket.

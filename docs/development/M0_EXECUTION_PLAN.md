@@ -1,6 +1,6 @@
 # M0 execution plan
 
-Status: proposed. Not authorized for implementation. No task below has been executed, except that development initialization prepared this plan and the empty fixture layout.
+Status: execution is covered by the 2026-12-02 standing mandate. `M0-03` is complete. `M0-04` is blocked on the Minecraft EULA. Pinned Xpple Cubiomes compiles and is not selected. No acceptance row has moved.
 
 Source of sequence: `DEVELOPMENT_ROADMAP.md` M0 steps 1 through 6. Generation accuracy comes before a production architecture commitment. `D-004` already approves Three.js as the scene direction. That approval is not an engine selection and is not a UI-framework selection.
 

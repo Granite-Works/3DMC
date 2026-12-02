@@ -59,7 +59,7 @@ Evidence path:
 | Candidate | Role to investigate | Status |
 |---|---|---|
 | Cubiomes | Java biome and structure mapping, possible WebAssembly build | INVESTIGATED, NOT SELECTED. See `dependency-evaluations/cubiomes.md`. |
-| Xpple Cubiomes fork, if it is a distinct current tree | Same, where upstream identity requires it | INVESTIGATED, NOT SELECTED. Distinct fork. See `dependency-evaluations/xpple-cubiomes.md`. |
+| Xpple Cubiomes fork, if it is a distinct current tree | Same, where upstream identity requires it | COMPILED, NOT SELECTED. Revision `c4d818d`, MIT. See `dependency-evaluations/xpple-cubiomes.md` and `tests/evidence/M0-05/2026-12-02-xpple-compile.md`. |
 | Chunker-worldgen | Detailed Java generation, identity and browser viability | INVESTIGATED, NOT SELECTED. See `dependency-evaluations/chunker-worldgen.md`. |
 | Deepslate | JavaScript generation or rendering fallback | INVESTIGATED, NOT SELECTED. See `dependency-evaluations/deepslate.md`. |
 | Helix | Bedrock generation, exact project and license | INVESTIGATED, NOT SELECTED. Identified as `helix-bedrock/worldgen`. See `dependency-evaluations/helix-worldgen.md`. |

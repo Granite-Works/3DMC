@@ -1,6 +1,6 @@
 # Authorization
 
-This file is the phase record. The current conversation can authorize the next task. Update this file in the same change so it matches the request. Do not grant a task the user did not name.
+The standing development mandate of 2026-12-02 authorizes ordinary technical work on the approved roadmap. It does not change product exclusions, privacy rules, licensing limits, or financial limits.
 
 ## Current phase
 
@@ -9,23 +9,24 @@ Sequential development on `F:\3DMCWorld`, branch `main`. One workspace and one a
 | Task | Status |
 |---|---|
 | `CORE-001` | Complete as research. No engine is selected. |
-| `FRONTEND-001` | Complete as a design-reconciliation outline. No framework is selected. |
-| `M0-03` | Complete. UCRT64 GCC 16.2.0 is installed. This is not an engine selection. |
-| Private GitHub sync | Authorized for completed, reviewed work on `main`. |
+| `FRONTEND-001` | Complete as a design-reconciliation outline. |
+| `M0-03` | Complete. UCRT64 GCC 16.2.0 is installed. |
+| Private GitHub sync | Active for completed, reviewed work on `main`. |
+| Roadmap | Ordinary technical work is authorized. Milestone gates still apply. |
 
 All six approved interface themes are available without an account.
 
-## Not authorized
+## Still prohibited
 
-- A production engine, including Cubiomes, the Xpple fork, Chunker-worldgen, Deepslate, Helix, and Three.js.
-- Compiling the pinned Xpple revision or running a generation experiment.
-- A frontend stack, including React, TypeScript, and Vite. The recovered scaffold at `F:\3DMCWorld-scaffold-recovery` is not approval.
-- Any dependency install other than the `M0-03` UCRT64 compiler and its CMake and Ninja build tools.
-- A force-push, a visibility change, or a push of personal notes, reference rasters, or icon SVGs.
-- Cloudflare, any other cloud project, or a paid plan.
-- `M0-04` and every later milestone.
-- Minecraft world access, world import, or chunk generation.
+- Force-push, history rewrite of published commits, a visibility change, or a public deployment.
+- Pushing personal notes, reference rasters, icon SVGs, `preview.html`, or disposable world fixtures.
+- Creating cloud resources, paid services, or billing agreements.
+- Accepting a legal agreement on the user's behalf, including the Minecraft EULA.
+- Searching for a Minecraft installation or reading a personal world.
+- Ore, ancient-debris, buried-treasure, hidden-chest, or loot discovery.
+- Player tracking, analytics, advertising, or server administration.
+- PostgreSQL as a production dependency.
 
-Completed reviewed commits on `main` are pushed to the private repository `https://github.com/Discount152/3DMC`. Future commits use the GitHub noreply address `257293800+Discount152@users.noreply.github.com`.
+Completed reviewed commits on `main` are pushed to the private repository `https://github.com/Discount152/3DMC`. Future commits use `257293800+Discount152@users.noreply.github.com`.
 
-Open decisions `O-01` through `O-19` stay open. Do not close one inside a documentation change.
+User-owned decisions stay in [../coordination/ACTIVE_TASKS.md](../coordination/ACTIVE_TASKS.md). Do not close one by rewriting the Phase 3 specification.

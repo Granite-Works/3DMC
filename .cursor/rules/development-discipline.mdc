@@ -10,12 +10,12 @@ Read the existing implementation and the affected specification before editing. 
 - Stay inside `F:\3DMCWorld` on `main` and the module paths in `docs/coordination/OWNERSHIP.md`.
 - Keep production code in `src/` and feasibility work in `prototypes/` once a task is authorized. Do not promote prototype code by copying it into `src/` without an approved architecture decision.
 - Do not add a second implementation of a contract that already exists.
-- pnpm is the preferred package manager when a manifest is approved. Do not install a dependency until that approval and its license record exist.
+- pnpm is the preferred package manager. Do not install a dependency until its SPDX license and source are recorded in `docs/development/DEPENDENCIES.md`.
 - PostgreSQL is not an approved production dependency. Cloudflare Workers, Static Assets, and D1 remain the infrastructure direction, and creating those resources is not authorized.
 - Pin versions in a lockfile when a package is introduced. Record SPDX license and source in `docs/development/DEPENDENCIES.md` before use.
-- React, TypeScript, and Vite are frontend candidates, not an approved stack.
+- A frontend stack is selected only in an architecture decision record, after its licenses are recorded.
 
 ```text
-Bad: install a renderer while the task is still a license comparison.
-Good: record the comparison and wait for a named authorization before adding a package.
+Bad: install a package and leave its license unrecorded.
+Good: record the SPDX identifier and source, then install the pinned version.
 ```

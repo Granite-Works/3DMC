@@ -1,5 +1,5 @@
 Candidate: Xpple Cubiomes fork
-Status: INVESTIGATED, NOT SELECTED
+Status: COMPILED, NOT SELECTED
 Role under investigation: Java biome and structure mapping when upstream does not name the priority versions
 Source URL: https://github.com/xpple/cubiomes
 Retrieved revision: c4d818d3f29e0a3c920e27f6e64b6f159ecdc679 on master, committer date 2026-11-29
@@ -12,7 +12,7 @@ License or maintenance concern: This is a distinct active fork of Cubitect/cubio
 Decision: not selected
 Evidence path: tests/evidence/GEN-09/2026-12-02-priority-versions.md
 
-Retrieved 2026-12-02 through the GitHub API. The repository was not cloned and nothing was compiled.
+Retrieved 2026-12-02 through the GitHub API. Later the same day the revision was cloned into a gitignored directory, built with UCRT64 GCC, and exercised by a biome-only probe. See `tests/evidence/M0-05/2026-12-02-xpple-compile.md`. That run is not a reference-world comparison.
 
 ## Verified from this revision
 

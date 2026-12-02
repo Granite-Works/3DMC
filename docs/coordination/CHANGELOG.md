@@ -47,3 +47,9 @@ Coordination history only. Product acceptance results stay in the completion led
 - Recorded the user-owned decision queue. Did not close `O-01` through `O-19`.
 - Confirmed Java 1.21.11 and Java 26.3 in the public version manifest. Did not download a server jar because that download agrees to the Minecraft EULA.
 - Compiled pinned Xpple Cubiomes `c4d818d` and ran a biome-only probe. The library is not selected, and no acceptance row moved.
+
+## 2026-12-02 — interface shell
+
+- Selected React, TypeScript, Vite, and pnpm for the interface shell in ADR 0004.
+- Built the approved exploration workspace with six themes and labelled simulated terrain.
+- Production search omits buried treasure. No acceptance row moved.

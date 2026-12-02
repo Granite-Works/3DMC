@@ -13,9 +13,9 @@ This is the only project status document. The task queue is [ACTIVE_TASKS.md](AC
 | M0-03 | Complete. Evidence: `tests/evidence/M0-03/2026-12-02-ucrt64-gcc.md` |
 | M0-04 | Blocked on Minecraft EULA acceptance. Evidence: `tests/evidence/M0-04/2026-12-02-reference-fixture.md` |
 | Xpple `c4d818d` | Compiles. Not selected. Evidence: `tests/evidence/M0-05/2026-12-02-xpple-compile.md` |
-| Production application | None in Git |
+| Production application | Interface shell on `main`. Terrain is simulated and labelled. |
 | Engine | Not selected |
-| Frontend framework | Not selected |
+| Frontend framework | React 19.3.1, TypeScript 7.0.2, and Vite 8.4.0 for the shell. ADR 0004. |
 | Themes | All six approved themes are available without an account |
 | C compiler | MSYS2 UCRT64 GCC 16.2.0 at `C:\msys64\ucrt64\bin\gcc.exe` |
 

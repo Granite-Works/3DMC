@@ -67,4 +67,24 @@ Evidence path:
 | Three.js | Approved scene direction for the rendering prototype | NOT EVALUATED |
 | Better Auth | Proposed account library only, not an M0 generation dependency | NOT EVALUATED |
 
-No row above is a selection. `O-01` stays open until measured accuracy, license, and resource evidence exist.
+No generation row above is a selection. `O-01` stays open until measured accuracy, license, and resource evidence exist.
+
+## Interface shell
+
+Selected by [../adr/0004-interface-shell-stack.md](../adr/0004-interface-shell-stack.md). Versions were read from the npm registry on 2026-12-02 before installation. This table is not an engine selection.
+
+| Package | Version | SPDX | Source |
+|---|---|---|---|
+| react | 19.3.1 | MIT | npm registry |
+| react-dom | 19.3.1 | MIT | npm registry |
+| @types/react | 19.3.3 | MIT | npm registry |
+| @types/react-dom | 19.3.0 | MIT | npm registry |
+| vite | 8.4.0 | MIT | npm registry |
+| @vitejs/plugin-react | 6.3.1 | MIT | npm registry |
+| typescript | 7.0.2 | Apache-2.0 | npm registry |
+| vitest | 5.1.2 | MIT | npm registry |
+| happy-dom | 21.0.4 | MIT | npm registry |
+| @testing-library/react | 16.3.3 | MIT | npm registry |
+| lucide-react | 0.456.0 | ISC | npm registry |
+
+pnpm is the package manager. The lockfile pins these versions. Three.js and Better Auth remain unevaluated.

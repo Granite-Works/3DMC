@@ -9,7 +9,8 @@ Ordinary roadmap work proceeds without a separate task approval. A row in the us
 | — | `M0-03` UCRT64 compiler preparation | Complete. |
 | 1 | `M0-04` disposable fixture | Blocked. The official server download agrees to the Minecraft EULA. No jar was downloaded. |
 | 2 | Pinned Xpple `c4d818d` compile | Recorded. Library builds. Not selected. |
-| 3 | Interface shell with labelled simulated data | Next eligible work. Six themes, no account. |
+| 3 | Interface shell with labelled simulated data | Recorded. Six themes, no account. Generation is not connected. |
+| 4 | Reference-world comparison for the compiled library | Blocked on the same EULA acceptance as `M0-04`. |
 
 Ore, chest contents, and buried treasure stay out of every comparison. Contract 0.1 stays unchanged until a task needs a new field.
 

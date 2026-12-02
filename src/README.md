@@ -1,7 +1,5 @@
 # Production code
 
-No production application is implemented.
+The interface shell lives here. It uses simulated terrain and says so. It does not claim a generated Minecraft world.
 
-`src/` is reserved for code that belongs to an approved milestone after the relevant engine and architecture evidence exists. Do not add placeholder clients, servers, routes, or frameworks here to fill the directory.
-
-Feasibility experiments belong in `prototypes/`.
+Feasibility experiments stay in `prototypes/`. Generation code moves here only after an architecture decision selects it.

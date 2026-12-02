@@ -5,7 +5,7 @@ This directory is development process documentation. Product requirements remain
 ## Current state
 
 - Phase: the standing mandate authorizes ordinary roadmap work. `M0-04` is blocked on the Minecraft EULA. See [AUTHORIZATION.md](AUTHORIZATION.md) and [../coordination/PROJECT_STATUS.md](../coordination/PROJECT_STATUS.md).
-- Committed tree: research notes, a design outline, and a biome probe source. No production application. The compiled library stays gitignored.
+- Committed tree: research notes, a design outline, a biome probe source, and the interface shell. The compiled library stays gitignored. Terrain in the shell is simulated.
 - Acceptance ledger: every test is `NOT STARTED`. Do not edit that status without a real run.
 - Git remote: private `https://github.com/Discount152/3DMC`. Push completed reviewed work on `main`. Do not force-push or change visibility.
 

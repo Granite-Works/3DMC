@@ -3,7 +3,7 @@
   "hooks": {
     "stop": [
       {
-        "command": "py -3 .cursor/hooks/continue_development.py",
+        "command": "py -3 -u .cursor/hooks/continue_development.py",
         "timeout": 20,
         "loop_limit": 10,
         "failClosed": false

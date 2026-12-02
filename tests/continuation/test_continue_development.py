@@ -171,7 +171,7 @@ def invoke_hook(payload: dict, state_name: str, extra_env: dict | None = None):
     if extra_env:
         env.update(extra_env)
     return subprocess.run(
-        ["py", "-3", ".cursor/hooks/continue_development.py"],
+        ["py", "-3", "-u", ".cursor/hooks/continue_development.py"],
         input=json.dumps(payload),
         text=True,
         capture_output=True,

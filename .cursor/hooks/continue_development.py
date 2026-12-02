@@ -131,7 +131,7 @@ def followup(nxt: str, loop_count: int) -> str:
         "The project stop hook is continuing eligible roadmap work. "
         "Read docs/coordination/ACTIVE_TASKS.md, docs/coordination/PROJECT_STATUS.md, "
         "docs/coordination/USER_DECISIONS.md, and docs/coordination/RELEASE_BLOCKERS.md. "
-        f"Do the next eligible increment: {task}. "
+        f"Do the next eligible increment: {task} "
         "Follow the Autonomous Project Development Mandate and the Final Product "
         "Decision Resolution. Stop if this item is a user-owned blocker, the queue "
         "status is not active, the work is complete, or an error needs intervention. "
@@ -200,6 +200,7 @@ def main() -> int:
         sys.stderr.write(f"continuation hook failed open: {error}\n")
         response = {}
     sys.stdout.write(json.dumps(response) + "\n")
+    sys.stdout.flush()
     return 0
 
 

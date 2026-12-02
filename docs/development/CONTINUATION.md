@@ -55,9 +55,23 @@ or set `3DMC_DISABLE_CONTINUATION=1` in the environment that launches Cursor. Re
 - The hook cannot continue a turn that Cursor never delivers to the `stop` event. A usage limit, a closed chat, or a client failure still stops the run.
 - It cannot approve a prompt, pass a safety check, buy capacity, or open another agent, workspace, or repository.
 - It does not judge the quality of the work beyond the commit id and the queue text.
-- The command was tested locally with the documented JSON input. The Cursor application invokes that same command when a turn ends; the test runner cannot fire the application event itself.
-- The script needs the Python launcher `py -3` on `PATH`.
+- The script needs the Python launcher `py -3` on `PATH`. The configured command is `py -3 -u` so Python does not block-buffer stdout.
 - Project hooks run only in a trusted workspace.
+- Cursor 3.32.25 reads `loop_limit` while validating `hooks.json`, then builds the runtime command with `loop_limit: null` and does not copy the configured number. `null` means Cursor itself does not apply a cap. The script still stops at 10 follow-ups.
+
+## Why commit 6d98fd5 did not continue
+
+Cursor 3.32.25 is installed. The turn that produced `6d98fd5` ran in the local agent loop, harness `894b929a451a`, built 2026-11-30. That harness requests `preToolUse`, `postToolUse`, `postToolUseFailure`, `subagentStart`, `subagentStop`, and `afterAgentThought`. It does not request `stop`.
+
+No hooks execution log was written for that turn. The newest 3DMCWorld hooks log is from 2026-12-01, before this hook existed, and it only records a parse failure for a missing file. `daemon.log` does not mention `continue_development.py`. `.cursor/hooks/state/continuation.json` still shows the manual disable-file check, not a completed agent stop. There is no stop-event input, working directory, exit code, stdout, or `loop_count` from Cursor for `6d98fd5`, because Cursor did not run the script.
+
+The no-progress check did not cause that stop. It only increments when a later completed stop sees the same git commit and the same queue. A new commit changes the fingerprint. The state file was never updated by the agent turn.
+
+Windows delivery was checked separately. Cursor writes the payload to a temp JSON file and pipes it with `Get-Content -Raw | & { $input | <command> }`. Reproducing that pipe returned a `followup_message`. An empty stdin returned `{}`. The script can answer a stop event. This agent loop never sends one.
+
+The same Cursor build does contain a Composer path, `triggerStopHook`, which calls the stop hook and submits `followup_message` with `isAutoFollowupFromStopHook`. That path is not the local agent loop used for `6d98fd5`. A subagent stop hook can continue a subagent, and this project does not use that to start another agent.
+
+An automatic three-message continuation inside this agent conversation was not observed. Python unit tests do not substitute for that observation.
 
 ## Check
 

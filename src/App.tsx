@@ -97,6 +97,12 @@ function Terraforming() {
 }
 
 function BuildPlanning() {
+  const [siteLimit, setSiteLimit] = useState<number | null>(null);
+  const [siteLimitDraft, setSiteLimitDraft] = useState("");
+  const rankedSites = rankSites(
+    [64, 66].map((ground) => ({ id: `ground-${ground}`, ...terrainCutFill(specificationFootprint(), ground) })),
+    siteLimit,
+  );
   const [cells, setCells] = useState([
     [true, true, true],
     [true, false, true],
@@ -115,8 +121,30 @@ function BuildPlanning() {
     <form className="foundation-panel" onSubmit={(event) => event.preventDefault()}>
       <small>Hand-written cells. Not a schematic file and not a generated Minecraft world.</small>
       <small>
-        {rankSites([64, 66].map((ground) => ({ id: `ground-${ground}`, ...terrainCutFill(specificationFootprint(), ground) }))).map((site) => `${site.id}: ${site.reason}`).join(". ")}. No suitability percentage.
+        {rankedSites.length === 0 ? "No valid match on this fixture." : `${rankedSites.map((site) => `${site.id}: ${site.reason}`).join(". ")}. No suitability percentage.`}
       </small>
+      <label>
+        Maximum site total
+        <input
+          aria-label="Maximum site total"
+          inputMode="numeric"
+          value={siteLimitDraft}
+          onChange={(event) => setSiteLimitDraft(event.target.value)}
+        />
+      </label>
+      <button
+        type="button"
+        onClick={() => {
+          if (siteLimitDraft.trim() === "") {
+            setSiteLimit(null);
+            return;
+          }
+          if (!/^\d+$/.test(siteLimitDraft.trim())) return;
+          setSiteLimit(Number(siteLimitDraft.trim()));
+        }}
+      >
+        Apply site limit
+      </button>
       <small>{covered ? "Full footprint is covered." : "Boundary is not covered."}</small>
       <label>
         Quarter turns

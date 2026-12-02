@@ -92,4 +92,4 @@ Coordination history only. Product acceptance results stay in the completion led
 - Ran a Java 1.21.11 Deepslate column on the development seed. Raw dry density matched 40 of 40. The aquifer raised that ground. The preliminary surface is below the finished ground; vanilla's own preliminary surface was not measured. The Cubiomes map stayed in place. GEN-04 stays failed.
 - Clamped the third 1.21.11 aquifer similarity at zero. An unused holdout then matched dry ground and ocean water. Ocean ground still missed 2 of 40. The Cubiomes map stayed in place. GEN-04 stays failed.
 - The remaining 1.21.11 dry surface misses on the development seed are flower-forest sand and dirt. Ocean misses include coral and beach or river material. Placed features stay unimplemented.
-- A synthetic foundation limit hides the recommendation when cut plus fill is too large. A manual elevation still applies. PLN-05 and PLN-15 stay not started.
+- A synthetic foundation limit hides the recommendation when cut plus fill is too large. A manual elevation still applies. The same limit removes synthetic build-planning sites. PLN-05 and PLN-15 stay not started.

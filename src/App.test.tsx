@@ -242,6 +242,10 @@ describe("exploration shell", () => {
     expect(screen.getByText("Hand-written cells. Not a schematic file and not a generated Minecraft world.")).toBeTruthy();
     expect(screen.getByText(/ground-66: cut 30, fill 30/)).toBeTruthy();
     expect(screen.queryByText(/%/)).toBeNull();
+    fireEvent.change(screen.getByLabelText("Maximum site total"), { target: { value: "0" } });
+    fireEvent.click(screen.getByRole("button", { name: "Apply site limit" }));
+    expect(screen.getByText("No valid match on this fixture.")).toBeTruthy();
+    expect(screen.queryByText(/ground-66: cut 30, fill 30/)).toBeNull();
     expect(screen.getByText("Boundary is not covered.")).toBeTruthy();
     expect(screen.getByText("Unresolved: clearance")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Out" }));

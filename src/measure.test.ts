@@ -46,5 +46,7 @@ describe("simulated measure and markers", () => {
     expect(ranked.map((site) => site.id)).toEqual(["low", "high"]);
     expect(ranked[0]?.reason).toBe("cut 30, fill 30");
     expect(JSON.stringify(ranked)).not.toMatch(/%/);
+    expect(rankSites(ranked, 59).map((site) => site.id)).toEqual([]);
+    expect(rankSites(ranked, 60).map((site) => site.id)).toEqual(["low"]);
   });
 });

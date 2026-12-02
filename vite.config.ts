@@ -19,5 +19,6 @@ export default defineConfig({
   plugins: [excludeBuriedTreasure(), react()],
   test: {
     environment: "happy-dom",
+    exclude: ["**/node_modules/**", "**/dist/**", "prototypes/**"],
   },
 });

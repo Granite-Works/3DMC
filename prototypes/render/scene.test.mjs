@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { FIXTURE_HEIGHTS, SYNTHETIC_LABEL, createSyntheticView } from "./scene.mjs";
+import { FIXTURE_HEIGHTS, SYNTHETIC_LABEL, createSyntheticView, replaceColumnDetail } from "./scene.mjs";
 import * as THREE from "three";
 
 test("one scene switches between top-down and inspection", () => {
@@ -30,4 +30,16 @@ test("column values stay on the published fixture", () => {
   );
   assert.match(SYNTHETIC_LABEL, /Synthetic height field/);
   assert.match(view.label, /Not a generated Minecraft world/);
+});
+
+test("coarser detail keeps the analytical fixture height", () => {
+  const view = createSyntheticView();
+  const column = view.scene.getObjectByName("column-24");
+  const previous = column.geometry;
+  const kept = replaceColumnDetail(column, 4);
+  assert.equal(kept, 66);
+  assert.equal(column.userData.analyticalHeight, 66);
+  assert.notEqual(column.geometry, previous);
+  assert.equal(column.geometry.parameters.heightSegments, 4);
+  assert.equal(previous.parameters.height, column.geometry.parameters.height);
 });

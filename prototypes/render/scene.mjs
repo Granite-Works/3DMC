@@ -65,6 +65,24 @@ export function createSyntheticView() {
   return view;
 }
 
+/**
+ * Build the replacement mesh first, then swap. Analytical height is unchanged.
+ * This is presentation detail, not a graphics preset.
+ */
+export function replaceColumnDetail(mesh, heightSegments) {
+  const analyticalHeight = mesh.userData.analyticalHeight;
+  if (typeof analyticalHeight !== "number") {
+    throw new Error("Column has no analytical height");
+  }
+  const visualHeight = analyticalHeight * VISUAL_SCALE;
+  const next = new THREE.BoxGeometry(0.9, visualHeight, 0.9, 1, heightSegments, 1);
+  const previous = mesh.geometry;
+  mesh.geometry = next;
+  previous.dispose();
+  mesh.position.y = visualHeight / 2;
+  return mesh.userData.analyticalHeight;
+}
+
 export function frameTopDown(camera, aspect) {
   const halfHeight = 5;
   const halfWidth = halfHeight * aspect;

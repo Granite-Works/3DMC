@@ -68,3 +68,6 @@ Coordination history only. Product acceptance results stay in the completion led
 - Checked the foundation elevation conversion against the specification footprint. PLN-07 stays open.
 - Added the synthetic foundation override. PLN-06 and PLN-07 passed on that fixture. The map stays simulated.
 - Recorded the lowest solid schematic layer and left bridge air unfilled. SCH-07 and SCH-10 passed on hand-written cells.
+- Compared allowlisted structure candidates with generated chunks on two seeds. No generated false positive. GEN-03 stays not started.
+- Required the full footprint boundary after a quarter turn. PLN-02 and PLN-04 passed on hand-written cells.
+- Replaced synthetic column detail without changing the analytical height. No rented-server connection was opened.

@@ -3,6 +3,7 @@ import {
   accountSchematic,
   bridgeGap,
   coversFullFootprint,
+  orientedFootprintCovered,
   firstPlacementY,
   mirrorHorizontal,
   recommendGroundY,
@@ -86,5 +87,22 @@ describe("foundation elevation", () => {
     ])).toEqual(["clearance", "water"]);
     expect(coversFullFootprint([true, true, true])).toBe(true);
     expect(coversFullFootprint([true, false, true])).toBe(false);
+  });
+
+  it("requires the full footprint boundary after a quarter turn", () => {
+    const full = [
+      [true, true, true],
+      [true, true, true],
+    ];
+    const centerOnly = [
+      [false, false, false],
+      [false, true, false],
+      [false, false, false],
+    ];
+    expect(orientedFootprintCovered(full, 0)).toBe(true);
+    expect(orientedFootprintCovered(full, 1)).toBe(true);
+    expect(orientedFootprintCovered(centerOnly, 0)).toBe(false);
+    expect(orientedFootprintCovered(centerOnly, 1)).toBe(false);
+    expect(orientedFootprintCovered([[true, false], [true, true]], 3)).toBe(false);
   });
 });

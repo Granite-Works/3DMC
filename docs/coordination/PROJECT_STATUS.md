@@ -9,17 +9,17 @@ This is the only project status document. The task queue is [ACTIVE_TASKS.md](AC
 | Branch | `main` |
 | Git remote | Private `https://github.com/Discount152/3DMC`. Local `main` is pushed there. |
 | Contract | 0.1 |
-| Acceptance ledger | 108 tests; 5 passed; 2 failed; 0 verified. GEN-02 and GEN-04 stay failed. |
+| Acceptance ledger | 108 tests; 7 passed; 2 failed; 0 verified. GEN-02 and GEN-04 stay failed. GEN-03 stays not started. |
 | M0-03 | Complete. Evidence: `tests/evidence/M0-03/2026-12-02-ucrt64-gcc.md` |
 | Java fixtures | 26.3 and 1.21.11 measured on two seeds. The beach quart and the water and canopy gaps were remeasured and stay failed. |
-| Ledger | 108 acceptance tests; 5 passed; 2 failed; 0 verified |
+| Ledger | 108 acceptance tests; 7 passed; 2 failed; 0 verified |
 | Xpple `c4d818d` | Compared, not selected. |
 | Production application | Interface shell on `main`. Terrain is simulated and labelled. |
 | Engine | Not selected. Product policies are resolved; release gates remain in `docs/coordination/RELEASE_BLOCKERS.md`. |
 | Frontend framework | React 19.3.1, TypeScript 7.0.2, and Vite 8.4.0 for the shell. ADR 0004. |
 | Themes | All six approved themes are available without an account |
 | C compiler | MSYS2 UCRT64 GCC 16.2.0 at `C:\msys64\ucrt64\bin\gcc.exe` |
-| Synthetic scene | `prototypes/render` uses Three.js 0.187.0 for a labelled fixture. REN rows stay not started. |
+| Synthetic scene | `prototypes/render` uses Three.js 0.187.0 for a labelled fixture. Detail replacement kept analytical height. REN rows stay not started. |
 
 Automatic continuation is the project stop hook in `.cursor/hooks.json`. Its operation and limits are in `docs/development/CONTINUATION.md`.
 

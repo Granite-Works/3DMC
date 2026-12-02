@@ -127,3 +127,34 @@ export function unresolvedConstraints(
 export function coversFullFootprint(evaluated: readonly boolean[]): boolean {
   return evaluated.length > 0 && evaluated.every(Boolean);
 }
+
+function rotateBooleanQuarter(layer: readonly (readonly boolean[])[]): boolean[][] {
+  const height = layer.length;
+  const width = layer[0]?.length ?? 0;
+  const turned = Array.from({ length: width }, () => Array.from({ length: height }, () => false));
+  for (let y = 0; y < height; y += 1) {
+    for (let x = 0; x < width; x += 1) {
+      turned[x][height - 1 - y] = layer[y][x];
+    }
+  }
+  return turned;
+}
+
+/**
+ * The requested rectangle includes its boundary. A quarter turn still requires every cell.
+ * A center cell does not stand in for the edge.
+ */
+export function orientedFootprintCovered(
+  evaluated: readonly (readonly boolean[])[],
+  quarterTurns: number,
+): boolean {
+  if (evaluated.length === 0 || (evaluated[0]?.length ?? 0) === 0) return false;
+  const width = evaluated[0].length;
+  if (!evaluated.every((row) => row.length === width)) return false;
+  let current = evaluated.map((row) => [...row]);
+  const turns = ((quarterTurns % 4) + 4) % 4;
+  for (let step = 0; step < turns; step += 1) {
+    current = rotateBooleanQuarter(current);
+  }
+  return current.every((row) => row.every(Boolean));
+}

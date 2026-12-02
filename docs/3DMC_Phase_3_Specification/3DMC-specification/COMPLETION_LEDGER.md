@@ -19,7 +19,7 @@ Initial baseline: all tests NOT STARTED; no implementation, test evidence or ben
 |---|---|---|---|
 | GEN-01 | Seed interpretation | NOT STARTED | — |
 | GEN-02 | Biome identification | FAIL | Java 26.3 and 1.21.11: 15 of 16 scale-1 samples matched. One beach cell also differs at scale 4. See `tests/evidence/GEN-02/`. |
-| GEN-03 | Structure location | NOT STARTED | Placed starts matched candidates for a village, ocean ruin, ruined portal, shipwreck, and two mineshafts. Not an inventory. See `tests/evidence/GEN-02/2026-12-02-biome-cells.md`. |
+| GEN-03 | Structure location | NOT STARTED | Generated candidate chunks had no false positive for five structure kinds on two seeds. Unchecked regions remain. See `tests/evidence/GEN-03/2026-12-02-false-positive-survey.md`. |
 | GEN-04 | Surface elevation | FAIL | Ground is within one block. Tree canopies are not. See `tests/evidence/GEN-04/2026-12-02-java-26.3-surface.md`. |
 | GEN-05 | Water boundaries | NOT STARTED | Density height is not the fluid surface. That observation is not an acceptance result. See `tests/evidence/GEN-02/2026-12-02-biome-cells.md`. |
 | GEN-06 | Vegetation | NOT STARTED | The density call does not place canopies. Not an acceptance result. |
@@ -43,9 +43,9 @@ Initial baseline: all tests NOT STARTED; no implementation, test evidence or ben
 | REN-11 | Background work | NOT STARTED | — |
 | REN-12 | Graphics interruption | NOT STARTED | — |
 | PLN-01 | Terrain classification | NOT STARTED | — |
-| PLN-02 | Footprint | NOT STARTED | — |
+| PLN-02 | Footprint | PASS | Synthetic rectangle: the boundary stays required after a quarter turn. A center cell does not cover the edge. See `tests/evidence/PLN-02/2026-12-02-footprint-boundary.md`. |
 | PLN-03 | Candidate ranking | NOT STARTED | — |
-| PLN-04 | Mandatory constraints | NOT STARTED | — |
+| PLN-04 | Mandatory constraints | PASS | Unknown and a miss stay unresolved. Unknown is not a verified match. See `tests/evidence/PLN-02/2026-12-02-footprint-boundary.md`. |
 | PLN-05 | Exclusions | NOT STARTED | — |
 | PLN-06 | Foundation recommendation | PASS | Synthetic fixture: unique minimum is ground Y 66. Ties keep the lower ground. See `tests/evidence/PLN-07/2026-12-02-manual-elevation.md`. |
 | PLN-07 | Manual elevation | PASS | Placement Y converts to supporting ground. Override and restore match the specification counts. See `tests/evidence/PLN-07/2026-12-02-manual-elevation.md`. |
@@ -161,7 +161,7 @@ Initial baseline: all tests NOT STARTED; no implementation, test evidence or ben
 
 ## Baseline totals
 
-- Acceptance tests: 108; passed 5; failed 2; verified 0.
+- Acceptance tests: 108; passed 7; failed 2; verified 0.
 - Competitor benchmarks: 20; completed 0.
 - Milestones: 6; completed 0.
 - Open decisions: see DECISION_LOG.md.

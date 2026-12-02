@@ -61,3 +61,4 @@ Coordination history only. Product acceptance results stay in the completion led
 - Marked GEN-08 passed, and GEN-02 and GEN-04 failed, from that evidence. The engine is not selected.
 - Collected the open user-owned decisions in `docs/coordination/USER_DECISIONS.md`.
 - Repeated the same seed and coordinates on official Java 1.21.11 with Temurin 21. The same 15 of 16 biomes matched, including the same border miss. GEN-02 stays failed.
+- Added shell tests for rejected coordinates and a dimension change. Nine shell tests passed. The map remains simulated.

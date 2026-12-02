@@ -24,6 +24,23 @@ describe("exploration shell", () => {
     expect(screen.queryByRole("button", { name: /sign in/i })).toBeNull();
   });
 
+  it("rejects coordinates that are not integers and leaves the map simulated", () => {
+    render(<App />);
+    fireEvent.change(screen.getByLabelText("X"), { target: { value: "1.5" } });
+    fireEvent.change(screen.getByLabelText("Z"), { target: { value: "4" } });
+    fireEvent.click(screen.getByRole("button", { name: "Go" }));
+    expect(screen.getByRole("status").textContent).toBe("Enter valid integer X and Z coordinates.");
+    expect(screen.getByText("Simulated picture. This is not a generated Minecraft world.")).toBeTruthy();
+  });
+
+  it("drops example villages when the dimension changes", () => {
+    render(<App />);
+    fireEvent.change(screen.getByLabelText("Dimension"), { target: { value: "Nether" } });
+    expect(screen.queryByText("Example structure")).toBeNull();
+    expect(screen.getAllByText("Catalog entry · location unknown").length).toBeGreaterThan(0);
+    expect(screen.getByText("Coordinates not resolved")).toBeTruthy();
+  });
+
   it("does not offer buried treasure in search", () => {
     render(<App />);
     fireEvent.click(screen.getByRole("button", { name: "Village" }));

@@ -139,7 +139,7 @@ def palette_name(entry: object) -> str:
     if isinstance(entry, str):
         return entry
     if isinstance(entry, dict):
-        for key in ("Name", "name", ""):
+        for key in ("Name", "name", "id", ""):
             name = entry.get(key)
             if isinstance(name, str) and name.startswith("minecraft:"):
                 return name

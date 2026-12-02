@@ -144,7 +144,9 @@ class ContinueDevelopmentTests(unittest.TestCase):
         )
         self.assertEqual(completed.returncode, 0, completed.stderr)
         payload = json.loads(completed.stdout)
-        self.assertIn("GEN-02", payload["followup_message"])
+        queue = (ROOT / "docs" / "coordination" / "ACTIVE_TASKS.md").read_text(encoding="utf-8")
+        nxt = hook.continuation_fields(queue)[1]
+        self.assertIn(nxt[:80], payload["followup_message"])
 
         aborted = invoke_hook({"status": "aborted", "loop_count": 0}, "aborted")
         self.assertEqual(aborted.returncode, 0, aborted.stderr)

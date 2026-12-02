@@ -1,0 +1,13 @@
+{
+  "name": "3dmc-render-prototype",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "packageManager": "pnpm@10.30.0",
+  "scripts": {
+    "test": "node --test scene.test.mjs"
+  },
+  "dependencies": {
+    "three": "0.187.0"
+  }
+}

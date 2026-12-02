@@ -15,10 +15,16 @@ Desktop.ini
 .idea/
 .vscode/
 
-# Cursor local state; keep shared project rules
+# Cursor local state; keep shared project rules and the continuation hook
 .cursor/*
 !.cursor/rules/
 !.cursor/rules/**
+!.cursor/hooks.json
+!.cursor/hooks/
+!.cursor/hooks/**
+.cursor/hooks/state/
+.cursor/hooks/DISABLE_CONTINUATION
+tests/continuation/state/
 
 # JavaScript toolchains (not introduced during initialization)
 node_modules/

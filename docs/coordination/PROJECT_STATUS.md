@@ -9,7 +9,7 @@ This is the only project status document. The task queue is [ACTIVE_TASKS.md](AC
 | Branch | `main` |
 | Git remote | Private `https://github.com/Discount152/3DMC`. Local `main` is pushed there. |
 | Contract | 0.1 |
-| Acceptance ledger | 108 tests; 1 passed; 2 failed; 0 verified. GEN-02 and GEN-04 stay failed. |
+| Acceptance ledger | 108 tests; 5 passed; 2 failed; 0 verified. GEN-02 and GEN-04 stay failed. |
 | M0-03 | Complete. Evidence: `tests/evidence/M0-03/2026-12-02-ucrt64-gcc.md` |
 | Java fixtures | 26.3 and 1.21.11 measured on two seeds. Evidence: `tests/evidence/GEN-02/`. |
 | Ledger | 108 acceptance tests; 5 passed; 2 failed; 0 verified |
@@ -19,6 +19,9 @@ This is the only project status document. The task queue is [ACTIVE_TASKS.md](AC
 | Frontend framework | React 19.3.1, TypeScript 7.0.2, and Vite 8.4.0 for the shell. ADR 0004. |
 | Themes | All six approved themes are available without an account |
 | C compiler | MSYS2 UCRT64 GCC 16.2.0 at `C:\msys64\ucrt64\bin\gcc.exe` |
+| Synthetic scene | `prototypes/render` uses Three.js 0.187.0 for a labelled fixture. REN rows stay not started. |
+
+Automatic continuation is the project stop hook in `.cursor/hooks.json`. Its operation and limits are in `docs/development/CONTINUATION.md`.
 
 `CORE-001` research and the `FRONTEND-001` reconciliation outline are on `main`. Neither result selects an implementation or moves an acceptance row. Pinned Xpple Cubiomes `c4d818d` compiles with the `M0-03` compiler. Its biome probe is unverified library output. No generator is selected.
 

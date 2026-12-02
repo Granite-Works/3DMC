@@ -64,7 +64,7 @@ Evidence path:
 | Deepslate | JavaScript generation or rendering fallback | INVESTIGATED, NOT SELECTED. See `dependency-evaluations/deepslate.md`. |
 | Helix | Bedrock generation, exact project and license | INVESTIGATED, NOT SELECTED. Identified as `helix-bedrock/worldgen`. See `dependency-evaluations/helix-worldgen.md`. |
 | UCRT64 GCC | Local C compiler for a later Xpple compile | INSTALLED FOR M0-03. Not an engine. See `dependency-evaluations/ucrt64-gcc.md`. |
-| Three.js | Approved scene direction for the rendering prototype | NOT EVALUATED |
+| Three.js | Approved scene direction for the rendering prototype | MIT, npm `three` 0.187.0, recorded for `prototypes/render/` only. Not a production selection. See `dependency-evaluations/three.md`. |
 | Better Auth | Proposed account library only, not an M0 generation dependency | NOT EVALUATED |
 
 No generation row above is a selection. `O-01` stays open until measured accuracy, license, and resource evidence exist.
@@ -87,4 +87,4 @@ Selected by [../adr/0004-interface-shell-stack.md](../adr/0004-interface-shell-s
 | @testing-library/react | 16.3.3 | MIT | npm registry |
 | lucide-react | 0.456.0 | ISC | npm registry |
 
-pnpm is the package manager. The lockfile pins these versions. Three.js and Better Auth remain unevaluated.
+pnpm is the package manager. The lockfile pins these versions. Better Auth remains unevaluated. Three.js 0.187.0 is recorded for the `prototypes/render/` prototype and is not part of this shell.

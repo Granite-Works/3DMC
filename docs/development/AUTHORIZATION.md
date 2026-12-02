@@ -1,6 +1,6 @@
 # Authorization
 
-The standing development mandate of 2026-12-02 authorizes ordinary technical work on the approved roadmap. It does not change product exclusions, privacy rules, licensing limits, or financial limits.
+The standing development mandate of 2026-12-02 authorizes ordinary technical work on the approved roadmap. The same day's product resolutions are in `docs/coordination/USER_DECISIONS.md`. They do not change product exclusions, privacy rules, licensing limits, or financial limits, and they do not authorize a public deployment.
 
 ## Current phase
 

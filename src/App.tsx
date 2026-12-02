@@ -230,6 +230,9 @@ export function App() {
             <strong>Illustrative Minecraft terrain reference</strong>
             <span>Demo terrain · no live seed</span>
             <small>Simulated picture. This is not a generated Minecraft world.</small>
+            {tool === "foundation" ? (
+              <small>Foundation elevation is the first placement block. Supporting ground is one block below. Not a validated site.</small>
+            ) : null}
           </div>
           <div className="compass-mark" aria-label="Compass">N</div>
           <div className="map-controls">

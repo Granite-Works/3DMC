@@ -48,7 +48,7 @@ Initial baseline: all tests NOT STARTED; no implementation, test evidence or ben
 | PLN-04 | Mandatory constraints | NOT STARTED | — |
 | PLN-05 | Exclusions | NOT STARTED | — |
 | PLN-06 | Foundation recommendation | NOT STARTED | — |
-| PLN-07 | Manual elevation | NOT STARTED | — |
+| PLN-07 | Manual elevation | NOT STARTED | Supporting-ground arithmetic matches the specification table. The interface does not yet place a foundation. See `tests/evidence/PLN-07/2026-12-02-placement-convention.md`. |
 | PLN-08 | Scenic | NOT STARTED | — |
 | PLN-09 | Continuous search | NOT STARTED | — |
 | PLN-10 | Pause/cancel | NOT STARTED | — |

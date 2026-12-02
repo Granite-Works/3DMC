@@ -15,7 +15,7 @@ This is the only project status document. The task queue is [ACTIVE_TASKS.md](AC
 | Ledger | 108 acceptance tests; 1 passed; 2 failed; 0 verified |
 | Xpple `c4d818d` | Compared, not selected. |
 | Production application | Interface shell on `main`. Terrain is simulated and labelled. |
-| Engine | Not selected |
+| Engine | Not selected. Product policies are resolved; release gates remain in `docs/coordination/RELEASE_BLOCKERS.md`. |
 | Frontend framework | React 19.3.1, TypeScript 7.0.2, and Vite 8.4.0 for the shell. ADR 0004. |
 | Themes | All six approved themes are available without an account |
 | C compiler | MSYS2 UCRT64 GCC 16.2.0 at `C:\msys64\ucrt64\bin\gcc.exe` |

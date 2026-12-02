@@ -13,4 +13,4 @@ Ordinary roadmap work proceeds without a separate task approval. A row in the us
 
 Ore, chest contents, and buried treasure stay out of every comparison. Contract 0.1 stays unchanged until a task needs a new field.
 
-User-owned decisions, options, and recommendations are in [USER_DECISIONS.md](USER_DECISIONS.md). The user accepted the Minecraft EULA on 2026-12-02 for disposable official server jars.
+Product policies and the gates that remain open are in [USER_DECISIONS.md](USER_DECISIONS.md). External release blockers are in [RELEASE_BLOCKERS.md](RELEASE_BLOCKERS.md). The user accepted the Minecraft EULA on 2026-12-02 for disposable official server jars.

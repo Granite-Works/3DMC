@@ -59,10 +59,10 @@ Negative coordinates and chunk edges must appear in the Java priority set before
 
 ## Synthetic fixtures
 
-Geometry that does not claim to be Minecraft generation belongs in `tests/fixtures/synthetic/`. The earthworks oracle is already specified: a 5 by 10 footprint whose column heights are 64, 65, 66, 67, 68 each repeated ten times, with cut and fill defined for desired top-ground Y. That table is the test definition under the stated convention. It does not close `O-08`.
+Geometry that does not claim to be Minecraft generation belongs in `tests/fixtures/synthetic/`. The earthworks oracle is already specified: a 5 by 10 footprint whose column heights are 64, 65, 66, 67, 68 each repeated ten times, with cut and fill defined for desired top-ground Y. That table is the supporting-ground definition. The user-facing elevation is the first placement block, one block above that ground. The conversion is tested in `src/foundation.test.ts`. It does not close PLN-07.
 
 Schematic fixtures, when a parse test is authorized, go in `tests/fixtures/schematics/`. Author or select them explicitly. Do not unpack them from a world save.
 
 ## Exclusions inside fixtures
 
-Committed fixtures and evidence must not contain ore coordinates, ancient debris, buried treasure, hidden chests, or loot. Dungeon and spawner identity may be recorded only when a test of those permitted features is in scope. Cave and geode samples wait for `O-02`.
+Committed fixtures and evidence must not contain ore coordinates, ancient debris, buried treasure, hidden chests, or loot. Dungeon and spawner identity may be recorded only when a test of those permitted features is in scope. Cave and geode samples may be recorded only when the representation cannot reveal ore, ancient debris, hidden chests, buried treasure, or loot. Until then they stay uncollected.

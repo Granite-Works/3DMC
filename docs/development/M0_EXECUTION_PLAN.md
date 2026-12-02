@@ -292,6 +292,8 @@ Initialization already found public Minecraft.net articles for both Java strings
 | Failure | M0 marked complete because the prototypes exist. A post-release item silently dropped. |
 | Blockers | Any task above that stopped on approval, cost, license, or missing hardware. |
 
+The product policies in `docs/coordination/USER_DECISIONS.md` were resolved on 2026-12-02. Items 5 and 6 below are that historical approval list, not a new request. Release gates remain in `docs/coordination/RELEASE_BLOCKERS.md`.
+
 ## Approval required before implementation
 
 1. Authorize M0 implementation as a phase, then authorize `M0-04` specifically before any world is read.

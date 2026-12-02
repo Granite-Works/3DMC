@@ -34,6 +34,18 @@ describe("exploration shell", () => {
     expect(screen.getByText("Simulated picture. This is not a generated Minecraft world.")).toBeTruthy();
   });
 
+  it("states the foundation elevation when that tool is selected", () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Foundation" }));
+    expect(screen.getByText("Foundation is not connected.")).toBeTruthy();
+    expect(
+      screen.getByText(
+        "Foundation elevation is the first placement block. Supporting ground is one block below. Not a validated site.",
+      ),
+    ).toBeTruthy();
+    expect(screen.getByText("Simulated picture. This is not a generated Minecraft world.")).toBeTruthy();
+  });
+
   it("drops example villages when the dimension changes", () => {
     render(<App />);
     fireEvent.change(screen.getByLabelText("Dimension"), { target: { value: "Nether" } });

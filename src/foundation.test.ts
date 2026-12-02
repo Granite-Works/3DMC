@@ -1,0 +1,62 @@
+import { describe, expect, it } from "vitest";
+import {
+  accountSchematic,
+  firstPlacementY,
+  mirrorHorizontal,
+  rotateQuarterTurn,
+  specificationFootprint,
+  supportingGroundY,
+  terrainCutFill,
+  terrainCutFillForPlacement,
+} from "./foundation";
+
+describe("foundation elevation", () => {
+  const footprint = specificationFootprint();
+
+  it("uses the specification footprint of fifty columns", () => {
+    expect(footprint).toHaveLength(50);
+    expect(footprint.slice(0, 10).every((height) => height === 64)).toBe(true);
+    expect(footprint.slice(40).every((height) => height === 68)).toBe(true);
+  });
+
+  it("matches the specified cut and fill for supporting ground", () => {
+    expect(terrainCutFill(footprint, 64)).toEqual({ cut: 100, fill: 0 });
+    expect(terrainCutFill(footprint, 65)).toEqual({ cut: 60, fill: 10 });
+    expect(terrainCutFill(footprint, 66)).toEqual({ cut: 30, fill: 30 });
+    expect(terrainCutFill(footprint, 67)).toEqual({ cut: 10, fill: 60 });
+    expect(terrainCutFill(footprint, 68)).toEqual({ cut: 0, fill: 100 });
+  });
+
+  it("shows the first placement block and converts it back to ground", () => {
+    expect(firstPlacementY(66)).toBe(67);
+    expect(supportingGroundY(67)).toBe(66);
+    expect(terrainCutFillForPlacement(footprint, 67)).toEqual(terrainCutFill(footprint, 66));
+  });
+
+  it("does not turn air or unknown cells into excavation", () => {
+    const account = accountSchematic([
+      ["air", "unknown"],
+      ["solid", "air"],
+      ["air", "solid"],
+    ]);
+    expect(account.lowestOccupiedLayer).toBe(1);
+    expect(account.occupied).toBe(2);
+    expect(account.airIgnored).toBe(3);
+    expect(account.unknown).toBe(1);
+  });
+
+  it("rotates and mirrors a layer without dropping cells", () => {
+    const layer = [
+      ["solid", "air"],
+      ["unknown", "air"],
+    ] as const;
+    expect(rotateQuarterTurn(layer)).toEqual([
+      ["unknown", "solid"],
+      ["air", "air"],
+    ]);
+    expect(mirrorHorizontal(layer)).toEqual([
+      ["air", "solid"],
+      ["air", "unknown"],
+    ]);
+  });
+});

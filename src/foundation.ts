@@ -1,0 +1,82 @@
+export type SchematicCell = "solid" | "air" | "unknown";
+
+export type CutFill = {
+  cut: number;
+  fill: number;
+};
+
+export type SchematicAccount = {
+  lowestOccupiedLayer: number | null;
+  occupied: number;
+  airIgnored: number;
+  unknown: number;
+};
+
+/** The elevation shown to a person is the first block the build occupies. */
+export function firstPlacementY(supportingGroundY: number): number {
+  return supportingGroundY + 1;
+}
+
+/** Supporting ground is the block directly under the first placement block. */
+export function supportingGroundY(firstPlacementY: number): number {
+  return firstPlacementY - 1;
+}
+
+export function specificationFootprint(): number[] {
+  return [64, 65, 66, 67, 68].flatMap((height) => Array.from({ length: 10 }, () => height));
+}
+
+/** Cut and fill use supporting-ground heights. Air is not an input. */
+export function terrainCutFill(columnGroundHeights: readonly number[], desiredGroundY: number): CutFill {
+  let cut = 0;
+  let fill = 0;
+  for (const height of columnGroundHeights) {
+    cut += Math.max(0, height - desiredGroundY);
+    fill += Math.max(0, desiredGroundY - height);
+  }
+  return { cut, fill };
+}
+
+export function terrainCutFillForPlacement(
+  columnGroundHeights: readonly number[],
+  firstPlacementBlockY: number,
+): CutFill {
+  return terrainCutFill(columnGroundHeights, supportingGroundY(firstPlacementBlockY));
+}
+
+/**
+ * Layers are ordered from the bottom. Occupied means solid.
+ * Air is ignored. Unknown stays unknown and does not become cut or fill.
+ */
+export function accountSchematic(layersFromBottom: readonly (readonly SchematicCell[])[]): SchematicAccount {
+  let lowestOccupiedLayer: number | null = null;
+  let occupied = 0;
+  let airIgnored = 0;
+  let unknown = 0;
+  layersFromBottom.forEach((layer, index) => {
+    for (const cell of layer) {
+      if (cell === "solid") {
+        occupied += 1;
+        if (lowestOccupiedLayer === null) lowestOccupiedLayer = index;
+      } else if (cell === "air") airIgnored += 1;
+      else unknown += 1;
+    }
+  });
+  return { lowestOccupiedLayer, occupied, airIgnored, unknown };
+}
+
+export function rotateQuarterTurn(layer: readonly (readonly SchematicCell[])[]): SchematicCell[][] {
+  const height = layer.length;
+  const width = layer[0]?.length ?? 0;
+  const turned: SchematicCell[][] = Array.from({ length: width }, () => Array.from({ length: height }, () => "air" as SchematicCell));
+  for (let y = 0; y < height; y += 1) {
+    for (let x = 0; x < width; x += 1) {
+      turned[x][height - 1 - y] = layer[y][x];
+    }
+  }
+  return turned;
+}
+
+export function mirrorHorizontal(layer: readonly (readonly SchematicCell[])[]): SchematicCell[][] {
+  return layer.map((row) => [...row].reverse());
+}

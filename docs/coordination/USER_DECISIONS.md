@@ -1,19 +1,34 @@
 # User decisions
 
-These choices stay with the user. A recommendation is not a resolution. Product exclusions, privacy limits, and the €0 spending limit stay in force either way.
+The user resolved these policies on 2026-12-02. Earlier recommendations from the same day are superseded. A resolved policy is not a closed technical, legal, or validation gate. The release gates are listed in [RELEASE_BLOCKERS.md](RELEASE_BLOCKERS.md).
 
-| Id | Decision | Options | Consequence of waiting | Recommendation |
-|---|---|---|---|---|
-| O-02 | Underground view versus survival exclusions | Show no caves. Show cave shape without blocks. Show blocks after a written exclusion filter. | Cave and geode tools stay unbuilt. | Keep underground block data out until a threat model names what may be shown. |
-| O-04 | Publication of Minecraft-related art | Keep the SVG inventory local. Replace the shell marks with owned or licensed art. Obtain redistribution rights. | The app can run with temporary marks. A public build cannot ship the current SVG inventory. | Keep the files local and gitignored. Do not treat temporary marks as the final art. |
-| O-05 | Age and account eligibility | No accounts. Accounts limited to a stated age with a reviewed consent flow. Accounts for every visitor. | Account work stays unconnected. | Do not add registration until a qualified privacy review names the rule. |
-| O-06 | Email delivery | No email. A free provider inside the €0 limit. A paid provider. | Verification and recovery stay absent. | Do not add a mail provider until its quota and cost are shown to stay at €0. |
-| O-10 | When sharing ships | No sharing in the first release. Metadata sharing only. Live collaboration. | Share stays visibly unconnected. | Keep sharing out of the first release unless an earlier release is explicitly chosen. |
-| O-14 | Name, logo, domain | Keep the working name 3DMC. Choose a final brand before public launch. | Public launch stays blocked on branding. | Keep 3DMC until a public launch is requested. |
-| O-15 | Fog, lighting, shadows, water, day and night | Leave them out. Add them as world-content controls. Add them as graphics presets. | The reference shell stays as approved. | Leave them out. Graphics presets remain excluded. |
-| O-16 | Retention and conflict handling | Keep projects until the user deletes them. Expire them. Auto-resolve conflicts. | No silent data loss. Sync cannot ship. | Do not delete or overwrite saved work without an explicit user action. |
-| O-17 | Milestone of later tools | Leave history, auto preview, extra schematic formats, and advanced geography at M4/M5. Move a named tool earlier. | The first release stays smaller. | Keep those tools at M4/M5. |
-| O-18 | Where schematic bytes live | This browser only. Optional metadata sync with the file remaining local. A cloud copy. | Sharing a schematic file stays manual. | Keep bytes local. Cloud storage needs a separate approval. |
-| O-19 | What seed secrecy means | Promise only that 3DMC does not transmit a seed without authorization. Promise that a seed cannot be inferred. | The narrower promise is already the project rule. | Keep the narrower promise. An outside tool can still infer a seed. |
+## Resolved product policies
 
-O-01 and the other technical choices can be closed from evidence. None is closed. The 2026-12-02 reference measurements did not select an engine, so O-01 stays open. The Minecraft EULA was accepted by the user on 2026-12-02 for official Java server jars used in the disposable fixture directory.
+| Id | Policy |
+|---|---|
+| O-02 | Survival-conscious cave, ravine, geode, dungeon, spawner, ancient-city, mineshaft, stronghold, and trial-chamber discovery is allowed. Unrestricted underground blocks are not. Ore, ancient debris, hidden chests, buried treasure, and loot stay excluded, including indirect disclosure. An unsafe view stays unavailable. |
+| O-04 | Released software uses assets whose distribution rights are established. The current SVG inventory is not assumed to have those rights. Personal Minecraft installations are not an asset source. |
+| O-05 | Guests keep the approved core. Later registration may use email and the approved federated options, with minimal data, deletion, and export. Registration stays off until legal requirements are met. Children are not assumed to be eligible. |
+| O-06 | The operating target is €0 per month. Free verification may be used. Quota exhaustion degrades service. There is no automatic paid upgrade, and guest use continues. |
+| O-10 | M2 is local projects. M3 may add accounts and private metadata sync. M4 adds sharing, collaboration, and companion integration. Private is the default. Roles are owner, editor, and viewer. |
+| O-14 | The working name is 3DMC. A provisional original mark may follow the approved visual direction. No domain purchase or public branding commitment is authorized. |
+| O-15 | All six themes are available without an account. Living Atlas V2 is the default light theme. Creative Explorer V1 is the default dark theme. Map appearance, camera preferences, layer visibility, and layer opacity stay in scope. Day and night waits. Graphics presets, fog, shadow quality, render distance, and cache controls stay out. |
+| O-16 | Saved projects are separate from disposable caches. Exports are versioned and omit restricted connected-world data, credentials, unauthorized seeds, world archives, and schematic bytes unless a specification clause permits them. Work is not silently discarded. Retention stores as little as the applicable rule allows. |
+| O-17 | Approved scope remains. M2–M3 is manual placement, basic collision, manual infrastructure, and the approved exploration and planning tools. M4 is companions, generation history, hybrid worlds, and sharing. M5 is automatic routing and placement, geometry-aware siting, terraforming preview, advanced geography, secondary formats, and further version expansion. |
+| O-18 | Schematic bytes stay on the device. Sync may carry placement metadata and an identity. A missing file is shown as missing and may be reselected. There is no central schematic host. |
+| O-19 | The server controls seed and terrain disclosure. A hidden seed is not sent to an unauthorized client. External inference is not promised against. |
+
+## Open technical and validation gates
+
+| Id | What remains |
+|---|---|
+| O-01 | No generation engine is selected. A combination is required for biomes, terrain, water, vegetation, and structures. Accuracy requirements stay as written. |
+| O-03 | No secure rented-server transport has been validated. |
+| O-07 | Hardware, browsers, workloads, thresholds, and budgets are not measured. |
+| O-08 | The elevation rule is decided: the user sees the first placement block, and supporting ground is one block below. The interface does not yet offer manual placement. |
+| O-09 | Measurable ranking is required and confidence percentages are forbidden. The metrics are not calibrated. |
+| O-11 | Java and Bedrock companions are unevaluated. No loader is selected. |
+| O-12 | Expiry, stale data, and invalidation are not implemented. Remote erasure is not promised. |
+| O-13 | No third-party format is approved. None is a dependency. |
+
+O-04, O-05, O-06, O-14, and O-16 also keep the legal, licensing, or measurement gates named in the release-blocker register. The Minecraft EULA was accepted by the user on 2026-12-02 for official Java server jars used in the disposable fixture directory.

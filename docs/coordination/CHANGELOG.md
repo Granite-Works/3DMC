@@ -64,3 +64,5 @@ Coordination history only. Product acceptance results stay in the completion led
 - Added shell tests for rejected coordinates and a dimension change. Nine shell tests passed. The map remains simulated.
 - Compared stored biome cells with Cubiomes scale 4. The preliminary GEN-02 failure stays in place. A fresh seed matched the cells that were generated. The engine is not selected.
 - Labelled the shell detail as simulated data. It is not a validated world.
+- Recorded the 2026-12-02 product resolutions as amendments. Engine selection and the legal gates stay open.
+- Checked the foundation elevation conversion against the specification footprint. PLN-07 stays open.

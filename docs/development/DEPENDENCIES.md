@@ -49,11 +49,11 @@ Evidence path:
 
 | Candidate | Role to investigate | Status |
 |---|---|---|
-| Cubiomes | Java biome and structure mapping, possible WebAssembly build | NOT EVALUATED |
-| Xpple Cubiomes fork, if it is a distinct current tree | Same, where upstream identity requires it | NOT EVALUATED |
-| Chunker-worldgen | Detailed Java generation, identity and browser viability | NOT EVALUATED |
-| Deepslate | JavaScript generation or rendering fallback | NOT EVALUATED |
-| Helix | Bedrock generation, exact project and license | NOT EVALUATED |
+| Cubiomes | Java biome and structure mapping, possible WebAssembly build | INVESTIGATED, NOT SELECTED. See `dependency-evaluations/cubiomes.md`. |
+| Xpple Cubiomes fork, if it is a distinct current tree | Same, where upstream identity requires it | INVESTIGATED, NOT SELECTED. Distinct fork. See `dependency-evaluations/xpple-cubiomes.md`. |
+| Chunker-worldgen | Detailed Java generation, identity and browser viability | INVESTIGATED, NOT SELECTED. See `dependency-evaluations/chunker-worldgen.md`. |
+| Deepslate | JavaScript generation or rendering fallback | INVESTIGATED, NOT SELECTED. See `dependency-evaluations/deepslate.md`. |
+| Helix | Bedrock generation, exact project and license | INVESTIGATED, NOT SELECTED. Identified as `helix-bedrock/worldgen`. See `dependency-evaluations/helix-worldgen.md`. |
 | Three.js | Approved scene direction for the rendering prototype | NOT EVALUATED |
 | Better Auth | Proposed account library only, not an M0 generation dependency | NOT EVALUATED |
 

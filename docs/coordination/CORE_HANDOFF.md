@@ -25,7 +25,7 @@ No production implementation, no prototype code, no dependency installation, no 
 
 ## Pending dependencies
 
-Engine repositories, licenses, and compilers are unidentified. JDK 25 is installed on the setup machine. JDK 21 is not. Rust, a C compiler, and WebAssembly tools were absent at initialization. Do not install them inside this task.
+JDK 25 is installed on the setup machine. JDK 21 is not. Rust, a C compiler, and WebAssembly tools were absent at initialization and were not installed by CORE-001. The next Java experiment needs an approved C compiler before the pinned Xpple revision can be built.
 
 ## CORE-001 — Generation dependency research
 
@@ -38,4 +38,7 @@ Evidence belongs in `tests/evidence/` only after a command or a cited source che
 
 ## Progress
 
-None.
+CORE-001 source check completed on 2026-12-02. No engine was selected, no dependency was installed, and no prototype was created.
+
+- M0-01. `tests/evidence/GEN-09/2026-12-02-priority-versions.md` maps Java 1.21.11 and Java 26.3 from published pages. Bedrock Wilderness Bound is 26.50 in the publisher changelog, not Java 26.3. GEN-01 and GEN-09 stay NOT STARTED. The ledger was not edited.
+- M0-02. Evaluation files for Cubiomes, the distinct Xpple fork, Chunker-worldgen, Deepslate, and Helix worldgen are in `docs/development/dependency-evaluations/`. `CORE-001-summary.md` recommends the next experiments. O-01 stays open.

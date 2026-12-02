@@ -10,7 +10,7 @@
 
 /*
  * Stored-cell biome sample for the local development adapter.
- * Scale 4 is the quart convention. Y=64 is a fixed sample, not surface height.
+ * Scale 4 is the quart convention. The default sample is Y=64, not surface height.
  * This file does not read terrain, water, vegetation, ore, chests, or buried treasure.
  */
 
@@ -46,11 +46,12 @@ static int parse_i32(const char *text, int *out) {
 
 int main(int argc, char **argv) {
     if (argc != 9 && argc != 10) {
-        fprintf(stderr, "usage: biomegrid <26.3|1.21.11> <seed> <overworld|nether|end> <x> <z> <columns> <rows> <step> [ground]\n");
+        fprintf(stderr, "usage: biomegrid <26.3|1.21.11> <seed> <overworld|nether|end> <x> <z> <columns> <rows> <step> [ground|sample_y]\n");
         return 2;
     }
+    int sample_y = 64;
     int ground_mode = argc == 10 && strcmp(argv[9], "ground") == 0;
-    if (argc == 10 && !ground_mode) return 2;
+    if (argc == 10 && !ground_mode && !parse_i32(argv[9], &sample_y)) return 2;
     int mc = version_from(argv[1]);
     int dimension = 0;
     int64_t seed = 0;
@@ -82,7 +83,7 @@ int main(int argc, char **argv) {
         initTerrainNoise(&terrain, (uint64_t)seed, DIM_OVERWORLD);
         printf("origin=predicted accuracy=approximate component=ground water=unsupported vegetation=unsupported\n");
     } else {
-        printf("origin=predicted accuracy=approximate elevation=unsupported water=unsupported vegetation=unsupported sample_y=64 scale=4\n");
+        printf("origin=predicted accuracy=approximate elevation=unsupported water=unsupported vegetation=unsupported sample_y=%d scale=4\n", sample_y);
     }
     for (int row = 0; row < rows; row++) {
         for (int column = 0; column < columns; column++) {
@@ -101,7 +102,7 @@ int main(int argc, char **argv) {
                 printf("x=%d z=%d ground_y=%d\n", x, z, heights[local_x * 16 + local_z]);
                 continue;
             }
-            int biome = getBiomeAt(&generator, 4, x >> 2, 64 >> 2, z >> 2);
+            int biome = getBiomeAt(&generator, 4, x >> 2, sample_y >> 2, z >> 2);
             const char *name = biome2str(mc, biome);
             if (name == NULL) name = "unknown";
             unsigned char red = biome >= 0 && biome < 256 ? colors[biome][0] : 0;

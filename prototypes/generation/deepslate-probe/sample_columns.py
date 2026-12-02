@@ -15,6 +15,12 @@ from read_chunk import biome_at, block_at, iter_chunks
 
 HIDDEN = ("_ore", "ancient_debris", "chest", "barrel", "spawner", "treasure")
 COVER = {"ice", "packed_ice", "blue_ice", "frosted_ice", "snow", "snow_block", "powder_snow"}
+PLANTS = {
+    "poppy", "dandelion", "blue_orchid", "allium", "azure_bluet", "oxeye_daisy",
+    "cornflower", "lily_of_the_valley", "wither_rose", "torchflower", "pitcher_plant",
+    "sunflower", "lilac", "rose_bush", "peony", "white_tulip", "red_tulip",
+    "orange_tulip", "pink_tulip", "lily_pad", "leaf_litter", "wildflowers",
+}
 
 
 def visible(name: str) -> str:
@@ -53,7 +59,7 @@ def main() -> None:
                         kind = category(name)
                         block = name.removeprefix("minecraft:")
                         world_y = section_y * 16 + local_y
-                        if kind == "skip" or kind == "vegetation":
+                        if kind == "skip" or kind == "vegetation" or block in PLANTS:
                             continue
                         if kind == "water":
                             if water is None:

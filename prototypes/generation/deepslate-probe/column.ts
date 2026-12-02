@@ -166,6 +166,7 @@ function evaluate(x: number, z: number, biome: string | undefined) {
 	console.log(`x=${x} z=${z} ground_y=${groundText} water_y=${waterText} surface=${surface} biome_origin=${biome ? 'provided' : 'missing'} ore_placement=unsupported bandlands=${bandlands === 0 ? 'not_invoked' : 'unsupported'} accuracy=unmeasured`)
 }
 
+const startedAt = Date.now()
 const lines = readFileSync(0, 'utf8').split(/\r?\n/).filter((line) => line.trim().length > 0)
 for (const line of lines) {
 	const parts = line.trim().split(/\s+/)
@@ -175,3 +176,5 @@ for (const line of lines) {
 	const [xText, zText, biome] = parts
 	evaluate(Number(xText), Number(zText), biome === 'none' ? undefined : biome)
 }
+const memory = process.memoryUsage()
+console.error(`elapsed_ms=${Date.now() - startedAt} heap_used=${memory.heapUsed} rss=${memory.rss} columns=${lines.length}`)

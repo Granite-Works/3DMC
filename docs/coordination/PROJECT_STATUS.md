@@ -11,7 +11,7 @@ This is the only project status document. The task queue is [ACTIVE_TASKS.md](AC
 | Contract | 0.3 |
 | Acceptance ledger | 108 tests; 7 passed; 2 failed; 0 verified. GEN-02 and GEN-04 stay failed. GEN-03 stays not started. |
 | M0-03 | Complete. Evidence: `tests/evidence/M0-03/2026-12-02-ucrt64-gcc.md` |
-| Java fixtures | 26.3 and 1.21.11 measured on two seeds. Deepslate 26.3 columns match holdout water more often than ground. GEN-04 stays failed. |
+| Java fixtures | 26.3 and 1.21.11 measured on two seeds. Deepslate matches development ground. Holdout ocean floors stay high by up to 3. GEN-04 stays failed. |
 | Ledger | 108 acceptance tests; 7 passed; 2 failed; 0 verified |
 | Xpple `c4d818d` | Compared, not selected. |
 | Production application | Interface shell on `main`. Generate shows approximate biomes. Overworld ground height is a separate approximate density sample. Water and vegetation stay unsupported. |

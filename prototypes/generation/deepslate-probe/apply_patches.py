@@ -187,6 +187,19 @@ def main() -> None:
     data_text = data_input.read_text(encoding="utf-8")
     if not data_text.startswith("// @ts-nocheck"):
         data_input.write_text("// @ts-nocheck\n" + data_text, encoding="utf-8")
+    aquifer = ROOT / "src/worldgen/Aquifer.ts"
+    aquifer_text = aquifer.read_text(encoding="utf-8")
+    aquifer_text = aquifer_text.replace(
+        "[[-2, -1], [-1, -1], [0, -1], [1, -1], [-3, 0], [-2, 0], [-1, 0], [0, 0], [1, 0], [-2, 1], [-1, 1], [0, 1], [1, 1]]",
+        "[[0, 0], [-2, -1], [-1, -1], [0, -1], [1, -1], [-3, 0], [-2, 0], [-1, 0], [1, 0], [-2, 1], [-1, 1], [0, 1], [1, 1]]",
+        1,
+    )
+    aquifer_text = aquifer_text.replace(
+        "const sampleX = x + (zOffset << 4)",
+        "const sampleX = x + (xOffset << 4)",
+        1,
+    )
+    aquifer.write_text(aquifer_text, encoding="utf-8")
     print("patched", ROOT)
 
 

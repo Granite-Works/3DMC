@@ -12,4 +12,7 @@ declare module 'node:crypto' {
 	export function createHash(algorithm: string): { update(value: string): { digest(): Uint8Array } }
 }
 
-declare const process: { argv: string[] }
+declare const process: {
+	argv: string[]
+	memoryUsage(): { heapUsed: number, rss: number }
+}

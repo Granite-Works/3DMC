@@ -32,7 +32,7 @@ Release scope and milestone gates stay in the roadmap. This order prefers integr
 
 | Deliverable | State | Depends on |
 |---|---|---|
-| Generation validation | Open. A local Deepslate 26.3 column run matches most holdout water and misses some ground. GEN-02 and GEN-04 stay failed. | Exact ground, Java 1.21.11 noise parameters, and bandlands. |
+| Generation validation | Open. Deepslate ground and water match the development seed. Holdout ocean floors stay high by up to 3. GEN-02 and GEN-04 stay failed. | The remaining floor bias, placed features, and a native 1.21.11 run. |
 | Continuous map presentation | Generate draws predicted biomes and, in the Overworld, approximate ground height. ADR 0007. REN rows stay not started. | A validated surface provider. |
 | Exploration and navigation | Pan, zoom, and Go reload the biome sample after Generate. | The local adapter. |
 | Descriptive search | Catalog matches have reasons and no coordinates. | None. |

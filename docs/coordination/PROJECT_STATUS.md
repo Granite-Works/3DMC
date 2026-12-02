@@ -7,7 +7,7 @@ This is the only project status document. The task queue is [ACTIVE_TASKS.md](AC
 | Date | 2026-12-02 |
 | Workspace | `F:\3DMCWorld` |
 | Branch | `main` |
-| Git remote | Private `https://github.com/Discount152/3DMC` |
+| Git remote | Private `https://github.com/Discount152/3DMC`. Local `main` is pushed there. |
 | Contract | 0.1 |
 | Acceptance ledger | Every row remains `NOT STARTED` |
 | M0-03 | Complete. Evidence: `tests/evidence/M0-03/2026-12-02-ucrt64-gcc.md` |

@@ -47,4 +47,31 @@ Requirements informed: `UX-01`, `UX-03`, `FR-MAP-02`, `D-005`, `EX-09`. No accep
 
 ## Progress
 
-None.
+2026-12-02. `FRONTEND-001` is complete as a reconciliation outline. No application was scaffolded, no dependency was installed, no framework was selected, and contract 0.1 was not edited. The core and integration worktrees were not modified.
+
+Outline: `prototypes/render/FRONTEND-001-outline.md`. Inventory evidence: `tests/evidence/frontend-001/2026-12-02-design-reconciliation.md`. No acceptance row passes. The ledger was not updated.
+
+### Integration requirements
+
+- The shell consumes contract 0.1 as published. `WorldConfig.seed` stays a decimal string. `versionLabel` is not a support claim. A `CatalogHit` has no coordinate. Example village rows, if shown later, use origin `simulated` and the V3 wording ("Example structure", "Demo terrain · no live seed", "Scale: illustrative"). They are not `LocationHit` values.
+- `TerrainResult.payload` and `bounds` are still unresolved. The V14 picture is illustrative reference media and is not a terrain result. No contract field is proposed.
+- Production search and markers omit `buried-treasure` (`EX-02`). The historical SVG and `structures.json` entry stay in `assets-approved`. `bastion-remnant-treasure-room` stays.
+- Save, share, account, and the planning tools stay visibly unconnected until a later contract and a later authorization. Workspace settings opens appearance only (`EX-09`).
+- Six theme CSS files match the stylesheets embedded in Phase 3A V3. Numbered `--color-NN` indexes are not shared semantic roles. Semantic aliases, when built, copy each theme's winning declaration.
+
+### Accessibility issues
+
+- Account button and the settings dialog have no accessible name. Theme CSS has no focus rule and no reduced-motion rule.
+- Living Atlas V2 sets `html, body` text and background to the same `#152F29`. Header and panel rules supply the readable pairs the screenshot shows. The inherited page pair was not changed.
+- Result rows are keyboard buttons only after the V3 script runs. Catalog images are inserted with empty alt beside visible names.
+- The reference `min-width` is 1050px. Desktop resize and mixed DPI remain untested (`REN-08`, `REN-09`).
+
+### Licensing issues
+
+- Reference HTML and the Phase 3A PNGs embed illustrative terrain. They were read in place and not copied (`O-04`).
+- Approved SVGs are transcribed design inventory. Publication rights are still outstanding. The package has no SPDX file.
+- Lucide Static 0.456.0 is named, not vendored. `icons.json` says `upstream import required`. The license file was not re-audited and `DEPENDENCIES.md` was not changed, because no package was introduced.
+
+### Unresolved, not closed
+
+The handover says the four non-default themes are future signed-in choices. The specification requires six themes and does not require an account to select one. The V3 dialog lists only the two defaults. This task did not close that conflict.

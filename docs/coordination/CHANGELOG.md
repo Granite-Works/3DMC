@@ -79,3 +79,4 @@ Coordination history only. Product acceptance results stay in the completion led
 - Recorded blocker policies B-01 through B-09. Public launch, paid services, a domain, and a logo stay reserved.
 - Inspected 117 original SVG files. None contained external or active content. Buried treasure stays out of the application and the repository.
 - Showed the approved icons in the shell and added a fictional local account with a browser-only outbox.
+- Saved named local projects as seed and dimension metadata. A project is not a Minecraft world.

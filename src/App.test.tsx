@@ -19,6 +19,15 @@ describe("exploration shell", () => {
     expect(screen.getByText("Data origin: simulated. Not a validated world.")).toBeTruthy();
   });
 
+  it("saves a local project without storing a world", () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "My Worlds" }));
+    fireEvent.change(screen.getByLabelText("Project name"), { target: { value: "Camp" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save local project" }));
+    expect(screen.getByText("Overworld · seed 847291630 · simulated")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Camp" })).toBeTruthy();
+  });
+
   it("keeps a fictional local account on this browser", () => {
     render(<App />);
     fireEvent.click(screen.getByRole("button", { name: "Account" }));

@@ -41,7 +41,7 @@ Release scope and milestone gates stay in the roadmap. This order prefers integr
 | Foundation and earthworks | PLN-06 and PLN-07 passed on the fixture. | None for the fixture. A real site stays blocked on generation. |
 | Schematic processing | SCH-07 and SCH-10 passed on hand-written cells. File parsing is not started. | No third-party format is approved. |
 | Infrastructure planning | Not connected. | Synthetic distances only. |
-| Local workspace | Seed, view, theme, and simulated markers save locally. Projects do not. | None for the local records. |
+| Local workspace | Seed, view, theme, simulated markers, and named local projects save locally. | Public sync stays closed. |
 | Accounts and sync | A fictional local account and browser outbox exist. Public registration stays closed. | Legal review before a public sign-up. |
 | Companion integration | Local design may proceed. The existing world is not modified. | Connection details only when an external test starts. |
 | Collaboration | Later than local projects. | Accounts. |

@@ -22,7 +22,7 @@ This is the only project status document. The task queue is [ACTIVE_TASKS.md](AC
 | Synthetic scene | The shell and `prototypes/render` use Three.js 0.187.0 for the labelled fixture. ADR 0005. REN rows stay not started. |
 | Shell navigation | Simulated pan, zoom, catalog match reasons, and local save. Not a generated world. |
 
-Blocker policies B-01 through B-09 are resolved as product policy. Public deployment, a domain, a logo, paid services, and legal clearance for public registration remain activation requirements. The original SVG inventory is in the application except buried treasure. A fictional local account and browser outbox can be tested on localhost.
+Blocker policies B-01 through B-09 are resolved as product policy. Public deployment, a domain, a logo, paid services, and legal clearance for public registration remain activation requirements. The original SVG inventory is in the application except buried treasure. A fictional local account, a browser outbox, and named local projects can be tested on localhost.
 
 Execution follows `.cursor/rules/agentic-execution.mdc` and the plan in `ACTIVE_TASKS.md`. The project stop hook remains installed. Its diagnostic record is in `docs/development/CONTINUATION.md`. Progression inside a turn does not depend on that hook.
 

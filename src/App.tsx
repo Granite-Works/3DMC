@@ -30,6 +30,7 @@ import {
 import { catalogIcon, productionCatalog, searchCatalog, villageExamples, type CatalogEntry, type Dimension } from "./catalog";
 import { createLocalAccount, deleteLocalAccount, readAccount, accountError, type LocalAccount } from "./account";
 import { readOutbox, type LocalMessage } from "./mail";
+import { deleteProject, projectError, readProjects, saveProject, type LocalProject } from "./projects";
 import {
   firstPlacementY,
   orientedFootprintCovered,
@@ -140,6 +141,7 @@ function BuildPlanning() {
 export function App() {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const accountDialogRef = useRef<HTMLDialogElement>(null);
+  const projectsDialogRef = useRef<HTMLDialogElement>(null);
   const searchRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<HTMLElement>(null);
   const mapCameraRef = useRef<MapCameraHandle>(null);
@@ -178,6 +180,8 @@ export function App() {
   const [accountEmail, setAccountEmail] = useState("ada@example.com");
   const [accountAge, setAccountAge] = useState("16");
   const [parentalConsent, setParentalConsent] = useState(false);
+  const [projects, setProjects] = useState<LocalProject[]>(() => readProjects(window.localStorage));
+  const [projectName, setProjectName] = useState("Local project");
   const footprint = specificationFootprint();
   const recommendation = recommendGroundY(footprint);
   const recommendedPlacement = firstPlacementY(recommendation.groundY);
@@ -328,7 +332,12 @@ export function App() {
         </div>
         <div className="sep" />
         <button className="active" type="button"><Compass {...iconProps} />Explore</button>
-        <button className="link" type="button" onClick={() => notify("My Worlds is not connected.")}><Folder {...iconProps} />My Worlds</button>
+        <button className="link" type="button" onClick={() => {
+          const dialog = projectsDialogRef.current;
+          if (!dialog) return;
+          if (typeof dialog.showModal === "function" && !dialog.open) dialog.showModal();
+          else dialog.setAttribute("open", "");
+        }}><Folder {...iconProps} />My Worlds</button>
         <button className="link" type="button" onClick={() => notify("Help is not connected.")}><CircleHelp {...iconProps} />Help</button>
         <div className="world">
           <label>Seed <input id="seed" value={seed} onChange={(event) => setSeed(event.target.value)} inputMode="decimal" autoComplete="off" /></label>
@@ -688,6 +697,40 @@ export function App() {
           <p key={message.id}>{message.to}: {message.subject}. {message.body}</p>
         ))}
         <button type="button" onClick={() => accountDialogRef.current?.close()}>Close</button>
+      </dialog>
+      <dialog ref={projectsDialogRef} className="panel" aria-labelledby="projects-title" onCancel={() => projectsDialogRef.current?.close()}>
+        <h2 id="projects-title">Local projects</h2>
+        <p>Saved in this browser. A project is a name and a seed. It is not a Minecraft world.</p>
+        <form onSubmit={(event) => {
+          event.preventDefault();
+          const error = projectError({ name: projectName, seed });
+          if (error) {
+            notify(error);
+            return;
+          }
+          const next = saveProject(window.localStorage, {
+            id: crypto.randomUUID(),
+            name: projectName,
+            seed,
+            dimension,
+          });
+          setProjects(next);
+        }}>
+          <label>Name<input aria-label="Project name" value={projectName} onChange={(event) => setProjectName(event.target.value)} /></label>
+          <button type="submit">Save local project</button>
+        </form>
+        {projects.length === 0 ? <p>No local project.</p> : projects.map((project) => (
+          <div key={project.id}>
+            <button type="button" onClick={() => {
+              setSeed(project.seed);
+              changeDimension(project.dimension);
+              notify("Opened a local project. The map is still the synthetic fixture.");
+            }}>{project.name}</button>
+            <p>{project.dimension} · seed {project.seed} · simulated</p>
+            <button type="button" onClick={() => setProjects(deleteProject(window.localStorage, project.id))}>Delete {project.name}</button>
+          </div>
+        ))}
+        <button type="button" onClick={() => projectsDialogRef.current?.close()}>Close</button>
       </dialog>
     </>
   );

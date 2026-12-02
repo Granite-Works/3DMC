@@ -32,9 +32,9 @@ Release scope and milestone gates stay in the roadmap. This order prefers integr
 
 | Deliverable | State | Depends on |
 |---|---|---|
-| Generation validation | Open. GEN-02 and GEN-04 failed. GEN-03 not an inventory. | Reference worlds already exist. Do not repeat a failed sample without a new method. |
-| Continuous map presentation | The shell draws the labelled fixture. ADR 0005. REN rows stay not started. | A validated terrain provider can replace the meshes. |
-| Exploration and navigation | Simulated pan, zoom, and go are in the shell. | The map picture. |
+| Generation validation | Open. The local adapter returns approximate stored-cell biomes for 1.21.11 and 26.3. GEN-02 and GEN-04 stay failed. | Do not repeat a failed sample without a new method. |
+| Continuous map presentation | Generate replaces the fixture with predicted biome cells. ADR 0006. REN rows stay not started. | A validated terrain provider. |
+| Exploration and navigation | Pan, zoom, and Go reload the biome sample after Generate. | The local adapter. |
 | Descriptive search | Catalog matches have reasons and no coordinates. | None. |
 | Geographical analysis | Horizontal distance works on simulated integers. Not a world path. | Validated terrain for a real profile. |
 | Construction-site identification | Two synthetic grounds rank by cut plus fill, with no percentage. O-09 stays open. | Calibration against real sites. |

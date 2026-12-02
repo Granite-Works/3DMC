@@ -27,7 +27,9 @@ import {
   Settings,
   Share2,
 } from "lucide-react";
+import { biomeGridQuery, dimensionId, libraryVersion, loadBiomeGrid, sampleStep, signedSeed, GRID_COLUMNS, type BiomeGrid } from "./biomeGrid";
 import { catalogIcon, productionCatalog, searchCatalog, villageExamples, type CatalogEntry, type Dimension } from "./catalog";
+import type { MapTile } from "./map/MapCanvas";
 import { createLocalAccount, deleteLocalAccount, readAccount, accountError, type LocalAccount } from "./account";
 import { readOutbox, type LocalMessage } from "./mail";
 import { deleteProject, projectError, readProjects, saveProject, type LocalProject } from "./projects";
@@ -178,6 +180,10 @@ export function App() {
     const stored = readWorkspace(window.localStorage);
     return { x: stored.viewX, z: stored.viewZ, zoom: stored.zoom };
   });
+  const [edition, setEdition] = useState<"Java" | "Bedrock">("Java");
+  const [versionLabel, setVersionLabel] = useState("1.21.x");
+  const [generation, setGeneration] = useState<{ seed: string } | null>(null);
+  const [prediction, setPrediction] = useState<BiomeGrid | null>(null);
   const [markers, setMarkers] = useState<SimulatedMarker[]>(() => readMarkers(window.localStorage));
   const [markerName, setMarkerName] = useState("Camp");
   const [measureFromX, setMeasureFromX] = useState("0");
@@ -258,6 +264,82 @@ export function App() {
     setQuery("");
   }
 
+  useEffect(() => {
+    if (!generation) return undefined;
+    const version = libraryVersion(versionLabel);
+    const nextDimension = dimensionId(dimension);
+    if (edition !== "Java" || !version || !nextDimension) {
+      setPrediction(null);
+      setNotice("This selection is unsupported by the local biome adapter.");
+      return undefined;
+    }
+    const step = sampleStep(view.zoom);
+    const query = biomeGridQuery({
+      version,
+      seed: generation.seed,
+      dimension: nextDimension,
+      x: view.x,
+      z: view.z,
+      zoom: view.zoom,
+    });
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => {
+      loadBiomeGrid(query, { version, seed: generation.seed, dimension: nextDimension, step }, controller.signal)
+        .then((grid) => {
+          setPrediction(grid);
+          setNotice("");
+        })
+        .catch((error: unknown) => {
+          if (controller.signal.aborted) return;
+          setPrediction(null);
+          setNotice(error instanceof Error ? error.message : "The local biome adapter is not running.");
+        });
+    }, 200);
+    return () => {
+      controller.abort();
+      window.clearTimeout(timer);
+    };
+  }, [generation, edition, versionLabel, dimension, view.x, view.z, view.zoom]);
+
+  function requestGeneration() {
+    if (edition !== "Java") {
+      setGeneration(null);
+      setPrediction(null);
+      notify("Bedrock generation is unsupported.");
+      return;
+    }
+    const version = libraryVersion(versionLabel);
+    if (!version) {
+      setGeneration(null);
+      setPrediction(null);
+      notify("This Java version is unsupported by the local biome adapter.");
+      return;
+    }
+    const seedText = signedSeed(seed.trim());
+    if (!seedText) {
+      notify("A seed is a decimal string.");
+      return;
+    }
+    setNotice("Loading predicted biomes.");
+    setGeneration({ seed: seedText });
+  }
+
+  const tiles = useMemo<MapTile[] | null>(() => {
+    if (!prediction) return null;
+    return prediction.cells.map((cell, index) => ({
+      column: index % GRID_COLUMNS,
+      row: Math.floor(index / GRID_COLUMNS),
+      color: Number.parseInt(cell.color, 16),
+      registryId: cell.registryId,
+    }));
+  }, [prediction]);
+
+  const centerBiome = prediction?.cells.find((cell) => {
+    const x = Number(cell.x);
+    const z = Number(cell.z);
+    return view.x >= x && view.x < x + prediction.step && view.z >= z && view.z < z + prediction.step;
+  });
+
   function changeDimension(next: Dimension) {
     setDimension(next);
     const biome = catalog.find((entry) => entry.group === "Biomes" && entry.dimensions.includes(next));
@@ -276,11 +358,11 @@ export function App() {
       return;
     }
     setView((current) => ({ ...current, x: Number(jumpX.trim()), z: Number(jumpZ.trim()) }));
-    notify("Simulated view moved. Not a generated Minecraft location.");
+    notify(prediction ? "View moved. Predicted biomes are approximate." : "Simulated view moved. Not a generated Minecraft location.");
   }
 
   function changeZoom(direction: 1 | -1) {
-    mapCameraRef.current?.zoomBy(direction === 1 ? 1.4 : 1 / 1.4);
+    if (!prediction) mapCameraRef.current?.zoomBy(direction === 1 ? 1.4 : 1 / 1.4);
     setView((current) => {
       const steps = [1, 2, 4, 8];
       const index = Math.max(0, steps.indexOf(current.zoom));
@@ -358,13 +440,13 @@ export function App() {
         <div className="world">
           <label>Seed <input id="seed" value={seed} onChange={(event) => setSeed(event.target.value)} inputMode="decimal" autoComplete="off" /></label>
           <label>Edition
-            <select aria-label="Edition" defaultValue="Java">
+            <select aria-label="Edition" value={edition} onChange={(event) => setEdition(event.target.value as "Java" | "Bedrock")}>
               <option>Java</option>
               <option>Bedrock</option>
             </select>
           </label>
           <label>Version
-            <select aria-label="Version" title="Example version selections; compatibility validation pending" defaultValue="1.21.x">
+            <select aria-label="Version" title="1.21.x uses the 1.21.11 library profile. 26.x uses 26.3." value={versionLabel} onChange={(event) => setVersionLabel(event.target.value)}>
               <option>1.21.x</option>
               <option>1.20.x</option>
               <option>26.x (preview selection)</option>
@@ -377,7 +459,7 @@ export function App() {
               <option>End</option>
             </select>
           </label>
-          <button className="primary" type="button" onClick={() => notify("Generate is not connected.")}><Play {...iconProps} />Generate</button>
+          <button className="primary" type="button" onClick={requestGeneration}><Play {...iconProps} />Generate</button>
         </div>
         <button type="button" onClick={saveWorkspace}><Save {...iconProps} />Save</button>
         <button type="button" onClick={() => notify("Share is not connected.")}><Share2 {...iconProps} />Share</button>
@@ -416,17 +498,28 @@ export function App() {
         <section
           className="map"
           ref={mapRef}
-          aria-label="Illustrative Minecraft terrain reference"
+          aria-label={prediction ? "Predicted biome sample" : "Illustrative Minecraft terrain reference"}
           onPointerDown={beginPan}
           onPointerMove={movePan}
           onPointerUp={() => { dragRef.current = null; }}
         >
-          <MapCanvas ref={mapCameraRef} />
+          <MapCanvas ref={mapCameraRef} tiles={tiles} onStepZoom={changeZoom} />
           <div className="map-placeholder">
-            <strong>Illustrative Minecraft terrain reference</strong>
-            <span>Demo terrain · no live seed</span>
-            <small>Simulated picture. This is not a generated Minecraft world.</small>
-            <small>Simulated view X {view.x} Z {view.z}. Zoom {view.zoom}×. The picture is the synthetic fixture, not terrain at that coordinate.</small>
+            {prediction ? (
+              <>
+                <strong>Predicted biomes</strong>
+                <span>Approximate · Java {prediction.versionLabel} · seed {prediction.seed}</span>
+                <small>Stored-cell sample at Y=64. Elevation, water, and vegetation are unsupported. Not a validated Minecraft world.</small>
+                <small>View X {view.x} Z {view.z}. Step {prediction.step}. {centerBiome ? centerBiome.registryId : "No cell at this view."}</small>
+              </>
+            ) : (
+              <>
+                <strong>Illustrative Minecraft terrain reference</strong>
+                <span>Demo terrain · no live seed</span>
+                <small>Simulated picture. This is not a generated Minecraft world.</small>
+                <small>Simulated view X {view.x} Z {view.z}. Zoom {view.zoom}×. The picture is the synthetic fixture, not terrain at that coordinate.</small>
+              </>
+            )}
             {tool === "build" ? <BuildPlanning /> : null}
             {tool === "measure" ? (
               <form
@@ -554,7 +647,7 @@ export function App() {
             </div>
             <button type="button" aria-label="Go to spawn" onClick={() => {
               setView((current) => ({ ...current, x: 0, z: 0 }));
-              notify("Simulated view returned to 0, 0. Not a generated location.");
+              notify(prediction ? "View returned to 0, 0. Predicted biomes are approximate." : "Simulated view returned to 0, 0. Not a generated location.");
             }}><Crosshair {...iconProps} /></button>
             <button type="button" aria-label="Fullscreen" onClick={() => {
               if (!mapRef.current?.requestFullscreen) notify("Fullscreen is unavailable.");
@@ -659,11 +752,11 @@ export function App() {
       </main>
       <footer className="status">
         <span>{example ? `X: ${example.x}　Y: ${formatExample(example.y)}　Z: ${example.z}` : "Coordinates not resolved"}</span>
-        <span>Biome: {example?.biome ?? "—"}</span>
-        <span>Simulated view X: {view.x} Z: {view.z}</span>
-        <span>Simulated zoom: {view.zoom}×</span>
+        <span>{prediction ? `Predicted biome: ${centerBiome?.registryId ?? "outside the sample"} · approximate` : `Biome: ${example?.biome ?? "—"}`}</span>
+        <span>{prediction ? `Predicted view X: ${view.x} Z: ${view.z}` : `Simulated view X: ${view.x} Z: ${view.z}`}</span>
+        <span>{prediction ? `Sample zoom: ${view.zoom}×` : `Simulated zoom: ${view.zoom}×`}</span>
         <span>Scale: illustrative</span>
-        <span>Demo terrain · no live seed</span>
+        <span>{prediction ? "Predicted biomes · approximate" : "Demo terrain · no live seed"}</span>
       </footer>
       {notice ? <div className="notice panel" role="status">{notice}</div> : null}
       <dialog ref={dialogRef} className="panel" aria-labelledby="appearance-title" onCancel={() => dialogRef.current?.close()}>
@@ -758,6 +851,7 @@ export function App() {
       <dialog ref={helpDialogRef} className="panel" aria-labelledby="help-title" onCancel={() => helpDialogRef.current?.close()}>
         <h2 id="help-title">Local testing</h2>
         <p>The map picture is a synthetic height fixture. It is not a generated Minecraft world.</p>
+        <p>Generate asks the local adapter for approximate stored-cell biomes. Elevation, water, and vegetation stay unsupported.</p>
         <p>Catalog matches have no world coordinate. Markers, projects, and accounts stay in this browser.</p>
         <p>An account uses a fictional @example.com address. Its message stays in the local outbox.</p>
         <p>Generate, public sharing, and outbound mail are not connected.</p>

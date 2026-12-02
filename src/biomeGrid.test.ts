@@ -1,0 +1,54 @@
+import { describe, expect, it } from "vitest";
+import {
+  alignedOrigin,
+  biomeGridArguments,
+  libraryVersion,
+  parseBiomeGrid,
+  sampleStep,
+  signedSeed,
+} from "./biomeGrid";
+
+describe("biome grid adapter", () => {
+  it("keeps the seed as a signed decimal string", () => {
+    expect(signedSeed("7483274039274618531")).toBe("7483274039274618531");
+    expect(signedSeed("-12")).toBe("-12");
+    expect(signedSeed("12.5")).toBeNull();
+    expect(signedSeed("9223372036854775808")).toBeNull();
+  });
+
+  it("maps the two priority Java labels and rejects the others", () => {
+    expect(libraryVersion("1.21.x")).toBe("1.21.11");
+    expect(libraryVersion("26.x (preview selection)")).toBe("26.3");
+    expect(libraryVersion("1.20.x")).toBeNull();
+  });
+
+  it("aligns a view to the sample step", () => {
+    expect(sampleStep(1)).toBe(64);
+    expect(sampleStep(8)).toBe(8);
+    expect(alignedOrigin(1000, 24, 64)).toBe(192);
+    expect(alignedOrigin(-100, 24, 64)).toBe(-896);
+  });
+
+  it("rejects a sample that claims terrain and keeps predicted cells", () => {
+    expect(biomeGridArguments(new URLSearchParams("version=1.20.2&seed=1&dimension=overworld&x=0&z=0&columns=1&rows=1&step=64")))
+      .toEqual({ error: "The requested profile is unsupported." });
+    const grid = parseBiomeGrid([
+      "origin=predicted accuracy=approximate elevation=unsupported water=unsupported vegetation=unsupported sample_y=64 scale=4",
+      "x=-64 z=32 biome=snowy_plains color=ffffff",
+    ].join("\n"), { version: "26.3", seed: "1", dimension: "overworld", step: 64 });
+    expect(grid.cells[0]).toMatchObject({
+      x: "-64",
+      z: "32",
+      registryId: "snowy-plains",
+      origin: "predicted",
+      accuracy: "approximate",
+    });
+    expect(grid.elevation).toBe("unsupported");
+    expect(() => parseBiomeGrid("origin=predicted accuracy=approximate elevation=64 water=unsupported vegetation=unsupported\n", {
+      version: "1.21.11",
+      seed: "1",
+      dimension: "overworld",
+      step: 64,
+    })).toThrow(/unsupported terrain/);
+  });
+});

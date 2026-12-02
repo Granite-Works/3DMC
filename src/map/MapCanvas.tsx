@@ -1,19 +1,33 @@
 import { useEffect, useImperativeHandle, useRef, type Ref } from "react";
 import * as THREE from "three";
+import { GRID_COLUMNS, GRID_ROWS } from "../biomeGrid";
 import { createSyntheticView, frameTopDown, panTopDown, zoomTopDown, type SyntheticView } from "./syntheticScene";
 
 export type MapCameraHandle = {
   zoomBy(multiplier: number): void;
 };
 
-type MapCanvasProps = {
-  ref?: Ref<MapCameraHandle>;
+export type MapTile = {
+  column: number;
+  row: number;
+  color: number;
+  registryId: string;
 };
 
-export function MapCanvas({ ref }: MapCanvasProps) {
+type MapCanvasProps = {
+  ref?: Ref<MapCameraHandle>;
+  tiles?: MapTile[] | null;
+  onStepZoom?: (direction: 1 | -1) => void;
+};
+
+export function MapCanvas({ ref, tiles = null, onStepZoom }: MapCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const viewRef = useRef<SyntheticView | null>(null);
   const rendererRef = useRef<THREE.WebGLRenderer | null>(null);
+  const tilesRef = useRef(tiles);
+  const zoomRef = useRef(onStepZoom);
+  tilesRef.current = tiles;
+  zoomRef.current = onStepZoom;
 
   useImperativeHandle(ref, () => ({
     zoomBy(multiplier: number) {
@@ -51,11 +65,12 @@ export function MapCanvas({ ref }: MapCanvasProps) {
     };
 
     const onDown = (event: PointerEvent) => {
+      if (tilesRef.current) return;
       event.stopPropagation();
       drag = { x: event.clientX, y: event.clientY };
     };
     const onMove = (event: PointerEvent) => {
-      if (!drag || !(view.camera instanceof THREE.OrthographicCamera)) return;
+      if (tilesRef.current || !drag || !(view.camera instanceof THREE.OrthographicCamera)) return;
       event.stopPropagation();
       panTopDown(view.camera, (drag.x - event.clientX) * 0.02, (event.clientY - drag.y) * 0.02);
       drag = { x: event.clientX, y: event.clientY };
@@ -72,6 +87,10 @@ export function MapCanvas({ ref }: MapCanvasProps) {
       if (!(view.camera instanceof THREE.OrthographicCamera)) return;
       event.preventDefault();
       event.stopPropagation();
+      if (tilesRef.current) {
+        zoomRef.current?.(event.deltaY > 0 ? -1 : 1);
+        return;
+      }
       zoomTopDown(view.camera, event.deltaY > 0 ? 1 / 1.1 : 1.1);
       try {
         draw();
@@ -109,6 +128,57 @@ export function MapCanvas({ ref }: MapCanvasProps) {
       rendererRef.current = null;
     };
   }, []);
+
+  useEffect(() => {
+    const view = viewRef.current;
+    const renderer = rendererRef.current;
+    const canvas = canvasRef.current;
+    if (!view || !renderer || !canvas || !(view.camera instanceof THREE.OrthographicCamera)) return;
+    const camera = view.camera;
+    const existing = view.scene.getObjectByName("predicted-biomes");
+    if (existing) {
+      existing.traverse((object) => {
+        if (!(object instanceof THREE.Mesh)) return;
+        object.geometry.dispose();
+        const material = object.material;
+        if (!Array.isArray(material)) material.dispose();
+      });
+      view.scene.remove(existing);
+    }
+    for (const child of view.scene.children) {
+      if (child.name.startsWith("column-")) child.visible = tiles === null;
+    }
+    if (tiles === null) {
+      camera.position.set(4.5, 20, 2);
+      camera.lookAt(4.5, 0, 2);
+      camera.up.set(0, 0, -1);
+      frameTopDown(camera, canvas.clientWidth / Math.max(canvas.clientHeight, 1), 5);
+    } else {
+      const group = new THREE.Group();
+      group.name = "predicted-biomes";
+      for (const tile of tiles) {
+        const mesh = new THREE.Mesh(
+          new THREE.BoxGeometry(0.92, 0.05, 0.92),
+          new THREE.MeshBasicMaterial({ color: tile.color }),
+        );
+        mesh.name = "biome-tile";
+        mesh.userData.origin = "predicted";
+        mesh.userData.accuracy = "approximate";
+        mesh.userData.registryId = tile.registryId;
+        mesh.position.set(tile.column, 0.025, tile.row);
+        group.add(mesh);
+      }
+      view.scene.add(group);
+      const centerX = (GRID_COLUMNS - 1) / 2;
+      const centerZ = (GRID_ROWS - 1) / 2;
+      camera.position.set(centerX, 20, centerZ);
+      camera.lookAt(centerX, 0, centerZ);
+      camera.up.set(0, 0, -1);
+      frameTopDown(camera, canvas.clientWidth / Math.max(canvas.clientHeight, 1), Math.max(GRID_COLUMNS, GRID_ROWS) / 2);
+    }
+    renderer.setSize(Math.max(canvas.clientWidth, 1), Math.max(canvas.clientHeight, 1), false);
+    renderer.render(view.scene, camera);
+  }, [tiles]);
 
   return <canvas ref={canvasRef} className="map-canvas" aria-hidden="true" />;
 }

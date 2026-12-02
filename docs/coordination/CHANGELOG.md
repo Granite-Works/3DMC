@@ -82,3 +82,4 @@ Coordination history only. Product acceptance results stay in the completion led
 - Saved named local projects as seed and dimension metadata. A project is not a Minecraft world.
 - Showed the infrastructure span from the origin to the simulated view. It is not a built route.
 - Added a local testing note and the synthetic terraforming readout. Neither one is a generated world.
+- Contract 0.2 names a predicted biome sample. Terrain payload stays unresolved. GEN-02 and GEN-04 stay failed.

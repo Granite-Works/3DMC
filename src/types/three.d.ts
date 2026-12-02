@@ -13,13 +13,16 @@ declare module "three" {
     position: Vector3;
     up: Vector3;
     children: Object3D[];
+    visible: boolean;
     add(...objects: Object3D[]): this;
+    remove(...objects: Object3D[]): this;
     lookAt(x: number, y: number, z: number): void;
     traverse(callback: (object: Object3D) => void): void;
     getObjectByName(name: string): Object3D | undefined;
   }
 
   export class Scene extends Object3D {}
+  export class Group extends Object3D {}
   export class Camera extends Object3D {}
 
   export class OrthographicCamera extends Camera {

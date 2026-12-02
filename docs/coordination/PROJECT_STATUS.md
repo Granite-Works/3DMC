@@ -22,7 +22,7 @@ This is the only project status document. The task queue is [ACTIVE_TASKS.md](AC
 | Synthetic scene | `prototypes/render` uses Three.js 0.187.0 for a labelled fixture. Pan and zoom keep analytical height. REN rows stay not started. |
 | Shell navigation | Simulated pan, zoom, catalog match reasons, and local save. Not a generated world. |
 
-Automatic continuation is the project stop hook in `.cursor/hooks.json`. Its operation and limits are in `docs/development/CONTINUATION.md`.
+Execution follows `.cursor/rules/agentic-execution.mdc` and the plan in `ACTIVE_TASKS.md`. The project stop hook remains installed. Its diagnostic record is in `docs/development/CONTINUATION.md`. Progression inside a turn does not depend on that hook.
 
 `CORE-001` research and the `FRONTEND-001` reconciliation outline are on `main`. Neither result selects an implementation or moves an acceptance row. Pinned Xpple Cubiomes `c4d818d` compiles with the `M0-03` compiler. Its biome probe is unverified library output. No generator is selected.
 

@@ -75,3 +75,4 @@ Coordination history only. Product acceptance results stay in the completion led
 - Added labelled simulated map navigation, catalog match reasons, local workspace save, and hand-written build planning.
 - Panned and zoomed the synthetic scene without changing fixture heights. Recorded a 50-sample startup time and left every benchmark row not started.
 - Recorded that biome cells, density height, and structure candidates do not replace one another. No engine was selected.
+- Consolidated turn execution into `.cursor/rules/agentic-execution.mdc`. The stop hook stays installed and is not the progression mechanism.

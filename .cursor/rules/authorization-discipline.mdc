@@ -7,11 +7,11 @@ alwaysApply: true
 
 `docs/development/AUTHORIZATION.md` is the phase record. Ordinary roadmap work does not need a separate task approval.
 
-Stop when a choice would change product scope, a permanent exclusion, privacy, a legal obligation, public distribution rights, or spending. Those choices stay in the user-decision queue. Do not close one by rewriting the Phase 3 specification.
+Stop a choice that would change product scope, a permanent exclusion, privacy, a legal obligation, public distribution rights, or spending. Record it in `docs/coordination/RELEASE_BLOCKERS.md` and continue every other eligible deliverable. Do not close one by rewriting the Phase 3 specification. How the turn continues is in `agentic-execution.mdc`.
 
 ```text
 Bad: deploy a Cloudflare Worker while comparing generators.
-Good: record the comparison locally and ask before any cloud resource or paid tool is created.
+Good: record the comparison locally, leave the paid resource uncreated, and continue eligible local work.
 ```
 
 Current boundary: the 2026-12-02 standing mandate authorizes ordinary roadmap work on `F:\3DMCWorld` `main`, including dependencies, prototypes, and private pushes of reviewed commits. Do not force-push, change repository visibility, create paid resources, accept a legal agreement for the user, or push personal notes, reference rasters, world fixtures, or icon SVGs while their publication-rights review is open.

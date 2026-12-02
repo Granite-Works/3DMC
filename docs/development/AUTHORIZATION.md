@@ -2,6 +2,8 @@
 
 The standing development mandate of 2026-12-02 authorizes ordinary technical work on the approved roadmap. The same day's product resolutions are in `docs/coordination/USER_DECISIONS.md`. They do not change product exclusions, privacy rules, licensing limits, or financial limits, and they do not authorize a public deployment.
 
+The same day, the remaining technical decisions were delegated. Delegation does not select a generation engine, close an acceptance row, or remove a release blocker. Evidence still decides those. The working order is the execution plan in `docs/coordination/ACTIVE_TASKS.md`. One commit does not end the assignment.
+
 ## Current phase
 
 Sequential development on `F:\3DMCWorld`, branch `main`. One workspace and one agent conversation.

@@ -1,6 +1,6 @@
 # Development queue
 
-Ordinary roadmap work proceeds without a separate task approval. A row in the user-decision queue waits for the user.
+The assignment is the remaining approved application. The table below is history. The execution plan is the working order. A blocked row does not stop the other rows. Ordinary technical work does not wait for another approval.
 
 | Order | Task | State |
 |---|---|---|
@@ -26,11 +26,33 @@ Ordinary roadmap work proceeds without a separate task approval. A row in the us
 
 Ore, chest contents, and buried treasure stay out of every comparison. Contract 0.1 stays unchanged until a task needs a new field.
 
+## Execution plan
+
+Release scope and milestone gates stay in the roadmap. This order prefers integrated function. Synthetic providers stay labelled until a validated generator replaces them. No engine is selected.
+
+| Deliverable | State | Depends on |
+|---|---|---|
+| Generation validation | Open. GEN-02 and GEN-04 failed. GEN-03 not an inventory. | Reference worlds already exist. Do not repeat a failed sample without a new method. |
+| Continuous map presentation | Shell coordinates are simulated. The Three.js fixture is still a prototype. | ADR before the shell imports Three.js. Not a generation claim. |
+| Exploration and navigation | Simulated pan, zoom, and go are in the shell. | The map picture. |
+| Descriptive search | Catalog matches have reasons and no coordinates. | None. |
+| Geographical analysis | Not started. | A labelled coordinate surface. |
+| Construction-site identification | Footprint coverage exists. Ranking is not calibrated. | Synthetic heights. O-09 stays open. |
+| Foundation and earthworks | PLN-06 and PLN-07 passed on the fixture. | None for the fixture. A real site stays blocked on generation. |
+| Schematic processing | SCH-07 and SCH-10 passed on hand-written cells. File parsing is not started. | No third-party format is approved. |
+| Infrastructure planning | Not connected. | Synthetic distances only. |
+| Local workspace | Seed, view, and theme save locally. Markers and projects do not. | None. |
+| Accounts and sync | Blocked for registration and mail. | Legal review and a €0 mail check. Local save continues. |
+| Companion integration | Blocked. No host and no loader. | A named host or a consent note. No mod toolchain. |
+| Collaboration | Later than local projects. | Accounts. |
+| Performance | One startup sample. No benchmark row passed. | O-07 before a release threshold. |
+| Accessibility and release validation | Not started as acceptance. | The surfaces they cover. |
+
 ## Continuation
 
-The project stop hook reads only this section. `status: active` allows another eligible increment. Any other status, a `next` of `none`, or a `next` that starts with `BLOCKED:` ends the run. Release blockers stay in `RELEASE_BLOCKERS.md` and are not eligible next items.
+The project stop hook reads only this section. It is not the progression mechanism for the current turn. `status: active` allows a follow-up when the hook runs. Release blockers stay in `RELEASE_BLOCKERS.md`.
 
 status: active
-next: Draft the single-player consent options note. No mod toolchain, no disk scan, and no claim that a Java mod serves Bedrock. Do not select an engine.
+next: Continue the execution plan above. Do not stop after one deliverable. A blocked component does not stop the others. Do not select an engine.
 
 Product policies and the gates that remain open are in [USER_DECISIONS.md](USER_DECISIONS.md). External release blockers are in [RELEASE_BLOCKERS.md](RELEASE_BLOCKERS.md). The user accepted the Minecraft EULA on 2026-12-02 for disposable official server jars.

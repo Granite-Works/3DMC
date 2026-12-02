@@ -5,7 +5,7 @@ alwaysApply: true
 
 # Development discipline
 
-Read the existing implementation and the affected specification before editing. Prefer a small change that can be tested and reverted.
+Read the existing implementation and the affected specification before editing. Prefer a change that can be tested and reverted. A commit is a review boundary, not the end of the assignment.
 
 - Stay inside `F:\3DMCWorld` on `main` and the module paths in `docs/coordination/OWNERSHIP.md`.
 - Keep production code in `src/` and feasibility work in `prototypes/` once a task is authorized. Do not promote prototype code by copying it into `src/` without an approved architecture decision.

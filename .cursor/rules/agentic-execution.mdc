@@ -1,0 +1,21 @@
+---
+description: Keep developing the remaining approved 3DMC application within the current turn
+alwaysApply: true
+---
+
+# Agentic execution
+
+The assignment is the remaining approved application. A task, experiment, commit, or queue row is not the assignment. Scope, privacy, the contract, and acceptance stay in the documents named below. This rule does not repeat them.
+
+- Read `docs/development/AUTHORIZATION.md`, `docs/coordination/ACTIVE_TASKS.md`, and `docs/coordination/RELEASE_BLOCKERS.md` before choosing work. The execution plan in `ACTIVE_TASKS.md` is the working order. Revise it as the work reveals dependencies.
+- Ordinary technical decisions are delegated. Record the rationale in an ADR or the decision log. Do not ask for another approval.
+- Stop a choice only when it would change product scope, a permanent exclusion, privacy, a legal obligation, public distribution, or spending. Record that blocker in `RELEASE_BLOCKERS.md` and continue every other eligible deliverable.
+- A blocked engine, host, mail provider, asset license, or deployment does not stop independent rendering, navigation, search, planning, or local persistence.
+- Use labelled synthetic data where validated generation is unavailable. Do not present it as a Minecraft result, and do not weaken an acceptance row.
+- Commit and push coherent verified increments, then implement the next eligible deliverable in the same turn. The project stop hook is not the progression mechanism. Do not investigate it again.
+- Return control only when the approved project is validated, every remaining deliverable needs the user or missing external evidence, the session hits a real platform limit, or the user stops.
+
+```text
+Bad: end the turn because a commit pushed.
+Good: push the commit, then start the next eligible deliverable.
+```

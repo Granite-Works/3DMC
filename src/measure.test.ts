@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readMarkers, writeMarkers, type SimulatedMarker } from "./markers";
 import { horizontalDistance } from "./measure";
+import { rankSites } from "./sites";
 
 describe("simulated measure and markers", () => {
   it("measures a horizontal 3-4-5 plan", () => {
@@ -35,5 +36,15 @@ describe("simulated measure and markers", () => {
     expect(readMarkers(memory)).toEqual([marker]);
     memory.setItem("3dmc.markers.v1", JSON.stringify([{ id: "b", name: "Ore", x: 1.5, z: 2, origin: "actual" }]));
     expect(readMarkers(memory)).toEqual([]);
+  });
+
+  it("ranks sites by cut plus fill and does not invent a percentage", () => {
+    const ranked = rankSites([
+      { id: "high", cut: 100, fill: 0 },
+      { id: "low", cut: 30, fill: 30 },
+    ]);
+    expect(ranked.map((site) => site.id)).toEqual(["low", "high"]);
+    expect(ranked[0]?.reason).toBe("cut 30, fill 30");
+    expect(JSON.stringify(ranked)).not.toMatch(/%/);
   });
 });

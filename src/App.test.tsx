@@ -136,6 +136,8 @@ describe("exploration shell", () => {
     render(<App />);
     fireEvent.click(screen.getByRole("button", { name: "Build planning" }));
     expect(screen.getByText("Hand-written cells. Not a schematic file and not a generated Minecraft world.")).toBeTruthy();
+    expect(screen.getByText(/ground-66: cut 30, fill 30/)).toBeTruthy();
+    expect(screen.queryByText(/%/)).toBeNull();
     expect(screen.getByText("Boundary is not covered.")).toBeTruthy();
     expect(screen.getByText("Unresolved: clearance")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Out" }));

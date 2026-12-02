@@ -36,6 +36,7 @@ import {
   rotateQuarterTurn,
   specificationFootprint,
   supportingGroundY,
+  terrainCutFill,
   terrainCutFillForPlacement,
   terrainSpan,
   unresolvedConstraints,
@@ -45,6 +46,7 @@ import { themes, type ThemeId } from "./themes";
 import { MapCanvas, type MapCameraHandle } from "./map/MapCanvas";
 import { readMarkers, writeMarkers, type SimulatedMarker } from "./markers";
 import { horizontalDistance } from "./measure";
+import { rankSites } from "./sites";
 import { readWorkspace, writeWorkspace } from "./workspace";
 import "./shell.css";
 
@@ -90,6 +92,9 @@ function BuildPlanning() {
   return (
     <form className="foundation-panel" onSubmit={(event) => event.preventDefault()}>
       <small>Hand-written cells. Not a schematic file and not a generated Minecraft world.</small>
+      <small>
+        {rankSites([64, 66].map((ground) => ({ id: `ground-${ground}`, ...terrainCutFill(specificationFootprint(), ground) }))).map((site) => `${site.id}: ${site.reason}`).join(". ")}. No suitability percentage.
+      </small>
       <small>{covered ? "Full footprint is covered." : "Boundary is not covered."}</small>
       <label>
         Quarter turns

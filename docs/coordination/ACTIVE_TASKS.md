@@ -37,7 +37,7 @@ Release scope and milestone gates stay in the roadmap. This order prefers integr
 | Exploration and navigation | Simulated pan, zoom, and go are in the shell. | The map picture. |
 | Descriptive search | Catalog matches have reasons and no coordinates. | None. |
 | Geographical analysis | Horizontal distance works on simulated integers. Not a world path. | Validated terrain for a real profile. |
-| Construction-site identification | Footprint coverage exists. Ranking is not calibrated. | Synthetic heights. O-09 stays open. |
+| Construction-site identification | Two synthetic grounds rank by cut plus fill, with no percentage. O-09 stays open. | Calibration against real sites. |
 | Foundation and earthworks | PLN-06 and PLN-07 passed on the fixture. | None for the fixture. A real site stays blocked on generation. |
 | Schematic processing | SCH-07 and SCH-10 passed on hand-written cells. File parsing is not started. | No third-party format is approved. |
 | Infrastructure planning | Not connected. | Synthetic distances only. |

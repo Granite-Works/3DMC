@@ -18,6 +18,8 @@ On 2026-12-02 a second check ran `import("deepslate")` in the workspace Node v24
 
 A later read of the same revision listed `Aquifer`, `MaterialSystem`, and `NoiseChunkGenerator`. `NoiseGeneratorSettings` names `materialRule` and `aquifers`, which matches the Java 26.3 noise-settings shape and not the Java 1.21.11 `surface_rule` field. The source was not copied into this repository.
 
+On a following run the worldgen subset was compiled with the workspace TypeScript and executed with Node's built-in crypto. `md5`, `gl-matrix`, and `pako` were not installed. Java 26.3 columns were compared with the holdout world. Java 1.21.11 was rejected because its noise files use a different schema. See `tests/evidence/worldgen-data/2026-12-02-deepslate-26.3.md`. The package remains uninstalled and unselected.
+
 ## Verified from this revision
 
 - GitHub reports the MIT license, and package.json repeats "MIT".

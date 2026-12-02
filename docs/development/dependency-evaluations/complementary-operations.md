@@ -18,4 +18,6 @@ A later split compared the density air Y with the highest block that is not wate
 
 The official 1.21.11 and 26.3 jars were inventoried in memory. Both use sea level 63, but 26.3 replaces the inline surface rule with material-rule references and replaces the aquifer flag with a density-function object. A sea-level fill matched ocean columns and flooded dry holdout columns, so it was not connected to the map. See `tests/evidence/worldgen-data/2026-12-02-official-generation-data.md`.
 
+A Deepslate 26.3 column prototype then read those resources locally. On the holdout seed, water matched 40 of 40 ocean columns and was absent on 39 of 40 dry columns. Ground was not exact. The map was not changed. See `tests/evidence/worldgen-data/2026-12-02-deepslate-26.3.md`.
+
 Deepslate is not installed. Its public settings type matches the 26.3 field names and still needs the caller to supply noise settings.

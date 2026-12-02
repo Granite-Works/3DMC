@@ -1,0 +1,69 @@
+"""Compare Deepslate columns with official holdout columns.
+
+The runner receives the stored biome at the official ground cell. It does not
+choose a biome. GEN rows are not updated here.
+"""
+
+from __future__ import annotations
+
+import subprocess
+import sys
+from pathlib import Path
+
+NODE = "node"
+RUNNER = Path(__file__).resolve().parent / "dist" / "deepslate-probe" / "column.js"
+
+
+def main() -> None:
+    cache = sys.argv[1]
+    seed = sys.argv[2]
+    rows = [line.split() for line in sys.stdin.read().splitlines() if line.strip()]
+    payload = "".join(f"{row[0]} {row[1]} {row[5]}\n" for row in rows)
+    started = subprocess.run(
+        [NODE, str(RUNNER), cache, seed, "26.3"],
+        input=payload,
+        text=True,
+        capture_output=True,
+        check=False,
+    )
+    if started.returncode != 0:
+        sys.stderr.write(started.stderr)
+        raise SystemExit(started.returncode)
+    predicted: dict[tuple[str, str], dict[str, str]] = {}
+    for line in started.stdout.splitlines():
+        parts = dict(item.split("=", 1) for item in line.split() if "=" in item)
+        predicted[(parts["x"], parts["z"])] = parts
+    ground_match = ground_within_one = water_match = surface_match = 0
+    water_rows = dry_rows = 0
+    farthest = 0
+    bandlands = 0
+    for x, z, ground, water, surface, _biome in rows:
+        got = predicted[(x, z)]
+        delta = abs(int(got["ground_y"]) - int(ground)) if got["ground_y"] != "none" else 999
+        if delta == 0:
+            ground_match += 1
+        if delta <= 1:
+            ground_within_one += 1
+        farthest = max(farthest, delta)
+        if water == "none":
+            dry_rows += 1
+            if got["water_y"] == "none":
+                water_match += 1
+        else:
+            water_rows += 1
+            if got["water_y"] == water:
+                water_match += 1
+        if got["surface"] == surface:
+            surface_match += 1
+        if got["bandlands"] != "not_invoked":
+            bandlands += 1
+    print(
+        f"columns={len(rows)} ground_equal={ground_match} ground_within_one={ground_within_one} farthest_ground_delta={farthest} "
+        f"water_rows={water_rows} dry_rows={dry_rows} water_equal={water_match} "
+        f"surface_equal={surface_match} bandlands_invoked_columns={bandlands} "
+        f"biome_origin=official_column ore_placement=unsupported"
+    )
+
+
+if __name__ == "__main__":
+    main()

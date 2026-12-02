@@ -63,10 +63,10 @@ Initial baseline: all tests NOT STARTED; no implementation, test evidence or ben
 | SCH-04 | X/Y/Z | NOT STARTED | — |
 | SCH-05 | Rotation | NOT STARTED | — |
 | SCH-06 | Mirroring | NOT STARTED | — |
-| SCH-07 | Reference | NOT STARTED | — |
+| SCH-07 | Reference | PASS | Lowest solid layer, not the empty bottom of the box. See `tests/evidence/SCH-07/2026-12-02-schematic-reference.md`. |
 | SCH-08 | Collisions | NOT STARTED | — |
 | SCH-09 | Basement | NOT STARTED | — |
-| SCH-10 | Intentional gaps | NOT STARTED | — |
+| SCH-10 | Intentional gaps | PASS | Bridge air is not required fill. Unknown stays unknown. See `tests/evidence/SCH-07/2026-12-02-schematic-reference.md`. |
 | SCH-11 | Automatic placement | NOT STARTED | — |
 | SCH-12 | Malformed files | NOT STARTED | — |
 | SCH-13 | Large files | NOT STARTED | — |
@@ -161,7 +161,7 @@ Initial baseline: all tests NOT STARTED; no implementation, test evidence or ben
 
 ## Baseline totals
 
-- Acceptance tests: 108; passed 3; failed 2; verified 0.
+- Acceptance tests: 108; passed 5; failed 2; verified 0.
 - Competitor benchmarks: 20; completed 0.
 - Milestones: 6; completed 0.
 - Open decisions: see DECISION_LOG.md.

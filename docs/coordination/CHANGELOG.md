@@ -67,3 +67,4 @@ Coordination history only. Product acceptance results stay in the completion led
 - Recorded the 2026-12-02 product resolutions as amendments. Engine selection and the legal gates stay open.
 - Checked the foundation elevation conversion against the specification footprint. PLN-07 stays open.
 - Added the synthetic foundation override. PLN-06 and PLN-07 passed on that fixture. The map stays simulated.
+- Recorded the lowest solid schematic layer and left bridge air unfilled. SCH-07 and SCH-10 passed on hand-written cells.

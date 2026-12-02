@@ -12,7 +12,7 @@ This is the only project status document. The task queue is [ACTIVE_TASKS.md](AC
 | Acceptance ledger | 108 tests; 1 passed; 2 failed; 0 verified. GEN-02 and GEN-04 stay failed. |
 | M0-03 | Complete. Evidence: `tests/evidence/M0-03/2026-12-02-ucrt64-gcc.md` |
 | Java fixtures | 26.3 and 1.21.11 measured on two seeds. Evidence: `tests/evidence/GEN-02/`. |
-| Ledger | 108 acceptance tests; 3 passed; 2 failed; 0 verified |
+| Ledger | 108 acceptance tests; 5 passed; 2 failed; 0 verified |
 | Xpple `c4d818d` | Compared, not selected. |
 | Production application | Interface shell on `main`. Terrain is simulated and labelled. |
 | Engine | Not selected. Product policies are resolved; release gates remain in `docs/coordination/RELEASE_BLOCKERS.md`. |

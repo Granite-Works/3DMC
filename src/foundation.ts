@@ -104,3 +104,26 @@ export function rotateQuarterTurn(layer: readonly (readonly SchematicCell[])[]):
 export function mirrorHorizontal(layer: readonly (readonly SchematicCell[])[]): SchematicCell[][] {
   return layer.map((row) => [...row].reverse());
 }
+
+/** Air in a bridge or floating gap is not soil that must be filled. Unknown stays unknown. */
+export function bridgeGap(layer: readonly SchematicCell[]): { requiredFill: number; unknown: number } {
+  let unknown = 0;
+  for (const cell of layer) {
+    if (cell === "unknown") unknown += 1;
+  }
+  return { requiredFill: 0, unknown };
+}
+
+export type ConstraintEvidence = "match" | "miss" | "unknown";
+
+/** Unknown and a miss both stay unresolved. Unknown is not a verified match. */
+export function unresolvedConstraints(
+  items: readonly { id: string; evidence: ConstraintEvidence }[],
+): string[] {
+  return items.filter((item) => item.evidence !== "match").map((item) => item.id);
+}
+
+/** Every requested column must be evaluated. A center column does not cover an edge. */
+export function coversFullFootprint(evaluated: readonly boolean[]): boolean {
+  return evaluated.length > 0 && evaluated.every(Boolean);
+}

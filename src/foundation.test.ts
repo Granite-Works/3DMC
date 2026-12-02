@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   accountSchematic,
+  bridgeGap,
+  coversFullFootprint,
   firstPlacementY,
   mirrorHorizontal,
   recommendGroundY,
@@ -9,6 +11,7 @@ import {
   supportingGroundY,
   terrainCutFill,
   terrainCutFillForPlacement,
+  unresolvedConstraints,
 } from "./foundation";
 
 describe("foundation elevation", () => {
@@ -64,5 +67,24 @@ describe("foundation elevation", () => {
       ["air", "solid"],
       ["air", "unknown"],
     ]);
+  });
+
+  it("uses the lowest solid layer rather than the empty bottom of the box", () => {
+    const account = accountSchematic([["air", "air"], ["air", "solid"]]);
+    expect(account.lowestOccupiedLayer).toBe(1);
+  });
+
+  it("does not fill the air gap in a bridge", () => {
+    expect(bridgeGap(["solid", "air", "solid", "unknown"])).toEqual({ requiredFill: 0, unknown: 1 });
+  });
+
+  it("keeps an unknown constraint unresolved and requires every footprint column", () => {
+    expect(unresolvedConstraints([
+      { id: "biome", evidence: "match" },
+      { id: "clearance", evidence: "unknown" },
+      { id: "water", evidence: "miss" },
+    ])).toEqual(["clearance", "water"]);
+    expect(coversFullFootprint([true, true, true])).toBe(true);
+    expect(coversFullFootprint([true, false, true])).toBe(false);
   });
 });

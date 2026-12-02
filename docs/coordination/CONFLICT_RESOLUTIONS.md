@@ -16,7 +16,7 @@ When a handover instruction disagrees with this file, this file governs. The ori
 
 | Topic | Resolution |
 |---|---|
-| Feasibility phase | M0 remains. It has not been started and is not authorized by the coordination baseline. |
+| Feasibility phase | `M0-03` compiler preparation is complete. Later M0 tasks, including `M0-04`, stay unauthorized until the user names them. |
 | Parallel work | Discontinued on 2026-12-02. Later work is sequential on `main`. |
 | UI stack | React, TypeScript, and Vite remain candidates pending coordinated stack approval. |
 | Package manager | pnpm is preferred, pending dependency reconciliation. No shared install is authorized. |
@@ -25,7 +25,7 @@ When a handover instruction disagrees with this file, this file governs. The ori
 | Version coverage | Broad Java and Bedrock compatibility remains the objective. No minimum version is promised before validation. |
 | Validation priorities | Java 1.21.11 and 26.3 remain the initial priorities. |
 | Design references | Approved frontend design decisions are preserved. |
-| Themes | Website themes are interface appearance. They are distinct from graphics quality settings. Six approved themes stay supported. |
+| Themes | All six approved interface themes are available without an account. Living Atlas V2 is the default light theme and Creative Explorer V1 is the default dark theme. Themes are interface appearance, not graphics presets. |
 | Graphics controls | Manual graphics presets and cache management remain excluded (`EX-09`, `D-006`, `D-007`). |
 | Buried treasure | Discovery remains permanently excluded (`EX-02`). The historical icon must not enter the active production asset registry. |
 | Simulated data | A frontend demonstration, including planning controls, may use simulated data when the interface says so. Simulated results are not Minecraft generation evidence. |

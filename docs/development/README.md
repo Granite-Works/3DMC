@@ -4,7 +4,7 @@ This directory is development process documentation. Product requirements remain
 
 ## Current state
 
-- Phase: `CORE-001` and `FRONTEND-001` are complete. No later task is authorized. See [AUTHORIZATION.md](AUTHORIZATION.md) and [../coordination/PROJECT_STATUS.md](../coordination/PROJECT_STATUS.md).
+- Phase: `M0-03` is complete. No later task is authorized. See [AUTHORIZATION.md](AUTHORIZATION.md) and [../coordination/PROJECT_STATUS.md](../coordination/PROJECT_STATUS.md).
 - Committed tree: research notes and a design outline. No production application and no executable prototype.
 - Acceptance ledger: every test is `NOT STARTED`. Do not edit that status without a real run.
 - Git remote: none. Do not add one without authorization.
@@ -42,7 +42,7 @@ Versions were observed on 2026-12-01. They are not project dependencies until a 
 | Python | `py -3` is CPython 3.13.12 | Use this launcher if a later task needs Python. |
 | `python` on `PATH` | Unrelated Hermes virtualenv | Do not use it for this repository. |
 
-Rust, Cargo, Emscripten, `wasm-pack`, a C/C++ compiler, CMake, Gradle, a global TypeScript compiler, Playwright, and Microsoft Edge were not found. Safari cannot be executed on this Windows host. Do not install them until the M0 task that needs them is authorized, and report the missing tool before installing it.
+UCRT64 GCC 16.2.0, CMake 4.5.1, and Ninja 1.13.2 were installed by `M0-03` under `C:\msys64\ucrt64\bin`. Rust, Cargo, Emscripten, `wasm-pack`, Gradle, a global TypeScript compiler, Playwright, and Microsoft Edge were not found. Safari cannot be executed on this Windows host. Do not install another toolchain until the task that needs it is authorized.
 
 ## Integrity of the specification
 

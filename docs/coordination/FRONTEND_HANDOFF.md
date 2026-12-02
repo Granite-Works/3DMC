@@ -76,4 +76,4 @@ Outline: `prototypes/render/FRONTEND-001-outline.md`. Inventory evidence: `tests
 
 ### Unresolved, not closed
 
-The handover says the four non-default themes are future signed-in choices. The specification requires six themes and does not require an account to select one. The V3 dialog lists only the two defaults. This task did not close that conflict.
+The handover says the four non-default themes are future signed-in choices. The specification requires six themes and does not require an account to select one. The V3 dialog lists only the two defaults. On 2026-12-02 the user closed that conflict: all six approved themes are available without an account.

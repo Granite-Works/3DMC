@@ -27,7 +27,7 @@ No production implementation, no prototype code, no dependency installation, no 
 
 ## Pending dependencies
 
-JDK 25 is installed on the setup machine. JDK 21 is not. Rust, a C compiler, and WebAssembly tools were absent at initialization and were not installed by CORE-001. The next Java experiment needs an approved C compiler before the pinned Xpple revision can be built.
+JDK 25 is installed on the setup machine. JDK 21 is not. Rust, a C compiler, and WebAssembly tools were absent at initialization and were not installed by CORE-001. `M0-03` later installed MSYS2 UCRT64 GCC 16.2.0 at `C:\msys64\ucrt64\bin\gcc.exe`. That task did not compile the pinned Xpple revision.
 
 ## CORE-001 — Generation dependency research
 

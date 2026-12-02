@@ -25,3 +25,10 @@ Coordination history only. Product acceptance results stay in the completion led
 - Stopped parallel worktrees. Status is `PROJECT_STATUS.md`. The queue is `ACTIVE_TASKS.md`.
 - Left the specification, ledger, contract 0.1, and open decisions unchanged.
 - Did not select an engine or framework, install a dependency, or reconnect a remote.
+
+## 2026-12-02 — compiler preparation
+
+- Removed generated `node_modules/` and `dist/` from the workspace.
+- Recorded that all six approved interface themes are available without an account.
+- Installed MSYS2 UCRT64 GCC 16.2.0, CMake 4.5.1, and Ninja 1.13.2 for `M0-03`.
+- Verified the compiler with a minimal C program. Did not compile a generator or select an engine.

@@ -23,7 +23,16 @@ Python comparison scripts, if a task needs them, run with `py -3` (CPython 3.13.
 
 ## System tools not required yet
 
-Rust, Cargo, a C or C++ compiler, CMake, Emscripten, `wasm-pack`, Gradle, JDK 21, Playwright, and Microsoft Edge are absent. Install one only after the M0 task that needs it is authorized, and only after the absence is reported. JDK 25.0.5 is present. Minecraft Java 1.21.11's published minimum is Java 21; this checkout has not proven that JDK 25 can run that server.
+`M0-03` installed one C toolchain. It is not a production dependency and it does not select an engine.
+
+| Tool | Version | Path | License observed |
+|---|---|---|---|
+| MSYS2 installer | 2026-11-20 | `C:\msys64` | BSD-3-Clause, from the tag `LICENSE` |
+| UCRT64 GCC | 16.2.0-7 | `C:\msys64\ucrt64\bin\gcc.exe` | `GPL-3.0-or-later WITH GCC-exception-3.1 AND GFDL-1.3-or-later` |
+| UCRT64 CMake | 4.5.1-1 | `C:\msys64\ucrt64\bin\cmake.exe` | MIT |
+| UCRT64 Ninja | 1.13.2-1 | `C:\msys64\ucrt64\bin\ninja.exe` | Apache-2.0 |
+
+The installer did not change the user or machine `PATH`. Evidence is `tests/evidence/M0-03/2026-12-02-ucrt64-gcc.md`. Rust, Cargo, Emscripten, `wasm-pack`, Gradle, JDK 21, Playwright, and Microsoft Edge remain absent. JDK 25.0.5 is present. Minecraft Java 1.21.11's published minimum is Java 21; this checkout has not proven that JDK 25 can run that server.
 
 ## Evaluation template
 
@@ -54,6 +63,7 @@ Evidence path:
 | Chunker-worldgen | Detailed Java generation, identity and browser viability | INVESTIGATED, NOT SELECTED. See `dependency-evaluations/chunker-worldgen.md`. |
 | Deepslate | JavaScript generation or rendering fallback | INVESTIGATED, NOT SELECTED. See `dependency-evaluations/deepslate.md`. |
 | Helix | Bedrock generation, exact project and license | INVESTIGATED, NOT SELECTED. Identified as `helix-bedrock/worldgen`. See `dependency-evaluations/helix-worldgen.md`. |
+| UCRT64 GCC | Local C compiler for a later Xpple compile | INSTALLED FOR M0-03. Not an engine. See `dependency-evaluations/ucrt64-gcc.md`. |
 | Three.js | Approved scene direction for the rendering prototype | NOT EVALUATED |
 | Better Auth | Proposed account library only, not an M0 generation dependency | NOT EVALUATED |
 

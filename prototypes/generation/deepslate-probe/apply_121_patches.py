@@ -87,6 +87,11 @@ def apply_generation_fixes() -> None:
     """
     surface = ROOT / "src/worldgen/SurfaceSystem.ts"
     noise_chunk = ROOT / "src/worldgen/NoiseChunk.ts"
+    replace(
+        ROOT / "src/worldgen/Aquifer.ts",
+        "pressure23 * Math.max(similarity23)",
+        "pressure23 * Math.max(0, similarity23)",
+    )
     if "export function hole()" in surface.read_text(encoding="utf-8") and "if (!aquifersEnabled) {" in noise_chunk.read_text(encoding="utf-8"):
         return
     replace(

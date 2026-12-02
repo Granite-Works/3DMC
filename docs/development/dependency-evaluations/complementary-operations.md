@@ -24,6 +24,6 @@ A later correction samples both aquifer offsets and takes biomes from Cubiomes a
 
 The aquifer noises were then bound to samplers. On a fresh Java 26.3 seed, ocean ground matched and some dry columns and ocean water columns did not. See `tests/evidence/worldgen-data/2026-12-02-deepslate-aquifer-noise.md`.
 
-A Java 1.21.11 column from revision `8246867` matched raw dry density on the development seed. The aquifer then raised that ground. See `tests/evidence/worldgen-data/2026-12-02-deepslate-1.21.11-columns.md`.
+A Java 1.21.11 column from revision `8246867` matched raw dry density on the development seed. The aquifer then raised that ground. See `tests/evidence/worldgen-data/2026-12-02-deepslate-1.21.11-columns.md`. Clamping the third similarity at zero made an unused holdout match dry ground and ocean water. Ocean ground still missed 2 of 40. See `tests/evidence/worldgen-data/2026-12-02-deepslate-1.21.11-holdout.md`.
 
 Deepslate is not installed. Its public settings type matches the 26.3 field names and still needs the caller to supply noise settings.

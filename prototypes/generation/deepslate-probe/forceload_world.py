@@ -17,11 +17,13 @@ JAR = Path(r"F:\3DMCWorld\tests\fixtures\reference-worlds\disposable\java-26.3\s
 
 def main() -> None:
     directory = Path(sys.argv[1])
+    java = Path(sys.argv[2]) if len(sys.argv) > 2 else JAVA
+    jar = Path(sys.argv[3]) if len(sys.argv) > 3 else JAR
     lock = directory / "world" / "session.lock"
     if lock.exists():
         lock.unlink()
     process = subprocess.Popen(
-        [str(JAVA), "-Xmx2G", "-jar", str(JAR), "nogui"],
+        [str(java), "-Xmx2G", "-jar", str(jar), "nogui"],
         cwd=directory,
         stdin=subprocess.PIPE,
         stdout=subprocess.PIPE,

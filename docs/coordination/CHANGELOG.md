@@ -89,4 +89,4 @@ Coordination history only. Product acceptance results stay in the completion led
 - Corrected aquifer sampling and took surface biomes from Cubiomes. Development ground matched. Holdout ocean floors stayed high by up to 3 blocks. The Cubiomes map stayed in place.
 - Bound the aquifer noise samplers. Fresh Java 26.3 ocean ground matched 40 of 40. Dry ground and ocean water did not. The Cubiomes map stayed in place. GEN-04 stays failed.
 - Checked Deepslate `8246867` against Java 1.21.11 noise settings. The field names match. Aquifers are disabled in that revision, and five surface conditions fall through. No 1.21.11 column was generated.
-- Ran a Java 1.21.11 Deepslate column on the development seed. Raw dry density matched 40 of 40. The aquifer raised that ground, so the finished column did not. The Cubiomes map stayed in place. GEN-04 stays failed.
+- Ran a Java 1.21.11 Deepslate column on the development seed. Raw dry density matched 40 of 40. The aquifer raised that ground from a preliminary surface that starts below the official ground. The Cubiomes map stayed in place. GEN-04 stays failed.

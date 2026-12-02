@@ -84,6 +84,8 @@ function fluidAt(x: number, y: number, z: number) {
 	return seaStatus
 }
 
+let reportedSurface = false
+
 function evaluate(x: number, z: number, biome: string | undefined) {
 	const { minY, height } = settings.noise
 	const chunk = new Chunk(minY, height, ChunkPos.fromBlockPos(BlockPos.create(x, minY, z)))
@@ -120,6 +122,18 @@ function evaluate(x: number, z: number, biome: string | undefined) {
 		}
 	}
 	const densityGround = rawGround
+	const preliminary = noiseChunk.getPreliminarySurfaceLevel(x, z)
+	const surfaceContext = DensityFunction.context(x, 0, z)
+	const preliminaryDirect = Math.floor(randomState.router.preliminarySurfaceLevel.compute(surfaceContext))
+	const surfaceFunction = randomState.router.preliminarySurfaceLevel
+	let upper = preliminaryDirect
+	if (surfaceFunction instanceof DensityFunction.FindTopSurface) {
+		upper = Math.floor(surfaceFunction.upperBound.compute(surfaceContext))
+		if (!reportedSurface) {
+			reportedSurface = true
+			console.error(`find_top cell_height=${surfaceFunction.cellHeight} lower_bound=${surfaceFunction.lowerBound}`)
+		}
+	}
 	let surface = 'unsupported'
 	const bandlandsBefore = SurfaceRule.bandlandsInvoked
 	if (biome) {
@@ -135,7 +149,7 @@ function evaluate(x: number, z: number, biome: string | undefined) {
 	}
 	const surfaceWater = water !== null && (ground === null || water > ground) ? water : null
 	const bandlands = SurfaceRule.bandlandsInvoked - bandlandsBefore
-	console.log(`x=${x} z=${z} ground_y=${ground === null ? 'none' : ground} density_ground_y=${densityGround === null ? 'none' : densityGround} water_y=${surfaceWater === null ? 'none' : surfaceWater} surface=${surface} biome_origin=${biome ? 'provided' : 'missing'} ore_placement=unsupported bandlands=${bandlands === 0 ? 'not_invoked' : 'unsupported'} accuracy=unmeasured`)
+	console.log(`x=${x} z=${z} ground_y=${ground === null ? 'none' : ground} density_ground_y=${densityGround === null ? 'none' : densityGround} preliminary_y=${preliminary} preliminary_direct_y=${preliminaryDirect} preliminary_upper_y=${upper} water_y=${surfaceWater === null ? 'none' : surfaceWater} surface=${surface} biome_origin=${biome ? 'provided' : 'missing'} ore_placement=unsupported bandlands=${bandlands === 0 ? 'not_invoked' : 'unsupported'} accuracy=unmeasured`)
 }
 
 const startedAt = Date.now()

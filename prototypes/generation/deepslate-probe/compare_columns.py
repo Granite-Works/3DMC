@@ -38,6 +38,9 @@ def main() -> None:
         predicted[(parts["x"], parts["z"])] = parts
     ground_match = ground_within_one = water_match = surface_match = density_match = density_rows = 0
     aquifer_shift: dict[int, int] = {}
+    preliminary_shift: dict[int, int] = {}
+    preliminary_direct_shift: dict[int, int] = {}
+    preliminary_upper_shift: dict[int, int] = {}
     water_delta_counts: dict[str, int] = {}
     water_rows = dry_rows = 0
     farthest = 0
@@ -55,6 +58,18 @@ def main() -> None:
             if density_y != "none" and got["ground_y"] != "none":
                 shift = int(got["ground_y"]) - int(density_y)
                 aquifer_shift[shift] = aquifer_shift.get(shift, 0) + 1
+        preliminary_y = got.get("preliminary_y")
+        if preliminary_y is not None and preliminary_y != "none":
+            gap = int(preliminary_y) - int(ground)
+            preliminary_shift[gap] = preliminary_shift.get(gap, 0) + 1
+        direct_y = got.get("preliminary_direct_y")
+        if direct_y is not None and direct_y != "none":
+            gap = int(direct_y) - int(ground)
+            preliminary_direct_shift[gap] = preliminary_direct_shift.get(gap, 0) + 1
+        upper_y = got.get("preliminary_upper_y")
+        if upper_y is not None and upper_y != "none":
+            gap = int(upper_y) - int(ground)
+            preliminary_upper_shift[gap] = preliminary_upper_shift.get(gap, 0) + 1
         if delta <= 1:
             ground_within_one += 1
         farthest = max(farthest, delta)
@@ -79,7 +94,7 @@ def main() -> None:
             bandlands += 1
     print(
         f"columns={len(rows)} ground_equal={ground_match} "
-        f"{f'density_ground_equal={density_match} aquifer_shift={dict(sorted(aquifer_shift.items()))} ' if density_rows else ''}"
+        f"{f'density_ground_equal={density_match} aquifer_shift={dict(sorted(aquifer_shift.items()))} preliminary_minus_official={dict(sorted(preliminary_shift.items()))} preliminary_direct_minus_official={dict(sorted(preliminary_direct_shift.items()))} preliminary_upper_minus_official={dict(sorted(preliminary_upper_shift.items()))} ' if density_rows else ''}"
         f"ground_within_one={ground_within_one} farthest_ground_delta={farthest} "
         f"water_rows={water_rows} dry_rows={dry_rows} water_equal={water_match} "
         f"surface_equal={surface_match} water_deltas={water_delta_counts} bandlands_invoked_columns={bandlands} "

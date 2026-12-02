@@ -1,0 +1,12 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "strict": false,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "useDefineForClassFields": false
+  },
+  "files": ["ambient.d.ts", "../vendor/deepslate-121/src/worldgen/NoiseGeneratorSettings.ts"]
+}

@@ -88,3 +88,4 @@ Coordination history only. Product acceptance results stay in the completion led
 - Ran a local Deepslate 26.3 column prototype without installing it. Holdout water matched more often than ground. The biome map was left unchanged. GEN-04 stays failed.
 - Corrected aquifer sampling and took surface biomes from Cubiomes. Development ground matched. Holdout ocean floors stayed high by up to 3 blocks. The Cubiomes map stayed in place.
 - Bound the aquifer noise samplers. Fresh Java 26.3 ocean ground matched 40 of 40. Dry ground and ocean water did not. The Cubiomes map stayed in place. GEN-04 stays failed.
+- Checked Deepslate `8246867` against Java 1.21.11 noise settings. The field names match. Aquifers are disabled in that revision, and five surface conditions fall through. No 1.21.11 column was generated.

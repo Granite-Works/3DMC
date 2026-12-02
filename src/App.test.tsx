@@ -68,32 +68,37 @@ describe("exploration shell", () => {
 
   it("requests approximate biomes for a Java seed and reloads when the view moves", async () => {
     const fetchMock = vi.fn(async (input: string) => {
-      void input;
+      if (input.includes("ground=1")) {
+        return new Response([
+          "origin=predicted accuracy=approximate component=ground water=unsupported vegetation=unsupported",
+          "x=-768 z=-512 ground_y=70",
+        ].join("\n"), { status: 200 });
+      }
       return new Response(predictedSample, { status: 200 });
     });
     vi.stubGlobal("fetch", fetchMock);
     render(<App />);
     fireEvent.click(screen.getByRole("button", { name: "Generate" }));
     expect(await screen.findByText("Predicted biomes")).toBeTruthy();
-    expect(screen.getByText("Stored-cell sample at Y=64. Elevation, water, and vegetation are unsupported. Not a validated Minecraft world.")).toBeTruthy();
-    expect(String(fetchMock.mock.calls[0]?.[0])).toContain("version=1.21.11");
-    expect(String(fetchMock.mock.calls[0]?.[0])).toContain("seed=847291630");
-    fireEvent.change(screen.getByLabelText("Version"), { target: { value: "26.x (preview selection)" } });
-    await waitFor(() => expect(String(fetchMock.mock.calls.at(-1)?.[0])).toContain("version=26.3"));
+    expect(screen.getByText("Approximate ground from the density sample. Water and vegetation are unsupported. Not a validated surface.")).toBeTruthy();
+    const urls = () => fetchMock.mock.calls.map((call) => String(call[0]));
+    await waitFor(() => expect(urls().some((url) => url.includes("version=1.21.11") && url.includes("seed=847291630") && !url.includes("ground=1"))).toBe(true));
+    fireEvent.change(screen.getByLabelText("Version"), { target: { value: "26.3" } });
+    await waitFor(() => expect(urls().some((url) => url.includes("version=26.3") && !url.includes("ground=1"))).toBe(true));
     fireEvent.change(screen.getByLabelText("X"), { target: { value: "1000" } });
     fireEvent.change(screen.getByLabelText("Z"), { target: { value: "2000" } });
     fireEvent.click(screen.getByRole("button", { name: "Go" }));
-    await waitFor(() => expect(String(fetchMock.mock.calls.at(-1)?.[0])).toContain("x=192"));
+    await waitFor(() => expect(urls().some((url) => url.includes("x=192") && !url.includes("ground=1"))).toBe(true));
     vi.unstubAllGlobals();
   });
 
-  it("does not sample an unsupported Java version", () => {
+  it("does not sample an unimplemented edition", () => {
     const fetchMock = vi.fn();
     vi.stubGlobal("fetch", fetchMock);
     render(<App />);
-    fireEvent.change(screen.getByLabelText("Version"), { target: { value: "1.20.x" } });
+    fireEvent.change(screen.getByLabelText("Edition"), { target: { value: "Bedrock" } });
     fireEvent.click(screen.getByRole("button", { name: "Generate" }));
-    expect(screen.getByRole("status").textContent).toBe("This Java version is unsupported by the local biome adapter.");
+    expect(screen.getByRole("status").textContent).toBe("Bedrock generation is unsupported.");
     expect(fetchMock).not.toHaveBeenCalled();
     vi.unstubAllGlobals();
   });

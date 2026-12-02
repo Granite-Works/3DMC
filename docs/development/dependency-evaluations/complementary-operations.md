@@ -14,4 +14,6 @@ Chunker-worldgen still claims block-level Java 26.3 output and was not run. It n
 
 A surface map needs the block column that the density call does not provide. A planning map needs the structure result that the biome call does not provide. Those are complementary gaps, not a reason to treat one library sample as the world. O-01 stays open.
 
-The local adapter added the same day draws only the stored-cell biome sample. It does not call the density function, because that call still lacks water and vegetation and GEN-04 stays failed. Chunker-worldgen was not run: it still needs Rust and region writes. Deepslate was not run. Helix remains Bedrock evidence only. No complementary program is available in the current toolchain for an accurate surface column, so the map marks elevation, water, and vegetation unsupported.
+A later split compared the density air Y with the highest block that is not water or vegetation. On the preliminary seed, dry columns stayed within one block on 40 of 40 Java 26.3 columns and 39 of 40 Java 1.21.11 columns. Water surfaces matched 0 of 40, and leaf tops rarely matched. See `tests/evidence/GEN-04/2026-12-02-ground-components.md`. The map may show that ground component as approximate. Water and vegetation stay unsupported. GEN-04 stays failed.
+
+Chunker-worldgen was not run: it still needs Rust and region writes. Deepslate is not installed in this Node environment, and its generator still needs caller-supplied noise settings for a named version. Helix remains Bedrock evidence only.

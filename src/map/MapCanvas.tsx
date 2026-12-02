@@ -12,6 +12,7 @@ export type MapTile = {
   row: number;
   color: number;
   registryId: string;
+  groundY: number | null;
 };
 
 type MapCanvasProps = {
@@ -157,24 +158,34 @@ export function MapCanvas({ ref, tiles = null, onStepZoom }: MapCanvasProps) {
       const group = new THREE.Group();
       group.name = "predicted-biomes";
       for (const tile of tiles) {
+        const height = tile.groundY === null ? 0.05 : Math.max(0.2, (tile.groundY - 48) / 12);
         const mesh = new THREE.Mesh(
-          new THREE.BoxGeometry(0.92, 0.05, 0.92),
+          new THREE.BoxGeometry(0.92, height, 0.92),
           new THREE.MeshBasicMaterial({ color: tile.color }),
         );
         mesh.name = "biome-tile";
         mesh.userData.origin = "predicted";
-        mesh.userData.accuracy = "approximate";
+        mesh.userData.accuracy = tile.groundY === null ? "unsupported" : "approximate";
+        mesh.userData.component = tile.groundY === null ? "biome" : "ground";
         mesh.userData.registryId = tile.registryId;
-        mesh.position.set(tile.column, 0.025, tile.row);
+        mesh.userData.groundY = tile.groundY;
+        mesh.position.set(tile.column, height / 2, tile.row);
         group.add(mesh);
       }
       view.scene.add(group);
       const centerX = (GRID_COLUMNS - 1) / 2;
       const centerZ = (GRID_ROWS - 1) / 2;
-      camera.position.set(centerX, 20, centerZ);
-      camera.lookAt(centerX, 0, centerZ);
-      camera.up.set(0, 0, -1);
-      frameTopDown(camera, canvas.clientWidth / Math.max(canvas.clientHeight, 1), Math.max(GRID_COLUMNS, GRID_ROWS) / 2);
+      const showsGround = tiles.some((tile) => tile.groundY !== null);
+      if (showsGround) {
+        camera.position.set(centerX + 14, 18, centerZ + 18);
+        camera.up.set(0, 1, 0);
+        camera.lookAt(centerX, 0, centerZ);
+      } else {
+        camera.position.set(centerX, 20, centerZ);
+        camera.up.set(0, 0, -1);
+        camera.lookAt(centerX, 0, centerZ);
+      }
+      frameTopDown(camera, canvas.clientWidth / Math.max(canvas.clientHeight, 1), showsGround ? 18 : Math.max(GRID_COLUMNS, GRID_ROWS) / 2);
     }
     renderer.setSize(Math.max(canvas.clientWidth, 1), Math.max(canvas.clientHeight, 1), false);
     renderer.render(view.scene, camera);

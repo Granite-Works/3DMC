@@ -27,7 +27,8 @@ import {
   Settings,
   Share2,
 } from "lucide-react";
-import { biomeGridQuery, dimensionId, libraryVersion, loadBiomeGrid, sampleStep, signedSeed, GRID_COLUMNS, type BiomeGrid } from "./biomeGrid";
+import { biomeGridQuery, dimensionId, libraryVersion, loadBiomeGrid, loadGroundGrid, sampleStep, signedSeed, GRID_COLUMNS, type BiomeGrid, type GroundGrid } from "./biomeGrid";
+import { attachGround, groundComponent } from "./terrainProvider";
 import { catalogIcon, productionCatalog, searchCatalog, villageExamples, type CatalogEntry, type Dimension } from "./catalog";
 import type { MapTile } from "./map/MapCanvas";
 import { createLocalAccount, deleteLocalAccount, readAccount, accountError, type LocalAccount } from "./account";
@@ -181,9 +182,10 @@ export function App() {
     return { x: stored.viewX, z: stored.viewZ, zoom: stored.zoom };
   });
   const [edition, setEdition] = useState<"Java" | "Bedrock">("Java");
-  const [versionLabel, setVersionLabel] = useState("1.21.x");
+  const [versionLabel, setVersionLabel] = useState("1.21.11");
   const [generation, setGeneration] = useState<{ seed: string } | null>(null);
   const [prediction, setPrediction] = useState<BiomeGrid | null>(null);
+  const [ground, setGround] = useState<GroundGrid | null>(null);
   const [markers, setMarkers] = useState<SimulatedMarker[]>(() => readMarkers(window.localStorage));
   const [markerName, setMarkerName] = useState("Camp");
   const [measureFromX, setMeasureFromX] = useState("0");
@@ -270,6 +272,7 @@ export function App() {
     const nextDimension = dimensionId(dimension);
     if (edition !== "Java" || !version || !nextDimension) {
       setPrediction(null);
+      setGround(null);
       setNotice("This selection is unsupported by the local biome adapter.");
       return undefined;
     }
@@ -284,14 +287,21 @@ export function App() {
     });
     const controller = new AbortController();
     const timer = window.setTimeout(() => {
-      loadBiomeGrid(query, { version, seed: generation.seed, dimension: nextDimension, step }, controller.signal)
-        .then((grid) => {
+      Promise.all([
+        loadBiomeGrid(query, { version, seed: generation.seed, dimension: nextDimension, step }, controller.signal),
+        nextDimension === "overworld"
+          ? loadGroundGrid(query, controller.signal).catch(() => null)
+          : Promise.resolve(null),
+      ])
+        .then(([grid, groundGrid]) => {
           setPrediction(grid);
+          setGround(groundGrid);
           setNotice("");
         })
         .catch((error: unknown) => {
           if (controller.signal.aborted) return;
           setPrediction(null);
+          setGround(null);
           setNotice(error instanceof Error ? error.message : "The local biome adapter is not running.");
         });
     }, 200);
@@ -305,6 +315,7 @@ export function App() {
     if (edition !== "Java") {
       setGeneration(null);
       setPrediction(null);
+      setGround(null);
       notify("Bedrock generation is unsupported.");
       return;
     }
@@ -312,7 +323,8 @@ export function App() {
     if (!version) {
       setGeneration(null);
       setPrediction(null);
-      notify("This Java version is unsupported by the local biome adapter.");
+      setGround(null);
+      notify("This Minecraft version is not implemented.");
       return;
     }
     const seedText = signedSeed(seed.trim());
@@ -326,13 +338,15 @@ export function App() {
 
   const tiles = useMemo<MapTile[] | null>(() => {
     if (!prediction) return null;
-    return prediction.cells.map((cell, index) => ({
+    const component = groundComponent(ground?.samples ?? null);
+    return attachGround(prediction.cells, component).map((cell, index) => ({
       column: index % GRID_COLUMNS,
       row: Math.floor(index / GRID_COLUMNS),
       color: Number.parseInt(cell.color, 16),
       registryId: cell.registryId,
+      groundY: cell.groundY === null ? null : Number(cell.groundY),
     }));
-  }, [prediction]);
+  }, [prediction, ground]);
 
   const centerBiome = prediction?.cells.find((cell) => {
     const x = Number(cell.x);
@@ -446,10 +460,9 @@ export function App() {
             </select>
           </label>
           <label>Version
-            <select aria-label="Version" title="1.21.x uses the 1.21.11 library profile. 26.x uses 26.3." value={versionLabel} onChange={(event) => setVersionLabel(event.target.value)}>
-              <option>1.21.x</option>
-              <option>1.20.x</option>
-              <option>26.x (preview selection)</option>
+            <select aria-label="Version" title="Only these Minecraft versions have a local generator profile." value={versionLabel} onChange={(event) => setVersionLabel(event.target.value)}>
+              <option>1.21.11</option>
+              <option>26.3</option>
             </select>
           </label>
           <label>Dimension
@@ -509,7 +522,7 @@ export function App() {
               <>
                 <strong>Predicted biomes</strong>
                 <span>Approximate · Java {prediction.versionLabel} · seed {prediction.seed}</span>
-                <small>Stored-cell sample at Y=64. Elevation, water, and vegetation are unsupported. Not a validated Minecraft world.</small>
+                <small>{ground ? "Approximate ground from the density sample. Water and vegetation are unsupported. Not a validated surface." : "Stored-cell biomes. Ground, water, and vegetation are unsupported. Not a validated Minecraft world."}</small>
                 <small>View X {view.x} Z {view.z}. Step {prediction.step}. {centerBiome ? centerBiome.registryId : "No cell at this view."}</small>
               </>
             ) : (
@@ -851,7 +864,7 @@ export function App() {
       <dialog ref={helpDialogRef} className="panel" aria-labelledby="help-title" onCancel={() => helpDialogRef.current?.close()}>
         <h2 id="help-title">Local testing</h2>
         <p>The map picture is a synthetic height fixture. It is not a generated Minecraft world.</p>
-        <p>Generate asks the local adapter for approximate stored-cell biomes. Elevation, water, and vegetation stay unsupported.</p>
+        <p>Generate asks the local adapter for approximate stored-cell biomes. Overworld ground is a separate approximate density sample. Water and vegetation stay unsupported.</p>
         <p>Catalog matches have no world coordinate. Markers, projects, and accounts stay in this browser.</p>
         <p>An account uses a fictional @example.com address. Its message stays in the local outbox.</p>
         <p>Generate, public sharing, and outbound mail are not connected.</p>

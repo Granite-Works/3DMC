@@ -1,4 +1,5 @@
 #include "generator.h"
+#include "terrainnoise.h"
 #include "util.h"
 
 #include <errno.h>
@@ -44,10 +45,12 @@ static int parse_i32(const char *text, int *out) {
 }
 
 int main(int argc, char **argv) {
-    if (argc != 9) {
-        fprintf(stderr, "usage: biomegrid <26.3|1.21.11> <seed> <overworld|nether|end> <x> <z> <columns> <rows> <step>\n");
+    if (argc != 9 && argc != 10) {
+        fprintf(stderr, "usage: biomegrid <26.3|1.21.11> <seed> <overworld|nether|end> <x> <z> <columns> <rows> <step> [ground]\n");
         return 2;
     }
+    int ground_mode = argc == 10 && strcmp(argv[9], "ground") == 0;
+    if (argc == 10 && !ground_mode) return 2;
     int mc = version_from(argv[1]);
     int dimension = 0;
     int64_t seed = 0;
@@ -60,6 +63,7 @@ int main(int argc, char **argv) {
     if (!parse_i32(argv[4], &origin_x) || !parse_i32(argv[5], &origin_z)) return 2;
     if (!parse_i32(argv[6], &columns) || !parse_i32(argv[7], &rows) || !parse_i32(argv[8], &step)) return 2;
     if (columns < 1 || columns > 32 || rows < 1 || rows > 32) return 2;
+    if (ground_mode && (dimension != DIM_OVERWORLD || columns * rows > 384)) return 2;
     if (step != 4 && step != 8 && step != 16 && step != 32 && step != 64) return 2;
 
     Generator generator;
@@ -68,11 +72,35 @@ int main(int argc, char **argv) {
     unsigned char colors[256][3];
     initBiomeColors(colors);
 
-    printf("origin=predicted accuracy=approximate elevation=unsupported water=unsupported vegetation=unsupported sample_y=64 scale=4\n");
+    TerrainNoise terrain;
+    int heights[256];
+    int cached_x = 0x7fffffff;
+    int cached_z = 0x7fffffff;
+    if (ground_mode) {
+        memset(&terrain, 0, sizeof terrain);
+        setupTerrainNoise(&terrain, mc, 0);
+        initTerrainNoise(&terrain, (uint64_t)seed, DIM_OVERWORLD);
+        printf("origin=predicted accuracy=approximate component=ground water=unsupported vegetation=unsupported\n");
+    } else {
+        printf("origin=predicted accuracy=approximate elevation=unsupported water=unsupported vegetation=unsupported sample_y=64 scale=4\n");
+    }
     for (int row = 0; row < rows; row++) {
         for (int column = 0; column < columns; column++) {
             int x = origin_x + column * step;
             int z = origin_z + row * step;
+            if (ground_mode) {
+                int chunk_x = x < 0 ? (x - 15) / 16 : x / 16;
+                int chunk_z = z < 0 ? (z - 15) / 16 : z / 16;
+                if (chunk_x != cached_x || chunk_z != cached_z) {
+                    generateRegion(&terrain, chunk_x, chunk_z, 1, 1, NULL, 0, 48, heights, 1);
+                    cached_x = chunk_x;
+                    cached_z = chunk_z;
+                }
+                int local_x = x < 0 ? (x % 16 + 16) % 16 : x % 16;
+                int local_z = z < 0 ? (z % 16 + 16) % 16 : z % 16;
+                printf("x=%d z=%d ground_y=%d\n", x, z, heights[local_x * 16 + local_z]);
+                continue;
+            }
             int biome = getBiomeAt(&generator, 4, x >> 2, 64 >> 2, z >> 2);
             const char *name = biome2str(mc, biome);
             if (name == NULL) name = "unknown";

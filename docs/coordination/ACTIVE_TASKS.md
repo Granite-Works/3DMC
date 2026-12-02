@@ -32,8 +32,8 @@ Release scope and milestone gates stay in the roadmap. This order prefers integr
 
 | Deliverable | State | Depends on |
 |---|---|---|
-| Generation validation | Open. The local adapter returns approximate stored-cell biomes for 1.21.11 and 26.3. GEN-02 and GEN-04 stay failed. | Do not repeat a failed sample without a new method. |
-| Continuous map presentation | Generate replaces the fixture with predicted biome cells. ADR 0006. REN rows stay not started. | A validated terrain provider. |
+| Generation validation | Open. Biomes and overworld ground are separate approximate components. Water and vegetation are unsupported. GEN-02 and GEN-04 stay failed. | Do not repeat a failed sample without a new method. |
+| Continuous map presentation | Generate draws predicted biomes and, in the Overworld, approximate ground height. ADR 0007. REN rows stay not started. | A validated surface provider. |
 | Exploration and navigation | Pan, zoom, and Go reload the biome sample after Generate. | The local adapter. |
 | Descriptive search | Catalog matches have reasons and no coordinates. | None. |
 | Geographical analysis | Horizontal distance works on simulated integers. Not a world path. | Validated terrain for a real profile. |

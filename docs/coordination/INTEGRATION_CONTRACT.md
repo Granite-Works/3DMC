@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Contract version | 0.2 |
+| Contract version | 0.3 |
 | Date | 2026-12-02 |
 | Status | Minimal boundary. Not a finished production API. |
 
@@ -144,7 +144,37 @@ BiomeGridResult
   cells: BiomeCell[]
 ```
 
-A biome sample is not a terrain result. `versionLabel` here is a library profile, not a claim that every block matches that Java version. The sample is a stored cell at a fixed Y. Elevation, water, and vegetation stay unsupported. Other version labels are unsupported and return no cells.
+A biome sample is not a terrain result. `versionLabel` is an implemented profile. A nearby label is not substituted. The sample is a stored cell at a fixed Y. Other version labels are unsupported and return no cells.
+
+## Ground sample
+
+```text
+GroundRequest
+  seed: string
+  versionLabel: "1.21.11" | "26.3"
+  dimensionId: "overworld"
+  x: string
+  z: string
+  columns: number
+  rows: number
+  step: 4 | 8 | 16 | 32 | 64
+
+GroundColumn
+  x: string
+  z: string
+  y: string
+  origin: predicted
+  accuracy: approximate
+
+GroundResult
+  origin: predicted
+  accuracy: approximate
+  water: unsupported
+  vegetation: unsupported
+  columns: GroundColumn[]
+```
+
+A ground column is the library density air Y. It is not a water surface, a canopy, or a validated surface. Nether and End ground requests are unsupported. The terrain payload above stays unresolved.
 
 ## Construction planning
 

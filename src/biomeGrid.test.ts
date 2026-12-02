@@ -4,6 +4,7 @@ import {
   biomeGridArguments,
   libraryVersion,
   parseBiomeGrid,
+  parseGroundGrid,
   sampleStep,
   signedSeed,
 } from "./biomeGrid";
@@ -17,8 +18,10 @@ describe("biome grid adapter", () => {
   });
 
   it("maps the two priority Java labels and rejects the others", () => {
-    expect(libraryVersion("1.21.x")).toBe("1.21.11");
-    expect(libraryVersion("26.x (preview selection)")).toBe("26.3");
+    expect(libraryVersion("1.21.11")).toBe("1.21.11");
+    expect(libraryVersion("26.3")).toBe("26.3");
+    expect(libraryVersion("1.21.x")).toBeNull();
+    expect(libraryVersion("26.x (preview selection)")).toBeNull();
     expect(libraryVersion("1.20.x")).toBeNull();
   });
 
@@ -44,6 +47,15 @@ describe("biome grid adapter", () => {
       accuracy: "approximate",
     });
     expect(grid.elevation).toBe("unsupported");
+    const ground = parseGroundGrid([
+      "origin=predicted accuracy=approximate component=ground water=unsupported vegetation=unsupported",
+      "x=0 z=0 ground_y=69",
+    ].join("\n"));
+    expect(ground.samples[0]).toEqual({ x: "0", z: "0", y: "69" });
+    expect(ground.water).toBe("unsupported");
+    expect(() => parseGroundGrid("origin=predicted accuracy=approximate component=ground water=exact vegetation=unsupported\n")).toThrow(/water or vegetation/);
+    expect(biomeGridArguments(new URLSearchParams("version=1.21.11&seed=1&dimension=nether&x=0&z=0&columns=8&rows=8&step=64&ground=1")))
+      .toEqual({ error: "The ground sample is unsupported for this request." });
     expect(() => parseBiomeGrid("origin=predicted accuracy=approximate elevation=64 water=unsupported vegetation=unsupported\n", {
       version: "1.21.11",
       seed: "1",

@@ -83,3 +83,4 @@ Coordination history only. Product acceptance results stay in the completion led
 - Showed the infrastructure span from the origin to the simulated view. It is not a built route.
 - Added a local testing note and the synthetic terraforming readout. Neither one is a generated world.
 - Contract 0.2 names a predicted biome sample. Terrain payload stays unresolved. GEN-02 and GEN-04 stay failed.
+- Contract 0.3 names an approximate overworld ground sample. The version list is 1.21.11 and 26.3 only. GEN-04 stays failed.

@@ -14,6 +14,8 @@ Evidence path: tests/evidence/GEN-09/2026-12-02-priority-versions.md
 
 Retrieved 2026-12-02 through the GitHub API. The package was not installed and no chunk was generated.
 
+On 2026-12-02 a second check ran `import("deepslate")` in the workspace Node v24.13.1 process. The result was `ERR_MODULE_NOT_FOUND`. No noise settings were supplied and no chunk was generated. The package stays uninstalled.
+
 ## Verified from this revision
 
 - GitHub reports the MIT license, and package.json repeats "MIT".

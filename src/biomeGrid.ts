@@ -38,8 +38,7 @@ export function signedSeed(text: string): string | null {
 }
 
 export function libraryVersion(label: string): LibraryVersion | null {
-  if (label === "1.21.x") return "1.21.11";
-  if (label === "26.x (preview selection)") return "26.3";
+  if (label === "1.21.11" || label === "26.3") return label;
   return null;
 }
 
@@ -105,7 +104,14 @@ export function biomeGridArguments(params: URLSearchParams): { args: string[] } 
   if (!Number.isInteger(columns) || !Number.isInteger(rows) || columns < 1 || columns > 32 || rows < 1 || rows > 32 || !steps.has(step)) {
     return { error: "The requested sample size is unsupported." };
   }
-  return { args: [version, seed, dimension, String(x), String(z), String(columns), String(rows), String(step)] };
+  const args = [version, seed, dimension, String(x), String(z), String(columns), String(rows), String(step)];
+  if (params.get("ground") === "1") {
+    if (dimension !== "overworld" || columns * rows > 384) {
+      return { error: "The ground sample is unsupported for this request." };
+    }
+    args.push("ground");
+  }
+  return { args };
 }
 
 export function parseBiomeGrid(text: string, request: {
@@ -151,6 +157,45 @@ export function parseBiomeGrid(text: string, request: {
   };
 }
 
+export type GroundGrid = {
+  origin: "predicted";
+  accuracy: "approximate";
+  water: "unsupported";
+  vegetation: "unsupported";
+  samples: { x: string; z: string; y: string }[];
+};
+
+export function groundGridQuery(query: string): string {
+  const [path, search = ""] = query.split("?");
+  const params = new URLSearchParams(search);
+  params.set("ground", "1");
+  return `${path}?${params.toString()}`;
+}
+
+export function parseGroundGrid(text: string): GroundGrid {
+  const lines = text.split(/\r?\n/).map((line) => line.trim()).filter((line) => line.length > 0);
+  const status = lines[0] ?? "";
+  if (!status.includes("component=ground") || !status.includes("accuracy=approximate")) {
+    throw new Error("The ground sample was not returned.");
+  }
+  if (!status.includes("water=unsupported") || !status.includes("vegetation=unsupported")) {
+    throw new Error("The ground sample claimed water or vegetation.");
+  }
+  const samples = lines.slice(1).flatMap((line) => {
+    const match = /^x=(-?\d+) z=(-?\d+) ground_y=(-?\d+)$/.exec(line);
+    if (!match) return [];
+    return [{ x: match[1] ?? "0", z: match[2] ?? "0", y: match[3] ?? "0" }];
+  });
+  if (samples.length === 0) throw new Error("The ground sample returned no columns.");
+  return {
+    origin: "predicted",
+    accuracy: "approximate",
+    water: "unsupported",
+    vegetation: "unsupported",
+    samples,
+  };
+}
+
 export async function loadBiomeGrid(query: string, request: {
   version: LibraryVersion;
   seed: string;
@@ -170,4 +215,11 @@ export async function loadBiomeGrid(query: string, request: {
     throw new Error(message);
   }
   return parseBiomeGrid(text, request);
+}
+
+export async function loadGroundGrid(query: string, signal: AbortSignal): Promise<GroundGrid> {
+  const response = await fetch(groundGridQuery(query), { signal });
+  const text = await response.text();
+  if (!response.ok) throw new Error("The ground sample is unavailable.");
+  return parseGroundGrid(text);
 }

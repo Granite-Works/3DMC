@@ -57,13 +57,26 @@ export function productionCatalog(): CatalogEntry[] {
   return [...biomeEntries, ...structureEntries, ...variantEntries];
 }
 
-export function filterCatalog(entries: CatalogEntry[], dimension: Dimension, query: string): CatalogEntry[] {
+export type CatalogMatch = {
+  entry: CatalogEntry;
+  matchReason: "Listed in this dimension" | "Name match" | "Identifier match";
+};
+
+/** A catalog hit has no world coordinate. */
+export function searchCatalog(entries: CatalogEntry[], dimension: Dimension, query: string): CatalogMatch[] {
   const needle = query.trim().toLowerCase();
-  return entries.filter((entry) => {
-    if (!entry.dimensions.includes(dimension)) return false;
-    if (needle.length === 0) return true;
-    return entry.name.toLowerCase().includes(needle) || entry.id.toLowerCase().includes(needle);
-  });
+  const hits: CatalogMatch[] = [];
+  for (const entry of entries) {
+    if (!entry.dimensions.includes(dimension)) continue;
+    if (needle.length === 0) hits.push({ entry, matchReason: "Listed in this dimension" });
+    else if (entry.name.toLowerCase().includes(needle)) hits.push({ entry, matchReason: "Name match" });
+    else if (entry.id.toLowerCase().includes(needle)) hits.push({ entry, matchReason: "Identifier match" });
+  }
+  return hits;
+}
+
+export function filterCatalog(entries: CatalogEntry[], dimension: Dimension, query: string): CatalogEntry[] {
+  return searchCatalog(entries, dimension, query).map((hit) => hit.entry);
 }
 
 export const villageExamples = [

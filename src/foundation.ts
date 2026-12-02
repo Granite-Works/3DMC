@@ -12,6 +12,14 @@ export type SchematicAccount = {
   unknown: number;
 };
 
+/** Minimum, maximum, and their difference. This is not a biome or slope class. */
+export function terrainSpan(heights: readonly number[]): { minimum: number; maximum: number; variation: number } {
+  if (heights.length === 0) return { minimum: 0, maximum: 0, variation: 0 };
+  const minimum = Math.min(...heights);
+  const maximum = Math.max(...heights);
+  return { minimum, maximum, variation: maximum - minimum };
+}
+
 /** The elevation shown to a person is the first block the build occupies. */
 export function firstPlacementY(supportingGroundY: number): number {
   return supportingGroundY + 1;

@@ -1,8 +1,12 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { App } from "./App";
 
-afterEach(() => cleanup());
+beforeEach(() => localStorage.clear());
+afterEach(() => {
+  cleanup();
+  localStorage.clear();
+});
 
 describe("exploration shell", () => {
   it("labels the map as simulated and keeps the seed as text", () => {
@@ -38,6 +42,7 @@ describe("exploration shell", () => {
     render(<App />);
     fireEvent.click(screen.getByRole("button", { name: "Foundation" }));
     expect(screen.getByText("Synthetic fixture. Fifty solid columns. Not a generated Minecraft world.")).toBeTruthy();
+    expect(screen.getByText("Span minimum 64, maximum 68, variation 4. Not a biome classification.")).toBeTruthy();
     expect(screen.getByText("Using the recommendation.")).toBeTruthy();
     expect(screen.getByText("Applied placement Y").nextElementSibling?.textContent).toBe("67");
     expect(screen.getByText("Supporting ground Y").nextElementSibling?.textContent).toBe("66");
@@ -79,5 +84,48 @@ describe("exploration shell", () => {
     fireEvent.change(screen.getByPlaceholderText("Name or describe…"), { target: { value: "buried" } });
     expect(screen.getByText("No matching catalog entries in this dimension.")).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Buried Treasure" })).toBeNull();
+  });
+
+  it("moves a simulated view and keeps the generated-world disclaimer", () => {
+    render(<App />);
+    fireEvent.change(screen.getByLabelText("X"), { target: { value: "12" } });
+    fireEvent.change(screen.getByLabelText("Z"), { target: { value: "-4" } });
+    fireEvent.click(screen.getByRole("button", { name: "Go" }));
+    expect(screen.getByRole("status").textContent).toBe("Simulated view moved. Not a generated Minecraft location.");
+    expect(screen.getByText("Simulated view X: 12 Z: -4")).toBeTruthy();
+    expect(screen.getByText("Simulated picture. This is not a generated Minecraft world.")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Zoom in" }));
+    expect(screen.getByText("Simulated zoom: 2×")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Go to spawn" }));
+    expect(screen.getByText("Simulated view X: 0 Z: 0")).toBeTruthy();
+  });
+
+  it("saves guest workspace text in this browser", () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    expect(screen.getByRole("status").textContent).toBe("Saved in this browser. It is not synced.");
+    const stored = JSON.parse(localStorage.getItem("3dmc.workspace.v1") ?? "{}") as { seed?: unknown };
+    expect(stored.seed).toBe("847291630");
+    expect(typeof stored.seed).toBe("string");
+  });
+
+  it("shows a name match without a world coordinate", () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Village" }));
+    fireEvent.change(screen.getByPlaceholderText("Name or describe…"), { target: { value: "plains" } });
+    expect(screen.getAllByText("Name match").length).toBeGreaterThan(0);
+    expect(screen.getByText("Data origin: simulated. Not a validated world.")).toBeTruthy();
+  });
+
+  it("covers a hand-written footprint only when every cell is included", () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Build planning" }));
+    expect(screen.getByText("Hand-written cells. Not a schematic file and not a generated Minecraft world.")).toBeTruthy();
+    expect(screen.getByText("Boundary is not covered.")).toBeTruthy();
+    expect(screen.getByText("Unresolved: clearance")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Out" }));
+    expect(screen.getByText("Full footprint is covered.")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Clearance is unknown" }));
+    expect(screen.getByText("Unresolved: none")).toBeTruthy();
   });
 });

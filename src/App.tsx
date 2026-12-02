@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import {
   Blocks,
   Bookmark,
@@ -28,15 +28,21 @@ import {
   Share2,
   SunMoon,
 } from "lucide-react";
-import { filterCatalog, productionCatalog, villageExamples, type CatalogEntry, type Dimension } from "./catalog";
+import { productionCatalog, searchCatalog, villageExamples, type CatalogEntry, type Dimension } from "./catalog";
 import {
   firstPlacementY,
+  orientedFootprintCovered,
   recommendGroundY,
+  rotateQuarterTurn,
   specificationFootprint,
   supportingGroundY,
   terrainCutFillForPlacement,
+  terrainSpan,
+  unresolvedConstraints,
+  type ConstraintEvidence,
 } from "./foundation";
-import { defaultThemeId, themes, type ThemeId } from "./themes";
+import { themes, type ThemeId } from "./themes";
+import { readWorkspace, writeWorkspace } from "./workspace";
 import "./shell.css";
 
 const iconProps = { size: 18, strokeWidth: 2, "aria-hidden": true as const };
@@ -47,7 +53,7 @@ const tools = [
   { id: "explore", label: "Explore", icon: Compass, connected: true },
   { id: "markers", label: "Markers", icon: MapPin, connected: false },
   { id: "measure", label: "Measure", icon: Ruler, connected: false },
-  { id: "build", label: "Build planning", icon: LayoutGrid, connected: false },
+  { id: "build", label: "Build planning", icon: LayoutGrid, connected: true },
   { id: "foundation", label: "Foundation", icon: Blocks, connected: true },
   { id: "infrastructure", label: "Infrastructure", icon: Route, connected: false },
   { id: "terraforming", label: "Terraforming", icon: Mountain, connected: false },
@@ -58,15 +64,74 @@ function formatExample(value: number | null): string {
   return value === null ? "—" : String(value);
 }
 
+const handWrittenLayer = [
+  ["solid", "air"],
+  ["unknown", "air"],
+] as const;
+
+function BuildPlanning() {
+  const [cells, setCells] = useState([
+    [true, true, true],
+    [true, false, true],
+    [true, true, true],
+  ]);
+  const [turns, setTurns] = useState(0);
+  const [evidence, setEvidence] = useState<ConstraintEvidence>("unknown");
+  const covered = orientedFootprintCovered(cells, turns);
+  const unresolved = unresolvedConstraints([
+    { id: "flat-ground", evidence: "match" },
+    { id: "clearance", evidence },
+  ]);
+  const turned = rotateQuarterTurn(handWrittenLayer);
+
+  return (
+    <form className="foundation-panel" onSubmit={(event) => event.preventDefault()}>
+      <small>Hand-written cells. Not a schematic file and not a generated Minecraft world.</small>
+      <small>{covered ? "Full footprint is covered." : "Boundary is not covered."}</small>
+      <label>
+        Quarter turns
+        <input
+          aria-label="Quarter turns"
+          inputMode="numeric"
+          value={String(turns)}
+          onChange={(event) => {
+            if (/^[0-3]$/.test(event.target.value)) setTurns(Number(event.target.value));
+          }}
+        />
+      </label>
+      <div>
+        {cells.map((row, y) => row.map((cell, x) => (
+          <button
+            key={`${x}-${y}`}
+            type="button"
+            aria-pressed={cell}
+            onClick={() => setCells((current) => current.map((line, rowIndex) => (
+              rowIndex === y ? line.map((value, column) => (column === x ? !value : value)) : line
+            )))}
+          >
+            {cell ? "In" : "Out"}
+          </button>
+        )))}
+      </div>
+      <p>Unresolved: {unresolved.join(", ") || "none"}</p>
+      <button type="button" onClick={() => setEvidence((current) => (current === "unknown" ? "match" : "unknown"))}>
+        Clearance is {evidence}
+      </button>
+      <small>Turned layer: {turned.map((row) => row.join(" ")).join(" / ")}</small>
+    </form>
+  );
+}
+
 export function App() {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const searchRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<HTMLElement>(null);
   const noticeTimer = useRef<number | undefined>(undefined);
+  const dragRef = useRef<{ id: number; x: number; y: number; originX: number; originZ: number } | null>(null);
   const searchFieldId = useId();
-  const [themeId, setThemeId] = useState<ThemeId>(defaultThemeId);
-  const [seed, setSeed] = useState("847291630");
-  const [dimension, setDimension] = useState<Dimension>("Overworld");
+  const [themeId, setThemeId] = useState<ThemeId>(() => readWorkspace(window.localStorage).themeId);
+  const [seed, setSeed] = useState(() => readWorkspace(window.localStorage).seed);
+  const [dimension, setDimension] = useState<Dimension>(() => readWorkspace(window.localStorage).dimension);
   const [tool, setTool] = useState<(typeof tools)[number]["id"]>("explore");
   const [leftClosed, setLeftClosed] = useState(false);
   const [rightClosed, setRightClosed] = useState(false);
@@ -79,6 +144,10 @@ export function App() {
   const [jumpX, setJumpX] = useState("");
   const [jumpZ, setJumpZ] = useState("");
   const [notice, setNotice] = useState("");
+  const [view, setView] = useState(() => {
+    const stored = readWorkspace(window.localStorage);
+    return { x: stored.viewX, z: stored.viewZ, zoom: stored.zoom };
+  });
   const footprint = specificationFootprint();
   const recommendation = recommendGroundY(footprint);
   const recommendedPlacement = firstPlacementY(recommendation.groundY);
@@ -88,7 +157,7 @@ export function App() {
   const foundationVolumes = terrainCutFillForPlacement(footprint, placementY);
 
   const theme = themes.find((item) => item.id === themeId) ?? themes[1];
-  const matches = useMemo(() => filterCatalog(catalog, dimension, query), [dimension, query]);
+  const matches = useMemo(() => searchCatalog(catalog, dimension, query), [dimension, query]);
   const showingExamples = selection?.id === "village" && dimension === "Overworld";
   const example = showingExamples ? villageExamples[exampleIndex] : null;
 
@@ -153,7 +222,7 @@ export function App() {
 
   function activateFirstMatch() {
     const first = matches[0];
-    if (first) chooseCatalog(first);
+    if (first) chooseCatalog(first.entry);
   }
 
   function goToCoordinates() {
@@ -161,7 +230,51 @@ export function App() {
       notify("Enter valid integer X and Z coordinates.");
       return;
     }
-    notify("World navigation is not connected.");
+    setView((current) => ({ ...current, x: Number(jumpX.trim()), z: Number(jumpZ.trim()) }));
+    notify("Simulated view moved. Not a generated Minecraft location.");
+  }
+
+  function changeZoom(direction: 1 | -1) {
+    setView((current) => {
+      const steps = [1, 2, 4, 8];
+      const index = Math.max(0, steps.indexOf(current.zoom));
+      const next = steps[Math.min(steps.length - 1, Math.max(0, index + direction))];
+      return { ...current, zoom: next };
+    });
+  }
+
+  function saveWorkspace() {
+    try {
+      writeWorkspace(window.localStorage, {
+        themeId,
+        seed,
+        dimension,
+        viewX: view.x,
+        viewZ: view.z,
+        zoom: view.zoom,
+      });
+      notify("Saved in this browser. It is not synced.");
+    } catch {
+      notify("This browser did not keep the workspace.");
+    }
+  }
+
+  function beginPan(event: ReactPointerEvent<HTMLElement>) {
+    const target = event.target;
+    if (!(target instanceof Element) || target.closest("form, button, input, a, select")) return;
+    dragRef.current = { id: event.pointerId, x: event.clientX, y: event.clientY, originX: view.x, originZ: view.z };
+    event.currentTarget.setPointerCapture(event.pointerId);
+  }
+
+  function movePan(event: ReactPointerEvent<HTMLElement>) {
+    const drag = dragRef.current;
+    if (!drag || drag.id !== event.pointerId) return;
+    const blocksPerPixel = 16 / view.zoom;
+    setView((current) => ({
+      ...current,
+      x: drag.originX + Math.round((drag.x - event.clientX) * blocksPerPixel),
+      z: drag.originZ + Math.round((event.clientY - drag.y) * blocksPerPixel),
+    }));
   }
 
   async function copyExample() {
@@ -210,7 +323,7 @@ export function App() {
           </label>
           <button className="primary" type="button" onClick={() => notify("Generate is not connected.")}><Play {...iconProps} />Generate</button>
         </div>
-        <button type="button" onClick={() => notify("Save is not connected.")}><Save {...iconProps} />Save</button>
+        <button type="button" onClick={saveWorkspace}><Save {...iconProps} />Save</button>
         <button type="button" onClick={() => notify("Share is not connected.")}><Share2 {...iconProps} />Share</button>
         <button type="button" aria-label="Account" onClick={() => notify("Account is not connected.")}><CircleUserRound {...iconProps} /></button>
       </header>
@@ -239,11 +352,20 @@ export function App() {
             <button type="button" onClick={openSettings}><Settings {...iconProps} />Workspace settings</button>
           </div>
         </section>
-        <section className="map" ref={mapRef} aria-label="Illustrative Minecraft terrain reference">
+        <section
+          className="map"
+          ref={mapRef}
+          aria-label="Illustrative Minecraft terrain reference"
+          onPointerDown={beginPan}
+          onPointerMove={movePan}
+          onPointerUp={() => { dragRef.current = null; }}
+        >
           <div className="map-placeholder">
             <strong>Illustrative Minecraft terrain reference</strong>
             <span>Demo terrain · no live seed</span>
             <small>Simulated picture. This is not a generated Minecraft world.</small>
+            <small>Simulated view X {view.x} Z {view.z}. Zoom {view.zoom}×. Drag empty map space to pan.</small>
+            {tool === "build" ? <BuildPlanning /> : null}
             {tool === "foundation" ? (
               <form
                 className="foundation-panel"
@@ -257,6 +379,7 @@ export function App() {
                 }}
               >
                 <small>Synthetic fixture. Fifty solid columns. Not a generated Minecraft world.</small>
+                <small>Span minimum {terrainSpan(footprint).minimum}, maximum {terrainSpan(footprint).maximum}, variation {terrainSpan(footprint).variation}. Not a biome classification.</small>
                 <small>Recommendation objective: smallest cut plus fill, reported separately. {recommendation.tie ? "Tied; the lower ground is used." : "No tie on this fixture."}</small>
                 <div><span>Applied placement Y</span><strong>{placementY}</strong></div>
                 <div><span>Supporting ground Y</span><strong>{supportingGroundY(placementY)}</strong></div>
@@ -288,10 +411,13 @@ export function App() {
           <div className="compass-mark" aria-label="Compass">N</div>
           <div className="map-controls">
             <div className="zoom">
-              <button type="button" aria-label="Zoom in" onClick={() => notify("World navigation is not connected.")}><Plus {...iconProps} /></button>
-              <button type="button" aria-label="Zoom out" onClick={() => notify("World navigation is not connected.")}><Minus {...iconProps} /></button>
+              <button type="button" aria-label="Zoom in" onClick={() => changeZoom(1)}><Plus {...iconProps} /></button>
+              <button type="button" aria-label="Zoom out" onClick={() => changeZoom(-1)}><Minus {...iconProps} /></button>
             </div>
-            <button type="button" aria-label="Go to spawn" onClick={() => notify("World navigation is not connected.")}><Crosshair {...iconProps} /></button>
+            <button type="button" aria-label="Go to spawn" onClick={() => {
+              setView((current) => ({ ...current, x: 0, z: 0 }));
+              notify("Simulated view returned to 0, 0. Not a generated location.");
+            }}><Crosshair {...iconProps} /></button>
             <button type="button" aria-label="Fullscreen" onClick={() => {
               if (!mapRef.current?.requestFullscreen) notify("Fullscreen is unavailable.");
               else void mapRef.current.requestFullscreen();
@@ -320,13 +446,16 @@ export function App() {
                   if (event.key === "Enter") activateFirstMatch();
                 }} />
                 {matches.length === 0 ? <p>No matching catalog entries in this dimension.</p> : groups.map((group) => {
-                  const rows = matches.filter((entry) => entry.group === group);
+                  const rows = matches.filter((hit) => hit.entry.group === group);
                   if (rows.length === 0) return null;
                   return (
                     <div key={group}>
                       <h3>{group}</h3>
-                      {rows.map((entry) => (
-                        <button key={entry.id} type="button" onClick={() => chooseCatalog(entry)}>{entry.name}</button>
+                      {rows.map((hit) => (
+                        <button key={hit.entry.id} type="button" onClick={() => chooseCatalog(hit.entry)}>
+                          {hit.entry.name}
+                          <small>{hit.matchReason}</small>
+                        </button>
                       ))}
                     </div>
                   );
@@ -377,6 +506,8 @@ export function App() {
       <footer className="status">
         <span>{example ? `X: ${example.x}　Y: ${formatExample(example.y)}　Z: ${example.z}` : "Coordinates not resolved"}</span>
         <span>Biome: {example?.biome ?? "—"}</span>
+        <span>Simulated view X: {view.x} Z: {view.z}</span>
+        <span>Simulated zoom: {view.zoom}×</span>
         <span>Scale: illustrative</span>
         <span>Demo terrain · no live seed</span>
       </footer>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { filterCatalog, productionCatalog } from "./catalog";
+import { filterCatalog, productionCatalog, searchCatalog } from "./catalog";
 import { themes } from "./themes";
 
 describe("production catalog", () => {
@@ -16,6 +16,14 @@ describe("production catalog", () => {
   it("filters by dimension and query", () => {
     expect(filterCatalog(entries, "Nether", "fortress").map((entry) => entry.id)).toContain("nether-fortress");
     expect(filterCatalog(entries, "Overworld", "fortress").map((entry) => entry.id)).not.toContain("nether-fortress");
+  });
+
+  it("names the catalog match and does not attach a coordinate", () => {
+    const byName = searchCatalog(entries, "Overworld", "plains");
+    expect(byName.some((hit) => hit.entry.id === "plains" && hit.matchReason === "Name match")).toBe(true);
+    const byId = searchCatalog(entries, "Nether", "nether-fortress");
+    expect(byId.some((hit) => hit.entry.id === "nether-fortress" && hit.matchReason === "Identifier match")).toBe(true);
+    expect(byId.every((hit) => !("x" in hit) && !("coord" in hit))).toBe(true);
   });
 });
 

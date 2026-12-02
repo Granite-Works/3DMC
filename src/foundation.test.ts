@@ -9,6 +9,7 @@ import {
   recommendGroundY,
   rotateQuarterTurn,
   specificationFootprint,
+  terrainSpan,
   supportingGroundY,
   terrainCutFill,
   terrainCutFillForPlacement,
@@ -17,6 +18,11 @@ import {
 
 describe("foundation elevation", () => {
   const footprint = specificationFootprint();
+
+  it("reports the fixture span without assigning a terrain class", () => {
+    expect(terrainSpan(footprint)).toEqual({ minimum: 64, maximum: 68, variation: 4 });
+    expect(terrainSpan([])).toEqual({ minimum: 0, maximum: 0, variation: 0 });
+  });
 
   it("uses the specification footprint of fifty columns", () => {
     expect(footprint).toHaveLength(50);

@@ -20,7 +20,7 @@ A later read of the same revision listed `Aquifer`, `MaterialSystem`, and `Noise
 
 On a following run the worldgen subset was compiled with the workspace TypeScript and executed with Node's built-in crypto. `md5`, `gl-matrix`, and `pako` were not installed. Java 26.3 columns were compared with the holdout world. Java 1.21.11 was rejected because its noise files use a different schema. See `tests/evidence/worldgen-data/2026-12-02-deepslate-26.3.md`. The package remains uninstalled and unselected.
 
-Revision `824686762f2591b613a611c594cd5132499d4f82` still parses the 1.21.11 noise field names. Its noise-chunk path disables aquifers, and five surface conditions fall through. No 1.21.11 column was generated. See `tests/evidence/worldgen-data/2026-12-02-deepslate-1.21.11-format.md`. Binding the 26.3 aquifer noise samplers is recorded in `tests/evidence/worldgen-data/2026-12-02-deepslate-aquifer-noise.md`.
+Revision `824686762f2591b613a611c594cd5132499d4f82` parses the 1.21.11 noise field names. A column from that revision matched raw dry density on the development seed and then the aquifer raised the ground. See `tests/evidence/worldgen-data/2026-12-02-deepslate-1.21.11-columns.md`. The earlier format check is `tests/evidence/worldgen-data/2026-12-02-deepslate-1.21.11-format.md`. Binding the 26.3 aquifer noise samplers is recorded in `tests/evidence/worldgen-data/2026-12-02-deepslate-aquifer-noise.md`.
 
 ## Verified from this revision
 

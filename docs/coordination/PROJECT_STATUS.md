@@ -11,7 +11,7 @@ This is the only project status document. The task queue is [ACTIVE_TASKS.md](AC
 | Contract | 0.3 |
 | Acceptance ledger | 108 tests; 7 passed; 2 failed; 0 verified. GEN-02 and GEN-04 stay failed. GEN-03 stays not started. |
 | M0-03 | Complete. Evidence: `tests/evidence/M0-03/2026-12-02-ucrt64-gcc.md` |
-| Java fixtures | 26.3 and 1.21.11 measured. Deepslate aquifer noise is now bound. Fresh 26.3 ocean ground matched. The native 1.21.11 revision parses that format and does not run aquifers. GEN-04 stays failed. |
+| Java fixtures | 26.3 and 1.21.11 measured. Deepslate aquifer noise is bound for 26.3. Fresh 26.3 ocean ground matched. A 1.21.11 column matches raw dry density and the aquifer then raises the ground. GEN-04 stays failed. |
 | Ledger | 108 acceptance tests; 7 passed; 2 failed; 0 verified |
 | Xpple `c4d818d` | Compared, not selected. |
 | Production application | Interface shell on `main`. Generate shows approximate biomes. Overworld ground height is a separate approximate density sample. Water and vegetation stay unsupported. |

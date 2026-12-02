@@ -3,10 +3,11 @@
     "target": "ES2022",
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
+    "outDir": "dist",
+    "rootDir": "..",
     "strict": false,
     "skipLibCheck": true,
-    "noEmit": true,
     "useDefineForClassFields": false
   },
-  "files": ["ambient.d.ts", "../vendor/deepslate-121/src/worldgen/NoiseGeneratorSettings.ts"]
+  "files": ["ambient.d.ts", "column121.ts"]
 }

@@ -11,16 +11,19 @@ import sys
 from pathlib import Path
 
 NODE = "node"
-RUNNER = Path(__file__).resolve().parent / "dist" / "deepslate-probe" / "column.js"
+PROBE = Path(__file__).resolve().parent
 
 
 def main() -> None:
     cache = sys.argv[1]
     seed = sys.argv[2]
+    version = sys.argv[3] if len(sys.argv) > 3 else "26.3"
+    runner_name = "column121.js" if version == "1.21.11" else "column.js"
+    runner = PROBE / "dist" / "deepslate-probe" / runner_name
     rows = [line.split() for line in sys.stdin.read().splitlines() if line.strip()]
     payload = "".join(f"{row[0]} {row[1]} {row[5]}\n" for row in rows)
     started = subprocess.run(
-        [NODE, str(RUNNER), cache, seed, "26.3"],
+        [NODE, str(runner), cache, seed, version],
         input=payload,
         text=True,
         capture_output=True,
@@ -33,7 +36,8 @@ def main() -> None:
     for line in started.stdout.splitlines():
         parts = dict(item.split("=", 1) for item in line.split() if "=" in item)
         predicted[(parts["x"], parts["z"])] = parts
-    ground_match = ground_within_one = water_match = surface_match = 0
+    ground_match = ground_within_one = water_match = surface_match = density_match = density_rows = 0
+    aquifer_shift: dict[int, int] = {}
     water_delta_counts: dict[str, int] = {}
     water_rows = dry_rows = 0
     farthest = 0
@@ -43,6 +47,14 @@ def main() -> None:
         delta = abs(int(got["ground_y"]) - int(ground)) if got["ground_y"] != "none" else 999
         if delta == 0:
             ground_match += 1
+        density_y = got.get("density_ground_y")
+        if density_y is not None:
+            density_rows += 1
+            if density_y != "none" and int(density_y) == int(ground):
+                density_match += 1
+            if density_y != "none" and got["ground_y"] != "none":
+                shift = int(got["ground_y"]) - int(density_y)
+                aquifer_shift[shift] = aquifer_shift.get(shift, 0) + 1
         if delta <= 1:
             ground_within_one += 1
         farthest = max(farthest, delta)
@@ -66,7 +78,9 @@ def main() -> None:
         if got["bandlands"] != "not_invoked":
             bandlands += 1
     print(
-        f"columns={len(rows)} ground_equal={ground_match} ground_within_one={ground_within_one} farthest_ground_delta={farthest} "
+        f"columns={len(rows)} ground_equal={ground_match} "
+        f"{f'density_ground_equal={density_match} aquifer_shift={dict(sorted(aquifer_shift.items()))} ' if density_rows else ''}"
+        f"ground_within_one={ground_within_one} farthest_ground_delta={farthest} "
         f"water_rows={water_rows} dry_rows={dry_rows} water_equal={water_match} "
         f"surface_equal={surface_match} water_deltas={water_delta_counts} bandlands_invoked_columns={bandlands} "
         f"biome_origin=official_column ore_placement=unsupported"

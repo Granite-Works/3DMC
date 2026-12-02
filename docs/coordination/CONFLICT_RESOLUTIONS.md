@@ -53,12 +53,12 @@ The handover rule at `3DMC-Cursor-Handover/3DMC-Cursor-Handover/.cursor/rules/3d
 | Six themes | `assets-approved/themes/` for Living Atlas, Worldcraft, and Creative Explorer, each V1 and V2 | Yes. CSS and JSON. Theme HTML shells are local only. |
 | Default light theme | Living Atlas V2 | Yes, as theme tokens. |
 | Default dark theme | Creative Explorer V1 | Yes, as theme tokens. |
-| 67 biome icons | `assets-approved/biomes/` (67 SVG files) | Yes. |
+| 67 biome icons | `assets-approved/biomes/` (67 SVG files) | Local only until publication-rights review closes. |
 | Ocean icons | Nine ocean SVG files are present, including deep and frozen variants | Present. Pixel-level "corrected" status was not re-audited. |
-| 27 structure icons | `assets-approved/structures/` | Yes, including the historical buried-treasure file. |
-| 22 structure variants | `assets-approved/variants/` | Yes. |
+| 27 structure icons | `assets-approved/structures/` | Local only, including the historical buried-treasure file. |
+| 22 structure variants | `assets-approved/variants/` | Local only until publication-rights review closes. |
 | 30 Lucide mappings | `assets-approved/interface/icons.json` | Yes. Names only. |
-| Compass | `assets-approved/map/compass.svg` | Yes. |
+| Compass | `assets-approved/map/compass.svg` | Local only until publication-rights review closes. |
 | Production Asset Package V1 | No file uses this title. `assets-approved/` is the package treated as V1 | Partially. See exclusions. |
 
 Read excluded reference media only from:
@@ -71,7 +71,7 @@ Do not copy those HTML or PNG files into the application. Do not commit them unt
 
 - The handover does not contain a document titled "Production Asset Package V1".
 - Official Lucide SVG files are not vendored. `icons.json` says `upstream import required` for `lucide-static` 0.456.0. The license file was not re-audited during setup.
-- `assets-approved/README.md` says the SVG geometry is transcribed design inventory, not official Minecraft textures, and that publication-rights review is still outstanding. The SVGs are committed because this baseline is required to preserve the approved icon inventory. They are not cleared for public redistribution. The asset package has no SPDX license file.
+- `assets-approved/README.md` says the SVG geometry is transcribed design inventory, not official Minecraft textures, and that publication-rights review is still outstanding. The SVG files and `preview.html`, which embeds them, stay on disk and are gitignored. They are not part of the commits pushed to GitHub. The asset package has no SPDX license file.
 - Reference HTML files embed a PNG described as static illustrative Minecraft terrain. Phase 3A light and dark PNGs are UI screenshots that include that presentation. Rights to redistribute those rasters are unresolved, so they are not in Git.
 - No statement in the asset package identifies which ocean icons were corrected, or against which earlier file.
 

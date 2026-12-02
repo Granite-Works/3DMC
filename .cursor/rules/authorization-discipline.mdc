@@ -16,4 +16,4 @@ Bad: deploy a Cloudflare Worker while comparing generators.
 Good: record the comparison locally and ask before any cloud resource or paid tool is created.
 ```
 
-Current boundary: `CORE-001` and `FRONTEND-001` are complete. No later task is authorized. Work continues on `F:\3DMCWorld` `main` only after the user names the next task. Engine selection, application scaffolding, dependency installation, remotes, deployments, and paid infrastructure are not authorized.
+Current boundary: `M0-03` is complete. No later product task is authorized. Completed reviewed work on `F:\3DMCWorld` `main` is synchronized to the private repository `https://github.com/Discount152/3DMC`. Do not force-push, change repository visibility, or push personal notes, reference rasters, or icon SVGs while their publication-rights review is open. Engine selection, application scaffolding, dependency installation, deployments, and paid infrastructure are not authorized.

@@ -32,3 +32,10 @@ Coordination history only. Product acceptance results stay in the completion led
 - Recorded that all six approved interface themes are available without an account.
 - Installed MSYS2 UCRT64 GCC 16.2.0, CMake 4.5.1, and Ninja 1.13.2 for `M0-03`.
 - Verified the compiler with a minimal C program. Did not compile a generator or select an engine.
+
+## 2026-12-02 — private GitHub synchronization
+
+- Ignored personal notes, the icon SVGs, and the HTML preview that embeds them.
+- Kept those approved files on disk. The pre-sync history remains in an offline bundle.
+- Recorded private synchronization with `https://github.com/Discount152/3DMC` as the workflow for completed reviewed work.
+- Did not change repository visibility or select an engine.

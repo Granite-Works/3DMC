@@ -89,3 +89,11 @@ tests/benchmarks/results/local/
 # F:\3DMCWorld\3DMC-Cursor-Handover\3DMC-Cursor-Handover\reference\
 3DMC-Cursor-Handover/**/reference/*.html
 3DMC-Cursor-Handover/**/reference/*.png
+
+# Personal notes stay on disk and out of Git.
+/Project idea updates.txt
+
+# Icon geometry and the preview that embeds it stay on disk.
+# Publication-rights review is open, so these files are not pushed.
+3DMC-Cursor-Handover/**/assets-approved/**/*.svg
+3DMC-Cursor-Handover/**/assets-approved/preview.html

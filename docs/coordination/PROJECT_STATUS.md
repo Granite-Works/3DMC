@@ -7,7 +7,7 @@ This is the only project status document. The task queue is [ACTIVE_TASKS.md](AC
 | Date | 2026-12-02 |
 | Workspace | `F:\3DMCWorld` |
 | Branch | `main` |
-| Git remote | None |
+| Git remote | Private `https://github.com/Discount152/3DMC` |
 | Contract | 0.1 |
 | Acceptance ledger | Every row remains `NOT STARTED` |
 | M0-03 | Complete. Evidence: `tests/evidence/M0-03/2026-12-02-ucrt64-gcc.md` |
@@ -20,6 +20,6 @@ This is the only project status document. The task queue is [ACTIVE_TASKS.md](AC
 
 `CORE-001` research and the `FRONTEND-001` reconciliation outline are on `main`. Neither result selects an implementation or moves an acceptance row. `M0-03` prepared the compiler and did not compile a generator.
 
-The unapproved interface scaffold remains at `F:\3DMCWorld-scaffold-recovery`. Generated `node_modules/` and `dist/` directories were removed from this workspace. Local design references remain under `3DMC-Cursor-Handover/`. Assets with unresolved publication rights stay out of a public remote until that review is closed.
+The unapproved interface scaffold remains at `F:\3DMCWorld-scaffold-recovery`. Generated `node_modules/` and `dist/` directories were removed from this workspace. Local design references remain under `3DMC-Cursor-Handover/`. The icon SVGs and `preview.html` stay on disk and are not pushed while publication-rights review is open.
 
-The user notes file `Project idea updates.txt` stays untracked.
+The original history before that exclusion is the offline bundle `F:\3DMCWorld-history-backup\3dmc-pre-github-sync.bundle`. `Project idea updates.txt` stays on disk and is gitignored.

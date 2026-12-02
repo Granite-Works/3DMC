@@ -71,6 +71,9 @@ static void survey_region(Generator *generator, int mc, uint64_t seed, int kind,
     int chunk_z = pos.z >> 4;
     if (!contains(generated, generated_count, chunk_x, chunk_z)) {
         (*unchecked)++;
+        if (*unchecked <= 40) {
+            printf("unchecked kind=%s chunk=%d,%d\n", NAME[kind], chunk_x, chunk_z);
+        }
         return;
     }
     int viable = isViableStructurePos(STRUCTURE[kind], generator, pos.x, pos.z, 0);

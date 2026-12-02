@@ -19,7 +19,7 @@ Initial baseline: all tests NOT STARTED; no implementation, test evidence or ben
 |---|---|---|---|
 | GEN-01 | Seed interpretation | NOT STARTED | — |
 | GEN-02 | Biome identification | FAIL | Java 26.3 and 1.21.11: 15 of 16 scale-1 samples matched. One beach cell also differs at scale 4. See `tests/evidence/GEN-02/`. |
-| GEN-03 | Structure location | NOT STARTED | Generated candidate chunks had no false positive for five structure kinds on two seeds. Unchecked regions remain. See `tests/evidence/GEN-03/2026-12-02-false-positive-survey.md`. |
+| GEN-03 | Structure location | NOT STARTED | The first 29 skipped candidate chunks were generated and checked. No false positive. Newly exposed regions remain unchecked. See `tests/evidence/GEN-03/2026-12-02-unchecked-candidates.md`. |
 | GEN-04 | Surface elevation | FAIL | Ground is within one block. Tree canopies are not. See `tests/evidence/GEN-04/2026-12-02-java-26.3-surface.md`. |
 | GEN-05 | Water boundaries | NOT STARTED | Density height is not the fluid surface. That observation is not an acceptance result. See `tests/evidence/GEN-02/2026-12-02-biome-cells.md`. |
 | GEN-06 | Vegetation | NOT STARTED | The density call does not place canopies. Not an acceptance result. |

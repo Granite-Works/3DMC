@@ -20,8 +20,10 @@ export function readMarkers(storage: Storage): SimulatedMarker[] {
       const marker = item as Partial<SimulatedMarker>;
       if (typeof marker.id !== "string" || typeof marker.name !== "string") return [];
       if (marker.origin !== "simulated") return [];
-      if (!Number.isInteger(marker.x) || !Number.isInteger(marker.z)) return [];
-      return [{ id: marker.id, name: marker.name, x: marker.x, z: marker.z, origin: "simulated" as const }];
+      const x = marker.x;
+      const z = marker.z;
+      if (typeof x !== "number" || typeof z !== "number" || !Number.isInteger(x) || !Number.isInteger(z)) return [];
+      return [{ id: marker.id, name: marker.name, x, z, origin: "simulated" as const }];
     });
   } catch {
     return [];

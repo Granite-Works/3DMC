@@ -19,6 +19,20 @@ describe("exploration shell", () => {
     expect(screen.getByText("Data origin: simulated. Not a validated world.")).toBeTruthy();
   });
 
+  it("shows the synthetic terraforming recommendation", () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Terraforming" }));
+    expect(screen.getByText("Synthetic fixture only. Not a world site.")).toBeTruthy();
+    expect(screen.getByText("Recommended ground Y 66. Placement Y 67.")).toBeTruthy();
+  });
+
+  it("explains what can be tested locally", () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Help" }));
+    expect(screen.getByText("The map picture is a synthetic height fixture. It is not a generated Minecraft world.")).toBeTruthy();
+    expect(screen.getByText("Generate, public sharing, and outbound mail are not connected.")).toBeTruthy();
+  });
+
   it("shows a simulated span for infrastructure", () => {
     render(<App />);
     fireEvent.click(screen.getByRole("button", { name: "Infrastructure" }));

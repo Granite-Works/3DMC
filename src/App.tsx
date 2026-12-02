@@ -63,7 +63,7 @@ const tools = [
   { id: "build", label: "Build planning", icon: LayoutGrid, connected: true },
   { id: "foundation", label: "Foundation", icon: Blocks, connected: true },
   { id: "infrastructure", label: "Infrastructure", icon: Route, connected: true },
-  { id: "terraforming", label: "Terraforming", icon: Mountain, connected: false },
+  { id: "terraforming", label: "Terraforming", icon: Mountain, connected: true },
   { id: "layers", label: "Layers", icon: Layers, connected: false },
 ] as const;
 
@@ -81,6 +81,16 @@ const handWrittenLayer = [
   ["solid", "air"],
   ["unknown", "air"],
 ] as const;
+
+function Terraforming() {
+  const recommendation = recommendGroundY(specificationFootprint());
+  return (
+    <div className="foundation-panel">
+      <small>Synthetic fixture only. Not a world site.</small>
+      <strong>Recommended ground Y {recommendation.groundY}. Placement Y {firstPlacementY(recommendation.groundY)}.</strong>
+    </div>
+  );
+}
 
 function BuildPlanning() {
   const [cells, setCells] = useState([
@@ -142,6 +152,7 @@ export function App() {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const accountDialogRef = useRef<HTMLDialogElement>(null);
   const projectsDialogRef = useRef<HTMLDialogElement>(null);
+  const helpDialogRef = useRef<HTMLDialogElement>(null);
   const searchRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<HTMLElement>(null);
   const mapCameraRef = useRef<MapCameraHandle>(null);
@@ -338,7 +349,12 @@ export function App() {
           if (typeof dialog.showModal === "function" && !dialog.open) dialog.showModal();
           else dialog.setAttribute("open", "");
         }}><Folder {...iconProps} />My Worlds</button>
-        <button className="link" type="button" onClick={() => notify("Help is not connected.")}><CircleHelp {...iconProps} />Help</button>
+        <button className="link" type="button" onClick={() => {
+          const dialog = helpDialogRef.current;
+          if (!dialog) return;
+          if (typeof dialog.showModal === "function" && !dialog.open) dialog.showModal();
+          else dialog.setAttribute("open", "");
+        }}><CircleHelp {...iconProps} />Help</button>
         <div className="world">
           <label>Seed <input id="seed" value={seed} onChange={(event) => setSeed(event.target.value)} inputMode="decimal" autoComplete="off" /></label>
           <label>Edition
@@ -441,6 +457,7 @@ export function App() {
                 <strong>From 0, 0 to the simulated view: {horizontalDistance(0, 0, view.x, view.z)}</strong>
               </div>
             ) : null}
+            {tool === "terraforming" ? <Terraforming /> : null}
             {tool === "markers" ? (
               <form
                 className="foundation-panel"
@@ -737,6 +754,14 @@ export function App() {
           </div>
         ))}
         <button type="button" onClick={() => projectsDialogRef.current?.close()}>Close</button>
+      </dialog>
+      <dialog ref={helpDialogRef} className="panel" aria-labelledby="help-title" onCancel={() => helpDialogRef.current?.close()}>
+        <h2 id="help-title">Local testing</h2>
+        <p>The map picture is a synthetic height fixture. It is not a generated Minecraft world.</p>
+        <p>Catalog matches have no world coordinate. Markers, projects, and accounts stay in this browser.</p>
+        <p>An account uses a fictional @example.com address. Its message stays in the local outbox.</p>
+        <p>Generate, public sharing, and outbound mail are not connected.</p>
+        <button type="button" onClick={() => helpDialogRef.current?.close()}>Close</button>
       </dialog>
     </>
   );

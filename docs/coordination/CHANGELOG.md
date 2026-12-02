@@ -81,3 +81,4 @@ Coordination history only. Product acceptance results stay in the completion led
 - Showed the approved icons in the shell and added a fictional local account with a browser-only outbox.
 - Saved named local projects as seed and dimension metadata. A project is not a Minecraft world.
 - Showed the infrastructure span from the origin to the simulated view. It is not a built route.
+- Added a local testing note and the synthetic terraforming readout. Neither one is a generated world.

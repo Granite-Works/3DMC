@@ -32,7 +32,7 @@ Release scope and milestone gates stay in the roadmap. This order prefers integr
 
 | Deliverable | State | Depends on |
 |---|---|---|
-| Generation validation | Open. Biomes and overworld ground are separate approximate components. Water and vegetation are unsupported. GEN-02 and GEN-04 stay failed. | Do not repeat a failed sample without a new method. |
+| Generation validation | Open. Biomes and overworld ground stay approximate. Official sea level does not place water. GEN-02 and GEN-04 stay failed. | Aquifers and material rules, without copying proprietary code. |
 | Continuous map presentation | Generate draws predicted biomes and, in the Overworld, approximate ground height. ADR 0007. REN rows stay not started. | A validated surface provider. |
 | Exploration and navigation | Pan, zoom, and Go reload the biome sample after Generate. | The local adapter. |
 | Descriptive search | Catalog matches have reasons and no coordinates. | None. |

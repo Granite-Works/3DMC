@@ -16,6 +16,8 @@ Retrieved 2026-12-02 through the GitHub API. The package was not installed and n
 
 On 2026-12-02 a second check ran `import("deepslate")` in the workspace Node v24.13.1 process. The result was `ERR_MODULE_NOT_FOUND`. No noise settings were supplied and no chunk was generated. The package stays uninstalled.
 
+A later read of the same revision listed `Aquifer`, `MaterialSystem`, and `NoiseChunkGenerator`. `NoiseGeneratorSettings` names `materialRule` and `aquifers`, which matches the Java 26.3 noise-settings shape and not the Java 1.21.11 `surface_rule` field. The source was not copied into this repository.
+
 ## Verified from this revision
 
 - GitHub reports the MIT license, and package.json repeats "MIT".

@@ -16,4 +16,6 @@ A surface map needs the block column that the density call does not provide. A p
 
 A later split compared the density air Y with the highest block that is not water or vegetation. On the preliminary seed, dry columns stayed within one block on 40 of 40 Java 26.3 columns and 39 of 40 Java 1.21.11 columns. Water surfaces matched 0 of 40, and leaf tops rarely matched. See `tests/evidence/GEN-04/2026-12-02-ground-components.md`. The map may show that ground component as approximate. Water and vegetation stay unsupported. GEN-04 stays failed.
 
-Chunker-worldgen was not run: it still needs Rust and region writes. Deepslate is not installed in this Node environment, and its generator still needs caller-supplied noise settings for a named version. Helix remains Bedrock evidence only.
+The official 1.21.11 and 26.3 jars were inventoried in memory. Both use sea level 63, but 26.3 replaces the inline surface rule with material-rule references and replaces the aquifer flag with a density-function object. A sea-level fill matched ocean columns and flooded dry holdout columns, so it was not connected to the map. See `tests/evidence/worldgen-data/2026-12-02-official-generation-data.md`.
+
+Deepslate is not installed. Its public settings type matches the 26.3 field names and still needs the caller to supply noise settings.

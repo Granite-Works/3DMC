@@ -16,4 +16,4 @@ Bad: deploy a Cloudflare Worker while comparing generators.
 Good: record the comparison locally and ask before any cloud resource or paid tool is created.
 ```
 
-Current boundary: the coordination baseline is established. The proposed Thread A and Thread B tasks are not authorized to execute. M0 prototypes, application implementation, dependency installation, remotes, deployments, and paid infrastructure are not authorized.
+Current boundary: `CORE-001` is authorized in `F:\3DMCWorld-core` and `FRONTEND-001` is authorized in `F:\3DMCWorld-frontend`. Scope is limited to the matching handoff. Engine selection, application scaffolding, dependency installation, remotes, deployments, and paid infrastructure are not authorized.

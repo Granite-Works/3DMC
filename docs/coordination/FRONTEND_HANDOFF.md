@@ -6,7 +6,7 @@
 | Branch | `frontend` |
 | Open in Cursor | File → Open Folder → `F:\3DMCWorld-frontend` |
 | Contract | 0.1 |
-| Phase | Coordination baseline. The task below is not authorized. |
+| Phase | `FRONTEND-001` authorized. No other frontend task is authorized. |
 | Handoff owner | Thread B appends notes under Progress. |
 
 ## Ownership
@@ -31,14 +31,17 @@ No production feature is authorized. Simulated samples must be labeled `simulate
 
 ## Pending dependencies
 
-React, TypeScript, and Vite are candidates. They are not approved. pnpm is the preferred manager when integration approves a manifest. Lucide SVG files are not vendored. The untracked scaffold on `F:\3DMCWorld` is not part of this branch and is not an approval of that stack.
+React, TypeScript, and Vite are candidates. They are not approved. pnpm is the preferred manager when integration approves a manifest. Lucide SVG files are not vendored. The recovered scaffold at `F:\3DMCWorld-scaffold-recovery` is not part of this branch and is not an approval of that stack.
 
-## Proposed first task
+## FRONTEND-001 — Design reference reconciliation
 
-Do not execute until the user authorizes it.
+Authorized on 2026-12-02. Do not scaffold an application, install a dependency, select a framework, or edit the integration contract.
 
-1. Reconcile the committed theme tokens and icon inventory against the local V14 and Phase 3A V3 references. Write discrepancies in Progress. Do not modify the reference files.
-2. Prepare an application-shell outline in `prototypes/render/` as notes or static structure that names the V14 regions and the V3 modal behavior. Do not choose or install a framework. Do not add a package manifest.
+1. Review Master V14 and Phase 3A V3 at the local reference path. Do not modify those files and do not copy them into this worktree.
+2. Reconcile the committed theme tokens with those references. Verify the biome, structure, variant, compass, and 30 Lucide name inventories. Omit buried treasure from any production registry.
+3. Identify approved interface components, shell regions, and V3 modal behavior.
+4. Record frontend integration requirements, accessibility issues, and licensing issues in Progress.
+5. Write the outline under `prototypes/render/`.
 
 Requirements informed: `UX-01`, `UX-03`, `FR-MAP-02`, `D-005`, `EX-09`. No acceptance row can pass from this outline.
 

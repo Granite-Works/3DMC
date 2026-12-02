@@ -11,3 +11,10 @@ Coordination history only. Product acceptance results stay in the completion led
 - Left the Phase 3 specification text unchanged.
 - Excluded the handover zip, temporary extraction files, and reference rasters from Git.
 - Did not select a frontend stack, install dependencies, connect a remote, or start M0.
+
+## 2026-12-02 — task authorization
+
+- Preserved the unapproved interface scaffold at `F:\3DMCWorld-scaffold-recovery` and restored the integration worktree to the baseline plus this authorization.
+- Authorized only `CORE-001` on `core` and `FRONTEND-001` on `frontend`.
+- Removed a local `origin` pointer to `https://github.com/Discount152/3DMC.git`. The GitHub project was not changed, fetched, or pushed.
+- Did not execute either task.

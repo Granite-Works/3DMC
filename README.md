@@ -10,4 +10,4 @@ The product specification remains [docs/3DMC_Phase_3_Specification/3DMC-specific
 | `F:\3DMCWorld-core` | `core` | Thread A |
 | `F:\3DMCWorld-frontend` | `frontend` | Thread B |
 
-`core` and `frontend` do not merge into each other. The current phase is the coordination baseline. The proposed first tasks are not authorized to execute.
+`core` and `frontend` do not merge into each other. `CORE-001` and `FRONTEND-001` are the only authorized tasks. Their scope is in the thread handoffs.

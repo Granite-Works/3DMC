@@ -1,10 +1,10 @@
 # Project status
 
-Date: 2026-12-01.
+Date: 2026-12-02.
 
 | Item | Status |
 |---|---|
-| Phase | Coordination baseline established |
+| Phase | `CORE-001` and `FRONTEND-001` authorized. No other implementation task is authorized. |
 | Branch `main` | Integration checkout at `F:\3DMCWorld` |
 | Branch `core` | Worktree `F:\3DMCWorld-core` after the baseline commit |
 | Branch `frontend` | Worktree `F:\3DMCWorld-frontend` after the baseline commit |
@@ -16,15 +16,8 @@ Date: 2026-12-01.
 | Dependencies installed by this setup | None |
 | Cloud resources | None |
 
-## Local files excluded from the baseline
+## Scaffold recovery
 
-These remain on disk in `F:\3DMCWorld` only. They are not the approved stack and they are not copied into the worktrees.
+The unapproved interface scaffold was copied to `F:\3DMCWorld-scaffold-recovery` and then removed from this worktree. It is not an authorized stack and it is not on `core` or `frontend`. `node_modules\` remains gitignored in `F:\3DMCWorld` and was not copied. Reference HTML and PNG files stay at `3DMC-Cursor-Handover\3DMC-Cursor-Handover\reference\`.
 
-- `package.json`, `pnpm-lock.yaml`, `vite.config.ts`, `tsconfig.json`, and `index.html` describe an unapproved React, TypeScript, and Vite scaffold. `node_modules/` is present and gitignored. This setup did not create or install that scaffold.
-- Untracked files under `src\` besides `src/README.md` are that scaffold, including a terrain adapter that always returns unavailable and demonstration samples marked `demonstration-sample`.
-- `public\approved\` copies icons into a production-style path and includes `buried-treasure.svg` plus `demonstration-terrain.png`. That copy is not the production registry and is not in the baseline.
-- `HEAD` had been moved to an unborn branch name `feat/interface-bootstrap` with no commits. The baseline commit is created on `main`. The untracked scaffold files were left in place.
-- `3DMC-Cursor-Handover.zip` and `tmp-*.mjs`, `tmp-extract-v3.txt`, and `tmp-scale.svg` are untracked archives and scratch files.
-- Reference HTML and PNG files under the handover `reference\` directory are gitignored because they embed illustrative terrain rasters.
-
-Do not treat the scaffold as authorized implementation. Do not mark tests from it.
+Assets with unresolved publication rights, including the approved SVG inventory and the local reference rasters, must not be published, including by a future push of this repository, until that review is closed.

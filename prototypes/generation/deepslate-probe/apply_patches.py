@@ -68,6 +68,20 @@ def main() -> None:
         "import type { NormalNoise } from '../math/index.js'\nimport { BlendedNoise, LegacyRandom, XoroshiroRandom } from '../math/index.js'\nimport { Identifier } from '../core/index.js'\nimport { computeIfAbsent } from '../util/index.js'\nimport { DensityFunction } from './DensityFunction.js'\n",
     )
     replace(
+        ROOT / "src/worldgen/RandomState.ts",
+        "import { MaterialSystem } from './MaterialSystem.js'\n",
+        "import { AquiferConfig } from './Aquifer.js'\nimport { MaterialSystem } from './MaterialSystem.js'\n",
+    )
+    replace(
+        ROOT / "src/worldgen/RandomState.ts",
+        "\t\tthis.router = NoiseRouter.mapAll(settings.noiseRouter, this.createVisitor(settings.legacyRandomSource))\n",
+        "\t\tconst visitor = this.createVisitor(settings.legacyRandomSource)\n"
+        "\t\tthis.router = NoiseRouter.mapAll(settings.noiseRouter, visitor)\n"
+        "\t\tif (settings.aquifers) {\n"
+        "\t\t\tsettings.aquifers = AquiferConfig.mapAll(settings.aquifers, visitor)\n"
+        "\t\t}\n",
+    )
+    replace(
         ROOT / "src/worldgen/DensityFunction.ts",
         "\t\t}\n\t\treturn Constant.ZERO\n",
         "\t\t}\n\t\tthrow new Error(`Unsupported density function: ${type ?? 'missing'}`)\n",
@@ -197,6 +211,41 @@ def main() -> None:
     aquifer_text = aquifer_text.replace(
         "const sampleX = x + (zOffset << 4)",
         "const sampleX = x + (xOffset << 4)",
+        1,
+    )
+    aquifer_text = aquifer_text.replace(
+        "this.fromGridY(spacedGridY, random.nextInt(10))",
+        "this.fromGridY(spacedGridY, random.nextInt(9))",
+        1,
+    )
+    aquifer_text = aquifer_text.replace(
+        "const fluidLevelCellZ = Math.floor(z / 40)",
+        "const fluidLevelCellZ = Math.floor(z / 16)",
+        1,
+    )
+    aquifer_text = aquifer_text.replace(
+        """			if (start || (y + 12 > adjustedSurfaceLevel)) {
+				const globalFluidAtSurface = this.globalFluidPicker(sampleX, adjustedSurfaceLevel, sampleZ)
+				if (!globalFluidAtSurface.at(adjustedSurfaceLevel).is(BlockState.AIR)) {
+					if (start) {
+						surfaceAtCenterIsUnderGlobalFluidLevel = true
+					} else {
+						return globalFluidAtSurface
+					}
+				}
+			}""",
+        """			const reachesSurface = y + 12 > adjustedSurfaceLevel
+			if (start || reachesSurface) {
+				const globalFluidAtSurface = this.globalFluidPicker(sampleX, adjustedSurfaceLevel, sampleZ)
+				if (!globalFluidAtSurface.at(adjustedSurfaceLevel).is(BlockState.AIR)) {
+					if (start) {
+						surfaceAtCenterIsUnderGlobalFluidLevel = true
+					}
+					if (reachesSurface) {
+						return globalFluidAtSurface
+					}
+				}
+			}""",
         1,
     )
     aquifer.write_text(aquifer_text, encoding="utf-8")

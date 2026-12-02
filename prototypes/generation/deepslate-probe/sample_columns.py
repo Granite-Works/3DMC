@@ -34,6 +34,7 @@ def main() -> None:
     region = Path(sys.argv[1])
     limit = int(sys.argv[2])
     want_dry = len(sys.argv) > 3 and sys.argv[3] == "dry"
+    want_ocean = len(sys.argv) > 3 and sys.argv[3] == "ocean"
     emitted = 0
     for path in sorted(region.glob("r.*.mca")):
         for chunk in iter_chunks(path):
@@ -77,6 +78,8 @@ def main() -> None:
                 if ground is None:
                     continue
                 if want_dry and water is not None:
+                    continue
+                if want_ocean and water is None:
                     continue
                 section = sections[ground >> 4]
                 biome = biome_at(section, local_x, ground & 15, local_z)

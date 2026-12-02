@@ -9,6 +9,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { BlockPos, BlockState, Chunk, ChunkPos, Identifier } from '../vendor/deepslate/src/core/index.js'
 import { HolderSet } from '../vendor/deepslate/src/core/HolderSet.js'
+import { DensityFunction } from '../vendor/deepslate/src/worldgen/DensityFunction.js'
 import { DensityVolume } from '../vendor/deepslate/src/worldgen/DensityVolume.js'
 import { FluidStatus } from '../vendor/deepslate/src/worldgen/Aquifer.js'
 import { MaterialRule, MaterialRuleContext } from '../vendor/deepslate/src/worldgen/MaterialSystem.js'
@@ -19,6 +20,7 @@ import { WorldgenRegistries } from '../vendor/deepslate/src/worldgen/WorldgenReg
 
 const cache = process.argv[2]
 const seedText = process.argv[3]
+const stage = process.argv[5] === 'stage'
 if (process.argv[4] !== '26.3') {
 	throw new Error('This loader reads Java 26.3 resources. Java 1.21.11 noise files use firstOctave and amplitudes, which this revision does not parse.')
 }
@@ -77,6 +79,40 @@ for (const path of filesUnder(join(dataRoot, 'tags', 'worldgen', 'biome'))) {
 
 const settings = NoiseGeneratorSettings.fromJson(readJson(join(dataRoot, 'worldgen', 'noise_settings', 'overworld.json')))
 const randomState = new RandomState(settings, BigInt(seedText))
+
+function collectShapes(fn: unknown, out: string[], seen: Set<unknown>) {
+	if (!fn || typeof fn !== 'object' || seen.has(fn)) {
+		return
+	}
+	seen.add(fn)
+	if (fn instanceof DensityFunction.Interpolated) {
+		out.push(`interpolated xz=${fn.cellSizeXz} y=${fn.cellSizeY}`)
+	}
+	if (fn instanceof DensityFunction.FindTopSurface) {
+		out.push(`find_top cell=${fn.cellHeight} lower=${fn.lowerBound}`)
+	}
+	for (const value of Object.values(fn)) {
+		if (value instanceof Map) {
+			continue
+		}
+		if (Array.isArray(value)) {
+			for (const item of value) {
+				collectShapes(item, out, seen)
+			}
+		} else {
+			collectShapes(value, out, seen)
+		}
+	}
+}
+
+if (stage) {
+	const finalShapes: string[] = []
+	const surfaceShapes: string[] = []
+	collectShapes(randomState.router.finalDensity, finalShapes, new Set())
+	collectShapes(randomState.router.chunkSurfaceLevel, surfaceShapes, new Set())
+	console.error(`final_density_shapes=${finalShapes.join('|') || 'none'}`)
+	console.error(`surface_level_shapes=${surfaceShapes.join('|') || 'none'}`)
+}
 const worldgenContext = {
 	minY: settings.noise.minY,
 	height: settings.noise.height,
@@ -96,6 +132,15 @@ function evaluate(x: number, z: number, biome: string | undefined) {
 	const volume = new DensityVolume(1, height, 1, x, minY, z)
 	const noiseChunk = new NoiseChunk(randomState, settings, fluidAt, volume)
 	const density = randomState.router.finalDensity.computeVolume(volume)
+	let densityGround: number | null = null
+	if (stage) {
+		for (let index = height - 1; index >= 0; index -= 1) {
+			if (density[volume.indexUnchecked(0, index, 0)] > 0) {
+				densityGround = volume.blockY(index)
+				break
+			}
+		}
+	}
 	let water: number | null = null
 	let ground: number | null = null
 	for (let index = height - 1; index >= 0; index -= 1) {
@@ -163,7 +208,23 @@ function evaluate(x: number, z: number, biome: string | undefined) {
 	const waterText = surfaceWater === null ? 'none' : String(surfaceWater)
 	const groundText = ground === null ? 'none' : String(ground)
 	const bandlands = MaterialRule.Bandlands.invoked - bandlandsBefore
-	console.log(`x=${x} z=${z} ground_y=${groundText} water_y=${waterText} surface=${surface} biome_origin=${biome ? 'provided' : 'missing'} ore_placement=unsupported bandlands=${bandlands === 0 ? 'not_invoked' : 'unsupported'} accuracy=unmeasured`)
+	let stageText = ''
+	if (stage) {
+		const surfaceLevel = randomState.router.chunkSurfaceLevel.compute({ x, y: 0, z })
+		const samples: string[] = []
+		if (densityGround !== null) {
+			for (let y = densityGround + 1; y >= densityGround - 6; y -= 1) {
+				const index = y - minY
+				if (index >= 0 && index < height) {
+					const value = density[volume.indexUnchecked(0, index, 0)]
+					samples.push(`${y}:${value.toFixed(5)}`)
+				}
+			}
+		}
+		const densityText = densityGround === null ? 'none' : String(densityGround)
+		stageText = ` density_ground_y=${densityText} surface_level=${surfaceLevel.toFixed(3)} densities=${samples.join(',')}`
+	}
+	console.log(`x=${x} z=${z} ground_y=${groundText} water_y=${waterText} surface=${surface} biome_origin=${biome ? 'provided' : 'missing'} ore_placement=unsupported bandlands=${bandlands === 0 ? 'not_invoked' : 'unsupported'} accuracy=unmeasured${stageText}`)
 }
 
 const startedAt = Date.now()

@@ -87,3 +87,4 @@ Coordination history only. Product acceptance results stay in the completion led
 - Inventoried official 1.21.11 and 26.3 worldgen data without committing it. A sea-level water fill failed on dry holdout columns and was not added to the map.
 - Ran a local Deepslate 26.3 column prototype without installing it. Holdout water matched more often than ground. The biome map was left unchanged. GEN-04 stays failed.
 - Corrected aquifer sampling and took surface biomes from Cubiomes. Development ground matched. Holdout ocean floors stayed high by up to 3 blocks. The Cubiomes map stayed in place.
+- Bound the aquifer noise samplers. Fresh Java 26.3 ocean ground matched 40 of 40. Dry ground and ocean water did not. The Cubiomes map stayed in place. GEN-04 stays failed.

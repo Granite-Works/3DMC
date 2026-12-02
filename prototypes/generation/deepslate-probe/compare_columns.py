@@ -34,6 +34,7 @@ def main() -> None:
         parts = dict(item.split("=", 1) for item in line.split() if "=" in item)
         predicted[(parts["x"], parts["z"])] = parts
     ground_match = ground_within_one = water_match = surface_match = 0
+    water_delta_counts: dict[str, int] = {}
     water_rows = dry_rows = 0
     farthest = 0
     bandlands = 0
@@ -49,10 +50,17 @@ def main() -> None:
             dry_rows += 1
             if got["water_y"] == "none":
                 water_match += 1
+            else:
+                water_delta_counts["false_water"] = water_delta_counts.get("false_water", 0) + 1
         else:
             water_rows += 1
             if got["water_y"] == water:
                 water_match += 1
+            elif got["water_y"] == "none":
+                water_delta_counts["missing_water"] = water_delta_counts.get("missing_water", 0) + 1
+            else:
+                key = str(int(got["water_y"]) - int(water))
+                water_delta_counts[key] = water_delta_counts.get(key, 0) + 1
         if got["surface"] == surface:
             surface_match += 1
         if got["bandlands"] != "not_invoked":
@@ -60,7 +68,7 @@ def main() -> None:
     print(
         f"columns={len(rows)} ground_equal={ground_match} ground_within_one={ground_within_one} farthest_ground_delta={farthest} "
         f"water_rows={water_rows} dry_rows={dry_rows} water_equal={water_match} "
-        f"surface_equal={surface_match} bandlands_invoked_columns={bandlands} "
+        f"surface_equal={surface_match} water_deltas={water_delta_counts} bandlands_invoked_columns={bandlands} "
         f"biome_origin=official_column ore_placement=unsupported"
     )
 

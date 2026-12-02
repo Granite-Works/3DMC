@@ -22,4 +22,6 @@ A Deepslate 26.3 column prototype then read those resources locally. On the hold
 
 A later correction samples both aquifer offsets and takes biomes from Cubiomes at the predicted ground Y. Development columns then matched ground and water. Holdout ocean floors remained up to 3 blocks high. Placed features are not executed. The Cubiomes map stayed in place. See `tests/evidence/worldgen-data/2026-12-02-deepslate-diagnostics.md`.
 
+The aquifer noises were then bound to samplers. On a fresh Java 26.3 seed, ocean ground matched and some dry columns and ocean water columns did not. See `tests/evidence/worldgen-data/2026-12-02-deepslate-aquifer-noise.md`.
+
 Deepslate is not installed. Its public settings type matches the 26.3 field names and still needs the caller to supply noise settings.

@@ -1,11 +1,14 @@
-# Active tasks
+# Development queue
 
-Only the two tasks below are authorized. Do not start any other implementation task.
+This is the only task queue. A row becomes authorized only when the user names it and [../development/AUTHORIZATION.md](../development/AUTHORIZATION.md) records it.
 
-| ID | Thread | Worktree | Scope | Authorization | Contract |
-|---|---|---|---|---|---|
-| CORE-001 | A | `F:\3DMCWorld-core` | M0-01 version identification and M0-02 engine identity and licensing. No engine selection, install, Minecraft access, or prototype. | Authorized 2026-12-02 | 0.1 |
-| FRONTEND-001 | B | `F:\3DMCWorld-frontend` | Reconcile V14, V3, themes, and icon inventories. Write a shell outline under `prototypes/render/`. No scaffold, install, framework choice, or contract edit. | Authorized 2026-12-02 | 0.1 |
-| Integration | main | `F:\3DMCWorld` | Coordination records only | Authorized | 0.1 |
+| Order | Task | State |
+|---|---|---|
+| — | `CORE-001` generation research | Complete. No engine selected. |
+| — | `FRONTEND-001` design reconciliation | Complete. No framework selected. |
+| 1 | Approve one C compiler for a later Xpple experiment (`M0-03`) | Recommended. Not authorized. |
+| 2 | Name one disposable fixture directory (`M0-04`) | Not authorized. Do not search for a Minecraft install. |
+| 3 | Compare pinned Xpple biome samples and structure positions for Java 1.21.11 and Java 26.3 | Not authorized. This would still not select an engine. |
+| 4 | Interface shell from the `FRONTEND-001` outline | Not authorized. The recovered scaffold is not the shell. |
 
-Thread A writes progress only in `CORE_HANDOFF.md`. Thread B writes progress only in `FRONTEND_HANDOFF.md`. Neither file's proposal section is edited by the other thread.
+Chunker-worldgen, Deepslate, and Helix stay on the research list and are not next. Ore, chest contents, and buried treasure stay out of any later comparison. Contract 0.1 stays unchanged until a task needs a new field.

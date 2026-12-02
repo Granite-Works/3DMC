@@ -18,3 +18,10 @@ Coordination history only. Product acceptance results stay in the completion led
 - Authorized only `CORE-001` on `core` and `FRONTEND-001` on `frontend`.
 - Removed a local `origin` pointer to `https://github.com/Discount152/3DMC.git`. The GitHub project was not changed, fetched, or pushed.
 - Did not execute either task.
+
+## 2026-12-02 — single workspace
+
+- Merged the completed `CORE-001` research and `FRONTEND-001` outline onto `main`.
+- Stopped parallel worktrees. Status is `PROJECT_STATUS.md`. The queue is `ACTIVE_TASKS.md`.
+- Left the specification, ledger, contract 0.1, and open decisions unchanged.
+- Did not select an engine or framework, install a dependency, or reconnect a remote.

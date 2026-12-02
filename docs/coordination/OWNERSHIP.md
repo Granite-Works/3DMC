@@ -1,8 +1,8 @@
-# Ownership
+# Module paths
 
-Threads edit only their paths, and only inside their worktree. Integration paths change on `main`.
+All of these paths live in `F:\3DMCWorld` on `main`.
 
-## Thread A — `F:\3DMCWorld-core`, branch `core`
+## Generation and planning
 
 - World generation and terrain data processing.
 - Registry data and validation.
@@ -16,9 +16,7 @@ Threads edit only their paths, and only inside their worktree. Integration paths
 
 Expected paths once a task is authorized: `prototypes/generation/`, `prototypes/planning/`, `tests/fixtures/reference-worlds/`, `tests/fixtures/synthetic/`, `tests/evidence/` for generation and calculation runs, and `docs/development/dependency-evaluations/`.
 
-Thread A does not edit themes, layout components, or frontend fixtures.
-
-## Thread B — `F:\3DMCWorld-frontend`, branch `frontend`
+## Interface
 
 - Application shell and interface components.
 - Visual assets and semantic design tokens.
@@ -30,14 +28,14 @@ Thread A does not edit themes, layout components, or frontend fixtures.
 - Responsive desktop layout and accessibility.
 - Frontend fixtures and frontend test evidence.
 
-Expected paths once a task is authorized: `prototypes/render/` and a later frontend application directory named by the integration contract. Frontend evidence goes under `tests/evidence/` with a `frontend-` prefix.
+Expected paths once a task is authorized: `prototypes/render/` and a later application directory named by the integration contract. Frontend evidence goes under `tests/evidence/` with a `frontend-` prefix.
 
-Thread B does not implement generators, ranking formulas, or schematic parsers. Thread B does not install or pin shared dependencies.
+The interface does not implement generators, ranking formulas, or schematic parsers.
 
-## Integration — `F:\3DMCWorld`, branch `main`
+## Shared records
 
 - Shared dependencies, root package manifests, and lockfiles.
-- `docs/coordination/INTEGRATION_CONTRACT.md` and the other shared coordination documents except each thread's own handoff append.
+- `docs/coordination/INTEGRATION_CONTRACT.md`, [PROJECT_STATUS.md](PROJECT_STATUS.md), and [ACTIVE_TASKS.md](ACTIVE_TASKS.md).
 - The Phase 3 specification, completion ledger, and compatibility matrix.
 - `.cursor/rules/`.
 - `docs/adr/`.
@@ -45,6 +43,6 @@ Thread B does not implement generators, ranking formulas, or schematic parsers. 
 
 ## Historical and local
 
-`3DMC-Cursor-Handover/` is reference material. Do not rewrite it. Reference rasters listed in `CONFLICT_RESOLUTIONS.md` stay untracked on the main checkout.
+`3DMC-Cursor-Handover/` is reference material. Do not rewrite it. Reference rasters listed in `CONFLICT_RESOLUTIONS.md` stay untracked.
 
-Neither feature branch merges into the other. Both reach `main` only through an integration commit.
+`CORE_HANDOFF.md` and `FRONTEND_HANDOFF.md` are the completed parallel-work records. Do not continue them as live instructions.

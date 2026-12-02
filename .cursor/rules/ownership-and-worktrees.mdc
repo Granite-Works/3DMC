@@ -1,25 +1,19 @@
 ---
-description: Keep each 3DMC thread in its own worktree and owned paths
+description: Keep 3DMC work in the single main workspace and its module paths
 alwaysApply: true
 ---
 
-# Worktree isolation and ownership
+# Single workspace
 
-Use only this repository. `docs/coordination/OWNERSHIP.md` is the path list.
+All development happens in `F:\3DMCWorld` on `main`. One agent conversation does the work. Do not create a feature worktree or a `core` or `frontend` branch.
 
-| Directory | Branch | May change |
-|---|---|---|
-| `F:\3DMCWorld` | `main` | Integration-owned files |
-| `F:\3DMCWorld-core` | `core` | Thread A paths |
-| `F:\3DMCWorld-frontend` | `frontend` | Thread B paths |
+`docs/coordination/OWNERSHIP.md` is the module path list. It is not a permission to work in another checkout.
 
-- Do not commit feature work on `main`.
-- Do not merge `core` into `frontend` or `frontend` into `core`.
-- Do not edit the other thread's paths, the Phase 3 specification, the ledger, root manifests, or `docs/coordination/INTEGRATION_CONTRACT.md` from a feature worktree.
-- Thread notes go in that thread's handoff file.
-- If the current directory is not the assigned worktree, stop.
+- Commit on `main`.
+- Do not edit the Phase 3 specification, the ledger, or `docs/coordination/INTEGRATION_CONTRACT.md` unless the authorized task includes that edit.
+- Keep generation research and prototypes separate from interface files.
 
 ```text
-Bad: implement a generator inside the frontend worktree.
-Good: add the adapter under the core worktree and consume the committed contract.
+Bad: open a second worktree and implement a generator there.
+Good: add an authorized generation experiment under prototypes/ on main.
 ```

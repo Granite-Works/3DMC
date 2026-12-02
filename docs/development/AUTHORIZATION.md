@@ -1,35 +1,25 @@
-# Authorization record
+# Authorization
 
-This file records the development phase the user has authorized. It is not a product decision and does not close any open item in `DECISION_LOG.md`.
+This file is the phase record. The current conversation can authorize the next task. Update this file in the same change so it matches the request. Do not grant a task the user did not name.
 
-| Field | Value |
+## Current phase
+
+Sequential development on `F:\3DMCWorld`, branch `main`. One workspace and one agent conversation. Parallel worktrees are discontinued.
+
+| Task | Status |
 |---|---|
-| Record date | 2026-12-02 |
-| Authorized phase | CORE-001 and FRONTEND-001 only |
-| Initialization | Complete |
-| Coordination setup | Complete |
-| Thread A | `CORE-001` generation dependency research. See `docs/coordination/CORE_HANDOFF.md`. |
-| Thread B | `FRONTEND-001` design reference reconciliation. See `docs/coordination/FRONTEND_HANDOFF.md`. |
-| M0 prototype implementation | Not authorized |
-| Frontend application scaffold | Not authorized |
-| M1 and later | Not authorized |
-| Shared dependency installation | Not authorized |
-| Remote repository | Not authorized |
-| Deployment and cloud resources | Not authorized |
-| Paid infrastructure | Not authorized |
-| Minecraft world access | Not authorized |
+| `CORE-001` | Complete as research. No engine is selected. |
+| `FRONTEND-001` | Complete as a design-reconciliation outline. No framework is selected. |
+| Next task | Not authorized. |
 
-Update this file only when the user explicitly authorizes a new phase. Do not treat an open decision, a roadmap paragraph, or this initialization as permission to start M0 prototypes.
+## Not authorized
 
-`CORE-001` and `FRONTEND-001` are the only implementation tasks authorized. Each thread works only in its own worktree and only inside the scope named in its handoff.
+- A production engine, including Cubiomes, the Xpple fork, Chunker-worldgen, Deepslate, Helix, and Three.js.
+- A frontend stack, including React, TypeScript, and Vite. The recovered scaffold at `F:\3DMCWorld-scaffold-recovery` is not approval.
+- Dependency installation, a package manifest, or a lockfile.
+- A Git remote, a fetch, or a push.
+- Cloudflare, any other cloud project, or a paid plan.
+- M0 prototypes, M1, and every later milestone.
+- Minecraft world access, world import, or chunk generation.
 
-Work that requires a new authorization before it starts:
-
-- Any task other than `CORE-001` or `FRONTEND-001`.
-- Selecting a generation engine or a frontend framework.
-- Compiling or writing generation, rendering, planning, account, or companion prototypes.
-- Installing dependencies or system-level toolchains.
-- Creating reference worlds or reading any Minecraft save.
-- Creating accounts, cloud projects, tunnels, or paid services.
-- Changing approved requirements or closing `O-01` through `O-19`.
-- Connecting a remote or pushing.
+Open decisions `O-01` through `O-19` stay open. Do not close one inside a documentation change.

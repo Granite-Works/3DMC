@@ -1,6 +1,6 @@
 # ADR 0003 — Coordination baseline and worktrees
 
-- Status: Accepted as a process decision
+- Status: Superseded on 2026-12-02 by sequential work on `main`
 - Date: 2026-12-01
 - Product decisions closed: none
 

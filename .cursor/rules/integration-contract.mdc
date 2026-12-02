@@ -5,15 +5,15 @@ alwaysApply: true
 
 # Integration contract
 
-`docs/coordination/INTEGRATION_CONTRACT.md` is the shared data boundary. Its version is the version threads implement against.
+`docs/coordination/INTEGRATION_CONTRACT.md` is the shared data boundary. Its version is the version the application implements against.
 
 - Data origin (`actual`, `predicted`, `simulated`) is separate from accuracy (`exact`, `approximate`, `unknown`, `unsupported`).
 - A catalog search result has no world coordinate. A location search result carries origin and accuracy.
 - Seeds are decimal strings, never JavaScript numbers.
-- Feature branches do not edit the contract. Request a change in the thread handoff, then change the contract on `main` and bump its version.
+- Change the contract on `main` and bump its version. Do not hide a new field inside one module.
 - Placeholders stay placeholders until the contract records the dependency that closed them.
 
 ```text
-Bad: add a terrain payload field on the frontend branch and start rendering it.
-Good: describe the needed field in FRONTEND_HANDOFF.md and wait for contract 0.2 on main.
+Bad: add a terrain payload field in the interface and start rendering it.
+Good: record the needed field, then add it in contract 0.2 before any renderer depends on it.
 ```

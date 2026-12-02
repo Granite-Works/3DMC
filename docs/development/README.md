@@ -4,8 +4,8 @@ This directory is development process documentation. Product requirements remain
 
 ## Current state
 
-- Phase: coordination baseline. See [AUTHORIZATION.md](AUTHORIZATION.md) and [../coordination/README.md](../coordination/README.md).
-- Committed tree: no production application and no prototypes.
+- Phase: `CORE-001` and `FRONTEND-001` are complete. No later task is authorized. See [AUTHORIZATION.md](AUTHORIZATION.md) and [../coordination/PROJECT_STATUS.md](../coordination/PROJECT_STATUS.md).
+- Committed tree: research notes and a design outline. No production application and no executable prototype.
 - Acceptance ledger: every test is `NOT STARTED`. Do not edit that status without a real run.
 - Git remote: none. Do not add one without authorization.
 

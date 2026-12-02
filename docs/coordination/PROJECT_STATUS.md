@@ -1,23 +1,23 @@
 # Project status
 
-Date: 2026-12-02.
+This is the only project status document. The task queue is [ACTIVE_TASKS.md](ACTIVE_TASKS.md). History stays in [CHANGELOG.md](CHANGELOG.md).
 
-| Item | Status |
+| Item | State |
 |---|---|
-| Phase | `CORE-001` and `FRONTEND-001` authorized. No other implementation task is authorized. |
-| Branch `main` | Integration checkout at `F:\3DMCWorld` |
-| Branch `core` | Worktree `F:\3DMCWorld-core` after the baseline commit |
-| Branch `frontend` | Worktree `F:\3DMCWorld-frontend` after the baseline commit |
-| Remote | None |
+| Date | 2026-12-02 |
+| Workspace | `F:\3DMCWorld` |
+| Branch | `main` |
+| Git remote | None |
 | Contract | 0.1 |
-| Acceptance ledger | All rows `NOT STARTED`. Passed 0. Verified 0. |
-| M0 prototypes | Not started |
-| Production application in Git | None |
-| Dependencies installed by this setup | None |
-| Cloud resources | None |
+| Acceptance ledger | Every row remains `NOT STARTED` |
+| M0 | Not started |
+| Production application | None in Git |
+| Dependencies installed | None |
+| Engine | Not selected |
+| Frontend framework | Not selected |
 
-## Scaffold recovery
+`CORE-001` research and the `FRONTEND-001` reconciliation outline are on `main`. Neither result selects an implementation or moves an acceptance row.
 
-The unapproved interface scaffold was copied to `F:\3DMCWorld-scaffold-recovery` and then removed from this worktree. It is not an authorized stack and it is not on `core` or `frontend`. `node_modules\` remains gitignored in `F:\3DMCWorld` and was not copied. Reference HTML and PNG files stay at `3DMC-Cursor-Handover\3DMC-Cursor-Handover\reference\`.
+The unapproved interface scaffold remains at `F:\3DMCWorld-scaffold-recovery`. It is not the application. Local design references remain under `3DMC-Cursor-Handover/`. Assets with unresolved publication rights stay out of a public remote until that review is closed.
 
-Assets with unresolved publication rights, including the approved SVG inventory and the local reference rasters, must not be published, including by a future push of this repository, until that review is closed.
+The user notes file `Project idea updates.txt` stays untracked.

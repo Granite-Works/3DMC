@@ -1,5 +1,7 @@
 # Thread A handoff
 
+Historical record. Parallel work stopped on 2026-12-02. Continue from [ACTIVE_TASKS.md](ACTIVE_TASKS.md) on `main`.
+
 | Field | Value |
 |---|---|
 | Working directory | `F:\3DMCWorld-core` |

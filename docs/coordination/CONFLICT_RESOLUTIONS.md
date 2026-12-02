@@ -6,7 +6,7 @@ Date: 2026-12-01. This file records coordination decisions. It does not rewrite 
 
 1. Explicitly approved user decisions take precedence.
 2. The Phase 3 specification governs product functionality, scope, privacy, security, and acceptance requirements.
-3. Approved Thread B design references govern visual design, interface layout, themes, icons, and frontend interactions.
+3. Approved design references govern visual design, interface layout, themes, icons, and frontend interactions.
 4. Proposed technical architecture remains provisional until approved.
 5. Superseded handover instructions have historical reference value only.
 
@@ -17,7 +17,7 @@ When a handover instruction disagrees with this file, this file governs. The ori
 | Topic | Resolution |
 |---|---|
 | Feasibility phase | M0 remains. It has not been started and is not authorized by the coordination baseline. |
-| Parallel work | Frontend work may proceed beside core feasibility after a separate task authorization. |
+| Parallel work | Discontinued on 2026-12-02. Later work is sequential on `main`. |
 | UI stack | React, TypeScript, and Vite remain candidates pending coordinated stack approval. |
 | Package manager | pnpm is preferred, pending dependency reconciliation. No shared install is authorized. |
 | PostgreSQL | Not an approved production dependency. |
@@ -44,7 +44,7 @@ These handover statements are not active requirements:
 
 The handover rule at `3DMC-Cursor-Handover/3DMC-Cursor-Handover/.cursor/rules/3dmc.mdc` was removed from the active rules path. Its bytes are preserved at `docs/coordination/historical/3dmc-handover-rule.original.mdc.txt`. Root rules were updated and three rules were added: `frontend-design-authority.mdc`, `ownership-and-worktrees.mdc`, and `integration-contract.mdc`.
 
-## Approved Thread B references
+## Approved design references
 
 | Reference | Local location | In Git |
 |---|---|---|
@@ -61,11 +61,11 @@ The handover rule at `3DMC-Cursor-Handover/3DMC-Cursor-Handover/.cursor/rules/3d
 | Compass | `assets-approved/map/compass.svg` | Yes. |
 | Production Asset Package V1 | No file uses this title. `assets-approved/` is the package treated as V1 | Partially. See exclusions. |
 
-Both worktrees read excluded reference media only from the main checkout:
+Read excluded reference media only from:
 
 `F:\3DMCWorld\3DMC-Cursor-Handover\3DMC-Cursor-Handover\reference\`
 
-Do not copy those HTML or PNG files into `core` or `frontend`. Do not commit them until redistribution rights for the embedded terrain rasters are resolved (`O-04`, `SEC-18`).
+Do not copy those HTML or PNG files into the application. Do not commit them until redistribution rights for the embedded terrain rasters are resolved (`O-04`, `SEC-18`).
 
 ## Missing references and licensing uncertainties
 

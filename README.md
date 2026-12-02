@@ -1,13 +1,7 @@
 # 3DMC
 
-Local repository for coordinated core and frontend work. There is no Git remote.
+Local repository for sequential development on `main`. There is no Git remote.
 
-The product specification remains [docs/3DMC_Phase_3_Specification/3DMC-specification/README.md](docs/3DMC_Phase_3_Specification/3DMC-specification/README.md). Coordination authority, ownership, and the integration contract are in [docs/coordination/README.md](docs/coordination/README.md).
+The product specification remains [docs/3DMC_Phase_3_Specification/3DMC-specification/README.md](docs/3DMC_Phase_3_Specification/3DMC-specification/README.md). Status and the task queue are in [docs/coordination/PROJECT_STATUS.md](docs/coordination/PROJECT_STATUS.md) and [docs/coordination/ACTIVE_TASKS.md](docs/coordination/ACTIVE_TASKS.md).
 
-| Checkout | Branch | Role |
-|---|---|---|
-| `F:\3DMCWorld` | `main` | Integration |
-| `F:\3DMCWorld-core` | `core` | Thread A |
-| `F:\3DMCWorld-frontend` | `frontend` | Thread B |
-
-`core` and `frontend` do not merge into each other. `CORE-001` and `FRONTEND-001` are the only authorized tasks. Their scope is in the thread handoffs.
+Workspace: `F:\3DMCWorld`. `CORE-001` and `FRONTEND-001` are complete as research and a design outline. The next task is not authorized.

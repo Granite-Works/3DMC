@@ -31,4 +31,20 @@ The user resolved these policies on 2026-12-02. Earlier recommendations from the
 | O-12 | Expiry, stale data, and invalidation are not implemented. Remote erasure is not promised. |
 | O-13 | No third-party format is approved. None is a dependency. |
 
-O-04, O-05, O-06, O-14, and O-16 also keep the legal, licensing, or measurement gates named in the release-blocker register. The Minecraft EULA was accepted by the user on 2026-12-02 for official Java server jars used in the disposable fixture directory.
+O-04, O-05, O-06, O-14, and O-16 also keep the public-release gates named in the release-blocker register. The Minecraft EULA was accepted by the user on 2026-12-02 for official Java server jars used in the disposable fixture directory.
+
+## Blocker resolutions
+
+The user resolved these nine policies on 2026-12-02. A resolved policy authorizes the local work it names. It does not by itself close a measured acceptance row or authorize public activation.
+
+| Id | Decision |
+|---|---|
+| B-01 | Legally compatible generation technologies may be selected, evaluated, developed, and combined. Accuracy criteria stay as written. |
+| B-02 | An existing Minecraft server is available. Companion work proceeds locally. Connection details are requested only when an external test is actually required. That world is not modified. |
+| B-03 | Accounts are for users aged 16 and above. Younger users need a lawful parental-consent path. Guests remain. Local tests use fictional identities. Legal compliance remains a public-release requirement. |
+| B-04 | Cloudflare stays the infrastructure provider. Email behavior is provider-independent and is tested locally. A free transactional provider is chosen when a domain exists. No paid service. |
+| B-05 | All 117 historical SVG assets are original artwork created for 3DMC. Eligible originals are kept and used. Buried treasure stays excluded. Reference rasters and Minecraft textures or models are a separate review. |
+| B-06 | Performance measurement, optimization, benchmarking, and technical thresholds are delegated. |
+| B-07 | The product name is 3DMC. Logo, visual identity, and domain selection stay with the user. The approved interface design stays. |
+| B-08 | The infrastructure budget remains €0. No automatic upgrade and no financial commitment. |
+| B-09 | The application is completed for localhost. No public deployment or launch until the user has tested it and explicitly approved. |

@@ -19,6 +19,24 @@ type VariantRecord = { id: string; name: string; parent: string };
 
 const excludedIds = new Set(["buried-treasure"]);
 
+const iconModules = import.meta.glob(
+  "../3DMC-Cursor-Handover/3DMC-Cursor-Handover/assets-approved/{biomes,structures,variants,map}/*.svg",
+  { eager: true, query: "?url", import: "default" },
+);
+
+const iconById = new Map<string, string>();
+for (const [path, url] of Object.entries(iconModules)) {
+  const id = path.split("/").pop()?.replace(/\.svg$/, "") ?? "";
+  if (!id || excludedIds.has(id) || typeof url !== "string") continue;
+  iconById.set(id, url);
+}
+
+/** Approved original artwork. Buried treasure has no icon in the application. */
+export function catalogIcon(id: string): string | null {
+  if (excludedIds.has(id)) return null;
+  return iconById.get(id) ?? null;
+}
+
 const dimensions: Dimension[] = ["Overworld", "Nether", "End"];
 
 function dimensionsForCategory(category: string): Dimension[] {

@@ -106,7 +106,7 @@ tests/benchmarks/results/local/
 # Personal notes stay on disk and out of Git.
 /Project idea updates.txt
 
-# Icon geometry and the preview that embeds it stay on disk.
-# Publication-rights review is open, so these files are not pushed.
-3DMC-Cursor-Handover/**/assets-approved/**/*.svg
+# B-05: original SVG artwork is tracked, except the excluded buried-treasure icon.
+# preview.html stays local because it is an authoring sheet, not the application.
+3DMC-Cursor-Handover/**/assets-approved/**/buried-treasure.svg
 3DMC-Cursor-Handover/**/assets-approved/preview.html

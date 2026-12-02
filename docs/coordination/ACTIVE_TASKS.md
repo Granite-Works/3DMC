@@ -42,10 +42,10 @@ Release scope and milestone gates stay in the roadmap. This order prefers integr
 | Schematic processing | SCH-07 and SCH-10 passed on hand-written cells. File parsing is not started. | No third-party format is approved. |
 | Infrastructure planning | Not connected. | Synthetic distances only. |
 | Local workspace | Seed, view, theme, and simulated markers save locally. Projects do not. | None for the local records. |
-| Accounts and sync | Blocked for registration and mail. | Legal review and a €0 mail check. Local save continues. |
-| Companion integration | Blocked. No host and no loader. | A named host or a consent note. No mod toolchain. |
+| Accounts and sync | A fictional local account and browser outbox exist. Public registration stays closed. | Legal review before a public sign-up. |
+| Companion integration | Local design may proceed. The existing world is not modified. | Connection details only when an external test starts. |
 | Collaboration | Later than local projects. | Accounts. |
-| Performance | One startup sample. No benchmark row passed. | O-07 before a release threshold. |
+| Performance | Thresholds are delegated. No benchmark row has passed. | A recorded measurement for each row. |
 | Accessibility and release validation | Not started as acceptance. | The surfaces they cover. |
 
 ## Continuation

@@ -76,3 +76,6 @@ Coordination history only. Product acceptance results stay in the completion led
 - Panned and zoomed the synthetic scene without changing fixture heights. Recorded a 50-sample startup time and left every benchmark row not started.
 - Recorded that biome cells, density height, and structure candidates do not replace one another. No engine was selected.
 - Consolidated turn execution into `.cursor/rules/agentic-execution.mdc`. The stop hook stays installed and is not the progression mechanism.
+- Recorded blocker policies B-01 through B-09. Public launch, paid services, a domain, and a logo stay reserved.
+- Inspected 117 original SVG files. None contained external or active content. Buried treasure stays out of the application and the repository.
+- Showed the approved icons in the shell and added a fictional local account with a browser-only outbox.

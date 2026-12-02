@@ -1,9 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { filterCatalog, productionCatalog, searchCatalog } from "./catalog";
+import { catalogIcon, filterCatalog, productionCatalog, searchCatalog } from "./catalog";
 import { themes } from "./themes";
 
 describe("production catalog", () => {
   const entries = productionCatalog();
+
+  it("uses original icons and omits buried treasure", () => {
+    expect(catalogIcon("village")).toContain("M5%2014H27");
+    expect(catalogIcon("compass")).toMatch(/^data:image\/svg/);
+    expect(catalogIcon("buried-treasure")).toBeNull();
+  });
 
   it("omits buried treasure", () => {
     expect(entries.some((entry) => entry.id === "buried-treasure" || entry.name === "Buried Treasure")).toBe(false);

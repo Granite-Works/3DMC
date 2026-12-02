@@ -2,7 +2,7 @@
 
 The standing development mandate of 2026-12-02 authorizes ordinary technical work on the approved roadmap. The same day's product resolutions are in `docs/coordination/USER_DECISIONS.md`. They do not change product exclusions, privacy rules, licensing limits, or financial limits, and they do not authorize a public deployment.
 
-The same day, the remaining technical decisions were delegated. Delegation does not select a generation engine, close an acceptance row, or remove a release blocker. Evidence still decides those. The working order is the execution plan in `docs/coordination/ACTIVE_TASKS.md`. One commit does not end the assignment.
+The same day, the remaining technical decisions were delegated, and blocker policies B-01 through B-09 were resolved. Delegation does not select a generation engine, close an acceptance row, or authorize a public launch. Evidence still decides measured rows. The working order is the execution plan in `docs/coordination/ACTIVE_TASKS.md`. One commit does not end the assignment.
 
 ## Current phase
 
@@ -21,7 +21,7 @@ All six approved interface themes are available without an account.
 ## Still prohibited
 
 - Force-push, history rewrite of published commits, a visibility change, or a public deployment.
-- Pushing personal notes, reference rasters, icon SVGs, `preview.html`, or disposable world fixtures.
+- Pushing personal notes, reference rasters, `preview.html`, `buried-treasure.svg`, Minecraft textures or models, or disposable world fixtures. Original SVG artwork confirmed in B-05 is tracked.
 - Creating cloud resources, paid services, or billing agreements.
 - Accepting a legal agreement on the user's behalf, including the Minecraft EULA.
 - Searching for a Minecraft installation or reading a personal world.

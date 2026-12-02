@@ -26,9 +26,10 @@ import {
   Search,
   Settings,
   Share2,
-  SunMoon,
 } from "lucide-react";
-import { productionCatalog, searchCatalog, villageExamples, type CatalogEntry, type Dimension } from "./catalog";
+import { catalogIcon, productionCatalog, searchCatalog, villageExamples, type CatalogEntry, type Dimension } from "./catalog";
+import { createLocalAccount, deleteLocalAccount, readAccount, accountError, type LocalAccount } from "./account";
+import { readOutbox, type LocalMessage } from "./mail";
 import {
   firstPlacementY,
   orientedFootprintCovered,
@@ -64,6 +65,12 @@ const tools = [
   { id: "terraforming", label: "Terraforming", icon: Mountain, connected: false },
   { id: "layers", label: "Layers", icon: Layers, connected: false },
 ] as const;
+
+function CatalogGlyph({ id }: { id: string }) {
+  const src = catalogIcon(id);
+  if (!src) return null;
+  return <img className="catalog-icon" src={src} alt="" />;
+}
 
 function formatExample(value: number | null): string {
   return value === null ? "—" : String(value);
@@ -132,6 +139,7 @@ function BuildPlanning() {
 
 export function App() {
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const accountDialogRef = useRef<HTMLDialogElement>(null);
   const searchRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<HTMLElement>(null);
   const mapCameraRef = useRef<MapCameraHandle>(null);
@@ -164,6 +172,12 @@ export function App() {
   const [measureToX, setMeasureToX] = useState("3");
   const [measureToZ, setMeasureToZ] = useState("4");
   const [distance, setDistance] = useState<number | null>(null);
+  const [account, setAccount] = useState<LocalAccount | null>(() => readAccount(window.localStorage));
+  const [outbox, setOutbox] = useState<LocalMessage[]>(() => readOutbox(window.localStorage));
+  const [accountName, setAccountName] = useState("Ada");
+  const [accountEmail, setAccountEmail] = useState("ada@example.com");
+  const [accountAge, setAccountAge] = useState("16");
+  const [parentalConsent, setParentalConsent] = useState(false);
   const footprint = specificationFootprint();
   const recommendation = recommendGroundY(footprint);
   const recommendedPlacement = firstPlacementY(recommendation.groundY);
@@ -342,7 +356,12 @@ export function App() {
         </div>
         <button type="button" onClick={saveWorkspace}><Save {...iconProps} />Save</button>
         <button type="button" onClick={() => notify("Share is not connected.")}><Share2 {...iconProps} />Share</button>
-        <button type="button" aria-label="Account" onClick={() => notify("Account is not connected.")}><CircleUserRound {...iconProps} /></button>
+        <button type="button" aria-label="Account" onClick={() => {
+          const dialog = accountDialogRef.current;
+          if (!dialog) return;
+          if (typeof dialog.showModal === "function" && !dialog.open) dialog.showModal();
+          else dialog.setAttribute("open", "");
+        }}><CircleUserRound {...iconProps} /></button>
       </header>
       <main className={workspaceClass}>
         <section className="panel left" aria-label="Tools">
@@ -491,7 +510,11 @@ export function App() {
               </form>
             ) : null}
           </div>
-          <div className="compass-mark" aria-label="Compass">N</div>
+          {catalogIcon("compass") ? (
+            <img className="compass-mark" src={catalogIcon("compass") ?? ""} alt="Compass" />
+          ) : (
+            <div className="compass-mark" aria-label="Compass">N</div>
+          )}
           <div className="map-controls">
             <div className="zoom">
               <button type="button" aria-label="Zoom in" onClick={() => changeZoom(1)}><Plus {...iconProps} /></button>
@@ -520,6 +543,7 @@ export function App() {
           <div className="search-wrap" ref={searchRef}>
             <button className="search-box" type="button" aria-expanded={searchOpen} onClick={() => setSearchOpen((open) => !open)}>
               <Search {...iconProps} />
+              <CatalogGlyph id={selection?.id ?? ""} />
               <span>{selection?.name ?? "Catalog"}</span>
               <ChevronDown {...iconProps} />
             </button>
@@ -536,6 +560,7 @@ export function App() {
                       <h3>{group}</h3>
                       {rows.map((hit) => (
                         <button key={hit.entry.id} type="button" onClick={() => chooseCatalog(hit.entry)}>
+                          <CatalogGlyph id={hit.entry.id} />
                           {hit.entry.name}
                           <small>{hit.matchReason}</small>
                         </button>
@@ -556,7 +581,7 @@ export function App() {
           <div className="results">
             {showingExamples ? villageExamples.map((item, index) => (
               <button key={`${item.name}-${item.x}`} className={`result${index === exampleIndex ? " selected" : ""}`} type="button" onClick={() => setExampleIndex(index)}>
-                <SunMoon {...iconProps} />
+                <CatalogGlyph id={item.id} />
                 <div><strong>{item.name}</strong><small>Example structure</small></div>
               </button>
             )) : (
@@ -568,6 +593,7 @@ export function App() {
           </div>
           <div className="details">
             <div className="detailhead">
+              <CatalogGlyph id={example?.id ?? selection?.id ?? ""} />
               <MapPin {...iconProps} />
               <div>
                 <strong>{example?.name ?? selection?.name ?? "Catalog"}</strong>
@@ -615,6 +641,53 @@ export function App() {
           <button key={item.id} type="button" onClick={() => chooseTheme(item.id)}>{item.label}</button>
         ))}
         <button type="button" onClick={() => dialogRef.current?.close()}>Close</button>
+      </dialog>
+      <dialog ref={accountDialogRef} className="panel" aria-labelledby="account-title" onCancel={() => accountDialogRef.current?.close()}>
+        <h2 id="account-title">Local account</h2>
+        <p>Local test only. Public registration is not open. Guests can keep using the app.</p>
+        {account ? (
+          <>
+            <p>{account.displayName} · {account.email} · age {account.age}</p>
+            <p>Fictional local identity. Not a public account.</p>
+            <button type="button" onClick={() => {
+              deleteLocalAccount(window.localStorage);
+              setAccount(null);
+            }}>Delete local account</button>
+          </>
+        ) : (
+          <form onSubmit={(event) => {
+            event.preventDefault();
+            if (!/^-?\d+$/.test(accountAge.trim())) {
+              notify("Enter an age from 0 to 120.");
+              return;
+            }
+            const input = {
+              displayName: accountName,
+              email: accountEmail.trim(),
+              age: Number(accountAge.trim()),
+              parentalConsent,
+            };
+            const error = accountError(input);
+            if (error) {
+              notify(error);
+              return;
+            }
+            const created = createLocalAccount(window.localStorage, input, crypto.randomUUID());
+            setAccount(created);
+            setOutbox(readOutbox(window.localStorage));
+          }}>
+            <label>Display name<input aria-label="Display name" value={accountName} onChange={(event) => setAccountName(event.target.value)} /></label>
+            <label>Email<input aria-label="Email" value={accountEmail} onChange={(event) => setAccountEmail(event.target.value)} /></label>
+            <label>Age<input aria-label="Age" value={accountAge} onChange={(event) => setAccountAge(event.target.value)} /></label>
+            <label><input type="checkbox" checked={parentalConsent} onChange={(event) => setParentalConsent(event.target.checked)} /> Fictional parental consent is recorded</label>
+            <button type="submit">Create local account</button>
+          </form>
+        )}
+        <h3>Local outbox</h3>
+        {outbox.length === 0 ? <p>No local message.</p> : outbox.map((message) => (
+          <p key={message.id}>{message.to}: {message.subject}. {message.body}</p>
+        ))}
+        <button type="button" onClick={() => accountDialogRef.current?.close()}>Close</button>
       </dialog>
     </>
   );

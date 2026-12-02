@@ -41,6 +41,26 @@
   z-index: 2;
 }
 
+.catalog-icon {
+  width: 24px;
+  height: 24px;
+}
+
+.map img.compass-mark,
+img.compass-mark {
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+  padding: 4px;
+  background: transparent;
+}
+
+.map img.catalog-icon {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+}
+
 .compass-mark {
   position: absolute;
   top: 12px;

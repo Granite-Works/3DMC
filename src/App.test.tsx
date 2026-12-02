@@ -19,6 +19,18 @@ describe("exploration shell", () => {
     expect(screen.getByText("Data origin: simulated. Not a validated world.")).toBeTruthy();
   });
 
+  it("keeps a fictional local account on this browser", () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Account" }));
+    fireEvent.change(screen.getByLabelText("Email"), { target: { value: "ada@gmail.com" } });
+    fireEvent.click(screen.getByRole("button", { name: "Create local account" }));
+    expect(screen.getByRole("status").textContent).toBe("Use a fictional @example.com address.");
+    fireEvent.change(screen.getByLabelText("Email"), { target: { value: "ada@example.com" } });
+    fireEvent.click(screen.getByRole("button", { name: "Create local account" }));
+    expect(screen.getByText("Fictional local identity. Not a public account.")).toBeTruthy();
+    expect(screen.getByText(/ada@example.com: Local verification/)).toBeTruthy();
+  });
+
   it("offers six themes without an account", () => {
     render(<App />);
     expect(screen.queryByRole("button", { name: "Light · Living Atlas V2" })).toBeNull();

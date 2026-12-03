@@ -68,7 +68,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("A saved measurement names when the seed differs. The distance is not recalculated.")).toBeTruthy();
     expect(screen.getByText("A saved measurement names when the dimension differs. The distance is not recalculated.")).toBeTruthy();
     expect(screen.getByText("A saved measurement can be cleared from this browser. It is not a Minecraft path.")).toBeTruthy();
-    expect(screen.getByText("Copying a measurement copies its ends, waypoint, seed, and dimension. It does not copy terrain.")).toBeTruthy();
+    expect(screen.getByText("Copying a measurement copies its ends, waypoint, seed, dimension, and a proposed elevation when one is saved. It does not copy terrain.")).toBeTruthy();
     expect(screen.getByText("A saved marker names when the dimension differs. The coordinates are not moved.")).toBeTruthy();
     expect(screen.getByText("A saved marker names when the seed differs. The coordinates are not moved.")).toBeTruthy();
     expect(screen.getByText("Copying a marker copies its name, coordinates, dimension, and seed. It does not copy terrain.")).toBeTruthy();
@@ -100,6 +100,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("Two saved routes say which is longer by horizontal length. That difference is not a construction cost.")).toBeTruthy();
     expect(screen.getByText("Fewer than two saved routes still leave construction effort and scenic value unknown.")).toBeTruthy();
     expect(screen.getByText("A saved route can name a proposed elevation. Ground elevation stays unknown.")).toBeTruthy();
+    expect(screen.getByText("A saved measurement can name a proposed elevation. Ground elevation stays unknown.")).toBeTruthy();
     expect(screen.getByText("One labelled column can be water and vegetation together. Neither label becomes ground.")).toBeTruthy();
     expect(screen.getByText("Unknown surface is counted apart from water, trees, and structures.")).toBeTruthy();
     expect(screen.getByText("Copying a local project copies its name, seed, dimension, placement, edition, and version. It does not copy terrain.")).toBeTruthy();
@@ -826,6 +827,29 @@ describe("exploration shell", () => {
     expect(JSON.parse(localStorage.getItem("3dmc.markers.v1") ?? "[]")).toEqual([
       expect.objectContaining({ name: "Camp", x: 0, z: 0, origin: "simulated" }),
     ]);
+  });
+
+  it("saves a proposed elevation without changing the measured distance", () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Measure" }));
+    fireEvent.change(screen.getByLabelText("Measure proposed Y"), { target: { value: "200" } });
+    fireEvent.click(screen.getByRole("button", { name: "Measure distance" }));
+    expect(screen.getByText("Distance 5")).toBeTruthy();
+    expect(screen.getByText("Proposed Y 200. Ground elevation is unknown.")).toBeTruthy();
+    expect(screen.queryByText("Proposed elevation is unknown. Ground elevation is unknown.")).toBeNull();
+    fireEvent.change(screen.getByLabelText("Dimension"), { target: { value: "Nether" } });
+    expect(screen.getByText("The saved proposed elevation is outside this dimension. The distance was not recalculated.")).toBeTruthy();
+    expect(screen.getByText("Distance 5")).toBeTruthy();
+    fireEvent.change(screen.getByLabelText("Dimension"), { target: { value: "Overworld" } });
+    fireEvent.change(screen.getByLabelText("Measure proposed Y"), { target: { value: "400" } });
+    fireEvent.click(screen.getByRole("button", { name: "Measure distance" }));
+    expect(screen.getByRole("status").textContent).toBe("That height is outside the vertical world.");
+    expect(screen.getByText("Distance 5")).toBeTruthy();
+    expect(screen.getByText("Proposed Y 200. Ground elevation is unknown.")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Clear measurement" }));
+    expect(screen.getByText("Elevation is unknown.")).toBeTruthy();
+    expect(screen.getByText("Proposed elevation is unknown. Ground elevation is unknown.")).toBeTruthy();
+    expect(screen.getByText("Distance not measured")).toBeTruthy();
   });
 
   it("names a saved measurement when the dimension differs", () => {

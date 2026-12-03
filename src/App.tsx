@@ -77,7 +77,7 @@ import {
 import { themes, type ThemeId } from "./themes";
 import { MapCanvas, type MapCameraHandle } from "./map/MapCanvas";
 import { clearMarkers, markerDimensionNote, markerMetadata, markerSeedNote, readMarkers, replaceMarker, viewMarkerSentence, writeMarkers, type SimulatedMarker } from "./markers";
-import { bridgeSpanSentence, chunkLabel, chunkSpan, clearMeasure, elevationDistinction, horizontalDistance, measureDimensionNote, measureMetadata, measureSamePoint, measureSeedNote, measuredLength, measuredSpan, planLength, railFixtureSentence, readMeasure, tunnelLengthSentence, writeMeasure, type SavedMeasure } from "./measure";
+import { bridgeSpanSentence, chunkLabel, chunkSpan, clearMeasure, elevationDistinction, horizontalDistance, measureDimensionNote, measureElevationSentence, measureMetadata, measureProposedHeightNote, measureSamePoint, measureSeedNote, measuredLength, measuredSpan, planLength, railFixtureSentence, readMeasure, tunnelLengthSentence, writeMeasure, type SavedMeasure } from "./measure";
 import { readRoutes, replaceRoute, acceptedRouteKind, clearRoutes, lengthTradeoff, linkedSiteMoveNote, linkedSiteNote, routeDimensionNote, routeKindSentence, routeMetadata, routeProposedHeightNote, routeSeedNote, routeSummary, shortestHorizontal, writeRoutes, type SimulatedRoute } from "./routes";
 import { approximateScenicColumns, clearScenicColumns, obstructedScenicColumns, scenicView } from "./scenic";
 import { readSiteChoices, writeSiteChoices } from "./siteChoices";
@@ -455,6 +455,8 @@ export function App() {
   const [measureSeed, setMeasureSeed] = useState<string | undefined>(savedMeasure?.seed);
   const [measureDimension, setMeasureDimension] = useState(savedMeasure?.dimension);
   const [measureSpan, setMeasureSpan] = useState<string | null>(savedMeasure ? measuredSpan(savedMeasure) : null);
+  const [measureProposedDraft, setMeasureProposedDraft] = useState(savedMeasure?.proposedY === undefined ? "" : String(savedMeasure.proposedY));
+  const [measureProposed, setMeasureProposed] = useState<number | undefined>(savedMeasure?.proposedY);
   const [routes, setRoutes] = useState<SimulatedRoute[]>(() => readRoutes(window.localStorage));
   const [routeName, setRouteName] = useState("Path");
   const [routeFromX, setRouteFromX] = useState("0");
@@ -953,6 +955,17 @@ export function App() {
                     notify("Those coordinates are outside the horizontal world.");
                     return;
                   }
+                  const proposedBlank = measureProposedDraft.trim() === "";
+                  const proposedSet = /^-?\d+$/.test(measureProposedDraft.trim());
+                  if (!proposedBlank && !proposedSet) {
+                    notify("Enter an integer proposed elevation or leave it blank.");
+                    return;
+                  }
+                  const proposedY = proposedSet ? Number(measureProposedDraft.trim()) : undefined;
+                  if (proposedY !== undefined && !withinVerticalWorld(proposedY, dimension)) {
+                    notify("That height is outside the vertical world.");
+                    return;
+                  }
                   const points = [{ x: fromX, z: fromZ }];
                   if (waypointX !== undefined && waypointZ !== undefined) points.push({ x: waypointX, z: waypointZ });
                   points.push({ x: toX, z: toZ });
@@ -964,11 +977,13 @@ export function App() {
                     saved.waypointX = waypointX;
                     saved.waypointZ = waypointZ;
                   }
+                  if (proposedY !== undefined) saved.proposedY = proposedY;
                   setDistance(planLength(points));
                   setMeasurePointNote(measureSamePoint(saved));
                   setMeasureSpan(chunkSpan(fromX, fromZ, toX, toZ, waypointX, waypointZ));
                   setMeasureSeed(saved.seed);
                   setMeasureDimension(saved.dimension);
+                  setMeasureProposed(proposedY);
                   try {
                     writeMeasure(window.localStorage, saved);
                   } catch {
@@ -983,11 +998,13 @@ export function App() {
                 <label>Waypoint Z<input aria-label="Measure waypoint Z" value={measureWayZ} onChange={(event) => setMeasureWayZ(event.target.value)} /></label>
                 <label>To X<input aria-label="Measure to X" value={measureToX} onChange={(event) => setMeasureToX(event.target.value)} /></label>
                 <label>To Z<input aria-label="Measure to Z" value={measureToZ} onChange={(event) => setMeasureToZ(event.target.value)} /></label>
+                <label>Proposed Y<input aria-label="Measure proposed Y" value={measureProposedDraft} onChange={(event) => setMeasureProposedDraft(event.target.value)} /></label>
                 <button type="submit">Measure distance</button>
                 <strong>{distance === null ? "Distance not measured" : `Distance ${distance}`}</strong>
                 {measurePointNote ? <small>{measurePointNote}</small> : null}
                 {measureSpan ? <p>{measureSpan}</p> : null}
-                <small>Elevation is unknown.</small>
+                <small>{measureElevationSentence(measureProposed)}</small>
+                {measureProposedHeightNote(measureProposed, dimension) ? <small>{measureProposedHeightNote(measureProposed, dimension)}</small> : null}
                 <small>This measurement stays in this browser. It is not a Minecraft path.</small>
                 {measureSeedNote(measureSeed, signedSeed(seed.trim())) ? <small>{measureSeedNote(measureSeed, signedSeed(seed.trim()))}</small> : null}
                 {measureDimensionNote(measureDimension, dimension) ? <small>{measureDimensionNote(measureDimension, dimension)}</small> : null}
@@ -1004,9 +1021,10 @@ export function App() {
                   setMeasureSpan(null);
                   setMeasureSeed(undefined);
                   setMeasureDimension(undefined);
+                  setMeasureProposed(undefined);
                   notify("Cleared the saved measurement. It was not a Minecraft path.");
                 }}>Clear measurement</button> : null}
-                <small>{elevationDistinction}</small>
+                {measureProposed === undefined ? <small>{elevationDistinction}</small> : null}
                 <small>Synthetic scenic fixture. Not a world view.</small>
                 <strong>Flat ground: {scenicView(clearScenicColumns).state}. Obstacle {scenicView(clearScenicColumns).obstacle}.</strong>
                 <strong>Raised middle: {scenicView(obstructedScenicColumns).state}. Obstacle {scenicView(obstructedScenicColumns).obstacle}.</strong>
@@ -1716,6 +1734,7 @@ export function App() {
         <p>A hand-written placement height stays inside the current dimension.</p>
         <p>A quarter turn lists each hand-written cell at its placement. It is not a file transform.</p>
         <p>A saved route can name a proposed elevation. Ground elevation stays unknown.</p>
+        <p>A saved measurement can name a proposed elevation. Ground elevation stays unknown.</p>
         <p>A saved hand-written transform stays in this browser. The schematic file is missing, so that transform is not a preview.</p>
         <p>A malformed hand-written transform is discarded. The schematic file is still missing.</p>
         <p>A suggested placement can be used or replaced with other integer coordinates. It is not a schematic file.</p>
@@ -1732,7 +1751,7 @@ export function App() {
         <p>A saved measurement names when the seed differs. The distance is not recalculated.</p>
         <p>A saved measurement names when the dimension differs. The distance is not recalculated.</p>
         <p>A saved measurement can be cleared from this browser. It is not a Minecraft path.</p>
-        <p>Copying a measurement copies its ends, waypoint, seed, and dimension. It does not copy terrain.</p>
+        <p>Copying a measurement copies its ends, waypoint, seed, dimension, and a proposed elevation when one is saved. It does not copy terrain.</p>
         <p>A saved marker names when the dimension differs. The coordinates are not moved.</p>
         <p>A saved marker names when the seed differs. The coordinates are not moved.</p>
         <p>Copying a marker copies its name, coordinates, dimension, and seed. It does not copy terrain.</p>

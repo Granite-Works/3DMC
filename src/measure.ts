@@ -1,6 +1,6 @@
 import { signedSeed } from "./biomeGrid";
 import type { Dimension } from "./catalog";
-import { withinHorizontalWorld } from "./worldBounds";
+import { withinAnyVerticalWorld, withinHorizontalWorld, withinVerticalWorld } from "./worldBounds";
 
 /** Horizontal distance on a simulated plan. This is not a path through a world. */
 export function horizontalDistance(fromX: number, fromZ: number, toX: number, toZ: number): number {
@@ -106,6 +106,7 @@ export type SavedMeasure = {
   waypointZ?: number;
   seed?: string;
   dimension?: Dimension;
+  proposedY?: number;
 };
 
 const measureKey = "3dmc.measure.v1";
@@ -134,7 +135,18 @@ export function readMeasure(storage: Storage): SavedMeasure | null {
     const dimension = parsed.dimension === "Overworld" || parsed.dimension === "Nether" || parsed.dimension === "End"
       ? parsed.dimension
       : undefined;
-    return { fromX, fromZ, toX, toZ, ...waypoint, ...(seed ? { seed } : {}), ...(dimension ? { dimension } : {}) };
+    const proposedY = storedInteger(parsed.proposedY);
+    const proposedFits = proposedY !== undefined && (dimension ? withinVerticalWorld(proposedY, dimension) : withinAnyVerticalWorld(proposedY));
+    return {
+      fromX,
+      fromZ,
+      toX,
+      toZ,
+      ...waypoint,
+      ...(seed ? { seed } : {}),
+      ...(dimension ? { dimension } : {}),
+      ...(proposedFits ? { proposedY } : {}),
+    };
   } catch {
     return null;
   }
@@ -173,7 +185,19 @@ export function measureDimensionNote(saved: Dimension | undefined, current: Dime
   return "This measurement was saved for a different dimension. The distance was not recalculated.";
 }
 
-/** Ends, waypoint, seed, and dimension. Terrain is not included. */
+/** A named proposal is not ground. A missing proposal stays unknown. */
+export function measureElevationSentence(proposedY: number | undefined): string {
+  if (proposedY === undefined) return "Elevation is unknown.";
+  return `Proposed Y ${proposedY}. Ground elevation is unknown.`;
+}
+
+/** A saved proposal that does not fit the current dimension stays stored. The distance stays. */
+export function measureProposedHeightNote(proposedY: number | undefined, dimension: Dimension): string | null {
+  if (proposedY === undefined || withinVerticalWorld(proposedY, dimension)) return null;
+  return "The saved proposed elevation is outside this dimension. The distance was not recalculated.";
+}
+
+/** Ends, waypoint, seed, dimension, and an optional proposal. Terrain is not included. */
 export function measureMetadata(measure: SavedMeasure): string {
   const record: {
     fromX: number;
@@ -184,6 +208,7 @@ export function measureMetadata(measure: SavedMeasure): string {
     waypointZ?: number;
     seed?: string;
     dimension?: Dimension;
+    proposedY?: number;
   } = {
     fromX: measure.fromX,
     fromZ: measure.fromZ,
@@ -196,6 +221,7 @@ export function measureMetadata(measure: SavedMeasure): string {
   }
   if (measure.seed) record.seed = measure.seed;
   if (measure.dimension) record.dimension = measure.dimension;
+  if (measure.proposedY !== undefined) record.proposedY = measure.proposedY;
   return JSON.stringify(record);
 }
 

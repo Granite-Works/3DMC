@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { clearMarkers, markerDimensionNote, markerMetadata, markerSeedNote, readMarkers, replaceMarker, viewMarkerSentence, writeMarkers, type SimulatedMarker } from "./markers";
-import { bridgeSpanSentence, chunkIndex, chunkLabel, chunkSpan, clearMeasure, elevationDistinction, horizontalDistance, measureDimensionNote, measureMetadata, measureSamePoint, measureSeedNote, planLength, railFixtureSentence, railStepKind, readMeasure, tunnelLengthSentence, writeMeasure } from "./measure";
+import { bridgeSpanSentence, chunkIndex, chunkLabel, chunkSpan, clearMeasure, elevationDistinction, horizontalDistance, measureDimensionNote, measureElevationSentence, measureMetadata, measureProposedHeightNote, measureSamePoint, measureSeedNote, measuredLength, planLength, railFixtureSentence, railStepKind, readMeasure, tunnelLengthSentence, writeMeasure } from "./measure";
 import { rankSites, readSiteMoves, separateSites, writeSiteMoves } from "./sites";
 
 describe("simulated measure and markers", () => {
@@ -188,6 +188,20 @@ describe("simulated measure and markers", () => {
     })) as Record<string, unknown>;
     expect(copied).toEqual({ fromX: 0, fromZ: 0, toX: 3, toZ: 4, seed: "847291630", dimension: "Overworld" });
     expect(copied.terrain).toBeUndefined();
+    expect(measureElevationSentence(undefined)).toBe("Elevation is unknown.");
+    expect(measureElevationSentence(200)).toBe("Proposed Y 200. Ground elevation is unknown.");
+    expect(measuredLength({ fromX: 0, fromZ: 0, toX: 3, toZ: 4, proposedY: 200 })).toBe(5);
+    expect(measureProposedHeightNote(200, "Nether")).toBe(
+      "The saved proposed elevation is outside this dimension. The distance was not recalculated.",
+    );
+    writeMeasure(storage, { fromX: 0, fromZ: 0, toX: 3, toZ: 4, dimension: "Overworld", proposedY: 200 });
+    expect(readMeasure(storage)?.proposedY).toBe(200);
+    storage.setItem("3dmc.measure.v1", JSON.stringify({ fromX: 0, fromZ: 0, toX: 3, toZ: 4, dimension: "Nether", proposedY: 200 }));
+    expect(readMeasure(storage)?.proposedY).toBeUndefined();
+    expect(readMeasure(storage)?.toX).toBe(3);
+    const proposed = JSON.parse(measureMetadata({ fromX: 0, fromZ: 0, toX: 3, toZ: 4, proposedY: 200 })) as Record<string, unknown>;
+    expect(proposed.proposedY).toBe(200);
+    expect(proposed.terrain).toBeUndefined();
     storage.setItem("3dmc.measure.v1", "{\"fromX\":1}");
     expect(readMeasure(storage)).toBeNull();
     storage.setItem("3dmc.measure.v1", "not json");

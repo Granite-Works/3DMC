@@ -255,6 +255,19 @@ export function turnedLayerSentence(layer: readonly (readonly SchematicCell[])[]
   return `Layer after ${turns} ${label}: ${shown}. Not a schematic file.`;
 }
 
+/** World coordinates of the turned hand-written cells. Placement moves them. */
+export function turnedCellSentence(
+  layer: readonly (readonly SchematicCell[])[],
+  turns: number,
+  origin: HandPlacement = defaultHandPlacement,
+): string {
+  const turned = quarterTurnedLayer(layer, turns);
+  const cells = turned.flatMap((row, z) => row.map((cell, x) => (
+    `${cell} at X ${origin.x + x}, Y ${origin.y}, Z ${origin.z + z}`
+  )));
+  return `Turned cells. ${cells.join(". ")}. Not a schematic file.`;
+}
+
 export type BasementClearance = {
   explicit: number;
   unknown: number;

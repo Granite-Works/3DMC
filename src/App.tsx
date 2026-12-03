@@ -41,6 +41,7 @@ import {
   facingSentence,
   hingeSentence,
   mirrorHorizontal,
+  turnedCellSentence,
   turnedLayerSentence,
   specificationFootprint,
   specificationFootprintSize,
@@ -339,6 +340,7 @@ function BuildPlanning({
         Clearance is {evidence}
       </button>
       <small>{turnedLayerSentence(turnedSource, turns)}</small>
+      <small>{turnedCellSentence(turnedSource, turns, placement)}</small>
       <small>{layerLimitSentence(handWrittenLayer.flat().length)}</small>
       <small>{layerLimitSentence(9)}</small>
       <small>{facingSentence(turns, mirrorOn)}</small>
@@ -1696,6 +1698,7 @@ export function App() {
         <p>The quarter-turn control turns the hand-written layer. Zero leaves that layer as written.</p>
         <p>The hand-written placement uses integer coordinates. Reset restores quarter turns, the mirror, and that placement. It does not change the unknown-air choice.</p>
         <p>A hand-written placement height stays inside the current dimension.</p>
+        <p>A quarter turn lists each hand-written cell at its placement. It is not a file transform.</p>
         <p>A saved hand-written transform stays in this browser. The schematic file is missing, so that transform is not a preview.</p>
         <p>A malformed hand-written transform is discarded. The schematic file is still missing.</p>
         <p>A suggested placement can be used or replaced with other integer coordinates. It is not a schematic file.</p>

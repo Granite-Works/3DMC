@@ -33,6 +33,7 @@ import {
   hingeSentence,
   quarterTurnedLayer,
   turnedFacing,
+  turnedCellSentence,
   turnedLayerSentence,
   defaultHandPlacement,
   handWrittenRegions,
@@ -153,6 +154,15 @@ describe("foundation elevation", () => {
     );
     expect(turnedLayerSentence(layer, 1)).toBe(
       "Layer after 1 quarter turn: unknown solid / air air. Not a schematic file.",
+    );
+    expect(turnedCellSentence(layer, 0)).toBe(
+      "Turned cells. solid at X 0, Y 0, Z 0. air at X 1, Y 0, Z 0. unknown at X 0, Y 0, Z 1. air at X 1, Y 0, Z 1. Not a schematic file.",
+    );
+    expect(turnedCellSentence(mirrorHorizontal(layer), 0)).toBe(
+      "Turned cells. air at X 0, Y 0, Z 0. solid at X 1, Y 0, Z 0. air at X 0, Y 0, Z 1. unknown at X 1, Y 0, Z 1. Not a schematic file.",
+    );
+    expect(turnedCellSentence(layer, 1, { x: 16, y: 5, z: -1 })).toBe(
+      "Turned cells. unknown at X 16, Y 5, Z -1. solid at X 17, Y 5, Z -1. air at X 16, Y 5, Z 0. air at X 17, Y 5, Z 0. Not a schematic file.",
     );
     expect(placementSentence(defaultHandPlacement)).toBe(
       "Hand-written placement X 0, Y 0, Z 0. Chunk 0, 0. Not a generated chunk. Not a schematic file.",

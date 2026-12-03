@@ -51,6 +51,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("The quarter-turn control turns the hand-written layer. Zero leaves that layer as written.")).toBeTruthy();
     expect(screen.getByText("The hand-written placement uses integer coordinates. Reset restores quarter turns, the mirror, and that placement. It does not change the unknown-air choice.")).toBeTruthy();
     expect(screen.getByText("A hand-written placement height stays inside the current dimension.")).toBeTruthy();
+    expect(screen.getByText("A quarter turn lists each hand-written cell at its placement. It is not a file transform.")).toBeTruthy();
     expect(screen.getByText("A saved hand-written transform stays in this browser. The schematic file is missing, so that transform is not a preview.")).toBeTruthy();
     expect(screen.getByText("A malformed hand-written transform is discarded. The schematic file is still missing.")).toBeTruthy();
     expect(screen.getByText("A suggested placement can be used or replaced with other integer coordinates. It is not a schematic file.")).toBeTruthy();
@@ -1138,9 +1139,11 @@ describe("exploration shell", () => {
     expect(screen.getByText("Mirrored layer: air solid / air unknown. Not a schematic file.")).toBeTruthy();
     expect(screen.getByText("Explicit clearance 2. Unknown air 1. A quarter turn does not change that. The footprint was not flattened. Not a schematic file.")).toBeTruthy();
     expect(screen.getByText("Layer after 0 quarter turns: solid air / unknown air. Not a schematic file.")).toBeTruthy();
+    expect(screen.getByText("Turned cells. solid at X 0, Y 0, Z 0. air at X 1, Y 0, Z 0. unknown at X 0, Y 0, Z 1. air at X 1, Y 0, Z 1. Not a schematic file.")).toBeTruthy();
     expect(screen.getByText("Hand-written facing: east. Not a block state from a file.")).toBeTruthy();
     fireEvent.change(screen.getByLabelText("Quarter turns"), { target: { value: "1" } });
     expect(screen.getByText("Layer after 1 quarter turn: unknown solid / air air. Not a schematic file.")).toBeTruthy();
+    expect(screen.getByText("Turned cells. unknown at X 0, Y 0, Z 0. solid at X 1, Y 0, Z 0. air at X 0, Y 0, Z 1. air at X 1, Y 0, Z 1. Not a schematic file.")).toBeTruthy();
     expect(screen.getByText("Hand-written facing: south. Not a block state from a file.")).toBeTruthy();
     expect(screen.getByText("Explicit clearance 2. Unknown air 1. A quarter turn does not change that. The footprint was not flattened. Not a schematic file.")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Count unknown air as clearance" }));

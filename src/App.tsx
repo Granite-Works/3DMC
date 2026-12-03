@@ -872,9 +872,17 @@ export function App() {
                 return { ...current, [id]: { x: currentPoint.x + 16, z: currentPoint.z } };
               });
             }} onShowSite={(x, z) => {
+              if (!withinHorizontalWorld(x, z)) {
+                notify("Those coordinates are outside the horizontal world.");
+                return;
+              }
               setView((current) => ({ ...current, x, z }));
               notify("Simulated view moved to the planning site. Not a generated location.");
             }} onShowPlacement={(x, z) => {
+              if (!withinHorizontalWorld(x, z)) {
+                notify("Those coordinates are outside the horizontal world.");
+                return;
+              }
               setView((current) => ({ ...current, x, z }));
               notify("Simulated view moved to the hand-written placement. Not a generated location.");
             }} onNotice={notify} avoided={avoided} onAvoid={(id, avoid) => {
@@ -1213,6 +1221,10 @@ export function App() {
                     <button
                       type="button"
                       onClick={() => {
+                        if (!withinHorizontalWorld(marker.x, marker.z)) {
+                          notify("Those coordinates are outside the horizontal world.");
+                          return;
+                        }
                         setView((current) => ({ ...current, x: marker.x, z: marker.z }));
                         notify("Simulated view moved to the marker. Not a generated location.");
                       }}
@@ -1682,6 +1694,8 @@ export function App() {
         <p>Site choices can be restored. The view is not moved, and it is not a world search.</p>
         <p>Go and placement stay inside the horizontal world. A coordinate past that edge is not used.</p>
         <p>Copying the view copies its coordinates, seed, and dimension. It does not copy terrain.</p>
+        <p>A saved marker, route, measurement, or moved site outside the horizontal world is not kept.</p>
+        <p>A saved seed that is not a decimal string is not used. The rest of the workspace stays.</p>
         <p>Public sharing and outbound mail are not connected.</p>
         <button type="button" onClick={() => helpDialogRef.current?.close()}>Close</button>
       </dialog>

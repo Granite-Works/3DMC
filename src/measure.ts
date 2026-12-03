@@ -1,4 +1,5 @@
 import type { Dimension } from "./catalog";
+import { withinHorizontalWorld } from "./worldBounds";
 
 /** Horizontal distance on a simulated plan. This is not a path through a world. */
 export function horizontalDistance(fromX: number, fromZ: number, toX: number, toZ: number): number {
@@ -123,8 +124,10 @@ export function readMeasure(storage: Storage): SavedMeasure | null {
     const toX = storedInteger(parsed.toX);
     const toZ = storedInteger(parsed.toZ);
     if (fromX === undefined || fromZ === undefined || toX === undefined || toZ === undefined) return null;
+    if (!withinHorizontalWorld(fromX, fromZ) || !withinHorizontalWorld(toX, toZ)) return null;
     const waypointX = storedInteger(parsed.waypointX);
     const waypointZ = storedInteger(parsed.waypointZ);
+    if (waypointX !== undefined && waypointZ !== undefined && !withinHorizontalWorld(waypointX, waypointZ)) return null;
     const waypoint = waypointX !== undefined && waypointZ !== undefined ? { waypointX, waypointZ } : {};
     const seed = typeof parsed.seed === "string" && /^-?\d+$/.test(parsed.seed) ? parsed.seed : undefined;
     const dimension = parsed.dimension === "Overworld" || parsed.dimension === "Nether" || parsed.dimension === "End"

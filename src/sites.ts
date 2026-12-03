@@ -1,6 +1,7 @@
 /** Rank by cut plus fill, shown separately. No suitability percentage. */
 import { specificationFootprint, terrainCutFill } from "./foundation";
 import { chunkLabel, horizontalDistance } from "./measure";
+import { withinHorizontalWorld } from "./worldBounds";
 
 export type SiteMeasure = {
   id: string;
@@ -133,7 +134,7 @@ export function readSiteMoves(storage: Storage): Record<string, SitePoint> {
     const moves: Record<string, SitePoint> = {};
     for (const id of ["ground-66", "ground-64"] as const) {
       const point = parsed[id];
-      if (typeof point?.x === "number" && Number.isInteger(point.x) && typeof point?.z === "number" && Number.isInteger(point.z)) {
+      if (typeof point?.x === "number" && typeof point?.z === "number" && withinHorizontalWorld(point.x, point.z)) {
         moves[id] = { x: point.x, z: point.z };
       }
     }
@@ -147,7 +148,7 @@ export function writeSiteMoves(storage: Storage, moves: Readonly<Record<string, 
   const kept: Record<string, SitePoint> = {};
   for (const id of ["ground-66", "ground-64"] as const) {
     const point = moves[id];
-    if (point && Number.isInteger(point.x) && Number.isInteger(point.z)) kept[id] = { x: point.x, z: point.z };
+    if (point && withinHorizontalWorld(point.x, point.z)) kept[id] = { x: point.x, z: point.z };
   }
   storage.setItem(moveKey, JSON.stringify(kept));
 }

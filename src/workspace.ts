@@ -1,3 +1,4 @@
+import { signedSeed } from "./biomeGrid";
 import type { Dimension } from "./catalog";
 import { defaultThemeId, themes, type ThemeId } from "./themes";
 import { clampHorizontal } from "./worldBounds";
@@ -64,7 +65,7 @@ export function readWorkspace(storage: Storage): WorkspaceRecord {
     if (typeof parsed.seed !== "string") return emptyWorkspace();
     return {
       themeId: themeId(parsed.themeId),
-      seed: parsed.seed,
+      seed: signedSeed(parsed.seed) ?? emptyWorkspace().seed,
       edition: edition(parsed.edition),
       versionLabel: versionLabel(parsed.versionLabel),
       dimension: dimension(parsed.dimension),

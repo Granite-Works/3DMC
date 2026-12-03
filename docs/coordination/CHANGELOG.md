@@ -190,3 +190,5 @@ Coordination history only. Product acceptance results stay in the completion led
 - Site choices can be restored without moving the view. The check is not a world search. PLN-03 stays not started.
 - Go and a hand-written placement stay inside the horizontal world. A coordinate past that edge is not used. SCH-04 stays not started.
 - Copying the view copies its coordinates, seed, and dimension. It does not copy terrain. SEC-11 stays not started.
+- A saved marker, route, measurement, or moved site outside the horizontal world is not kept.
+- A saved seed that is not a decimal string is not used. The rest of the workspace stays.

@@ -79,6 +79,8 @@ describe("exploration shell", () => {
     expect(screen.getByText("Site choices can be restored. The view is not moved, and it is not a world search.")).toBeTruthy();
     expect(screen.getByText("Go and placement stay inside the horizontal world. A coordinate past that edge is not used.")).toBeTruthy();
     expect(screen.getByText("Copying the view copies its coordinates, seed, and dimension. It does not copy terrain.")).toBeTruthy();
+    expect(screen.getByText("A saved marker, route, measurement, or moved site outside the horizontal world is not kept.")).toBeTruthy();
+    expect(screen.getByText("A saved seed that is not a decimal string is not used. The rest of the workspace stays.")).toBeTruthy();
     expect(screen.getByText("The two listed sites say how far apart they are and whether cut and fill differ.")).toBeTruthy();
     expect(screen.getByText("A saved route names when the seed differs. The length is not recalculated.")).toBeTruthy();
     expect(screen.getByText("Two hand-written regions keep a fixed offset, including a negative coordinate. That offset is not read from a schematic file.")).toBeTruthy();
@@ -912,6 +914,34 @@ describe("exploration shell", () => {
     expect(JSON.parse(localStorage.getItem("3dmc.markers.v1") ?? "[]")).toEqual([
       expect.objectContaining({ name: "Camp", x: 0, z: 0, origin: "simulated" }),
     ]);
+  });
+
+  it("leaves out a saved marker outside the horizontal world", () => {
+    localStorage.setItem("3dmc.markers.v1", JSON.stringify([
+      { id: "camp", name: "Camp", x: 12, z: -4, origin: "simulated" },
+      { id: "far", name: "Far", x: 30000001, z: 0, origin: "simulated" },
+    ]));
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Markers" }));
+    expect(screen.getByRole("button", { name: "Camp 12, -4" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Far 30000001, 0" })).toBeNull();
+  });
+
+  it("keeps the workspace when the saved seed is not decimal", () => {
+    localStorage.setItem("3dmc.workspace.v1", JSON.stringify({
+      seed: "12.5",
+      viewX: 12,
+      viewZ: -4,
+      zoom: 2,
+      edition: "Java",
+      versionLabel: "1.21.11",
+      dimension: "Overworld",
+    }));
+    render(<App />);
+    expect(screen.getByLabelText("Seed")).toHaveProperty("value", "847291630");
+    expect(screen.getByText("Simulated view X: 12 Z: -4")).toBeTruthy();
+    expect(screen.getByLabelText("Edition")).toHaveProperty("value", "Java");
+    expect(screen.getByLabelText("Version")).toHaveProperty("value", "1.21.11");
   });
 
   it("keeps the view inside the horizontal world", () => {

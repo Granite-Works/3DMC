@@ -1,6 +1,7 @@
 import type { Dimension } from "./catalog";
 import { horizontalDistance } from "./measure";
 import { storedNameError } from "./projects";
+import { withinHorizontalWorld } from "./worldBounds";
 
 /** A guest route on integer plan coordinates. It is not a built Minecraft path. */
 export type SimulatedRoute = {
@@ -161,14 +162,16 @@ export function readRoutes(storage: Storage): SimulatedRoute[] {
       const toX = integer(route.toX);
       const toZ = integer(route.toZ);
       if (fromX === undefined || fromZ === undefined || toX === undefined || toZ === undefined) return [];
+      if (!withinHorizontalWorld(fromX, fromZ) || !withinHorizontalWorld(toX, toZ)) return [];
       const waypointX = integer(route.waypointX);
       const waypointZ = integer(route.waypointZ);
       const hasWaypoint = route.waypointX !== undefined || route.waypointZ !== undefined;
       if (hasWaypoint && (waypointX === undefined || waypointZ === undefined)) return [];
+      if (waypointX !== undefined && waypointZ !== undefined && !withinHorizontalWorld(waypointX, waypointZ)) return [];
       const linkedSiteId = route.linkedSiteId === "ground-66" || route.linkedSiteId === "ground-64" ? route.linkedSiteId : undefined;
       const linkedSiteX = integer(route.linkedSiteX);
       const linkedSiteZ = integer(route.linkedSiteZ);
-      const linkedPoint = linkedSiteId !== undefined && linkedSiteX !== undefined && linkedSiteZ !== undefined
+      const linkedPoint = linkedSiteId !== undefined && linkedSiteX !== undefined && linkedSiteZ !== undefined && withinHorizontalWorld(linkedSiteX, linkedSiteZ)
         ? { linkedSiteX, linkedSiteZ }
         : {};
       const seed = typeof route.seed === "string" && /^-?\d+$/.test(route.seed) ? route.seed : undefined;

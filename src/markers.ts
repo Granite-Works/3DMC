@@ -1,5 +1,6 @@
 import type { Dimension } from "./catalog";
 import { storedNameError } from "./projects";
+import { withinHorizontalWorld } from "./worldBounds";
 
 /** A guest marker on the simulated view. It has no generated world coordinate. */
 export type SimulatedMarker = {
@@ -27,7 +28,7 @@ export function readMarkers(storage: Storage): SimulatedMarker[] {
       if (marker.origin !== "simulated") return [];
       const x = marker.x;
       const z = marker.z;
-      if (typeof x !== "number" || typeof z !== "number" || !Number.isInteger(x) || !Number.isInteger(z)) return [];
+      if (typeof x !== "number" || typeof z !== "number" || !withinHorizontalWorld(x, z)) return [];
       const dimension = marker.dimension === "Overworld" || marker.dimension === "Nether" || marker.dimension === "End"
         ? marker.dimension
         : undefined;

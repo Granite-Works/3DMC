@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { deleteProject, linkedProjectDimensionNote, linkedProjectSeedNote, linkedProjectEditionNote, linkedProjectVersionNote, projectDimensionDifference, projectDimensionNote, missingProjectEditionNote, missingProjectVersionNote, projectEditionDifference, projectEditionNote, projectError, projectMetadata, projectSeedDifference, projectVersionDifference, projectVersionNote, readProjects, renameProject, replaceProjectPlacement, saveProject, storedNameError } from "./projects";
+import { deleteProject, linkedProjectDimensionNote, linkedProjectSeedNote, linkedProjectEditionNote, linkedProjectVersionNote, projectDimensionDifference, projectDimensionNote, missingProjectEditionNote, missingProjectPlacementNote, missingProjectVersionNote, projectEditionDifference, projectEditionNote, projectError, projectMetadata, projectSeedDifference, projectVersionDifference, projectVersionNote, readProjects, renameProject, replaceProjectPlacement, saveProject, storedNameError } from "./projects";
 
 function memoryStorage(): Storage {
   const values = new Map<string, string>();
@@ -137,6 +137,9 @@ describe("local projects", () => {
     expect(projectEditionDifference([{ edition: "Java" }])).toBeNull();
     expect(missingProjectVersionNote({}, [{ versionLabel: "1.21.11" }])).toBe("No version is saved. The project was not changed.");
     expect(missingProjectVersionNote({}, [{}])).toBeNull();
+    expect(missingProjectPlacementNote({}, [{ placementY: 70 }])).toBe("No placement is saved. The project was not changed.");
+    expect(missingProjectPlacementNote({ placementY: 0 }, [{ placementY: 70 }])).toBeNull();
+    expect(missingProjectPlacementNote({}, [{}])).toBeNull();
     expect(missingProjectEditionNote({}, [{ edition: "Java" }])).toBe("No edition is saved. The project was not changed.");
     expect(missingProjectEditionNote({}, [{}])).toBeNull();
     expect(projectSeedDifference([{ seed: "1" }, { seed: "2" }])).toBe(

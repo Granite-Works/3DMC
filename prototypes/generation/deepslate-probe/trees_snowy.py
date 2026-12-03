@@ -64,6 +64,19 @@ def main() -> int:
                 if kind == "none":
                     kind = "keys " + " ".join(sorted(str(key) for key in child))
                 child_types[leaf] = kind
+            config_key_names: dict[str, str] = {}
+            for leaf in ("fallen_tree", "spruce"):
+                configured = named(leaf, "feature")
+                if not configured:
+                    match = next((name for name in archive.namelist() if name.endswith(f"/{leaf}.json")), "")
+                    config_key_names[leaf] = match.split("worldgen/")[-1] if match else "no-json"
+                    continue
+                configured_body = json.loads(archive.read(configured))
+                configured_config = configured_body.get("config")
+                if isinstance(configured_config, dict):
+                    config_key_names[leaf] = " ".join(sorted(configured_config))
+                else:
+                    config_key_names[leaf] = "top " + " ".join(sorted(str(key) for key in configured_body if key != "type"))
         placement = [
             str(item.get("type", "none")).split(":")[-1]
             for item in placed.get("placement", [])
@@ -100,6 +113,8 @@ def main() -> int:
         print(" features", " ".join(dict.fromkeys(chosen)) or "none")
         for leaf, kind in child_types.items():
             print(" ", leaf, kind)
+        for leaf, key_names in config_key_names.items():
+            print(" ", leaf, "keys", key_names)
     return 0
 
 

@@ -33,7 +33,7 @@ import { catalogIcon, productionCatalog, searchCatalog, villageExamples, type Ca
 import type { MapTile } from "./map/MapCanvas";
 import { createLocalAccount, deleteLocalAccount, readAccount, accountError, type LocalAccount } from "./account";
 import { readOutbox, type LocalMessage } from "./mail";
-import { deleteProject, projectDimensionNote, projectError, projectMetadata, readProjects, renameProject, saveProject, storedNameError, type LocalProject } from "./projects";
+import { deleteProject, projectDimensionNote, projectEditionNote, projectError, projectMetadata, projectVersionNote, readProjects, renameProject, saveProject, storedNameError, type LocalProject } from "./projects";
 import {
   firstPlacementY,
   orientedFootprintCovered,
@@ -1490,6 +1490,8 @@ export function App() {
                 name: projectName,
                 seed,
                 dimension,
+                edition,
+                versionLabel,
                 placementY: placementOverride,
               });
             setProjects(next);
@@ -1507,6 +1509,8 @@ export function App() {
             <button type="button" onClick={() => {
               setSeed(project.seed);
               changeDimension(project.dimension);
+              if (project.edition) setEdition(project.edition);
+              if (project.versionLabel) setVersionLabel(project.versionLabel);
               setPlacementOverride(project.placementY ?? null);
               setPlacementDraft(String(project.placementY ?? recommendedPlacement));
               notify(project.placementY == null
@@ -1515,6 +1519,8 @@ export function App() {
             }}>{project.name}</button>
             <p>{project.dimension} · seed {project.seed} · simulated{project.placementY == null ? "" : ` · placement Y ${project.placementY}`}{project.seed === seed.trim() ? "" : " · saved seed differs from the current seed"}</p>
             {projectDimensionNote(project.dimension, dimension) ? <p>{projectDimensionNote(project.dimension, dimension)}</p> : null}
+            {projectEditionNote(project.edition, edition) ? <p>{projectEditionNote(project.edition, edition)}</p> : null}
+            {projectVersionNote(project.versionLabel, versionLabel) ? <p>{projectVersionNote(project.versionLabel, versionLabel)}</p> : null}
             <button type="button" onClick={() => {
               setEditingProjectId(project.id);
               setProjectName(project.name);
@@ -1574,7 +1580,9 @@ export function App() {
         <p>Two saved routes say which is longer by horizontal length. That difference is not a construction cost.</p>
         <p>An account uses a fictional @example.com address. Its message stays in the local outbox.</p>
         <p>One labelled column can be water and vegetation together. Neither label becomes ground.</p>
-        <p>Copying a local project copies its name, seed, dimension, and placement. It does not copy terrain.</p>
+        <p>Copying a local project copies its name, seed, dimension, placement, edition, and version. It does not copy terrain.</p>
+        <p>A local project names when its edition differs. Opening it does not generate a world.</p>
+        <p>A local project names when its version differs. Opening it does not generate a world.</p>
         <p>The hand-written layer states its cell count and a limit. A larger layer is not loaded. It is not a schematic file.</p>
         <p>A stored name can be at most 80 characters. A longer name is not saved.</p>
         <p>The hand-written hinge starts on the left. A mirror flips it, and a quarter turn does not. It is not a block state from a file.</p>

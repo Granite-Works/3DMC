@@ -1,4 +1,5 @@
 import type { Dimension } from "./catalog";
+import type { WorkspaceEdition, WorkspaceVersion } from "./workspace";
 
 /** Named local metadata. It does not contain a Minecraft world. */
 export type LocalProject = {
@@ -6,12 +7,22 @@ export type LocalProject = {
   name: string;
   seed: string;
   dimension: Dimension;
+  edition?: WorkspaceEdition;
+  versionLabel?: WorkspaceVersion;
   origin: "simulated";
   /** Synthetic first-placement override. Absent means the fixture recommendation. */
   placementY?: number;
 };
 
 const storageKey = "3dmc.projects.v1";
+
+function edition(value: unknown): WorkspaceEdition | undefined {
+  return value === "Java" || value === "Bedrock" ? value : undefined;
+}
+
+function versionLabel(value: unknown): WorkspaceVersion | undefined {
+  return value === "1.21.11" || value === "26.3" ? value : undefined;
+}
 
 function dimension(value: unknown): Dimension | null {
   return value === "Overworld" || value === "Nether" || value === "End" ? value : null;
@@ -27,15 +38,37 @@ export function projectDimensionNote(saved: Dimension, current: Dimension): stri
   return "Saved dimension differs from the current dimension. The project was not changed.";
 }
 
-/** Name, seed, dimension, origin, and an optional placement. Terrain is not included. */
+/** The saved edition is named when it differs. A missing edition is not a difference. */
+export function projectEditionNote(saved: WorkspaceEdition | undefined, current: WorkspaceEdition): string | null {
+  if (!saved || saved === current) return null;
+  return "Saved edition differs from the current edition. The project was not changed.";
+}
+
+/** The saved version is named when it differs. A missing version is not a difference. */
+export function projectVersionNote(saved: WorkspaceVersion | undefined, current: WorkspaceVersion): string | null {
+  if (!saved || saved === current) return null;
+  return "Saved version differs from the current version. The project was not changed.";
+}
+
+/** Name, seed, dimension, origin, edition, version, and an optional placement. Terrain is not included. */
 export function projectMetadata(project: LocalProject): string {
-  const record: { name: string; seed: string; dimension: Dimension; origin: "simulated"; placementY?: number } = {
+  const record: {
+    name: string;
+    seed: string;
+    dimension: Dimension;
+    origin: "simulated";
+    placementY?: number;
+    edition?: WorkspaceEdition;
+    versionLabel?: WorkspaceVersion;
+  } = {
     name: project.name,
     seed: project.seed,
     dimension: project.dimension,
     origin: project.origin,
   };
   if (project.placementY !== undefined) record.placementY = project.placementY;
+  if (project.edition) record.edition = project.edition;
+  if (project.versionLabel) record.versionLabel = project.versionLabel;
   return JSON.stringify(record);
 }
 
@@ -69,11 +102,15 @@ export function readProjects(storage: Storage): LocalProject[] {
       if (project.origin !== "simulated" || !nextDimension) return [];
       if (projectError({ name: project.name, seed: project.seed })) return [];
       const savedPlacement = placementY(project.placementY);
+      const savedEdition = edition(project.edition);
+      const savedVersion = versionLabel(project.versionLabel);
       return [{
         id: project.id,
         name: project.name,
         seed: project.seed,
         dimension: nextDimension,
+        ...(savedEdition ? { edition: savedEdition } : {}),
+        ...(savedVersion ? { versionLabel: savedVersion } : {}),
         origin: "simulated" as const,
         ...(savedPlacement === undefined ? {} : { placementY: savedPlacement }),
       }];
@@ -85,7 +122,15 @@ export function readProjects(storage: Storage): LocalProject[] {
 
 export function saveProject(
   storage: Storage,
-  input: { id: string; name: string; seed: string; dimension: Dimension; placementY?: number | null },
+  input: {
+    id: string;
+    name: string;
+    seed: string;
+    dimension: Dimension;
+    edition?: WorkspaceEdition;
+    versionLabel?: WorkspaceVersion;
+    placementY?: number | null;
+  },
 ): LocalProject[] {
   const error = projectError(input);
   if (error) throw new Error(error);
@@ -97,6 +142,8 @@ export function saveProject(
     name: input.name.trim(),
     seed: input.seed,
     dimension: input.dimension,
+    ...(input.edition ? { edition: input.edition } : {}),
+    ...(input.versionLabel ? { versionLabel: input.versionLabel } : {}),
     origin: "simulated" as const,
     ...(input.placementY == null ? {} : { placementY: input.placementY }),
   }];

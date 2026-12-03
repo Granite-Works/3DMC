@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { deleteProject, projectDimensionNote, projectError, projectMetadata, readProjects, renameProject, saveProject, storedNameError } from "./projects";
+import { deleteProject, projectDimensionNote, projectEditionNote, projectError, projectMetadata, projectVersionNote, readProjects, renameProject, saveProject, storedNameError } from "./projects";
 
 function memoryStorage(): Storage {
   const values = new Map<string, string>();
@@ -93,6 +93,19 @@ describe("local projects", () => {
     expect(projectDimensionNote("Overworld", "Nether")).toBe(
       "Saved dimension differs from the current dimension. The project was not changed.",
     );
+    expect(projectEditionNote(undefined, "Bedrock")).toBeNull();
+    expect(projectEditionNote("Java", "Bedrock")).toBe(
+      "Saved edition differs from the current edition. The project was not changed.",
+    );
+    expect(projectVersionNote(undefined, "26.3")).toBeNull();
+    expect(projectVersionNote("1.21.11", "26.3")).toBe(
+      "Saved version differs from the current version. The project was not changed.",
+    );
+    storage.setItem("3dmc.projects.v1", JSON.stringify([{
+      id: "p4", name: "Camp", seed: "1", dimension: "Overworld", origin: "simulated", edition: "Pocket", versionLabel: "1.20",
+    }]));
+    expect(readProjects(storage)[0]?.edition).toBeUndefined();
+    expect(readProjects(storage)[0]?.versionLabel).toBeUndefined();
   });
 
   it("renames a project and keeps its seed and placement", () => {

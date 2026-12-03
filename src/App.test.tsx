@@ -79,7 +79,9 @@ describe("exploration shell", () => {
     expect(screen.getByText("A hand-written rail accepts a straight step and one turn. A diagonal step is not a connection. It is not a placed rail.")).toBeTruthy();
     expect(screen.getByText("Two saved routes say which is longer by horizontal length. That difference is not a construction cost.")).toBeTruthy();
     expect(screen.getByText("One labelled column can be water and vegetation together. Neither label becomes ground.")).toBeTruthy();
-    expect(screen.getByText("Copying a local project copies its name, seed, dimension, and placement. It does not copy terrain.")).toBeTruthy();
+    expect(screen.getByText("Copying a local project copies its name, seed, dimension, placement, edition, and version. It does not copy terrain.")).toBeTruthy();
+    expect(screen.getByText("A local project names when its edition differs. Opening it does not generate a world.")).toBeTruthy();
+    expect(screen.getByText("A local project names when its version differs. Opening it does not generate a world.")).toBeTruthy();
     expect(screen.getByText("The hand-written layer states its cell count and a limit. A larger layer is not loaded. It is not a schematic file.")).toBeTruthy();
     expect(screen.getByText("A stored name can be at most 80 characters. A longer name is not saved.")).toBeTruthy();
     expect(screen.getByText("The hand-written hinge starts on the left. A mirror flips it, and a quarter turn does not. It is not a block state from a file.")).toBeTruthy();
@@ -245,7 +247,14 @@ describe("exploration shell", () => {
     fireEvent.click(screen.getByRole("button", { name: "Copy Camp metadata" }));
     expect(screen.getByRole("status").textContent).toBe("Copied project metadata. It has no terrain.");
     const copied = JSON.parse(String(writeText.mock.calls[0]?.[0])) as Record<string, unknown>;
-    expect(copied).toEqual({ name: "Camp", seed: "847291630", dimension: "Overworld", origin: "simulated" });
+    expect(copied).toEqual({
+      name: "Camp",
+      seed: "847291630",
+      dimension: "Overworld",
+      origin: "simulated",
+      edition: "Java",
+      versionLabel: "1.21.11",
+    });
     expect(copied.terrain).toBeUndefined();
   });
 
@@ -293,6 +302,35 @@ describe("exploration shell", () => {
     expect(JSON.parse(localStorage.getItem("3dmc.projects.v1") ?? "[]")[0].dimension).toBe("Overworld");
     fireEvent.change(screen.getByLabelText("Dimension"), { target: { value: "Overworld" } });
     expect(screen.queryByText("Saved dimension differs from the current dimension. The project was not changed.")).toBeNull();
+  });
+
+  it("names a saved project when the edition differs and does not generate", () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "My Worlds" }));
+    fireEvent.change(screen.getByLabelText("Project name"), { target: { value: "Camp" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save local project" }));
+    fireEvent.change(screen.getByLabelText("Edition"), { target: { value: "Bedrock" } });
+    expect(screen.getByText("Saved edition differs from the current edition. The project was not changed.")).toBeTruthy();
+    expect(JSON.parse(localStorage.getItem("3dmc.projects.v1") ?? "[]")[0].edition).toBe("Java");
+    fireEvent.click(screen.getByRole("button", { name: "Camp" }));
+    expect(screen.getByRole("status").textContent).toBe("Opened a local project. The map is still the synthetic fixture.");
+    expect(screen.getByLabelText("Edition")).toHaveProperty("value", "Java");
+    expect(screen.queryByText("Saved edition differs from the current edition. The project was not changed.")).toBeNull();
+    expect(screen.queryByText("Bedrock generation is unsupported.")).toBeNull();
+  });
+
+  it("names a saved project when the version differs and does not generate", () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "My Worlds" }));
+    fireEvent.change(screen.getByLabelText("Project name"), { target: { value: "Camp" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save local project" }));
+    fireEvent.change(screen.getByLabelText("Version"), { target: { value: "26.3" } });
+    expect(screen.getByText("Saved version differs from the current version. The project was not changed.")).toBeTruthy();
+    expect(JSON.parse(localStorage.getItem("3dmc.projects.v1") ?? "[]")[0].versionLabel).toBe("1.21.11");
+    fireEvent.click(screen.getByRole("button", { name: "Camp" }));
+    expect(screen.getByLabelText("Version")).toHaveProperty("value", "1.21.11");
+    expect(screen.queryByText("Saved version differs from the current version. The project was not changed.")).toBeNull();
+    expect(screen.queryByText("Loading predicted biomes.")).toBeNull();
   });
 
   it("drops a stored outbox message that is too long", () => {

@@ -54,7 +54,7 @@ import { themes, type ThemeId } from "./themes";
 import { MapCanvas, type MapCameraHandle } from "./map/MapCanvas";
 import { readMarkers, writeMarkers, type SimulatedMarker } from "./markers";
 import { horizontalDistance } from "./measure";
-import { readRoutes, replaceRoute, routeLength, shortestHorizontal, writeRoutes, type SimulatedRoute } from "./routes";
+import { readRoutes, replaceRoute, routeSummary, shortestHorizontal, writeRoutes, type SimulatedRoute } from "./routes";
 import { approximateScenicColumns, clearScenicColumns, obstructedScenicColumns, scenicView } from "./scenic";
 import { rankSites, separateSites } from "./sites";
 import { extendSearch, type SearchMode } from "./searchScope";
@@ -704,7 +704,7 @@ export function App() {
                 <button type="submit">{editingRouteId ? "Update route" : "Save route"}</button>
                 {routes.map((route) => (
                   <div key={route.id}>
-                    <p>{route.name}: length {routeLength(route)}. Elevation unknown.</p>
+                    <p>{routeSummary(route)}</p>
                     <button type="button" onClick={() => {
                       setEditingRouteId(route.id);
                       setRouteName(route.name);

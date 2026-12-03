@@ -34,6 +34,19 @@ export function routeLength(route: Pick<SimulatedRoute, "fromX" | "fromZ" | "toX
   return total;
 }
 
+/** Same ends with no distinct waypoint is not a usable link. The route is still kept. */
+export function routeLink(route: Pick<SimulatedRoute, "fromX" | "fromZ" | "toX" | "toZ" | "waypointX" | "waypointZ">): "open" | "infeasible" {
+  const sameEnds = route.fromX === route.toX && route.fromZ === route.toZ;
+  const leaves = route.waypointX !== undefined && route.waypointZ !== undefined
+    && (route.waypointX !== route.fromX || route.waypointZ !== route.fromZ);
+  return sameEnds && !leaves ? "infeasible" : "open";
+}
+
+export function routeSummary(route: SimulatedRoute): string {
+  const base = `${route.name}: length ${routeLength(route)}. Elevation unknown.`;
+  return routeLink(route) === "infeasible" ? `${base} Infeasible link. The ends are the same point.` : base;
+}
+
 /** The smaller horizontal length. Construction effort and scenic value are not compared. */
 export function shortestHorizontal(routes: readonly SimulatedRoute[]): SimulatedRoute | null {
   if (routes.length === 0) return null;

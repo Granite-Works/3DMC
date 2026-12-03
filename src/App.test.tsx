@@ -76,6 +76,15 @@ describe("exploration shell", () => {
     expect(screen.getByText("Path: length 6. Elevation unknown.")).toBeTruthy();
   });
 
+  it("keeps a route whose ends are the same point", () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Infrastructure" }));
+    fireEvent.change(screen.getByLabelText("Route to X"), { target: { value: "0" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save route" }));
+    expect(screen.getByText("Path: length 0. Elevation unknown. Infeasible link. The ends are the same point.")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Delete Path" })).toBeTruthy();
+  });
+
   it("restores a synthetic placement saved with a local project", () => {
     render(<App />);
     fireEvent.click(screen.getByRole("button", { name: "Foundation" }));

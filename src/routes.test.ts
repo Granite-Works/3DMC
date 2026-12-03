@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readRoutes, replaceRoute, routeLength, shortestHorizontal, writeRoutes, type SimulatedRoute } from "./routes";
+import { readRoutes, replaceRoute, routeLength, routeLink, routeSummary, shortestHorizontal, writeRoutes, type SimulatedRoute } from "./routes";
 
 function memoryStorage(): Storage {
   const values = new Map<string, string>();
@@ -56,5 +56,16 @@ describe("simulated routes", () => {
     const longer: SimulatedRoute = { ...direct, toX: 6 };
     expect(replaceRoute([direct], longer)).toEqual([longer]);
     expect(replaceRoute([direct], { ...longer, id: "missing" })).toEqual([direct]);
+  });
+
+  it("keeps a same-point route and calls the link infeasible", () => {
+    const stuck: SimulatedRoute = {
+      id: "a", name: "Path", fromX: 0, fromZ: 0, toX: 0, toZ: 0, origin: "simulated",
+    };
+    const loop: SimulatedRoute = { ...stuck, waypointX: 1, waypointZ: 0 };
+    expect(routeLink(stuck)).toBe("infeasible");
+    expect(routeLink(loop)).toBe("open");
+    expect(routeSummary(stuck)).toBe("Path: length 0. Elevation unknown. Infeasible link. The ends are the same point.");
+    expect(routeLength(stuck)).toBe(0);
   });
 });

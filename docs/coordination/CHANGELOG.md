@@ -122,4 +122,5 @@ Coordination history only. Product acceptance results stay in the completion led
 - A marker names the 16-block chunk that contains it. That chunk stays when the view moves.
 - A saved route names the chunks at its ends and, when present, at its waypoint. Those labels are not generated chunks.
 - A measurement names the chunks at its ends and waypoint. A half-filled waypoint leaves that sentence in place.
+- A visible planning site names its 16-block chunk. ground-64 at 80, 0 is chunk 5, 0. A site total of 0 removes those labels.
 - A synthetic foundation limit hides the recommendation when cut plus fill is too large. A manual elevation still applies. The same limit removes synthetic build-planning sites. PLN-05 and PLN-15 stay not started.

@@ -141,6 +141,11 @@ function BuildPlanning({
       <small>
         {rankedSites.length === 0 ? "No valid match on this fixture." : `${rankedSites.map((site) => `${site.id}: ${site.reason}`).join(". ")}. No suitability percentage.`}
       </small>
+      {rankedSites.some((site) => site.x !== undefined && site.z !== undefined) ? (
+        <small>
+          {rankedSites.filter((site) => site.x !== undefined && site.z !== undefined).map((site) => `${site.id}. ${chunkLabel(site.x ?? 0, site.z ?? 0)}`).join(" ")}
+        </small>
+      ) : null}
       {removedNearby > 0 ? <small>{removedNearby} nearby duplicate on this fixture was removed.</small> : null}
       <label>
         Maximum site total

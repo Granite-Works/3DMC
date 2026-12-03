@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readRoutes, replaceRoute, acceptedRouteKind, clearRoutes, linkedProjectNote, repeatedName, routeActionName, routeDimensionNote, routeKindSentence, routeLength, routeLink, routeMetadata, routeEditionNote, routeProposedHeightNote, routeSeedNote, routeSummary, lengthTradeoff, linkedSiteMoveNote, linkedSiteNote, missingLinkedProjectNote, missingLinkedSiteNote, shortestHorizontal, shortestLengthSentence, writeRoutes, type SimulatedRoute } from "./routes";
+import { readRoutes, replaceRoute, acceptedRouteKind, clearRoutes, linkedProjectNote, repeatedName, routeActionName, routeDimensionNote, routeKindSentence, routeLength, routeLink, routeMetadata, routeEditionNote, routeProposedHeightNote, routeSeedNote, routeSummary, routeVersionNote, lengthTradeoff, linkedSiteMoveNote, linkedSiteNote, missingLinkedProjectNote, missingLinkedSiteNote, shortestHorizontal, shortestLengthSentence, writeRoutes, type SimulatedRoute } from "./routes";
 
 function memoryStorage(): Storage {
   const values = new Map<string, string>();
@@ -264,6 +264,8 @@ describe("simulated routes", () => {
     expect(readRoutes(storage).map((route) => route.linkedSiteId)).toEqual(["ground-66", undefined]);
     writeRoutes(storage, [{ ...linked, seed: "1" }]);
     expect(readRoutes(storage)[0]?.seed).toBe("1");
+    expect(routeVersionNote("1.21.11", "26.3")).toBe("This route was saved for a different version. The length was not recalculated.");
+    expect(routeVersionNote(undefined, "26.3")).toBeNull();
     expect(routeEditionNote("Java", "Bedrock")).toBe("This route was saved for a different edition. The length was not recalculated.");
     expect(routeEditionNote(undefined, "Bedrock")).toBeNull();
     expect(routeSeedNote("1", "2")).toBe("This route was saved for a different seed. The length was not recalculated.");

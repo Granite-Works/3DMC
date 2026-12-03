@@ -81,7 +81,7 @@ import { themes, type ThemeId } from "./themes";
 import { MapCanvas, type MapCameraHandle } from "./map/MapCanvas";
 import { clearMarkers, markerDimensionDifference, markerDimensionNote, markerEditionDifference, markerEditionNote, markerMetadata, markerVersionNote, markerProjectNote, markerSeedDifference, markerSeedNote, markerVersionDifference, missingMarkerProjectNote, readMarkers, replaceMarker, viewMarkerSentence, writeMarkers, type SimulatedMarker } from "./markers";
 import { bridgeSpanSentence, chunkLabel, chunkSpan, clearMeasure, elevationDistinction, horizontalDistance, measureDimensionNote, measureDistanceSentence, measureElevationSentence, measureMetadata, measureProjectNote, measureProposedHeightNote, measureSamePoint, measureSeedNote, measuredLength, measuredSpan, planLength, railFixtureSentence, readMeasure, tunnelLengthSentence, writeMeasure, type SavedMeasure } from "./measure";
-import { readRoutes, replaceRoute, acceptedRouteKind, clearRoutes, lengthTradeoff, linkedProjectNote, linkedSiteMoveNote, linkedSiteNote, missingLinkedProjectNote, missingLinkedSiteNote, repeatedName, routeActionName, routeDimensionNote, routeKindSentence, routeMetadata, routeEditionNote, routeProposedHeightNote, routeSeedNote, routeSummary, shortestLengthSentence, writeRoutes, type SimulatedRoute } from "./routes";
+import { readRoutes, replaceRoute, acceptedRouteKind, clearRoutes, lengthTradeoff, linkedProjectNote, linkedSiteMoveNote, linkedSiteNote, missingLinkedProjectNote, missingLinkedSiteNote, repeatedName, routeActionName, routeDimensionNote, routeKindSentence, routeMetadata, routeEditionNote, routeProposedHeightNote, routeSeedNote, routeSummary, routeVersionNote, shortestLengthSentence, writeRoutes, type SimulatedRoute } from "./routes";
 import { approximateScenicColumns, clearScenicColumns, obstructedScenicColumns, scenicView } from "./scenic";
 import { readBridgeClearance, writeBridgeClearance } from "./bridgeClearance";
 import { readTunnelExcavation, writeTunnelExcavation } from "./tunnelExcavation";
@@ -1360,6 +1360,7 @@ export function App() {
                   <div key={route.id}>
                     <p>{routeSummary(route, routes)}</p>
                     {routeKindSentence(route.kind) ? <p>{routeKindSentence(route.kind)}</p> : null}
+                    {routeVersionNote(route.versionLabel, versionLabel) ? <p>{routeVersionNote(route.versionLabel, versionLabel)}</p> : null}
                     {routeEditionNote(route.edition, edition) ? <p>{routeEditionNote(route.edition, edition)}</p> : null}
                     {routeSeedNote(route.seed, signedSeed(seed.trim())) ? <p>{routeSeedNote(route.seed, signedSeed(seed.trim()))}</p> : null}
                     {routeDimensionNote(route.dimension, dimension) ? <p>{routeDimensionNote(route.dimension, dimension)}</p> : null}
@@ -2066,6 +2067,7 @@ export function App() {
         <p>A local outbox message can be removed from this browser. Nothing is sent.</p>
         <p>A repeated outbox subject is numbered on its remove control. The saved subject stays. Nothing is sent.</p>
         <p>The two listed sites say how far apart they are and whether cut and fill differ.</p>
+        <p>A saved route names when the version differs. The length is not recalculated.</p>
         <p>A saved route names when the edition differs. The length is not recalculated.</p>
         <p>A saved route names when the seed differs. The length is not recalculated.</p>
         <p>Two hand-written regions keep a fixed offset, including a negative coordinate. That offset is not read from a schematic file.</p>

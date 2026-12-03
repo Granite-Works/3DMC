@@ -356,6 +356,12 @@ export function readRoutes(storage: Storage): SimulatedRoute[] {
   }
 }
 
+/** A saved route keeps its length when the version changes. A missing version is not a difference. */
+export function routeVersionNote(saved: WorkspaceVersion | undefined, current: WorkspaceVersion): string | null {
+  if (!saved || saved === current) return null;
+  return "This route was saved for a different version. The length was not recalculated.";
+}
+
 /** A saved route keeps its length when the edition changes. A missing edition is not a difference. */
 export function routeEditionNote(saved: WorkspaceEdition | undefined, current: WorkspaceEdition): string | null {
   if (!saved || saved === current) return null;

@@ -81,7 +81,7 @@ import { themes, type ThemeId } from "./themes";
 import { MapCanvas, type MapCameraHandle } from "./map/MapCanvas";
 import { clearMarkers, markerDimensionNote, markerMetadata, markerProjectNote, markerSeedNote, readMarkers, replaceMarker, viewMarkerSentence, writeMarkers, type SimulatedMarker } from "./markers";
 import { bridgeSpanSentence, chunkLabel, chunkSpan, clearMeasure, elevationDistinction, horizontalDistance, measureDimensionNote, measureElevationSentence, measureMetadata, measureProjectNote, measureProposedHeightNote, measureSamePoint, measureSeedNote, measuredLength, measuredSpan, planLength, railFixtureSentence, readMeasure, tunnelLengthSentence, writeMeasure, type SavedMeasure } from "./measure";
-import { readRoutes, replaceRoute, acceptedRouteKind, clearRoutes, lengthTradeoff, linkedProjectNote, linkedSiteMoveNote, linkedSiteNote, repeatedName, routeActionName, routeDimensionNote, routeKindSentence, routeMetadata, routeProposedHeightNote, routeSeedNote, routeSummary, shortestHorizontal, writeRoutes, type SimulatedRoute } from "./routes";
+import { readRoutes, replaceRoute, acceptedRouteKind, clearRoutes, lengthTradeoff, linkedProjectNote, linkedSiteMoveNote, linkedSiteNote, repeatedName, routeActionName, routeDimensionNote, routeKindSentence, routeMetadata, routeProposedHeightNote, routeSeedNote, routeSummary, shortestLengthSentence, writeRoutes, type SimulatedRoute } from "./routes";
 import { approximateScenicColumns, clearScenicColumns, obstructedScenicColumns, scenicView } from "./scenic";
 import { readBridgeClearance, writeBridgeClearance } from "./bridgeClearance";
 import { readTunnelExcavation, writeTunnelExcavation } from "./tunnelExcavation";
@@ -1392,8 +1392,8 @@ export function App() {
                   setRouteProjectId("");
                   notify("Cleared the saved routes. They were not built routes.");
                 }}>Clear saved routes</button> : null}
-                {routes.length >= 2 && shortestHorizontal(routes) ? (
-                  <p>Shortest horizontal length: {shortestHorizontal(routes)?.name}. Construction effort and scenic value are unknown.</p>
+                {shortestLengthSentence(routes) ? (
+                  <p>{shortestLengthSentence(routes)}</p>
                 ) : (
                   <p>Construction effort and scenic value are unknown.</p>
                 )}
@@ -2007,6 +2007,7 @@ export function App() {
         <p>Saved routes with different seeds say so. The lengths stay horizontal.</p>
         <p>Saved routes with different dimensions say so. The lengths stay horizontal.</p>
         <p>Saved routes with different kinds say so. A kind is not a built route, and the length stays horizontal.</p>
+        <p>When more than one saved route shares the shortest horizontal length, each of those routes is named. That tie is not a preference.</p>
         <p>Deleting a local account leaves the outbox in this browser. Nothing is sent.</p>
         <p>A local outbox message can be removed from this browser. Nothing is sent.</p>
         <p>A repeated outbox subject is numbered on its remove control. The saved subject stays. Nothing is sent.</p>

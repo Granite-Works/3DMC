@@ -97,6 +97,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("Saved routes with different seeds say so. The lengths stay horizontal.")).toBeTruthy();
     expect(screen.getByText("Saved routes with different dimensions say so. The lengths stay horizontal.")).toBeTruthy();
     expect(screen.getByText("Saved routes with different kinds say so. A kind is not a built route, and the length stays horizontal.")).toBeTruthy();
+    expect(screen.getByText("When more than one saved route shares the shortest horizontal length, each of those routes is named. That tie is not a preference.")).toBeTruthy();
     expect(screen.getByText("Deleting a local account leaves the outbox in this browser. Nothing is sent.")).toBeTruthy();
     expect(screen.getByText("A local outbox message can be removed from this browser. Nothing is sent.")).toBeTruthy();
     expect(screen.getByText("A repeated outbox subject is numbered on its remove control. The saved subject stays. Nothing is sent.")).toBeTruthy();
@@ -248,7 +249,7 @@ describe("exploration shell", () => {
     fireEvent.click(screen.getByRole("button", { name: "Save route" }));
     expect(screen.getByText("Path: length 3. Elevation unknown.")).toBeTruthy();
     expect(screen.getByText("Also: length 3. Elevation unknown.")).toBeTruthy();
-    expect(screen.getByText("Shortest horizontal length: Also. Construction effort and scenic value are unknown.")).toBeTruthy();
+    expect(screen.getByText("Shortest horizontal length: Also and Path. That tie is not a preference. Construction effort and scenic value are unknown.")).toBeTruthy();
     expect(screen.getByText("Path and Also have the same horizontal length. Construction effort is unknown.")).toBeTruthy();
   });
 

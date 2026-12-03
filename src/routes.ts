@@ -181,6 +181,26 @@ export function shortestHorizontal(routes: readonly SimulatedRoute[]): Simulated
   return [...routes].sort((left, right) => routeLength(left) - routeLength(right) || left.name.localeCompare(right.name))[0] ?? null;
 }
 
+function joinedNames(names: readonly string[]): string {
+  if (names.length <= 1) return names[0] ?? "";
+  if (names.length === 2) return `${names[0]} and ${names[1]}`;
+  return `${names.slice(0, -1).join(", ")}, and ${names[names.length - 1]}`;
+}
+
+/** Names every saved route that shares the shortest horizontal length. A tie is not a preference. */
+export function shortestLengthSentence(routes: readonly SimulatedRoute[]): string | null {
+  if (routes.length < 2) return null;
+  const shortest = shortestHorizontal(routes);
+  if (!shortest) return null;
+  const length = routeLength(shortest);
+  const names = routes
+    .filter((route) => routeLength(route) === length)
+    .map((route) => repeatedName(routes, route))
+    .sort((left, right) => left.localeCompare(right));
+  const tie = names.length > 1 ? " That tie is not a preference." : "";
+  return `Shortest horizontal length: ${joinedNames(names)}.${tie} Construction effort and scenic value are unknown.`;
+}
+
 /** Compares the shortest saved length with the longest. The difference is not a construction cost. */
 export function lengthTradeoff(routes: readonly SimulatedRoute[]): string | null {
   if (routes.length < 2) return null;

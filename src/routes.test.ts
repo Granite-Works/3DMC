@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readRoutes, replaceRoute, acceptedRouteKind, clearRoutes, linkedProjectNote, repeatedName, routeActionName, routeDimensionNote, routeKindSentence, routeLength, routeLink, routeMetadata, routeProposedHeightNote, routeSeedNote, routeSummary, lengthTradeoff, linkedSiteMoveNote, linkedSiteNote, shortestHorizontal, writeRoutes, type SimulatedRoute } from "./routes";
+import { readRoutes, replaceRoute, acceptedRouteKind, clearRoutes, linkedProjectNote, repeatedName, routeActionName, routeDimensionNote, routeKindSentence, routeLength, routeLink, routeMetadata, routeProposedHeightNote, routeSeedNote, routeSummary, lengthTradeoff, linkedSiteMoveNote, linkedSiteNote, shortestHorizontal, shortestLengthSentence, writeRoutes, type SimulatedRoute } from "./routes";
 
 function memoryStorage(): Storage {
   const values = new Map<string, string>();
@@ -79,6 +79,16 @@ describe("simulated routes", () => {
     expect(routeActionName([direct, { ...direct, id: "c", name: "Direct" }], direct, "Delete")).toBe("Delete Direct 1");
     expect(routeActionName([direct, { ...direct, id: "c", name: "Direct" }], { ...direct, id: "c", name: "Direct" }, "Copy")).toBe("Copy Direct 2");
     expect(shortestHorizontal([bent, direct])?.name).toBe("Direct");
+    expect(shortestLengthSentence([bent, direct])).toBe(
+      "Shortest horizontal length: Direct. Construction effort and scenic value are unknown.",
+    );
+    expect(shortestLengthSentence([direct, { ...direct, id: "c", name: "Also" }])).toBe(
+      "Shortest horizontal length: Also and Direct. That tie is not a preference. Construction effort and scenic value are unknown.",
+    );
+    expect(shortestLengthSentence([direct, { ...direct, id: "c", name: "Direct" }])).toBe(
+      "Shortest horizontal length: Direct 1 and Direct 2. That tie is not a preference. Construction effort and scenic value are unknown.",
+    );
+    expect(shortestLengthSentence([direct])).toBeNull();
     expect(lengthTradeoff([bent, direct])).toBe(
       "Bent is 6 blocks longer than Direct. That difference is horizontal length only. Construction effort is unknown.",
     );

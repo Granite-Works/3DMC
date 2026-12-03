@@ -5,7 +5,7 @@
       {
         "command": "py -3 -u .cursor/hooks/continue_development.py",
         "timeout": 20,
-        "loop_limit": 10,
+        "loop_limit": 100,
         "failClosed": false
       }
     ]

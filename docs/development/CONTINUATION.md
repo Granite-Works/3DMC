@@ -19,14 +19,14 @@ The stops were normal turn completion, plus separate notification turns. They we
 
 `py -3 .cursor/hooks/continue_development.py`
 
-`loop_limit` is 10. `failClosed` is false, so a crashed hook does not trap the user in the turn. The script also refuses a follow-up when `loop_count` is 10 or more.
+`loop_limit` is 100. `failClosed` is false, so a crashed hook does not trap the user in the turn. The script also refuses a follow-up when `loop_count` is 100 or more. That refusal is a safety stop for one conversation, not the end of the product.
 
 On `completed`, the script reads:
 
 - `docs/coordination/ACTIVE_TASKS.md`, section `## Continuation`
 - `docs/coordination/PROJECT_STATUS.md`, which must be present and non-empty
 
-It continues only when the continuation status is `active`, `next` names eligible work, and the run is still making a measurable change. The follow-up tells the agent to read the queue, the status file, `USER_DECISIONS.md`, and `RELEASE_BLOCKERS.md`, then do that one increment.
+It continues only when the continuation status is `active`, `next` names eligible work, and the run is still making a measurable change. The follow-up tells the agent to read the queue, the status file, `USER_DECISIONS.md`, and `RELEASE_BLOCKERS.md`, then keep going through every eligible deliverable. A follow-up count is not a quota and is not product completion.
 
 It returns no follow-up when:
 
@@ -35,7 +35,7 @@ It returns no follow-up when:
 - continuation status is anything other than `active`
 - `next` is empty, `none`, `stop`, or begins with `BLOCKED:`
 - either authority file is missing or empty
-- `loop_count` has reached 10
+- `loop_count` has reached the safety stop of 100. That stop is not product completion.
 - git HEAD and the queue text are unchanged for two observations after the baseline
 - git HEAD cannot be read on a second observation
 - continuation is disabled locally
@@ -57,7 +57,7 @@ or set `3DMC_DISABLE_CONTINUATION=1` in the environment that launches Cursor. Re
 - It does not judge the quality of the work beyond the commit id and the queue text.
 - The script needs the Python launcher `py -3` on `PATH`. The configured command is `py -3 -u` so Python does not block-buffer stdout.
 - Project hooks run only in a trusted workspace.
-- Cursor 3.32.25 reads `loop_limit` while validating `hooks.json`, then builds the runtime command with `loop_limit: null` and does not copy the configured number. `null` means Cursor itself does not apply a cap. The script still stops at 10 follow-ups.
+- Cursor 3.32.25 reads `loop_limit` while validating `hooks.json`, then builds the runtime command with `loop_limit: null` and does not copy the configured number. `null` means Cursor itself does not apply a cap. The script stops at its own safety limit of 100 follow-ups. That limit is not product completion.
 
 ## Why commit 6d98fd5 did not continue
 

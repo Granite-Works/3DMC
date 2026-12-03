@@ -198,3 +198,4 @@ Coordination history only. Product acceptance results stay in the completion led
 - A hand-written gap does not count air as required fill. Unknown stays unknown. SCH-09 stays not started.
 - Go to spawn stays put when the view is already at 0, 0. A move to the current view says so.
 - Enter with no catalog match leaves the selection unchanged.
+- A follow-up count is not a quota and is not product completion. The continuation safety stop is 100 for one conversation.

@@ -49,7 +49,8 @@ class ContinueDevelopmentTests(unittest.TestCase):
         response, state = run_decide()
         self.assertIn("followup_message", response)
         self.assertIn("M0-11 synthetic render slice", response["followup_message"])
-        self.assertIn("1 of 10", response["followup_message"])
+        self.assertIn("automatic follow-up 1.", response["followup_message"])
+        self.assertIn("not a quota", response["followup_message"])
         self.assertEqual(state["test"]["lastDecision"], "continue")
 
     def test_aborted_cancelled_and_error_do_not_continue(self):
@@ -73,14 +74,15 @@ class ContinueDevelopmentTests(unittest.TestCase):
         self.assertEqual(response, {})
         self.assertEqual(state["test"]["lastDecision"], "disabled")
 
-    def test_loop_limit_stops_at_ten_completed_followups(self):
-        response, state = run_decide(payload={"status": "completed", "loop_count": 10})
+    def test_loop_limit_is_a_safety_stop(self):
+        response, state = run_decide(payload={"status": "completed", "loop_count": hook.MAX_FOLLOWUPS})
         self.assertEqual(response, {})
         self.assertEqual(state["test"]["lastDecision"], "loop-limit")
 
-    def test_ninth_followup_is_the_last_allowed_message(self):
-        response, _state = run_decide(payload={"status": "completed", "loop_count": 9})
-        self.assertIn("10 of 10", response["followup_message"])
+    def test_followup_before_the_safety_stop_is_not_labelled_as_completion(self):
+        response, _state = run_decide(payload={"status": "completed", "loop_count": hook.MAX_FOLLOWUPS - 1})
+        self.assertIn(f"automatic follow-up {hook.MAX_FOLLOWUPS}.", response["followup_message"])
+        self.assertNotIn("of 10", response["followup_message"])
 
     def test_inactive_queue_and_blocked_next_stop(self):
         blocked = QUEUE.replace("status: active", "status: blocked")

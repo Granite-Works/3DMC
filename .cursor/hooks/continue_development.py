@@ -15,7 +15,8 @@ import subprocess
 import sys
 from pathlib import Path
 
-MAX_FOLLOWUPS = 10
+# Safety stop for one conversation. It is not product completion.
+MAX_FOLLOWUPS = 100
 STALL_LIMIT = 2
 ROOT = Path(__file__).resolve().parents[2]
 QUEUE_PATH = ROOT / "docs" / "coordination" / "ACTIVE_TASKS.md"
@@ -131,14 +132,17 @@ def followup(nxt: str, loop_count: int) -> str:
         "The project stop hook is continuing eligible roadmap work. "
         "Read docs/coordination/ACTIVE_TASKS.md, docs/coordination/PROJECT_STATUS.md, "
         "docs/coordination/USER_DECISIONS.md, and docs/coordination/RELEASE_BLOCKERS.md. "
-        f"Do the next eligible increment: {task} "
+        f"Continue the eligible work: {task} "
+        "Do not end the turn after a commit while eligible work remains. "
+        "A blocked component does not stop the others. "
         "Follow the Autonomous Project Development Mandate and the Final Product "
         "Decision Resolution. Stop if this item is a user-owned blocker, the queue "
         "status is not active, the work is complete, or an error needs intervention. "
         "Do not bypass a security check, an approval prompt, or a usage limit. "
         "Do not enable paid usage. Do not create an agent, workspace, or repository. "
         "Do not send telemetry. Update the Continuation section when the increment "
-        f"is committed. This is automatic follow-up {loop_count + 1} of {MAX_FOLLOWUPS}."
+        "is committed. A follow-up count is not a quota and is not completion. "
+        f"This is automatic follow-up {loop_count + 1}."
     )
 
 

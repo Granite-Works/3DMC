@@ -53,6 +53,6 @@ Release scope and milestone gates stay in the roadmap. This order prefers integr
 The project stop hook reads only this section. It is not the progression mechanism for the current turn. `status: active` allows a follow-up when the hook runs. Release blockers stay in `RELEASE_BLOCKERS.md`.
 
 status: active
-next: Continue the execution plan above. Do not stop after one deliverable. A blocked component does not stop the others. Do not select an engine. Do not retune generation against the used holdouts.
+next: Continue the execution plan above. Do not end the turn after a commit while eligible work remains. A blocked component does not stop the others. Do not select an engine. Do not retune generation against the used holdouts. A follow-up count is not completion.
 
 Product policies and the gates that remain open are in [USER_DECISIONS.md](USER_DECISIONS.md). External release blockers are in [RELEASE_BLOCKERS.md](RELEASE_BLOCKERS.md). The user accepted the Minecraft EULA on 2026-12-02 for disposable official server jars.

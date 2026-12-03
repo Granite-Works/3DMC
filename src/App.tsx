@@ -189,6 +189,8 @@ export function App() {
   const mapRef = useRef<HTMLElement>(null);
   const mapCameraRef = useRef<MapCameraHandle>(null);
   const dragRef = useRef<{ id: number; x: number; y: number; originX: number; originZ: number } | null>(null);
+  const cancelLoad = useRef<(() => void) | null>(null);
+  const [loadingSample, setLoadingSample] = useState(false);
   const searchFieldId = useId();
   const [themeId, setThemeId] = useState<ThemeId>(() => readWorkspace(window.localStorage).themeId);
   const [seed, setSeed] = useState(() => readWorkspace(window.localStorage).seed);
@@ -303,6 +305,7 @@ export function App() {
     if (edition !== "Java" || !version || !nextDimension) {
       setPrediction(null);
       setGround(null);
+      setLoadingSample(false);
       setNotice("This selection is unsupported by the local biome adapter.");
       return undefined;
     }
@@ -316,7 +319,10 @@ export function App() {
       zoom: view.zoom,
     });
     const controller = new AbortController();
+    let stopped = false;
+    setLoadingSample(true);
     const timer = window.setTimeout(() => {
+      if (stopped) return;
       Promise.all([
         loadBiomeGrid(query, { version, seed: generation.seed, dimension: nextDimension, step }, controller.signal),
         nextDimension === "overworld"
@@ -324,20 +330,33 @@ export function App() {
           : Promise.resolve(null),
       ])
         .then(([grid, groundGrid]) => {
+          if (stopped) return;
           setPrediction(grid);
           setGround(groundGrid);
+          setLoadingSample(false);
           setNotice("");
         })
         .catch((error: unknown) => {
-          if (controller.signal.aborted) return;
+          if (stopped || controller.signal.aborted) return;
           setPrediction(null);
           setGround(null);
+          setLoadingSample(false);
           setNotice(error instanceof Error ? error.message : "The local biome adapter is not running.");
         });
     }, 200);
-    return () => {
+    cancelLoad.current = () => {
+      stopped = true;
       controller.abort();
       window.clearTimeout(timer);
+      setLoadingSample(false);
+      setNotice("Generation cancelled. The previous sample stays.");
+    };
+    return () => {
+      stopped = true;
+      cancelLoad.current = null;
+      controller.abort();
+      window.clearTimeout(timer);
+      setLoadingSample(false);
     };
   }, [generation, edition, versionLabel, dimension, view.x, view.z, view.zoom]);
 
@@ -503,6 +522,7 @@ export function App() {
             </select>
           </label>
           <button className="primary" type="button" onClick={requestGeneration}><Play {...iconProps} />Generate</button>
+        <button type="button" onClick={() => cancelLoad.current?.()} disabled={!loadingSample}>Cancel</button>
         </div>
         <button type="button" onClick={saveWorkspace}><Save {...iconProps} />Save</button>
         <button type="button" onClick={() => notify("Share is not connected.")}><Share2 {...iconProps} />Share</button>

@@ -103,6 +103,32 @@ describe("exploration shell", () => {
     vi.unstubAllGlobals();
   });
 
+  it("keeps the current sample when a load is cancelled", async () => {
+    let hold = false;
+    const fetchMock = vi.fn((input: string) => {
+      if (hold) return new Promise<Response>(() => undefined);
+      if (input.includes("ground=1")) {
+        return Promise.resolve(new Response([
+          "origin=predicted accuracy=approximate component=ground water=unsupported vegetation=unsupported",
+          "x=-768 z=-512 ground_y=70",
+        ].join("\n"), { status: 200 }));
+      }
+      return Promise.resolve(new Response(predictedSample, { status: 200 }));
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Generate" }));
+    expect(await screen.findByText("Predicted biomes")).toBeTruthy();
+    hold = true;
+    fireEvent.change(screen.getByLabelText("Version"), { target: { value: "26.3" } });
+    const cancel = screen.getByRole("button", { name: "Cancel" });
+    await waitFor(() => expect(cancel.hasAttribute("disabled")).toBe(false));
+    fireEvent.click(cancel);
+    expect(screen.getByRole("status").textContent).toBe("Generation cancelled. The previous sample stays.");
+    expect(screen.getByText("Predicted biomes")).toBeTruthy();
+    vi.unstubAllGlobals();
+  });
+
   it("offers six themes without an account", () => {
     render(<App />);
     expect(screen.queryByRole("button", { name: "Light · Living Atlas V2" })).toBeNull();

@@ -170,6 +170,17 @@ export function markerDimensionNote(saved: Dimension | undefined, current: Dimen
   return "This marker was saved for a different dimension. The coordinates were not moved.";
 }
 
+/** A saved marker linked to a project with no placement says so when another saved marker has one. The marker stays. */
+export function missingMarkerPlacementNote(
+  marker: Pick<SimulatedMarker, "linkedProjectId" | "linkedProjectPlacementY">,
+  markers: readonly Pick<SimulatedMarker, "linkedProjectId" | "linkedProjectPlacementY">[],
+): string | null {
+  if (!marker.linkedProjectId) return null;
+  if (marker.linkedProjectPlacementY != null) return null;
+  if (!markers.some((item) => item.linkedProjectId && item.linkedProjectPlacementY != null)) return null;
+  return "No project placement is saved. The marker was not moved.";
+}
+
 /** Saved markers whose linked projects were saved with different placements say so. The markers stay. */
 export function markerProjectPlacementDifference(
   markers: readonly Pick<SimulatedMarker, "linkedProjectId" | "linkedProjectPlacementY">[],

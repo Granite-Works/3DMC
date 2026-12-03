@@ -129,6 +129,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("Two saved routes say which is longer by horizontal length. That difference is not a construction cost.")).toBeTruthy();
     expect(screen.getByText("Two saved routes of the same horizontal length say so. That is not a construction cost.")).toBeTruthy();
     expect(screen.getByText("A repeated route name is numbered on its controls. The saved name stays.")).toBeTruthy();
+    expect(screen.getByText("A repeated route name is numbered on its length summary. The saved name stays.")).toBeTruthy();
     expect(screen.getByText("A repeated marker name is numbered on its controls. The saved name stays.")).toBeTruthy();
     expect(screen.getByText("A repeated project name is numbered on its controls. The saved name stays.")).toBeTruthy();
     expect(screen.getByText("More than two saved routes name how many were compared. When every length matches, all of them are counted.")).toBeTruthy();
@@ -313,6 +314,19 @@ describe("exploration shell", () => {
     ]);
   });
 
+  it("numbers a repeated route name on its length summary", () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Infrastructure" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save route" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save route" }));
+    expect(screen.getByText("Path 1: length 3. Elevation unknown.")).toBeTruthy();
+    expect(screen.getByText("Path 2: length 3. Elevation unknown.")).toBeTruthy();
+    expect(JSON.parse(localStorage.getItem("3dmc.routes.v1") ?? "[]")).toEqual([
+      expect.objectContaining({ name: "Path", toX: 3 }),
+      expect.objectContaining({ name: "Path", toX: 3 }),
+    ]);
+  });
+
   it("numbers a repeated route name on its controls", () => {
     render(<App />);
     fireEvent.click(screen.getByRole("button", { name: "Infrastructure" }));
@@ -322,8 +336,10 @@ describe("exploration shell", () => {
     expect(screen.getByRole("button", { name: "Edit Path 2" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Copy Path 1 metadata" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Delete Path 2" })).toBeTruthy();
-    expect(screen.getAllByText("Path: length 3. Elevation unknown.")).toHaveLength(2);
+    expect(screen.getByText("Path 1: length 3. Elevation unknown.")).toBeTruthy();
+    expect(screen.getByText("Path 2: length 3. Elevation unknown.")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Delete Path 1" }));
+    expect(screen.getByText("Path: length 3. Elevation unknown.")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Delete Path" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Delete Path 2" })).toBeNull();
   });

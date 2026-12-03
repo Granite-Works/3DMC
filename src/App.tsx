@@ -1341,7 +1341,7 @@ export function App() {
                   const projectNote = linkedProjectNote(route, projects);
                   return (
                   <div key={route.id}>
-                    <p>{routeSummary(route)}</p>
+                    <p>{routeSummary(route, routes)}</p>
                     {routeKindSentence(route.kind) ? <p>{routeKindSentence(route.kind)}</p> : null}
                     {routeSeedNote(route.seed, signedSeed(seed.trim())) ? <p>{routeSeedNote(route.seed, signedSeed(seed.trim()))}</p> : null}
                     {routeDimensionNote(route.dimension, dimension) ? <p>{routeDimensionNote(route.dimension, dimension)}</p> : null}
@@ -2022,6 +2022,7 @@ export function App() {
         <p>Two saved routes say which is longer by horizontal length. That difference is not a construction cost.</p>
         <p>Two saved routes of the same horizontal length say so. That is not a construction cost.</p>
         <p>A repeated route name is numbered on its controls. The saved name stays.</p>
+        <p>A repeated route name is numbered on its length summary. The saved name stays.</p>
         <p>A repeated marker name is numbered on its controls. The saved name stays.</p>
         <p>A repeated project name is numbered on its controls. The saved name stays.</p>
         <p>More than two saved routes name how many were compared. When every length matches, all of them are counted.</p>

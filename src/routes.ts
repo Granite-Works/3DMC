@@ -149,11 +149,11 @@ export function linkedProjectNote(
   return `Linked to ${repeatedName(projects, project)}. ${placement}. The saved ends stay.`;
 }
 
-export function routeSummary(route: SimulatedRoute): string {
+export function routeSummary(route: SimulatedRoute, routes: readonly { id: string; name: string }[] = [route]): string {
   const elevation = route.proposedY === undefined
     ? "Elevation unknown."
     : `Proposed Y ${route.proposedY}. Ground elevation is unknown.`;
-  const base = `${route.name}: length ${routeLength(route)}. ${elevation}`;
+  const base = `${repeatedName(routes, route)}: length ${routeLength(route)}. ${elevation}`;
   return routeLink(route) === "infeasible" ? `${base} Infeasible link. The ends are the same point.` : base;
 }
 

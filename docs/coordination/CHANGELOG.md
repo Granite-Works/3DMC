@@ -242,3 +242,4 @@ Coordination history only. Product acceptance results stay in the completion led
 - A tie for the shortest horizontal length names each of those routes. A repeated name keeps the same number as its controls. That tie is not a preference. RTE-09 stays not started.
 - Saved routes that do not all include a waypoint say so in the length comparison. Different waypoints say so. The lengths stay horizontal. RTE-09 stays not started.
 - Saved routes that do not all name a proposed elevation say so in the length comparison. Different proposed elevations say so. Ground elevation stays unknown. RTE-04 and RTE-09 stay not started.
+- A repeated route name is numbered on its length summary. The saved name stays. RTE-09 stays not started.

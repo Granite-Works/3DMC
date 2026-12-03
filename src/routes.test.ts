@@ -74,6 +74,8 @@ describe("simulated routes", () => {
       id: "b", name: "Bent", fromX: 0, fromZ: 0, toX: 3, toZ: 0, waypointX: 0, waypointZ: 4, origin: "simulated",
     };
     expect(repeatedName([direct], direct)).toBe("Direct");
+    expect(routeSummary(direct, [direct, { ...direct, id: "c", name: "Direct" }])).toBe("Direct 1: length 3. Elevation unknown.");
+    expect(routeSummary({ ...direct, id: "c", name: "Direct" }, [direct, { ...direct, id: "c", name: "Direct" }])).toBe("Direct 2: length 3. Elevation unknown.");
     expect(repeatedName([direct, { ...direct, id: "c", name: "Direct" }], { ...direct, id: "c", name: "Direct" })).toBe("Direct 2");
     expect(routeActionName([direct], direct, "Edit")).toBe("Edit Direct");
     expect(routeActionName([direct, { ...direct, id: "c", name: "Direct" }], direct, "Delete")).toBe("Delete Direct 1");

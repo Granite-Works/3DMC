@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { clearMarkers, markerDimensionDifference, markerDimensionNote, markerEditionDifference, markerMetadata, markerProjectNote, markerSeedDifference, markerSeedNote, markerVersionDifference, missingMarkerProjectNote, readMarkers, replaceMarker, viewMarkerSentence, writeMarkers, type SimulatedMarker } from "./markers";
+import { clearMarkers, markerDimensionDifference, markerDimensionNote, markerEditionDifference, markerEditionNote, markerMetadata, markerProjectNote, markerSeedDifference, markerSeedNote, markerVersionDifference, missingMarkerProjectNote, readMarkers, replaceMarker, viewMarkerSentence, writeMarkers, type SimulatedMarker } from "./markers";
 import { bridgeSpanSentence, chunkIndex, chunkLabel, chunkSpan, clearMeasure, elevationDistinction, horizontalDistance, measureDimensionNote, measureDistanceSentence, measureElevationSentence, measureMetadata, measureProjectNote, measureProposedHeightNote, measureSamePoint, measureSeedNote, measuredLength, planLength, railFixtureSentence, railStepKind, readMeasure, tunnelLengthSentence, writeMeasure } from "./measure";
 import { rankSites, readSiteMoves, separateSites, writeSiteMoves } from "./sites";
 
@@ -85,6 +85,10 @@ describe("simulated measure and markers", () => {
     writeMarkers(memory, [marker]);
     clearMarkers(memory);
     expect(readMarkers(memory)).toEqual([]);
+    expect(markerEditionNote(undefined, "Bedrock")).toBeNull();
+    expect(markerEditionNote("Java", "Bedrock")).toBe(
+      "This marker was saved for a different edition. The coordinates were not moved.",
+    );
     expect(markerSeedNote(undefined, "1")).toBeNull();
     expect(markerSeedNote("847291630", "1")).toBe(
       "This marker was saved for a different seed. The coordinates were not moved.",

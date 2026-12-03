@@ -89,6 +89,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("A saved measurement can name a local project. A later placement change flags that measurement and leaves the saved distance.")).toBeTruthy();
     expect(screen.getByText("An applied elevation stays in this browser. Restoring the recommendation clears it.")).toBeTruthy();
     expect(screen.getByText("A saved marker names when the dimension differs. The coordinates are not moved.")).toBeTruthy();
+    expect(screen.getByText("A saved marker names when the edition differs. The coordinates are not moved.")).toBeTruthy();
     expect(screen.getByText("A saved marker names when the seed differs. The coordinates are not moved.")).toBeTruthy();
     expect(screen.getByText("Copying a marker copies its name, coordinates, dimension, seed, edition, version, and a linked project when one is saved. It does not copy terrain.")).toBeTruthy();
     expect(screen.getByText("A saved marker can name a local project. A later placement change flags that marker and leaves its coordinates.")).toBeTruthy();
@@ -1618,6 +1619,19 @@ describe("exploration shell", () => {
     expect(JSON.parse(localStorage.getItem("3dmc.markers.v1") ?? "[]")[0].seed).toBe("847291630");
     fireEvent.change(screen.getByLabelText("Seed"), { target: { value: "847291630" } });
     expect(screen.queryByText("This marker was saved for a different seed. The coordinates were not moved.")).toBeNull();
+  });
+
+  it("names a saved marker when the edition differs", () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Markers" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save marker here" }));
+    expect(screen.queryByText("This marker was saved for a different edition. The coordinates were not moved.")).toBeNull();
+    fireEvent.change(screen.getByLabelText("Edition"), { target: { value: "Bedrock" } });
+    expect(screen.getByRole("button", { name: "Camp 0, 0" })).toBeTruthy();
+    expect(screen.getByText("This marker was saved for a different edition. The coordinates were not moved.")).toBeTruthy();
+    expect(JSON.parse(localStorage.getItem("3dmc.markers.v1") ?? "[]")[0].edition).toBe("Java");
+    fireEvent.change(screen.getByLabelText("Edition"), { target: { value: "Java" } });
+    expect(screen.queryByText("This marker was saved for a different edition. The coordinates were not moved.")).toBeNull();
   });
 
   it("copies marker metadata without terrain", () => {

@@ -151,6 +151,12 @@ export function markerSeedDifference(markers: readonly Pick<SimulatedMarker, "se
   return "The saved markers were not all saved for the same seed. The markers were not moved.";
 }
 
+/** A saved marker keeps its coordinates when the edition changes. A missing edition is not a difference. */
+export function markerEditionNote(saved: WorkspaceEdition | undefined, current: WorkspaceEdition): string | null {
+  if (!saved || saved === current) return null;
+  return "This marker was saved for a different edition. The coordinates were not moved.";
+}
+
 /** A saved marker keeps its coordinates when the seed changes. A missing seed is not a difference. */
 export function markerSeedNote(savedSeed: string | undefined, currentSeed: string | null): string | null {
   if (!savedSeed || !currentSeed || savedSeed === currentSeed) return null;

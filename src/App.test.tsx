@@ -95,12 +95,14 @@ describe("exploration shell", () => {
     fireEvent.change(screen.getByLabelText("Linked site"), { target: { value: "ground-66" } });
     fireEvent.click(screen.getByRole("button", { name: "Save route" }));
     expect(screen.getByText("Linked to ground-66.")).toBeTruthy();
+    expect(screen.getByText("ground-66. Chunk 0, 0. Not a generated chunk.")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Build planning" }));
     fireEvent.change(screen.getByLabelText("Maximum site total"), { target: { value: "0" } });
     fireEvent.click(screen.getByRole("button", { name: "Apply site limit" }));
     fireEvent.click(screen.getByRole("button", { name: "Infrastructure" }));
     expect(screen.getByText("Path: length 3. Elevation unknown.")).toBeTruthy();
     expect(screen.getByText("Linked site ground-66 is not in the current list.")).toBeTruthy();
+    expect(screen.queryByText("ground-66. Chunk 0, 0. Not a generated chunk.")).toBeNull();
     expect(screen.getByRole("button", { name: "Delete Path" })).toBeTruthy();
   });
 

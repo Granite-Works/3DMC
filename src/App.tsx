@@ -56,7 +56,7 @@ import { readMarkers, replaceMarker, writeMarkers, type SimulatedMarker } from "
 import { chunkLabel, chunkSpan, horizontalDistance, planLength } from "./measure";
 import { readRoutes, replaceRoute, linkedSiteNote, routeSummary, shortestHorizontal, writeRoutes, type SimulatedRoute } from "./routes";
 import { approximateScenicColumns, clearScenicColumns, obstructedScenicColumns, scenicView } from "./scenic";
-import { planningSites, rankSites, separateSites, visibleSiteIds } from "./sites";
+import { planningSites, rankSites, separateSites, linkedSiteChunk, visibleSiteIds } from "./sites";
 import { catalogGroups, readHiddenGroups, writeHiddenGroups } from "./catalogGroups";
 import type { CatalogGroup } from "./catalog";
 import { extendSearch, type SearchMode } from "./searchScope";
@@ -741,11 +741,13 @@ export function App() {
                 <button type="submit">{editingRouteId ? "Update route" : "Save route"}</button>
                 {routes.map((route) => {
                   const siteNote = linkedSiteNote(route.linkedSiteId, visibleSiteIds(siteLimit));
+                  const siteChunk = linkedSiteChunk(route.linkedSiteId, siteLimit);
                   return (
                   <div key={route.id}>
                     <p>{routeSummary(route)}</p>
                     <p>{chunkSpan(route.fromX, route.fromZ, route.toX, route.toZ, route.waypointX, route.waypointZ)}</p>
                     {siteNote ? <p>{siteNote}</p> : null}
+                    {siteChunk ? <p>{siteChunk}</p> : null}
                     <button type="button" onClick={() => {
                       setEditingRouteId(route.id);
                       setRouteName(route.name);

@@ -1,5 +1,6 @@
 /** Rank by cut plus fill, shown separately. No suitability percentage. */
 import { specificationFootprint, terrainCutFill } from "./foundation";
+import { chunkLabel } from "./measure";
 
 export type SiteMeasure = {
   id: string;
@@ -49,4 +50,12 @@ export function planningSites(): SiteMeasure[] {
 
 export function visibleSiteIds(maximumTotal: number | null): string[] {
   return separateSites(rankSites(planningSites(), maximumTotal), 16).map((site) => site.id);
+}
+
+/** The chunk label for a site still in the separated list. A removed site has none. */
+export function linkedSiteChunk(id: string | undefined, maximumTotal: number | null): string | null {
+  if (!id) return null;
+  const site = separateSites(rankSites(planningSites(), maximumTotal), 16).find((item) => item.id === id);
+  if (!site || site.x === undefined || site.z === undefined) return null;
+  return `${site.id}. ${chunkLabel(site.x, site.z)}`;
 }

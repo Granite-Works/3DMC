@@ -118,6 +118,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("Two saved routes of the same horizontal length say so. That is not a construction cost.")).toBeTruthy();
     expect(screen.getByText("A repeated route name is numbered on its controls. The saved name stays.")).toBeTruthy();
     expect(screen.getByText("A repeated marker name is numbered on its controls. The saved name stays.")).toBeTruthy();
+    expect(screen.getByText("A repeated project name is numbered on its controls. The saved name stays.")).toBeTruthy();
     expect(screen.getByText("More than two saved routes name how many were compared. When every length matches, all of them are counted.")).toBeTruthy();
     expect(screen.getByText("Fewer than two saved routes still leave construction effort and scenic value unknown.")).toBeTruthy();
     expect(screen.getByText("A saved route can name a proposed elevation. Ground elevation stays unknown.")).toBeTruthy();
@@ -271,6 +272,21 @@ describe("exploration shell", () => {
     expect(screen.getByRole("button", { name: "Camp 0, 0" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Delete Camp" })).toBeTruthy();
     expect(screen.getByText("Saved markers: Camp. Simulated.")).toBeTruthy();
+  });
+
+  it("numbers a repeated project name on its controls", () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "My Worlds" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save local project" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save local project" }));
+    expect(screen.getByRole("button", { name: "Local project 1" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Rename Local project 2" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Copy Local project 1 metadata" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Delete Local project 2" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Delete Local project 1" }));
+    expect(screen.getByRole("button", { name: "Local project" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Delete Local project" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Delete Local project 2" })).toBeNull();
   });
 
   it("counts every saved route when more than two lengths are compared", () => {

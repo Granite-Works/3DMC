@@ -1827,7 +1827,7 @@ export function App() {
               notify(project.placementY == null
                 ? "Opened a local project. The map is still the synthetic fixture."
                 : "Opened a local project. The saved placement is the synthetic fixture override.");
-            }}>{project.name}</button>
+            }}>{repeatedName(projects, project)}</button>
             <p>{project.dimension} · seed {project.seed} · simulated{project.placementY == null ? "" : ` · placement Y ${project.placementY}`}{project.seed === seed.trim() ? "" : " · saved seed differs from the current seed"}</p>
             {projectDimensionNote(project.dimension, dimension) ? <p>{projectDimensionNote(project.dimension, dimension)}</p> : null}
             {projectEditionNote(project.edition, edition) ? <p>{projectEditionNote(project.edition, edition)}</p> : null}
@@ -1835,15 +1835,15 @@ export function App() {
             <button type="button" onClick={() => {
               setEditingProjectId(project.id);
               setProjectName(project.name);
-            }}>Rename {project.name}</button>
+            }}>Rename {repeatedName(projects, project)}</button>
             <button type="button" onClick={() => {
               void navigator.clipboard?.writeText(projectMetadata(project));
               notify("Copied project metadata. It has no terrain.");
-            }}>Copy {project.name} metadata</button>
+            }}>Copy {repeatedName(projects, project)} metadata</button>
             <button type="button" onClick={() => {
               if (editingProjectId === project.id) setEditingProjectId(null);
               setProjects(deleteProject(window.localStorage, project.id));
-            }}>Delete {project.name}</button>
+            }}>Delete {repeatedName(projects, project)}</button>
           </div>
         ))}
         <button type="button" onClick={() => projectsDialogRef.current?.close()}>Close</button>
@@ -1910,6 +1910,7 @@ export function App() {
         <p>Two saved routes of the same horizontal length say so. That is not a construction cost.</p>
         <p>A repeated route name is numbered on its controls. The saved name stays.</p>
         <p>A repeated marker name is numbered on its controls. The saved name stays.</p>
+        <p>A repeated project name is numbered on its controls. The saved name stays.</p>
         <p>More than two saved routes name how many were compared. When every length matches, all of them are counted.</p>
         <p>Fewer than two saved routes still leave construction effort and scenic value unknown.</p>
         <p>An account uses a fictional @example.com address. Its message stays in the local outbox.</p>

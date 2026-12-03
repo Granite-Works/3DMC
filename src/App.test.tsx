@@ -197,6 +197,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("A hand-written bridge can name a proposed clearance. It is not a measured clearance.")).toBeTruthy();
     expect(screen.getByText("A hand-written tunnel can name a proposed excavation. It is not a measured excavation.")).toBeTruthy();
     expect(screen.getByText("A saved measurement can name a proposed elevation. Ground elevation stays unknown.")).toBeTruthy();
+    expect(screen.getByText("A saved measurement whose proposed elevation differs from its linked project placement says so. The distance is not recalculated.")).toBeTruthy();
     expect(screen.getByText("A cut plus fill limit stays in this browser. Clearing it shows the recommendation again.")).toBeTruthy();
     expect(screen.getByText("One labelled column can be water and vegetation together. Neither label becomes ground.")).toBeTruthy();
     expect(screen.getByText("Unknown surface is counted apart from water, trees, and structures.")).toBeTruthy();
@@ -774,6 +775,20 @@ describe("exploration shell", () => {
     expect(storedRoutes[0]?.linkedSiteX).toBe(0);
     expect(storedRoutes[0]?.linkedSiteZ).toBe(0);
     expect(measure.toX).toBe(3);
+  });
+
+  it("names a measured elevation that differs from the linked project placement", () => {
+    localStorage.setItem("3dmc.measure.v1", JSON.stringify({
+      fromX: 0, fromZ: 0, toX: 3, toZ: 0, proposedY: 80,
+      linkedProjectId: "p", linkedProjectPlacementY: 70,
+    }));
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Measure" }));
+    expect(screen.getByText("The saved proposed elevation differs from the linked project placement. The distance was not recalculated.")).toBeTruthy();
+    expect(screen.getByText("Distance 3")).toBeTruthy();
+    const measure = JSON.parse(localStorage.getItem("3dmc.measure.v1") ?? "{}") as { proposedY: number; linkedProjectPlacementY: number };
+    expect(measure.proposedY).toBe(80);
+    expect(measure.linkedProjectPlacementY).toBe(70);
   });
 
   it("names a saved marker at a saved route end", () => {

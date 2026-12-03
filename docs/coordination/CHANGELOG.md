@@ -294,3 +294,4 @@ Coordination history only. Product acceptance results stay in the completion led
 - A saved route linked to a project with no placement says so when another saved route has one. The ends stay. RTE-10 stays not started.
 - Saved projects saved with different placements say so. The projects were not changed. SEC-09 stays not started.
 - Saved markers that are not all at the same coordinates say so. The markers were not moved. SEC-09 stays not started.
+- Saved routes that do not all use the same ends say so. The lengths stay horizontal. RTE-04 stays not started.

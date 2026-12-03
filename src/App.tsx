@@ -2090,6 +2090,7 @@ export function App() {
         <p>A linked project saved for another seed is named. The saved route, measurement, and marker stay.</p>
         <p>A linked project saved for another edition is named. The saved route, measurement, and marker stay.</p>
         <p>A linked project saved for another version is named. The saved route, measurement, and marker stay.</p>
+        <p>Saved routes that do not all use the same ends say so. The lengths stay horizontal.</p>
         <p>Saved routes with different seeds say so. The lengths stay horizontal.</p>
         <p>Saved routes with different dimensions say so. The lengths stay horizontal.</p>
         <p>Saved routes with different editions say so. The lengths stay horizontal.</p>

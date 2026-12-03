@@ -112,6 +112,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("A linked project saved for another seed is named. The saved route, measurement, and marker stay.")).toBeTruthy();
     expect(screen.getByText("A linked project saved for another edition is named. The saved route, measurement, and marker stay.")).toBeTruthy();
     expect(screen.getByText("A linked project saved for another version is named. The saved route, measurement, and marker stay.")).toBeTruthy();
+    expect(screen.getByText("Saved routes that do not all use the same ends say so. The lengths stay horizontal.")).toBeTruthy();
     expect(screen.getByText("Saved routes with different seeds say so. The lengths stay horizontal.")).toBeTruthy();
     expect(screen.getByText("Saved routes with different dimensions say so. The lengths stay horizontal.")).toBeTruthy();
     expect(screen.getByText("Saved routes with different editions say so. The lengths stay horizontal.")).toBeTruthy();
@@ -681,6 +682,22 @@ describe("exploration shell", () => {
     expect(stored.every((route) => route.toX === 3)).toBe(true);
   });
 
+  it("names saved routes that do not all use the same ends", () => {
+    localStorage.setItem("3dmc.routes.v1", JSON.stringify([
+      { id: "a", name: "Path", fromX: 0, fromZ: 0, toX: 3, toZ: 0, origin: "simulated" },
+      { id: "b", name: "Also", fromX: 1, fromZ: 0, toX: 4, toZ: 0, origin: "simulated" },
+    ]));
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Infrastructure" }));
+    expect(screen.getByText("Path and Also have the same horizontal length. The saved ends differ. Construction effort is unknown.")).toBeTruthy();
+    const stored = JSON.parse(localStorage.getItem("3dmc.routes.v1") ?? "[]") as { name: string; fromX: number; toX: number }[];
+    expect(stored.map((route) => route.name)).toEqual(["Path", "Also"]);
+    expect(stored[0]?.fromX).toBe(0);
+    expect(stored[1]?.fromX).toBe(1);
+    expect(stored[0]?.toX).toBe(3);
+    expect(stored[1]?.toX).toBe(4);
+  });
+
   it("names a saved route with a project and no placement when another route has one", () => {
     localStorage.setItem("3dmc.routes.v1", JSON.stringify([
       { id: "a", name: "Path", fromX: 0, fromZ: 0, toX: 3, toZ: 0, origin: "simulated", linkedProjectId: "p1", linkedProjectPlacementY: null },
@@ -927,7 +944,7 @@ describe("exploration shell", () => {
     fireEvent.change(screen.getByLabelText("Route name"), { target: { value: "Far" } });
     fireEvent.change(screen.getByLabelText("Route to X"), { target: { value: "12" } });
     fireEvent.click(screen.getByRole("button", { name: "Save route" }));
-    expect(screen.getByText("4 saved routes were compared. Far is 9 blocks longer than Also. That difference is horizontal length only. Construction effort is unknown.")).toBeTruthy();
+    expect(screen.getByText("4 saved routes were compared. Far is 9 blocks longer than Also. That difference is horizontal length only. The saved ends differ. Construction effort is unknown.")).toBeTruthy();
   });
 
   it("flags a route when its linked project placement changes", () => {

@@ -340,6 +340,8 @@ export function lengthTradeoff(routes: readonly SimulatedRoute[]): string | null
   const shorter = ranked[0];
   const longer = ranked[ranked.length - 1];
   const difference = routeLength(longer) - routeLength(shorter);
+  const endsDiffer = new Set(routes.map((route) => `${route.fromX},${route.fromZ},${route.toX},${route.toZ}`)).size > 1;
+  const endsClause = endsDiffer ? "The saved ends differ. " : "";
   const seedsDiffer = new Set(routes.map((route) => route.seed ?? "")).size > 1;
   const dimensionsDiffer = new Set(routes.map((route) => route.dimension ?? "")).size > 1;
   const kindsDiffer = new Set(routes.map((route) => route.kind ?? "")).size > 1;
@@ -379,7 +381,7 @@ export function lengthTradeoff(routes: readonly SimulatedRoute[]): string | null
   const projectPlacementClause = placementKeys.length > 1 && new Set(placementKeys).size > 1
     ? "The saved linked project placements differ. "
     : "";
-  const differenceClauses = `${seedClause}${dimensionClause}${editionClause}${versionClause}${kindClause}${waypointClause}${elevationClause}${siteClause}${sitePointClause}${projectClause}${projectPlacementClause}`;
+  const differenceClauses = `${endsClause}${seedClause}${dimensionClause}${editionClause}${versionClause}${kindClause}${waypointClause}${elevationClause}${siteClause}${sitePointClause}${projectClause}${projectPlacementClause}`;
   const longerName = repeatedName(routes, longer);
   const shorterName = repeatedName(routes, shorter);
   if (difference === 0) {

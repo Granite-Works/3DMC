@@ -271,3 +271,4 @@ Coordination history only. Product acceptance results stay in the completion led
 - A saved route names when the edition differs. The length is not recalculated. RTE-04 stays not started.
 - A saved route names when the version differs. The length is not recalculated. RTE-04 stays not started.
 - A saved measurement names when the edition differs. The distance is not recalculated. PLN-08 stays not started.
+- A saved measurement names when the version differs. The distance is not recalculated. PLN-08 stays not started.

@@ -284,6 +284,12 @@ export function measureProjectNote(
   return `Linked to ${label}. ${placement}. The saved distance stays.`;
 }
 
+/** A saved measurement keeps its distance when the version changes. A missing version is not a difference. */
+export function measureVersionNote(saved: WorkspaceVersion | undefined, current: WorkspaceVersion): string | null {
+  if (!saved || saved === current) return null;
+  return "This measurement was saved for a different version. The distance was not recalculated.";
+}
+
 /** A saved measurement keeps its distance when the edition changes. A missing edition is not a difference. */
 export function measureEditionNote(saved: WorkspaceEdition | undefined, current: WorkspaceEdition): string | null {
   if (!saved || saved === current) return null;

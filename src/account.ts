@@ -22,6 +22,7 @@ export function accountError(input: {
   const nameError = storedNameError(input.displayName);
   if (nameError) return nameError;
   if (!input.email.endsWith("@example.com")) return "Use a fictional @example.com address.";
+  if (input.email.trim().length > 80) return "An address can be at most 80 characters.";
   if (!Number.isInteger(input.age) || input.age < 0 || input.age > 120) return "Enter an age from 0 to 120.";
   if (input.age < 16 && !input.parentalConsent) return "Under 16 requires recorded parental consent.";
   return null;

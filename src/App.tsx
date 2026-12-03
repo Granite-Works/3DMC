@@ -76,7 +76,7 @@ import { themes, type ThemeId } from "./themes";
 import { MapCanvas, type MapCameraHandle } from "./map/MapCanvas";
 import { readMarkers, replaceMarker, viewMarkerSentence, writeMarkers, type SimulatedMarker } from "./markers";
 import { bridgeSpanSentence, chunkLabel, chunkSpan, elevationDistinction, horizontalDistance, measureSeedNote, measuredLength, measuredSpan, planLength, railFixtureSentence, readMeasure, tunnelLengthSentence, writeMeasure, type SavedMeasure } from "./measure";
-import { readRoutes, replaceRoute, lengthTradeoff, linkedSiteMoveNote, linkedSiteNote, routeSeedNote, routeSummary, shortestHorizontal, writeRoutes, type SimulatedRoute } from "./routes";
+import { readRoutes, replaceRoute, acceptedRouteKind, lengthTradeoff, linkedSiteMoveNote, linkedSiteNote, routeKindSentence, routeSeedNote, routeSummary, shortestHorizontal, writeRoutes, type SimulatedRoute } from "./routes";
 import { approximateScenicColumns, clearScenicColumns, obstructedScenicColumns, scenicView } from "./scenic";
 import { readSiteChoices, writeSiteChoices } from "./siteChoices";
 import { acceptedAvoid, diversitySentence, emptySiteSentence, preferSite, rankSites, readSiteMoves, separateSites, linkedSiteChunk, linkedSitePoint, placeSites, visibleSiteIds, writeSiteMoves, type SitePoint } from "./sites";
@@ -439,6 +439,7 @@ export function App() {
   const [routeToX, setRouteToX] = useState("3");
   const [routeToZ, setRouteToZ] = useState("0");
   const [routeLink, setRouteLink] = useState("");
+  const [routeKind, setRouteKind] = useState("");
   const [editingRouteId, setEditingRouteId] = useState<string | null>(null);
   const [layers, setLayers] = useState<LayerSettings>(() => readLayers(window.localStorage));
   const [hiddenGroups, setHiddenGroups] = useState<CatalogGroup[]>(() => readHiddenGroups(window.localStorage));
@@ -938,6 +939,7 @@ export function App() {
                     ? linkedSitePoint(routeLink, siteLimit, siteMoves, avoided, requireSlope)
                     : null;
                   const routeSeed = signedSeed(seed.trim());
+                  const kind = acceptedRouteKind(routeKind);
                   const draft: SimulatedRoute = {
                     id: editingRouteId ?? crypto.randomUUID(),
                     name: routeLabel,
@@ -950,6 +952,7 @@ export function App() {
                       ? { linkedSiteId: routeLink, ...(linkedPoint ? { linkedSiteX: linkedPoint.x, linkedSiteZ: linkedPoint.z } : {}) }
                       : {}),
                     ...(routeSeed ? { seed: routeSeed } : {}),
+                    ...(kind ? { kind } : {}),
                     origin: "simulated",
                   };
                   const next = editingRouteId ? replaceRoute(routes, draft) : [...routes, draft];
@@ -978,6 +981,15 @@ export function App() {
                 <label>To X<input aria-label="Route to X" value={routeToX} onChange={(event) => setRouteToX(event.target.value)} /></label>
                 <label>To Z<input aria-label="Route to Z" value={routeToZ} onChange={(event) => setRouteToZ(event.target.value)} /></label>
                 <label>
+                  Kind
+                  <select aria-label="Route kind" value={routeKind} onChange={(event) => setRouteKind(event.target.value)}>
+                    <option value="">None</option>
+                    <option value="road">road</option>
+                    <option value="bridge">bridge</option>
+                    <option value="tunnel">tunnel</option>
+                  </select>
+                </label>
+                <label>
                   Linked site
                   <select aria-label="Linked site" value={routeLink} onChange={(event) => setRouteLink(event.target.value)}>
                     <option value="">None</option>
@@ -993,6 +1005,7 @@ export function App() {
                   return (
                   <div key={route.id}>
                     <p>{routeSummary(route)}</p>
+                    {routeKindSentence(route.kind) ? <p>{routeKindSentence(route.kind)}</p> : null}
                     {routeSeedNote(route.seed, signedSeed(seed.trim())) ? <p>{routeSeedNote(route.seed, signedSeed(seed.trim()))}</p> : null}
                     <p>{chunkSpan(route.fromX, route.fromZ, route.toX, route.toZ, route.waypointX, route.waypointZ)}</p>
                     {siteNote ? <p>{siteNote}</p> : null}
@@ -1008,12 +1021,14 @@ export function App() {
                       setRouteWayX(route.waypointX === undefined ? "" : String(route.waypointX));
                       setRouteWayZ(route.waypointZ === undefined ? "" : String(route.waypointZ));
                       setRouteLink(route.linkedSiteId ?? "");
+                      setRouteKind(route.kind ?? "");
                     }}>Edit {route.name}</button>
                     <button type="button" onClick={() => {
                       const next = routes.filter((item) => item.id !== route.id);
                       if (editingRouteId === route.id) {
                         setEditingRouteId(null);
                         setRouteLink("");
+                        setRouteKind("");
                       }
                       setRoutes(next);
                       writeRoutes(window.localStorage, next);
@@ -1517,6 +1532,8 @@ export function App() {
         <p>A stored name can be at most 80 characters. A longer name is not saved.</p>
         <p>The hand-written hinge starts on the left. A mirror flips it, and a quarter turn does not. It is not a block state from a file.</p>
         <p>A display name uses that same 80-character limit. A longer name does not create an account.</p>
+        <p>A saved route can name a road, a bridge, or a tunnel. That label does not change the length.</p>
+        <p>A fictional address can be at most 80 characters. A longer address does not create an account.</p>
         <p>Public sharing and outbound mail are not connected.</p>
         <button type="button" onClick={() => helpDialogRef.current?.close()}>Close</button>
       </dialog>

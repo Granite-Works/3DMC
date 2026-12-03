@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readRoutes, replaceRoute, routeLength, routeLink, routeSeedNote, routeSummary, lengthTradeoff, linkedSiteMoveNote, linkedSiteNote, shortestHorizontal, writeRoutes, type SimulatedRoute } from "./routes";
+import { readRoutes, replaceRoute, acceptedRouteKind, routeKindSentence, routeLength, routeLink, routeSeedNote, routeSummary, lengthTradeoff, linkedSiteMoveNote, linkedSiteNote, shortestHorizontal, writeRoutes, type SimulatedRoute } from "./routes";
 
 function memoryStorage(): Storage {
   const values = new Map<string, string>();
@@ -29,6 +29,9 @@ describe("simulated routes", () => {
   it("adds a waypoint to the horizontal length", () => {
     expect(routeLength({ fromX: 0, fromZ: 0, toX: 3, toZ: 0 })).toBe(3);
     expect(routeLength({ fromX: 0, fromZ: 0, toX: 3, toZ: 0, waypointX: 0, waypointZ: 4 })).toBe(9);
+    expect(routeKindSentence("bridge")).toBe("Kind: bridge. The length stays horizontal. Not a built route.");
+    expect(routeKindSentence(undefined)).toBeNull();
+    expect(acceptedRouteKind("canal")).toBeUndefined();
   });
 
   it("picks the shorter horizontal route and keeps stored integers", () => {
@@ -65,6 +68,10 @@ describe("simulated routes", () => {
       { ...direct, name: "a".repeat(81) },
     ]));
     expect(readRoutes(storage)).toEqual([]);
+    writeRoutes(storage, [{ ...direct, kind: "bridge" }]);
+    expect(readRoutes(storage)[0]?.kind).toBe("bridge");
+    storage.setItem("3dmc.routes.v1", JSON.stringify([{ ...direct, kind: "canal" }]));
+    expect(readRoutes(storage)[0]?.kind).toBeUndefined();
   });
 
   it("replaces one route and leaves an unknown id untouched", () => {

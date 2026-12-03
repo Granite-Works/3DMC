@@ -77,6 +77,8 @@ describe("exploration shell", () => {
     expect(screen.getByText("A stored name can be at most 80 characters. A longer name is not saved.")).toBeTruthy();
     expect(screen.getByText("The hand-written hinge starts on the left. A mirror flips it, and a quarter turn does not. It is not a block state from a file.")).toBeTruthy();
     expect(screen.getByText("A display name uses that same 80-character limit. A longer name does not create an account.")).toBeTruthy();
+    expect(screen.getByText("A saved route can name a road, a bridge, or a tunnel. That label does not change the length.")).toBeTruthy();
+    expect(screen.getByText("A fictional address can be at most 80 characters. A longer address does not create an account.")).toBeTruthy();
     expect(screen.getByText("Public sharing and outbound mail are not connected.")).toBeTruthy();
   });
 
@@ -322,6 +324,24 @@ describe("exploration shell", () => {
     fireEvent.change(screen.getByLabelText("Email"), { target: { value: "ada@example.com" } });
     fireEvent.click(screen.getByRole("button", { name: "Create local account" }));
     expect(screen.getByRole("status").textContent).toBe("A name can be at most 80 characters.");
+    expect(screen.queryByText("Fictional local identity. Not a public account.")).toBeNull();
+  });
+
+  it("keeps a route kind without changing the length", () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Infrastructure" }));
+    fireEvent.change(screen.getByLabelText("Route kind"), { target: { value: "bridge" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save route" }));
+    expect(screen.getByText("Path: length 3. Elevation unknown.")).toBeTruthy();
+    expect(screen.getByText("Kind: bridge. The length stays horizontal. Not a built route.")).toBeTruthy();
+  });
+
+  it("does not create an account when the address is too long", () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Account" }));
+    fireEvent.change(screen.getByLabelText("Email"), { target: { value: `${"a".repeat(69)}@example.com` } });
+    fireEvent.click(screen.getByRole("button", { name: "Create local account" }));
+    expect(screen.getByRole("status").textContent).toBe("An address can be at most 80 characters.");
     expect(screen.queryByText("Fictional local identity. Not a public account.")).toBeNull();
   });
 

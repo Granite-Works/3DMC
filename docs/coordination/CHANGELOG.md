@@ -168,3 +168,5 @@ Coordination history only. Product acceptance results stay in the completion led
 - A stored name can be at most 80 characters. A longer project, route, or marker name is not saved. SEC-09 stays not started.
 - The hand-written hinge starts on the left. A mirror flips it, and a quarter turn does not. SCH-02 stays not started. It is not a block state from a file.
 - A display name uses the same 80-character limit. A longer name does not create an account. SEC-09 stays not started.
+- A saved route can name a road, a bridge, or a tunnel. That label does not change the length. RTE-06, RTE-07, and RTE-08 stay not started.
+- A fictional address can be at most 80 characters. A longer address does not create an account. SEC-09 stays not started.

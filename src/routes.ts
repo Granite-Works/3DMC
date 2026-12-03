@@ -15,8 +15,21 @@ export type SimulatedRoute = {
   linkedSiteX?: number;
   linkedSiteZ?: number;
   seed?: string;
+  kind?: RouteKind;
   origin: "simulated";
 };
+
+export type RouteKind = "road" | "bridge" | "tunnel";
+
+export function acceptedRouteKind(value: unknown): RouteKind | undefined {
+  return value === "road" || value === "bridge" || value === "tunnel" ? value : undefined;
+}
+
+/** The label does not change the horizontal length. */
+export function routeKindSentence(kind: RouteKind | undefined): string | null {
+  if (!kind) return null;
+  return `Kind: ${kind}. The length stays horizontal. Not a built route.`;
+}
 
 const storageKey = "3dmc.routes.v1";
 
@@ -115,6 +128,7 @@ export function readRoutes(storage: Storage): SimulatedRoute[] {
         ? { linkedSiteX, linkedSiteZ }
         : {};
       const seed = typeof route.seed === "string" && /^-?\d+$/.test(route.seed) ? route.seed : undefined;
+      const kind = acceptedRouteKind(route.kind);
       return [{
         id: route.id,
         name: route.name,
@@ -126,6 +140,7 @@ export function readRoutes(storage: Storage): SimulatedRoute[] {
         ...(linkedSiteId === undefined ? {} : { linkedSiteId }),
         ...linkedPoint,
         ...(seed ? { seed } : {}),
+        ...(kind ? { kind } : {}),
         origin: "simulated" as const,
       }];
     });

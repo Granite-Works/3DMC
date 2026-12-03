@@ -90,6 +90,16 @@ export function replaceMarker(markers: readonly SimulatedMarker[], next: Simulat
   });
 }
 
+/** A saved marker with no seed says so when another saved marker has one. The marker stays. */
+export function missingMarkerSeedNote(
+  marker: Pick<SimulatedMarker, "seed">,
+  markers: readonly Pick<SimulatedMarker, "seed">[],
+): string | null {
+  if (marker.seed) return null;
+  if (!markers.some((item) => item.seed)) return null;
+  return "No seed is saved. The marker was not moved.";
+}
+
 /** A saved marker with no version says so when another saved marker has one. The marker stays. */
 export function missingMarkerVersionNote(
   marker: Pick<SimulatedMarker, "versionLabel">,

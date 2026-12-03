@@ -126,4 +126,5 @@ Coordination history only. Product acceptance results stay in the completion led
 - Help says a measurement, a route, a marker, and a planning site name their chunk. Hiding view coordinates hides the view chunk. Sharing and mail stay unconnected.
 - The simulated view can move to a saved marker. The marker coordinates stay.
 - A route names a linked site's chunk only while that site is in the current list. Removing the site keeps the route and drops the chunk sentence.
+- Help says the view can move to a saved marker without moving it, and that a linked site's chunk is shown only while the site is listed. Sharing and mail stay unconnected.
 - A synthetic foundation limit hides the recommendation when cut plus fill is too large. A manual elevation still applies. The same limit removes synthetic build-planning sites. PLN-05 and PLN-15 stay not started.

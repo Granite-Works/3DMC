@@ -34,6 +34,16 @@ describe("exploration shell", () => {
     expect(screen.getByText("Virtual change at ground Y 66. Cut 30. Fill 30. The map was not changed.")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Show the original fixture" }));
     expect(screen.getByText("Original fixture. Ground from 64 to 68. The map was not changed.")).toBeTruthy();
+    expect(JSON.parse(localStorage.getItem("3dmc.earthwork-view.v1") ?? "{}").showingAfter).toBe(false);
+    expect(screen.getByText("Simulated picture. This is not a generated Minecraft world.")).toBeTruthy();
+  });
+
+  it("restores a saved virtual earthwork readout", () => {
+    window.localStorage.setItem("3dmc.earthwork-view.v1", JSON.stringify({ showingAfter: true }));
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Terraforming" }));
+    expect(screen.getByText("Virtual change at ground Y 66. Cut 30. Fill 30. The map was not changed.")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Show the original fixture" })).toBeTruthy();
     expect(screen.getByText("Simulated picture. This is not a generated Minecraft world.")).toBeTruthy();
   });
 
@@ -56,6 +66,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("A malformed hand-written transform is discarded. The schematic file is still missing.")).toBeTruthy();
     expect(screen.getByText("A suggested placement can be used or replaced with other integer coordinates. It is not a schematic file.")).toBeTruthy();
     expect(screen.getByText("The terraforming readout can show the original fixture or a virtual change. The map is not changed.")).toBeTruthy();
+    expect(screen.getByText("A virtual earthwork readout stays in this browser. The map is not changed.")).toBeTruthy();
     expect(screen.getByText("Avoiding a planning site removes it from the list. A linked route stays and says the site is not listed.")).toBeTruthy();
     expect(screen.getByText("Preferring ground-64 puts that site first. The preference is not a suitability percentage.")).toBeTruthy();
     expect(screen.getByText("An empty site list says why. It does not clear the limit or an avoid choice.")).toBeTruthy();

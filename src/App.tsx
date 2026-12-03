@@ -80,6 +80,7 @@ import { clearMarkers, markerDimensionNote, markerMetadata, markerSeedNote, read
 import { bridgeSpanSentence, chunkLabel, chunkSpan, clearMeasure, elevationDistinction, horizontalDistance, measureDimensionNote, measureElevationSentence, measureMetadata, measureProposedHeightNote, measureSamePoint, measureSeedNote, measuredLength, measuredSpan, planLength, railFixtureSentence, readMeasure, tunnelLengthSentence, writeMeasure, type SavedMeasure } from "./measure";
 import { readRoutes, replaceRoute, acceptedRouteKind, clearRoutes, lengthTradeoff, linkedSiteMoveNote, linkedSiteNote, routeDimensionNote, routeKindSentence, routeMetadata, routeProposedHeightNote, routeSeedNote, routeSummary, shortestHorizontal, writeRoutes, type SimulatedRoute } from "./routes";
 import { approximateScenicColumns, clearScenicColumns, obstructedScenicColumns, scenicView } from "./scenic";
+import { readEarthworkView, writeEarthworkView } from "./earthworkView";
 import { readFoundationLimit, writeFoundationLimit } from "./foundationLimit";
 import { readSiteChoices, writeSiteChoices } from "./siteChoices";
 import { acceptedAvoid, diversitySentence, emptySiteSentence, preferSite, rankSites, readSiteMoves, separateSites, linkedSiteChunk, linkedSitePoint, placeSites, visibleSiteIds, writeSiteMoves, type SitePoint } from "./sites";
@@ -124,12 +125,20 @@ const handWrittenLayer = [
 
 function Terraforming() {
   const recommendation = recommendGroundY(specificationFootprint());
-  const [showingAfter, setShowingAfter] = useState(false);
+  const [showingAfter, setShowingAfter] = useState(() => readEarthworkView(window.localStorage));
+  useEffect(() => {
+    try {
+      writeEarthworkView(window.localStorage, showingAfter);
+    } catch {
+      // The readout stays on screen when this browser cannot store it.
+    }
+  }, [showingAfter]);
   return (
     <div className="foundation-panel">
       <small>Synthetic fixture only. Not a world site.</small>
       <strong>Recommended ground Y {recommendation.groundY}. Placement Y {firstPlacementY(recommendation.groundY)}.</strong>
       <small>{virtualEarthworkSentence(showingAfter)}</small>
+      <small>The virtual readout stays in this browser. The map is not changed.</small>
       <button type="button" onClick={() => setShowingAfter((current) => !current)}>
         {showingAfter ? "Show the original fixture" : "Show the virtual change"}
       </button>
@@ -1756,6 +1765,7 @@ export function App() {
         <p>A malformed hand-written transform is discarded. The schematic file is still missing.</p>
         <p>A suggested placement can be used or replaced with other integer coordinates. It is not a schematic file.</p>
         <p>The terraforming readout can show the original fixture or a virtual change. The map is not changed.</p>
+        <p>A virtual earthwork readout stays in this browser. The map is not changed.</p>
         <p>Avoiding a planning site removes it from the list. A linked route stays and says the site is not listed.</p>
         <p>Preferring ground-64 puts that site first. The preference is not a suitability percentage.</p>
         <p>An empty site list says why. It does not clear the limit or an avoid choice.</p>

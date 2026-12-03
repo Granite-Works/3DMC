@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { readMarkers, replaceMarker, writeMarkers, type SimulatedMarker } from "./markers";
-import { chunkIndex, chunkLabel, horizontalDistance } from "./measure";
+import { chunkIndex, chunkLabel, horizontalDistance, planLength } from "./measure";
 import { rankSites, separateSites } from "./sites";
 
 describe("simulated measure and markers", () => {
@@ -17,6 +17,11 @@ describe("simulated measure and markers", () => {
     expect(chunkIndex(-16)).toBe(-1);
     expect(chunkIndex(-17)).toBe(-2);
     expect(chunkLabel(12, -4)).toBe("Chunk 0, -1. Not a generated chunk.");
+  });
+
+  it("adds a waypoint to the horizontal length", () => {
+    expect(planLength([{ x: 0, z: 0 }, { x: 3, z: 4 }])).toBe(5);
+    expect(planLength([{ x: 0, z: 0 }, { x: 0, z: 4 }, { x: 3, z: 4 }])).toBe(7);
   });
 
   it("keeps only simulated integer markers", () => {

@@ -388,6 +388,14 @@ describe("exploration shell", () => {
     fireEvent.click(screen.getByRole("button", { name: "Measure distance" }));
     expect(screen.getByText("Distance 5")).toBeTruthy();
     expect(screen.getByText("Elevation is unknown.")).toBeTruthy();
+    fireEvent.change(screen.getByLabelText("Measure waypoint X"), { target: { value: "0" } });
+    fireEvent.change(screen.getByLabelText("Measure waypoint Z"), { target: { value: "4" } });
+    fireEvent.click(screen.getByRole("button", { name: "Measure distance" }));
+    expect(screen.getByText("Distance 7")).toBeTruthy();
+    fireEvent.change(screen.getByLabelText("Measure waypoint Z"), { target: { value: "" } });
+    fireEvent.click(screen.getByRole("button", { name: "Measure distance" }));
+    expect(screen.getByRole("status").textContent).toBe("Enter both waypoint coordinates or leave both blank.");
+    expect(screen.getByText("Distance 7")).toBeTruthy();
     expect(screen.getByText("Synthetic scenic fixture. Not a world view.")).toBeTruthy();
     expect(screen.getByText("Flat ground: clear. Obstacle none.")).toBeTruthy();
     expect(screen.getByText("Raised middle: obstructed. Obstacle none.")).toBeTruthy();

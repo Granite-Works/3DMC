@@ -53,7 +53,7 @@ import {
 import { themes, type ThemeId } from "./themes";
 import { MapCanvas, type MapCameraHandle } from "./map/MapCanvas";
 import { readMarkers, replaceMarker, writeMarkers, type SimulatedMarker } from "./markers";
-import { chunkLabel, horizontalDistance } from "./measure";
+import { chunkLabel, horizontalDistance, planLength } from "./measure";
 import { readRoutes, replaceRoute, linkedSiteNote, routeSummary, shortestHorizontal, writeRoutes, type SimulatedRoute } from "./routes";
 import { approximateScenicColumns, clearScenicColumns, obstructedScenicColumns, scenicView } from "./scenic";
 import { planningSites, rankSites, separateSites, visibleSiteIds } from "./sites";
@@ -243,6 +243,8 @@ export function App() {
   const [measureFromZ, setMeasureFromZ] = useState("0");
   const [measureToX, setMeasureToX] = useState("3");
   const [measureToZ, setMeasureToZ] = useState("4");
+  const [measureWayX, setMeasureWayX] = useState("");
+  const [measureWayZ, setMeasureWayZ] = useState("");
   const [distance, setDistance] = useState<number | null>(null);
   const [routes, setRoutes] = useState<SimulatedRoute[]>(() => readRoutes(window.localStorage));
   const [routeName, setRouteName] = useState("Path");
@@ -640,13 +642,24 @@ export function App() {
                     notify("Enter integer measure coordinates.");
                     return;
                   }
+                  const wayBlank = measureWayX.trim() === "" && measureWayZ.trim() === "";
+                  const waySet = /^-?\d+$/.test(measureWayX.trim()) && /^-?\d+$/.test(measureWayZ.trim());
+                  if (!wayBlank && !waySet) {
+                    notify("Enter both waypoint coordinates or leave both blank.");
+                    return;
+                  }
                   const [fromX, fromZ, toX, toZ] = values.map((value) => Number(value.trim()));
-                  setDistance(horizontalDistance(fromX, fromZ, toX, toZ));
+                  const points = [{ x: fromX, z: fromZ }];
+                  if (waySet) points.push({ x: Number(measureWayX.trim()), z: Number(measureWayZ.trim()) });
+                  points.push({ x: toX, z: toZ });
+                  setDistance(planLength(points));
                 }}
               >
                 <small>Simulated distance. Not a measured Minecraft path.</small>
                 <label>From X<input aria-label="Measure from X" value={measureFromX} onChange={(event) => setMeasureFromX(event.target.value)} /></label>
                 <label>From Z<input aria-label="Measure from Z" value={measureFromZ} onChange={(event) => setMeasureFromZ(event.target.value)} /></label>
+                <label>Waypoint X<input aria-label="Measure waypoint X" value={measureWayX} onChange={(event) => setMeasureWayX(event.target.value)} /></label>
+                <label>Waypoint Z<input aria-label="Measure waypoint Z" value={measureWayZ} onChange={(event) => setMeasureWayZ(event.target.value)} /></label>
                 <label>To X<input aria-label="Measure to X" value={measureToX} onChange={(event) => setMeasureToX(event.target.value)} /></label>
                 <label>To Z<input aria-label="Measure to Z" value={measureToZ} onChange={(event) => setMeasureToZ(event.target.value)} /></label>
                 <button type="submit">Measure distance</button>

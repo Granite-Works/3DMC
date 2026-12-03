@@ -13,3 +13,15 @@ export function chunkIndex(block: number): number {
 export function chunkLabel(x: number, z: number): string {
   return `Chunk ${chunkIndex(x)}, ${chunkIndex(z)}. Not a generated chunk.`;
 }
+
+/** Sum of horizontal segments. Elevation is not included. */
+export function planLength(points: readonly { x: number; z: number }[]): number {
+  let total = 0;
+  for (let index = 1; index < points.length; index += 1) {
+    const previous = points[index - 1];
+    const next = points[index];
+    if (!previous || !next) continue;
+    total += horizontalDistance(previous.x, previous.z, next.x, next.z);
+  }
+  return total;
+}

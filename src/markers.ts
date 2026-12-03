@@ -90,6 +90,16 @@ export function replaceMarker(markers: readonly SimulatedMarker[], next: Simulat
   });
 }
 
+/** A saved marker with no edition says so when another saved marker has one. The marker stays. */
+export function missingMarkerEditionNote(
+  marker: Pick<SimulatedMarker, "edition">,
+  markers: readonly Pick<SimulatedMarker, "edition">[],
+): string | null {
+  if (marker.edition) return null;
+  if (!markers.some((item) => item.edition)) return null;
+  return "No edition is saved. The marker was not moved.";
+}
+
 /** A marker with no project says so when another saved marker has one. The marker stays. */
 export function missingMarkerProjectNote(
   marker: Pick<SimulatedMarker, "linkedProjectId">,

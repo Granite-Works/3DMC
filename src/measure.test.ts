@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { clearMarkers, markerDimensionDifference, markerDimensionNote, markerEditionDifference, markerEditionNote, markerMetadata, markerVersionNote, markerProjectNote, markerSeedDifference, markerSeedNote, markerVersionDifference, missingMarkerProjectNote, readMarkers, replaceMarker, viewMarkerSentence, writeMarkers, type SimulatedMarker } from "./markers";
+import { clearMarkers, markerDimensionDifference, markerDimensionNote, markerEditionDifference, markerEditionNote, markerMetadata, markerVersionNote, markerProjectNote, markerSeedDifference, markerSeedNote, markerVersionDifference, missingMarkerEditionNote, missingMarkerProjectNote, readMarkers, replaceMarker, viewMarkerSentence, writeMarkers, type SimulatedMarker } from "./markers";
 import { bridgeSpanSentence, chunkIndex, chunkLabel, chunkSpan, clearMeasure, elevationDistinction, horizontalDistance, measureDimensionNote, measureDistanceSentence, measureElevationSentence, measureMetadata, measureProjectNote, measureProposedHeightNote, measureEditionNote, measureSamePoint, measureSeedNote, measureVersionNote, measuredLength, planLength, railFixtureSentence, railStepKind, readMeasure, tunnelLengthSentence, writeMeasure } from "./measure";
 import { rankSites, readSiteMoves, separateSites, writeSiteMoves } from "./sites";
 
@@ -113,6 +113,10 @@ describe("simulated measure and markers", () => {
       "No linked project is saved. The marker was not moved.",
     );
     expect(missingMarkerProjectNote(marker, [marker, { ...marker, id: "b" }])).toBeNull();
+    expect(missingMarkerEditionNote(marker, [marker, { ...marker, id: "b", edition: "Java" }])).toBe(
+      "No edition is saved. The marker was not moved.",
+    );
+    expect(missingMarkerEditionNote(marker, [marker, { ...marker, id: "b" }])).toBeNull();
     expect(markerDimensionDifference([
       { ...marker, dimension: "Overworld" },
       { ...marker, id: "b", dimension: "Nether" },

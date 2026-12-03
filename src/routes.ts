@@ -134,6 +134,16 @@ export function routeLink(route: Pick<SimulatedRoute, "fromX" | "fromZ" | "toX" 
   return sameEnds && !leaves ? "infeasible" : "open";
 }
 
+/** A saved route with no proposed elevation says so when another saved route has one. The ends stay. */
+export function missingRouteElevationNote(
+  route: Pick<SimulatedRoute, "proposedY">,
+  routes: readonly Pick<SimulatedRoute, "proposedY">[],
+): string | null {
+  if (route.proposedY !== undefined) return null;
+  if (!routes.some((item) => item.proposedY !== undefined)) return null;
+  return "No proposed elevation is saved. The saved ends stay. Ground elevation stays unknown.";
+}
+
 /** A saved route with no waypoint says so when another saved route has one. The ends stay. */
 export function missingRouteWaypointNote(
   route: Pick<SimulatedRoute, "waypointX" | "waypointZ">,

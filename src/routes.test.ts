@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readRoutes, replaceRoute, acceptedRouteKind, clearRoutes, linkedProjectNote, repeatedName, routeActionName, routeDimensionNote, routeKindSentence, routeLength, routeLink, routeMetadata, routeEditionNote, routeProposedHeightNote, routeSeedNote, routeSummary, routeVersionNote, lengthTradeoff, linkedSiteMoveNote, linkedSiteNote, missingLinkedProjectNote, missingLinkedSiteNote, missingRouteDimensionNote, missingRouteEditionNote, missingRouteKindNote, missingRouteSeedNote, missingRouteVersionNote, missingRouteWaypointNote, shortestHorizontal, shortestLengthSentence, writeRoutes, type SimulatedRoute } from "./routes";
+import { readRoutes, replaceRoute, acceptedRouteKind, clearRoutes, linkedProjectNote, repeatedName, routeActionName, routeDimensionNote, routeKindSentence, routeLength, routeLink, routeMetadata, routeEditionNote, routeProposedHeightNote, routeSeedNote, routeSummary, routeVersionNote, lengthTradeoff, linkedSiteMoveNote, linkedSiteNote, missingLinkedProjectNote, missingLinkedSiteNote, missingRouteDimensionNote, missingRouteEditionNote, missingRouteElevationNote, missingRouteKindNote, missingRouteSeedNote, missingRouteVersionNote, missingRouteWaypointNote, shortestHorizontal, shortestLengthSentence, writeRoutes, type SimulatedRoute } from "./routes";
 
 function memoryStorage(): Storage {
   const values = new Map<string, string>();
@@ -163,6 +163,11 @@ describe("simulated routes", () => {
       "No waypoint is saved. The saved ends stay.",
     );
     expect(missingRouteWaypointNote(direct, [direct, { ...direct, id: "c", name: "Also" }])).toBeNull();
+    expect(missingRouteElevationNote(direct, [direct, { ...direct, proposedY: 70 }])).toBe(
+      "No proposed elevation is saved. The saved ends stay. Ground elevation stays unknown.",
+    );
+    expect(missingRouteElevationNote({ ...direct, proposedY: 0 }, [direct, { ...direct, proposedY: 70 }])).toBeNull();
+    expect(missingRouteElevationNote(direct, [direct, { ...direct, id: "c", name: "Also" }])).toBeNull();
     expect(missingLinkedSiteNote(direct, [direct, { ...direct, linkedSiteId: "ground-66" }])).toBe(
       "No linked site is saved. The saved ends stay.",
     );

@@ -285,3 +285,4 @@ Coordination history only. Product acceptance results stay in the completion led
 - A saved project with no placement says so when another saved project has one. The project was not changed. SEC-09 stays not started.
 - A saved route with no kind says so when another saved route has one. The ends stay. RTE-04 stays not started.
 - A saved route with no waypoint says so when another saved route has one. The ends stay. RTE-04 stays not started.
+- A saved route with no proposed elevation says so when another saved route has one. The ends stay. Ground elevation stays unknown. RTE-04 stays not started.

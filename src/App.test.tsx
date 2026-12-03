@@ -134,6 +134,27 @@ describe("exploration shell", () => {
     expect(screen.queryByText(/saved seed differs/)).toBeNull();
   });
 
+  it("renames a local project without changing its seed", () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "My Worlds" }));
+    fireEvent.change(screen.getByLabelText("Project name"), { target: { value: "Camp" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save local project" }));
+    fireEvent.change(screen.getByLabelText("Seed"), { target: { value: "1" } });
+    fireEvent.click(screen.getByRole("button", { name: "Rename Camp" }));
+    fireEvent.change(screen.getByLabelText("Project name"), { target: { value: "Lookout" } });
+    fireEvent.click(screen.getByRole("button", { name: "Update project" }));
+    expect(screen.getByRole("button", { name: "Lookout" })).toBeTruthy();
+    expect(screen.getByText("Overworld · seed 847291630 · simulated · saved seed differs from the current seed")).toBeTruthy();
+    expect(JSON.parse(localStorage.getItem("3dmc.projects.v1") ?? "[]")).toEqual([
+      expect.objectContaining({ name: "Lookout", seed: "847291630", origin: "simulated" }),
+    ]);
+    fireEvent.click(screen.getByRole("button", { name: "Rename Lookout" }));
+    fireEvent.change(screen.getByLabelText("Project name"), { target: { value: " " } });
+    fireEvent.click(screen.getByRole("button", { name: "Update project" }));
+    expect(screen.getByRole("status").textContent).toBe("Enter a project name.");
+    expect(screen.getByRole("button", { name: "Lookout" })).toBeTruthy();
+  });
+
   it("saves a local project without storing a world", () => {
     render(<App />);
     fireEvent.click(screen.getByRole("button", { name: "My Worlds" }));

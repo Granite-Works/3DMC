@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { deleteProject, projectError, readProjects, saveProject } from "./projects";
+import { deleteProject, projectError, readProjects, renameProject, saveProject } from "./projects";
 
 function memoryStorage(): Storage {
   const values = new Map<string, string>();
@@ -74,5 +74,28 @@ describe("local projects", () => {
       dimension: "Overworld",
       placementY: 1.5,
     })).toThrow(/integer/);
+  });
+
+  it("renames a project and keeps its seed and placement", () => {
+    const storage = memoryStorage();
+    saveProject(storage, {
+      id: "p1",
+      name: "Camp",
+      seed: "847291630",
+      dimension: "Overworld",
+      placementY: 70,
+    });
+    expect(renameProject(storage, "missing", "Lookout")[0]?.name).toBe("Camp");
+    const renamed = renameProject(storage, "p1", "Lookout");
+    expect(renamed).toEqual([{
+      id: "p1",
+      name: "Lookout",
+      seed: "847291630",
+      dimension: "Overworld",
+      origin: "simulated",
+      placementY: 70,
+    }]);
+    expect(() => renameProject(storage, "p1", " ")).toThrow(/project name/);
+    expect(readProjects(storage)[0]?.name).toBe("Lookout");
   });
 });

@@ -81,3 +81,15 @@ export function deleteProject(storage: Storage, id: string): LocalProject[] {
   storage.setItem(storageKey, JSON.stringify(next));
   return next;
 }
+
+/** Changes one project name. The seed, dimension, and placement stay. An unknown id is unchanged. */
+export function renameProject(storage: Storage, id: string, name: string): LocalProject[] {
+  const current = readProjects(storage);
+  const existing = current.find((project) => project.id === id);
+  if (!existing) return current;
+  const error = projectError({ name, seed: existing.seed });
+  if (error) throw new Error(error);
+  const next = current.map((project) => (project.id === id ? { ...project, name: name.trim() } : project));
+  storage.setItem(storageKey, JSON.stringify(next));
+  return next;
+}

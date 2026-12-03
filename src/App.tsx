@@ -33,7 +33,7 @@ import { catalogIcon, productionCatalog, searchCatalog, villageExamples, type Ca
 import type { MapTile } from "./map/MapCanvas";
 import { createLocalAccount, deleteLocalAccount, readAccount, accountError, type LocalAccount } from "./account";
 import { readOutbox, type LocalMessage } from "./mail";
-import { deleteProject, projectError, readProjects, saveProject, type LocalProject } from "./projects";
+import { deleteProject, projectError, readProjects, renameProject, saveProject, type LocalProject } from "./projects";
 import {
   firstPlacementY,
   orientedFootprintCovered,
@@ -267,6 +267,7 @@ export function App() {
   const [parentalConsent, setParentalConsent] = useState(false);
   const [projects, setProjects] = useState<LocalProject[]>(() => readProjects(window.localStorage));
   const [projectName, setProjectName] = useState("Local project");
+  const [editingProjectId, setEditingProjectId] = useState<string | null>(null);
   const footprint = specificationFootprint();
   const recommendation = recommendGroundY(footprint);
   const recommendedPlacement = firstPlacementY(recommendation.groundY);
@@ -1132,22 +1133,35 @@ export function App() {
         <p>Saved in this browser. A project is a name, a seed, and any synthetic placement override. It is not a Minecraft world.</p>
         <form onSubmit={(event) => {
           event.preventDefault();
-          const error = projectError({ name: projectName, seed });
+          const existing = editingProjectId ? projects.find((project) => project.id === editingProjectId) : undefined;
+          if (editingProjectId && !existing) {
+            setEditingProjectId(null);
+            return;
+          }
+          const error = projectError({ name: projectName, seed: existing?.seed ?? seed });
           if (error) {
             notify(error);
             return;
           }
-          const next = saveProject(window.localStorage, {
-            id: crypto.randomUUID(),
-            name: projectName,
-            seed,
-            dimension,
-            placementY: placementOverride,
-          });
-          setProjects(next);
+          try {
+            const next = existing
+              ? renameProject(window.localStorage, existing.id, projectName)
+              : saveProject(window.localStorage, {
+                id: crypto.randomUUID(),
+                name: projectName,
+                seed,
+                dimension,
+                placementY: placementOverride,
+              });
+            setProjects(next);
+            setEditingProjectId(null);
+            if (existing) notify("Updated the local project.");
+          } catch (caught) {
+            notify(caught instanceof Error ? caught.message : "This browser did not keep the project.");
+          }
         }}>
           <label>Name<input aria-label="Project name" value={projectName} onChange={(event) => setProjectName(event.target.value)} /></label>
-          <button type="submit">Save local project</button>
+          <button type="submit">{editingProjectId ? "Update project" : "Save local project"}</button>
         </form>
         {projects.length === 0 ? <p>No local project.</p> : projects.map((project) => (
           <div key={project.id}>
@@ -1161,7 +1175,14 @@ export function App() {
                 : "Opened a local project. The saved placement is the synthetic fixture override.");
             }}>{project.name}</button>
             <p>{project.dimension} · seed {project.seed} · simulated{project.placementY == null ? "" : ` · placement Y ${project.placementY}`}{project.seed === seed.trim() ? "" : " · saved seed differs from the current seed"}</p>
-            <button type="button" onClick={() => setProjects(deleteProject(window.localStorage, project.id))}>Delete {project.name}</button>
+            <button type="button" onClick={() => {
+              setEditingProjectId(project.id);
+              setProjectName(project.name);
+            }}>Rename {project.name}</button>
+            <button type="button" onClick={() => {
+              if (editingProjectId === project.id) setEditingProjectId(null);
+              setProjects(deleteProject(window.localStorage, project.id));
+            }}>Delete {project.name}</button>
           </div>
         ))}
         <button type="button" onClick={() => projectsDialogRef.current?.close()}>Close</button>

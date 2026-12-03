@@ -29,6 +29,12 @@ describe("exploration shell", () => {
     fireEvent.click(screen.getByRole("button", { name: "Terraforming" }));
     expect(screen.getByText("Synthetic fixture only. Not a world site.")).toBeTruthy();
     expect(screen.getByText("Recommended ground Y 66. Placement Y 67.")).toBeTruthy();
+    expect(screen.getByText("Original fixture. Ground from 64 to 68. The map was not changed.")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Show the virtual change" }));
+    expect(screen.getByText("Virtual change at ground Y 66. Cut 30. Fill 30. The map was not changed.")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Show the original fixture" }));
+    expect(screen.getByText("Original fixture. Ground from 64 to 68. The map was not changed.")).toBeTruthy();
+    expect(screen.getByText("Simulated picture. This is not a generated Minecraft world.")).toBeTruthy();
   });
 
   it("explains what can be tested locally", () => {
@@ -46,6 +52,8 @@ describe("exploration shell", () => {
     expect(screen.getByText("The hand-written placement uses integer coordinates. Reset restores quarter turns, the mirror, and that placement. It does not change the unknown-air choice.")).toBeTruthy();
     expect(screen.getByText("A saved hand-written transform stays in this browser. The schematic file is missing, so that transform is not a preview.")).toBeTruthy();
     expect(screen.getByText("A malformed hand-written transform is discarded. The schematic file is still missing.")).toBeTruthy();
+    expect(screen.getByText("A suggested placement can be used or replaced with other integer coordinates. It is not a schematic file.")).toBeTruthy();
+    expect(screen.getByText("The terraforming readout can show the original fixture or a virtual change. The map is not changed.")).toBeTruthy();
     expect(screen.getByText("Avoiding a planning site removes it from the list. A linked route stays and says the site is not listed.")).toBeTruthy();
     expect(screen.getByText("Preferring ground-64 puts that site first. The preference is not a suitability percentage.")).toBeTruthy();
     expect(screen.getByText("An empty site list says why. It does not clear the limit or an avoid choice.")).toBeTruthy();
@@ -637,6 +645,10 @@ describe("exploration shell", () => {
     render(<App />);
     fireEvent.click(screen.getByRole("button", { name: "Build planning" }));
     expect(screen.getByText("Hand-written placement X 0, Y 0, Z 0. Chunk 0, 0. Not a generated chunk. Not a schematic file.")).toBeTruthy();
+    expect(screen.getByText("Suggested placement X 0, Y 67, Z 0. The current placement overrides that suggestion. Not a schematic file.")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Use suggested placement" }));
+    expect(screen.getByText("Hand-written placement X 0, Y 67, Z 0. Chunk 0, 0. Not a generated chunk. Not a schematic file.")).toBeTruthy();
+    expect(screen.getByText("Suggested placement X 0, Y 67, Z 0. The current placement matches that suggestion. Not a schematic file.")).toBeTruthy();
     fireEvent.change(screen.getByLabelText("Placement X"), { target: { value: "16" } });
     fireEvent.change(screen.getByLabelText("Placement Y"), { target: { value: "5" } });
     fireEvent.change(screen.getByLabelText("Placement Z"), { target: { value: "-1" } });

@@ -160,3 +160,5 @@ Coordination history only. Product acceptance results stay in the completion led
 - A hand-written rail accepts a straight step and one turn. A diagonal step is not a connection. RTE-06 stays not started.
 - Two saved routes say which is longer by horizontal length. That difference is not a construction cost. RTE-09 stays not started.
 - A malformed hand-written transform is discarded and the default is kept. The schematic file is still missing. SCH-12 stays not started.
+- A suggested placement can be used or replaced with other integer coordinates. SCH-11 stays not started. No schematic file is parsed.
+- The terraforming readout can show the original fixture or a virtual change at ground Y 66. The map is not changed. SCH-14 stays not started.

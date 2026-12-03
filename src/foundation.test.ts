@@ -36,6 +36,9 @@ import {
   placementSentence,
   regionOffsetSentence,
   regionPositionSentence,
+  suggestedPlacement,
+  suggestionSentence,
+  virtualEarthworkSentence,
 } from "./foundation";
 
 describe("foundation elevation", () => {
@@ -184,6 +187,25 @@ describe("foundation elevation", () => {
     );
     expect(handWrittenRegions[1]?.x).toBe(-16);
     expect(regionOffsetSentence([])).toBe("Region offset is unknown. Not a schematic file.");
+  });
+
+  it("suggests the fixture placement and lets another placement override it", () => {
+    expect(suggestedPlacement()).toEqual({ x: 0, y: 67, z: 0 });
+    expect(suggestionSentence(defaultHandPlacement)).toBe(
+      "Suggested placement X 0, Y 67, Z 0. The current placement overrides that suggestion. Not a schematic file.",
+    );
+    expect(suggestionSentence(suggestedPlacement())).toBe(
+      "Suggested placement X 0, Y 67, Z 0. The current placement matches that suggestion. Not a schematic file.",
+    );
+  });
+
+  it("shows the original fixture and a reversible virtual change", () => {
+    expect(virtualEarthworkSentence(false)).toBe(
+      "Original fixture. Ground from 64 to 68. The map was not changed.",
+    );
+    expect(virtualEarthworkSentence(true)).toBe(
+      "Virtual change at ground Y 66. Cut 30. Fill 30. The map was not changed.",
+    );
   });
 
   it("counts explicit basement air and leaves unknown air unknown", () => {

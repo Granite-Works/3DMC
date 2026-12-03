@@ -192,6 +192,33 @@ export function regionOffsetSentence(regions: readonly HandRegion[] = handWritte
   return `Region wing is X ${wing.x - main.x}, Y ${wing.y - main.y}, Z ${wing.z - main.z} from region main. Placement does not change that offset. Not a schematic file.`;
 }
 
+/** The fixture recommendation as a placement the user can accept or replace. */
+export function suggestedPlacement(): HandPlacement {
+  const recommendation = recommendGroundY(specificationFootprint());
+  return { x: 0, y: firstPlacementY(recommendation.groundY), z: 0 };
+}
+
+export function suggestionSentence(current: HandPlacement): string {
+  const suggested = suggestedPlacement();
+  const same = current.x === suggested.x && current.y === suggested.y && current.z === suggested.z;
+  const state = same
+    ? "The current placement matches that suggestion."
+    : "The current placement overrides that suggestion.";
+  return `Suggested placement X ${suggested.x}, Y ${suggested.y}, Z ${suggested.z}. ${state} Not a schematic file.`;
+}
+
+/** The original span, or the cut and fill at the recommended ground. The map is unchanged. */
+export function virtualEarthworkSentence(showingAfter: boolean): string {
+  const footprint = specificationFootprint();
+  if (!showingAfter) {
+    const span = terrainSpan(footprint);
+    return `Original fixture. Ground from ${span.minimum} to ${span.maximum}. The map was not changed.`;
+  }
+  const recommendation = recommendGroundY(footprint);
+  const volumes = terrainCutFill(footprint, recommendation.groundY);
+  return `Virtual change at ground Y ${recommendation.groundY}. Cut ${volumes.cut}. Fill ${volumes.fill}. The map was not changed.`;
+}
+
 export function regionPositionSentence(origin: HandPlacement, regions: readonly HandRegion[] = handWrittenRegions): string {
   const placed = placeRegions(origin, regions)
     .map((region) => `Region ${region.id} at X ${region.x}, Y ${region.y}, Z ${region.z}`)

@@ -63,6 +63,9 @@ import {
   placementSentence,
   regionOffsetSentence,
   regionPositionSentence,
+  suggestedPlacement,
+  suggestionSentence,
+  virtualEarthworkSentence,
   type HandPlacement,
   type ConstraintEvidence,
 } from "./foundation";
@@ -113,10 +116,15 @@ const handWrittenLayer = [
 
 function Terraforming() {
   const recommendation = recommendGroundY(specificationFootprint());
+  const [showingAfter, setShowingAfter] = useState(false);
   return (
     <div className="foundation-panel">
       <small>Synthetic fixture only. Not a world site.</small>
       <strong>Recommended ground Y {recommendation.groundY}. Placement Y {firstPlacementY(recommendation.groundY)}.</strong>
+      <small>{virtualEarthworkSentence(showingAfter)}</small>
+      <button type="button" onClick={() => setShowingAfter((current) => !current)}>
+        {showingAfter ? "Show the original fixture" : "Show the virtual change"}
+      </button>
     </div>
   );
 }
@@ -334,6 +342,14 @@ function BuildPlanning({
       <small>{regionOffsetSentence()}</small>
       <small>{regionPositionSentence(placement)}</small>
       <small>{placementSentence(placement)}</small>
+      <small>{suggestionSentence(placement)}</small>
+      <button type="button" onClick={() => {
+        const suggested = suggestedPlacement();
+        setPlacement(suggested);
+        setPlaceX(String(suggested.x));
+        setPlaceY(String(suggested.y));
+        setPlaceZ(String(suggested.z));
+      }}>Use suggested placement</button>
       <label>Placement X<input aria-label="Placement X" inputMode="numeric" value={placeX} onChange={(event) => setPlaceX(event.target.value)} /></label>
       <label>Placement Y<input aria-label="Placement Y" inputMode="numeric" value={placeY} onChange={(event) => setPlaceY(event.target.value)} /></label>
       <label>Placement Z<input aria-label="Placement Z" inputMode="numeric" value={placeZ} onChange={(event) => setPlaceZ(event.target.value)} /></label>
@@ -1453,6 +1469,8 @@ export function App() {
         <p>The hand-written placement uses integer coordinates. Reset restores quarter turns, the mirror, and that placement. It does not change the unknown-air choice.</p>
         <p>A saved hand-written transform stays in this browser. The schematic file is missing, so that transform is not a preview.</p>
         <p>A malformed hand-written transform is discarded. The schematic file is still missing.</p>
+        <p>A suggested placement can be used or replaced with other integer coordinates. It is not a schematic file.</p>
+        <p>The terraforming readout can show the original fixture or a virtual change. The map is not changed.</p>
         <p>Avoiding a planning site removes it from the list. A linked route stays and says the site is not listed.</p>
         <p>Preferring ground-64 puts that site first. The preference is not a suitability percentage.</p>
         <p>An empty site list says why. It does not clear the limit or an avoid choice.</p>

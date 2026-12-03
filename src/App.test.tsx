@@ -35,7 +35,7 @@ describe("exploration shell", () => {
     render(<App />);
     fireEvent.click(screen.getByRole("button", { name: "Help" }));
     expect(screen.getByText("The map picture is a synthetic height fixture. It is not a generated Minecraft world.")).toBeTruthy();
-    expect(screen.getByText("Generate, public sharing, and outbound mail are not connected.")).toBeTruthy();
+    expect(screen.getByText("Public sharing and outbound mail are not connected.")).toBeTruthy();
   });
 
   it("shows a simulated span for infrastructure", () => {

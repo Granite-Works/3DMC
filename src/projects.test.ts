@@ -82,6 +82,11 @@ describe("local projects", () => {
       { id: "p2", name: "Old", seed: "1", dimension: "Overworld", origin: "simulated", placementY: 1.5 },
     ]));
     expect(readProjects(storage)[0]?.placementY).toBeUndefined();
+    storage.setItem("3dmc.projects.v1", JSON.stringify([
+      { id: "p2", name: "Old", seed: "1", dimension: "Nether", origin: "simulated", placementY: 200 },
+    ]));
+    expect(readProjects(storage)[0]?.placementY).toBeUndefined();
+    expect(readProjects(storage)[0]?.id).toBe("p2");
     expect(() => saveProject(storage, {
       id: "p3",
       name: "Bad",

@@ -84,9 +84,9 @@ import { acceptedAvoid, diversitySentence, emptySiteSentence, preferSite, rankSi
 import { catalogGroups, readHiddenGroups, writeHiddenGroups } from "./catalogGroups";
 import type { CatalogGroup } from "./catalog";
 import { coverageSentence, extendSearch, type SearchMode } from "./searchScope";
-import { discardedTransform, missingSchematicFile, readSchematicTransformRecord, writeSchematicTransform } from "./schematicTransform";
+import { discardedTransform, missingSchematicFile, outsidePlacement, readSchematicTransformRecord, writeSchematicTransform } from "./schematicTransform";
 import { readWorkspace, viewMetadata, writeWorkspace } from "./workspace";
-import { clampHorizontal, withinHorizontalWorld } from "./worldBounds";
+import { clampHorizontal, withinHorizontalWorld, withinVerticalWorld } from "./worldBounds";
 import { readLayers, writeLayers, type LayerSettings } from "./layers";
 import "./shell.css";
 
@@ -150,6 +150,7 @@ function BuildPlanning({
   onRequireSlope,
   onRestoreSites,
   onRestoreChoices,
+  dimension,
 }: {
   siteLimit: number | null;
   setSiteLimit: (value: number | null) => void;
@@ -158,6 +159,7 @@ function BuildPlanning({
   onMoveSite: (id: string) => void;
   onShowPlacement: (x: number, z: number) => void;
   onNotice: (message: string) => void;
+  dimension: Dimension;
   avoided: readonly string[];
   onAvoid: (id: string, avoid: boolean) => void;
   preferredId: string | null;
@@ -353,6 +355,8 @@ function BuildPlanning({
       </button>
       <small>{missingSchematicFile}</small>
       {storedRead.discarded ? <small>{discardedTransform}</small> : null}
+      {storedRead.outside ? <small>{outsidePlacement}</small> : null}
+      {withinVerticalWorld(placement.y, dimension) ? null : <small>The saved placement height is outside this dimension. It was not moved.</small>}
       <small>{regionOffsetSentence()}</small>
       <small>{regionPositionSentence(placement)}</small>
       <small>{placementSentence(placement)}</small>
@@ -376,6 +380,10 @@ function BuildPlanning({
         const nextPlacement = { x: Number(placeX.trim()), y: Number(placeY.trim()), z: Number(placeZ.trim()) };
         if (!withinHorizontalWorld(nextPlacement.x, nextPlacement.z)) {
           onNotice("Those coordinates are outside the horizontal world.");
+          return;
+        }
+        if (!withinVerticalWorld(nextPlacement.y, dimension)) {
+          onNotice("That height is outside the vertical world.");
           return;
         }
         setPlacement(nextPlacement);
@@ -908,7 +916,7 @@ export function App() {
               }
               setView((current) => ({ ...current, x, z }));
               notify("Simulated view moved to the hand-written placement. Not a generated location.");
-            }} onNotice={notify} avoided={avoided} onAvoid={(id, avoid) => {
+            }} onNotice={notify} dimension={dimension} avoided={avoided} onAvoid={(id, avoid) => {
               setAvoided((current) => acceptedAvoid(avoid ? [...current, id] : current.filter((item) => item !== id)));
             }} preferredId={preferredId} onPrefer={setPreferredId} requireSlope={requireSlope} onRequireSlope={setRequireSlope} onRestoreSites={() => setSiteMoves({})} onRestoreChoices={() => {
               setSiteLimit(null);
@@ -1303,7 +1311,12 @@ export function App() {
                     notify("Enter an integer first-placement Y.");
                     return;
                   }
-                  setPlacementOverride(Number(placementDraft.trim()));
+                  const nextPlacementY = Number(placementDraft.trim());
+                  if (!withinVerticalWorld(nextPlacementY, "Overworld")) {
+                    notify("That height is outside the vertical world.");
+                    return;
+                  }
+                  setPlacementOverride(nextPlacementY);
                 }}
               >
                 <small>Synthetic fixture. Fifty solid columns. Not a generated Minecraft world.</small>
@@ -1682,6 +1695,7 @@ export function App() {
         <p>The hand-written layer shows its mirror. That mirror is not a schematic file.</p>
         <p>The quarter-turn control turns the hand-written layer. Zero leaves that layer as written.</p>
         <p>The hand-written placement uses integer coordinates. Reset restores quarter turns, the mirror, and that placement. It does not change the unknown-air choice.</p>
+        <p>A hand-written placement height stays inside the current dimension.</p>
         <p>A saved hand-written transform stays in this browser. The schematic file is missing, so that transform is not a preview.</p>
         <p>A malformed hand-written transform is discarded. The schematic file is still missing.</p>
         <p>A suggested placement can be used or replaced with other integer coordinates. It is not a schematic file.</p>

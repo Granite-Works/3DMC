@@ -1,4 +1,5 @@
 import { signedSeed } from "./biomeGrid";
+import { withinVerticalWorld } from "./worldBounds";
 import type { Dimension } from "./catalog";
 import type { WorkspaceEdition, WorkspaceVersion } from "./workspace";
 
@@ -29,8 +30,9 @@ function dimension(value: unknown): Dimension | null {
   return value === "Overworld" || value === "Nether" || value === "End" ? value : null;
 }
 
-function placementY(value: unknown): number | undefined {
-  return typeof value === "number" && Number.isInteger(value) ? value : undefined;
+function placementY(value: unknown, savedDimension: Dimension): number | undefined {
+  if (typeof value !== "number" || !Number.isInteger(value) || !withinVerticalWorld(value, savedDimension)) return undefined;
+  return value;
 }
 
 /** The saved dimension is named when it differs. The project record stays. */
@@ -103,7 +105,7 @@ export function readProjects(storage: Storage): LocalProject[] {
       if (project.origin !== "simulated" || !nextDimension) return [];
       const seed = signedSeed(project.seed);
       if (!seed || projectError({ name: project.name, seed })) return [];
-      const savedPlacement = placementY(project.placementY);
+      const savedPlacement = placementY(project.placementY, nextDimension);
       const savedEdition = edition(project.edition);
       const savedVersion = versionLabel(project.versionLabel);
       return [{
@@ -136,8 +138,8 @@ export function saveProject(
 ): LocalProject[] {
   const error = projectError(input);
   if (error) throw new Error(error);
-  if (input.placementY != null && !Number.isInteger(input.placementY)) {
-    throw new Error("A saved placement Y is an integer.");
+  if (input.placementY != null && (!Number.isInteger(input.placementY) || !withinVerticalWorld(input.placementY, input.dimension))) {
+    throw new Error("A saved placement Y is an integer inside the vertical world.");
   }
   const next = [...readProjects(storage), {
     id: input.id,

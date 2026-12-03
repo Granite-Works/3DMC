@@ -206,3 +206,4 @@ Coordination history only. Product acceptance results stay in the completion led
 - The spruce feature names its trunk, foliage, placers, and minimum size. Those fields were not applied. GEN-06 stays not started.
 - The labelled surface sample counts unknown apart from water, trees, and structures. PLN-14 stays not started.
 - Fewer than two saved routes still leave construction effort and scenic value unknown. RTE-09 stays not started.
+- A hand-written placement height stays inside the current dimension. Overworld is -64 through 319. Nether and the End are 0 through 127. A saved Overworld height that does not fit the Nether stays in place and says so. SCH-04 stays not started.

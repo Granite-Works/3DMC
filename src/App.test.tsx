@@ -50,6 +50,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("The hand-written layer shows its mirror. That mirror is not a schematic file.")).toBeTruthy();
     expect(screen.getByText("The quarter-turn control turns the hand-written layer. Zero leaves that layer as written.")).toBeTruthy();
     expect(screen.getByText("The hand-written placement uses integer coordinates. Reset restores quarter turns, the mirror, and that placement. It does not change the unknown-air choice.")).toBeTruthy();
+    expect(screen.getByText("A hand-written placement height stays inside the current dimension.")).toBeTruthy();
     expect(screen.getByText("A saved hand-written transform stays in this browser. The schematic file is missing, so that transform is not a preview.")).toBeTruthy();
     expect(screen.getByText("A malformed hand-written transform is discarded. The schematic file is still missing.")).toBeTruthy();
     expect(screen.getByText("A suggested placement can be used or replaced with other integer coordinates. It is not a schematic file.")).toBeTruthy();
@@ -625,6 +626,10 @@ describe("exploration shell", () => {
     fireEvent.click(screen.getByRole("button", { name: "Apply elevation" }));
     expect(screen.getByRole("status").textContent).toBe("Enter an integer first-placement Y.");
     expect(screen.getByText("Cut").nextElementSibling?.textContent).toBe("100");
+    fireEvent.change(screen.getByLabelText("First placement block Y"), { target: { value: "400" } });
+    fireEvent.click(screen.getByRole("button", { name: "Apply elevation" }));
+    expect(screen.getByRole("status").textContent).toBe("That height is outside the vertical world.");
+    expect(screen.getByText("Cut").nextElementSibling?.textContent).toBe("100");
 
     fireEvent.click(screen.getByRole("button", { name: "Restore recommendation" }));
     expect(screen.getByText("Using the recommendation.")).toBeTruthy();
@@ -1045,6 +1050,32 @@ describe("exploration shell", () => {
     fireEvent.click(screen.getByRole("button", { name: "Apply placement" }));
     expect(screen.getByRole("status").textContent).toBe("Those coordinates are outside the horizontal world.");
     expect(screen.getByText("Hand-written placement X 0, Y 0, Z 0. Chunk 0, 0. Not a generated chunk. Not a schematic file.")).toBeTruthy();
+  });
+
+  it("refuses a placement height outside the current dimension", () => {
+    window.localStorage.setItem("3dmc.schematic-transform.v1", JSON.stringify({
+      turns: 0,
+      placement: { x: 0, y: 400, z: 0 },
+      countUnknownAir: false,
+      mirrored: false,
+    }));
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Build planning" }));
+    expect(screen.getByText("A saved placement outside the world was discarded. The schematic file is still missing.")).toBeTruthy();
+    expect(screen.getByText("Hand-written placement X 0, Y 0, Z 0. Chunk 0, 0. Not a generated chunk. Not a schematic file.")).toBeTruthy();
+    fireEvent.change(screen.getByLabelText("Placement Y"), { target: { value: "400" } });
+    fireEvent.click(screen.getByRole("button", { name: "Apply placement" }));
+    expect(screen.getByRole("status").textContent).toBe("That height is outside the vertical world.");
+    fireEvent.change(screen.getByLabelText("Placement Y"), { target: { value: "200" } });
+    fireEvent.click(screen.getByRole("button", { name: "Apply placement" }));
+    expect(screen.getByText("Hand-written placement X 0, Y 200, Z 0. Chunk 0, 0. Not a generated chunk. Not a schematic file.")).toBeTruthy();
+    fireEvent.change(screen.getByLabelText("Dimension"), { target: { value: "Nether" } });
+    expect(screen.getByText("The saved placement height is outside this dimension. It was not moved.")).toBeTruthy();
+    expect(screen.getByText("Hand-written placement X 0, Y 200, Z 0. Chunk 0, 0. Not a generated chunk. Not a schematic file.")).toBeTruthy();
+    fireEvent.change(screen.getByLabelText("Placement Y"), { target: { value: "200" } });
+    fireEvent.click(screen.getByRole("button", { name: "Apply placement" }));
+    expect(screen.getByRole("status").textContent).toBe("That height is outside the vertical world.");
+    expect(screen.getByText("Hand-written placement X 0, Y 200, Z 0. Chunk 0, 0. Not a generated chunk. Not a schematic file.")).toBeTruthy();
   });
 
   it("copies the view without terrain", () => {

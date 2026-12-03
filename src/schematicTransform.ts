@@ -1,4 +1,5 @@
 import { defaultHandPlacement, type HandPlacement } from "./foundation";
+import { withinAnyVerticalWorld, withinHorizontalWorld } from "./worldBounds";
 
 /** A hand-written transform. There is no schematic file behind it. */
 export type SchematicTransform = {
@@ -22,11 +23,13 @@ function coordinate(value: unknown): number | null {
   return typeof value === "number" && Number.isInteger(value) ? value : null;
 }
 
-export type TransformRead = { transform: SchematicTransform; discarded: boolean };
+export type TransformRead = { transform: SchematicTransform; discarded: boolean; outside: boolean };
+
+export const outsidePlacement = "A saved placement outside the world was discarded. The schematic file is still missing.";
 
 /** A missing record is not malformed. Invalid JSON or coordinates are discarded. */
 export function readSchematicTransformRecord(storage: Storage): TransformRead {
-  const fallback = { transform: defaultSchematicTransform(), discarded: false };
+  const fallback = { transform: defaultSchematicTransform(), discarded: false, outside: false };
   try {
     const raw = storage.getItem(storageKey);
     if (!raw) return fallback;
@@ -41,7 +44,10 @@ export function readSchematicTransformRecord(storage: Storage): TransformRead {
     const y = coordinate(parsed.placement?.y);
     const z = coordinate(parsed.placement?.z);
     if (turns === null || x === null || y === null || z === null) {
-      return { transform: defaultSchematicTransform(), discarded: true };
+      return { transform: defaultSchematicTransform(), discarded: true, outside: false };
+    }
+    if (!withinHorizontalWorld(x, z) || !withinAnyVerticalWorld(y)) {
+      return { transform: defaultSchematicTransform(), discarded: false, outside: true };
     }
     return {
       transform: {
@@ -51,9 +57,10 @@ export function readSchematicTransformRecord(storage: Storage): TransformRead {
         mirrored: parsed.mirrored === true,
       },
       discarded: false,
+      outside: false,
     };
   } catch {
-    return { transform: defaultSchematicTransform(), discarded: true };
+    return { transform: defaultSchematicTransform(), discarded: true, outside: false };
   }
 }
 

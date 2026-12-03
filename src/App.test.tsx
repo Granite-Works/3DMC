@@ -332,6 +332,16 @@ describe("exploration shell", () => {
     expect(screen.getByText("Illustrative Minecraft terrain reference").parentElement?.style.opacity).toBe("0.5");
   });
 
+  it("renames a collapsed rail control", () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Collapse sidebar" }));
+    expect(screen.getByRole("button", { name: "Expand sidebar" }).getAttribute("aria-expanded")).toBe("false");
+    fireEvent.click(screen.getByRole("button", { name: "Expand sidebar" }));
+    expect(screen.getByRole("button", { name: "Collapse sidebar" }).getAttribute("aria-expanded")).toBe("true");
+    fireEvent.click(screen.getByRole("button", { name: "Collapse search" }));
+    expect(screen.getByRole("button", { name: "Expand search" }).getAttribute("aria-expanded")).toBe("false");
+  });
+
   it("measures a simulated plan and stores a simulated marker", () => {
     render(<App />);
     fireEvent.click(screen.getByRole("button", { name: "Measure" }));

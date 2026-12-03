@@ -46,7 +46,7 @@ Release scope and milestone gates stay in the roadmap. This order prefers integr
 | Companion integration | Local design may proceed. The existing world is not modified. | Connection details only when an external test starts. |
 | Collaboration | Later than local projects. | Accounts. |
 | Performance | Thresholds are delegated. No benchmark row has passed. | A recorded measurement for each row. |
-| Accessibility and release validation | The shell shows a keyboard focus ring and keeps a notice until the next message. Cancel stops a local biome sample and leaves the previous sample in place. PLN-10 stays not started because it covers every planning job. Acceptance is not started. | The surfaces they cover. |
+| Accessibility and release validation | The shell shows a keyboard focus ring and keeps a notice until the next message. A collapsed tools control says Expand sidebar, and a collapsed search control says Expand search. Cancel stops a local biome sample and leaves the previous sample in place. PLN-10 stays not started because it covers every planning job. Acceptance is not started. | The surfaces they cover. |
 
 ## Continuation
 

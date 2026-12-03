@@ -577,7 +577,7 @@ export function App() {
         <section className="panel left" aria-label="Tools">
           <div className="heading">
             <span>Tools</span>
-            <button className="collapse" type="button" aria-expanded={!leftClosed} aria-label="Collapse sidebar" onClick={() => setLeftClosed((closed) => !closed)}>
+            <button className="collapse" type="button" aria-expanded={!leftClosed} aria-label={leftClosed ? "Expand sidebar" : "Collapse sidebar"} onClick={() => setLeftClosed((closed) => !closed)}>
               {leftClosed ? "»" : "«"}
             </button>
           </div>
@@ -904,7 +904,7 @@ export function App() {
         <section className="panel right" aria-label="Search">
           <div className="heading">
             <h2>Search</h2>
-            <button className="collapse" type="button" aria-expanded={!rightClosed} aria-label="Collapse search" onClick={() => setRightClosed((closed) => !closed)}>
+            <button className="collapse" type="button" aria-expanded={!rightClosed} aria-label={rightClosed ? "Expand search" : "Collapse search"} onClick={() => setRightClosed((closed) => !closed)}>
               <PanelRightClose {...iconProps} />
             </button>
           </div>

@@ -106,9 +106,11 @@ function Terraforming() {
 function BuildPlanning({
   siteLimit,
   setSiteLimit,
+  onShowSite,
 }: {
   siteLimit: number | null;
   setSiteLimit: (value: number | null) => void;
+  onShowSite: (x: number, z: number) => void;
 }) {
   const [siteLimitDraft, setSiteLimitDraft] = useState("");
   const ranked = rankSites(planningSites(), siteLimit);
@@ -146,6 +148,15 @@ function BuildPlanning({
           {rankedSites.filter((site) => site.x !== undefined && site.z !== undefined).map((site) => `${site.id}. ${chunkLabel(site.x ?? 0, site.z ?? 0)}`).join(" ")}
         </small>
       ) : null}
+      {rankedSites.filter((site) => site.x !== undefined && site.z !== undefined).map((site) => (
+        <button
+          key={site.id}
+          type="button"
+          onClick={() => onShowSite(site.x ?? 0, site.z ?? 0)}
+        >
+          Show {site.id}
+        </button>
+      ))}
       {removedNearby > 0 ? <small>{removedNearby} nearby duplicate on this fixture was removed.</small> : null}
       <label>
         Maximum site total
@@ -639,7 +650,10 @@ export function App() {
             {layers.markers && markers.length > 0 ? <small>Saved markers: {markers.map((marker) => marker.name).join(", ")}. Simulated.</small> : null}
             {layers.markers ? <small>{viewMarkerSentence(markers, view.x, view.z)}</small> : null}
             </div>
-            {tool === "build" ? <BuildPlanning siteLimit={siteLimit} setSiteLimit={setSiteLimit} /> : null}
+            {tool === "build" ? <BuildPlanning siteLimit={siteLimit} setSiteLimit={setSiteLimit} onShowSite={(x, z) => {
+              setView((current) => ({ ...current, x, z }));
+              notify("Simulated view moved to the planning site. Not a generated location.");
+            }} /> : null}
             {tool === "measure" ? (
               <form
                 className="foundation-panel"

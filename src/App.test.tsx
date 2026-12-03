@@ -512,6 +512,10 @@ describe("exploration shell", () => {
     expect(screen.getByText("Viewport mode added the newly visible cell. Added cell-c.")).toBeTruthy();
     expect(screen.getByText(/ground-66: cut 30, fill 30/)).toBeTruthy();
     expect(screen.getByText("ground-66. Chunk 0, 0. Not a generated chunk. ground-64. Chunk 5, 0. Not a generated chunk.")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Show ground-64" }));
+    expect(screen.getByRole("status").textContent).toBe("Simulated view moved to the planning site. Not a generated location.");
+    expect(screen.getByText("Simulated view X: 80 Z: 0")).toBeTruthy();
+    expect(screen.getByText("Chunk 5, 0. Not a generated chunk.")).toBeTruthy();
     expect(screen.getByText("1 nearby duplicate on this fixture was removed.")).toBeTruthy();
     expect(screen.queryByText(/%/)).toBeNull();
     fireEvent.change(screen.getByLabelText("Maximum site total"), { target: { value: "0" } });
@@ -519,6 +523,8 @@ describe("exploration shell", () => {
     expect(screen.getByText("No valid match on this fixture.")).toBeTruthy();
     expect(screen.queryByText(/ground-66: cut 30, fill 30/)).toBeNull();
     expect(screen.queryByText("ground-66. Chunk 0, 0. Not a generated chunk. ground-64. Chunk 5, 0. Not a generated chunk.")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Show ground-64" })).toBeNull();
+    expect(screen.getByText("Simulated view X: 80 Z: 0")).toBeTruthy();
     expect(screen.queryByText("1 nearby duplicate on this fixture was removed.")).toBeNull();
     expect(screen.getByText("Boundary is not covered.")).toBeTruthy();
     expect(screen.getByText("This check is the hand-written fixture only. It is not a world search.")).toBeTruthy();

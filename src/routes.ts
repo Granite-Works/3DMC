@@ -134,6 +134,16 @@ export function routeLink(route: Pick<SimulatedRoute, "fromX" | "fromZ" | "toX" 
   return sameEnds && !leaves ? "infeasible" : "open";
 }
 
+/** A saved route with no kind says so when another saved route has one. The ends stay. */
+export function missingRouteKindNote(
+  route: Pick<SimulatedRoute, "kind">,
+  routes: readonly Pick<SimulatedRoute, "kind">[],
+): string | null {
+  if (route.kind) return null;
+  if (!routes.some((item) => item.kind)) return null;
+  return "No kind is saved. The saved ends stay.";
+}
+
 /** A saved route with no dimension says so when another saved route has one. The ends stay. */
 export function missingRouteDimensionNote(
   route: Pick<SimulatedRoute, "dimension">,

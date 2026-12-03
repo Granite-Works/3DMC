@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { accountError, createLocalAccount, deleteLocalAccount, readAccount } from "./account";
-import { queueLocalMail, readOutbox } from "./mail";
+import { queueLocalMail, readOutbox, removeLocalMessage } from "./mail";
 
 function memoryStorage(): Storage {
   const values = new Map<string, string>();
@@ -56,6 +56,9 @@ describe("local fictional account", () => {
     deleteLocalAccount(storage);
     expect(readAccount(storage)).toBeNull();
     expect(readOutbox(storage)).toHaveLength(1);
+    expect(removeLocalMessage(storage, "missing")).toHaveLength(1);
+    expect(removeLocalMessage(storage, "msg-1")).toEqual([]);
+    expect(readOutbox(storage)).toEqual([]);
     storage.setItem("3dmc.outbox.v1", JSON.stringify([{
       id: "long",
       to: "ada@example.com",

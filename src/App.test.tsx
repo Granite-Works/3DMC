@@ -65,11 +65,13 @@ describe("exploration shell", () => {
     expect(screen.getByText("The hand-written search says whether its defined area is covered. It is not a world search.")).toBeTruthy();
     expect(screen.getByText("A saved measurement names when the seed differs. The distance is not recalculated.")).toBeTruthy();
     expect(screen.getByText("A saved measurement names when the dimension differs. The distance is not recalculated.")).toBeTruthy();
+    expect(screen.getByText("A saved measurement can be cleared from this browser. It is not a Minecraft path.")).toBeTruthy();
     expect(screen.getByText("Copying a measurement copies its ends, waypoint, seed, and dimension. It does not copy terrain.")).toBeTruthy();
     expect(screen.getByText("A saved marker names when the dimension differs. The coordinates are not moved.")).toBeTruthy();
     expect(screen.getByText("A saved marker names when the seed differs. The coordinates are not moved.")).toBeTruthy();
     expect(screen.getByText("Copying a marker copies its name, coordinates, dimension, and seed. It does not copy terrain.")).toBeTruthy();
     expect(screen.getByText("Deleting a local account leaves the outbox in this browser. Nothing is sent.")).toBeTruthy();
+    expect(screen.getByText("A local outbox message can be removed from this browser. Nothing is sent.")).toBeTruthy();
     expect(screen.getByText("Saving the workspace keeps the edition and version choice. Bedrock still does not generate a world.")).toBeTruthy();
     expect(screen.getByText("The two listed sites say how far apart they are and whether cut and fill differ.")).toBeTruthy();
     expect(screen.getByText("A saved route names when the seed differs. The length is not recalculated.")).toBeTruthy();
@@ -396,6 +398,18 @@ describe("exploration shell", () => {
     expect(screen.getByText("The outbox stays in this browser after the account is deleted. Nothing is sent.")).toBeTruthy();
     expect(localStorage.getItem("3dmc.account.v1")).toBeNull();
     expect(JSON.parse(localStorage.getItem("3dmc.outbox.v1") ?? "[]")).toHaveLength(1);
+  });
+
+  it("removes one local outbox message and does not send it", () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Account" }));
+    fireEvent.change(screen.getByLabelText("Email"), { target: { value: "ada@example.com" } });
+    fireEvent.click(screen.getByRole("button", { name: "Create local account" }));
+    fireEvent.click(screen.getByRole("button", { name: "Remove Local verification" }));
+    expect(screen.getByRole("status").textContent).toBe("Removed a local message. Nothing was sent.");
+    expect(screen.queryByText(/ada@example.com: Local verification/)).toBeNull();
+    expect(screen.getByText("Fictional local identity. Not a public account.")).toBeTruthy();
+    expect(JSON.parse(localStorage.getItem("3dmc.outbox.v1") ?? "[]")).toEqual([]);
   });
 
   it("does not create an account when the display name is too long", () => {
@@ -784,6 +798,19 @@ describe("exploration shell", () => {
     const copied = JSON.parse(String(writeText.mock.calls[0]?.[0])) as Record<string, unknown>;
     expect(copied).toEqual({ fromX: 0, fromZ: 0, toX: 3, toZ: 4, seed: "847291630", dimension: "Overworld" });
     expect(copied.terrain).toBeUndefined();
+  });
+
+  it("clears a saved measurement from this browser", () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Measure" }));
+    fireEvent.click(screen.getByRole("button", { name: "Measure distance" }));
+    expect(screen.getByText("Distance 5")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Clear measurement" }));
+    expect(screen.getByRole("status").textContent).toBe("Cleared the saved measurement. It was not a Minecraft path.");
+    expect(screen.getByText("Distance not measured")).toBeTruthy();
+    expect(screen.getByLabelText("Measure from X")).toHaveProperty("value", "0");
+    expect(screen.getByLabelText("Measure to X")).toHaveProperty("value", "3");
+    expect(localStorage.getItem("3dmc.measure.v1")).toBeNull();
   });
 
   it("names a saved marker when the dimension differs", () => {

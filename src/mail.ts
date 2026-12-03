@@ -40,3 +40,10 @@ export function queueLocalMail(storage: Storage, message: LocalMessage): void {
   const next = [...readOutbox(storage), message];
   storage.setItem(storageKey, JSON.stringify(next));
 }
+
+/** Removes one local message. An unknown id leaves the list. Nothing is sent. */
+export function removeLocalMessage(storage: Storage, id: string): LocalMessage[] {
+  const next = readOutbox(storage).filter((message) => message.id !== id);
+  storage.setItem(storageKey, JSON.stringify(next));
+  return next;
+}

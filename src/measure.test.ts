@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { markerDimensionNote, markerMetadata, markerSeedNote, readMarkers, replaceMarker, viewMarkerSentence, writeMarkers, type SimulatedMarker } from "./markers";
-import { bridgeSpanSentence, chunkIndex, chunkLabel, chunkSpan, elevationDistinction, horizontalDistance, measureDimensionNote, measureMetadata, measureSeedNote, planLength, railFixtureSentence, railStepKind, readMeasure, tunnelLengthSentence, writeMeasure } from "./measure";
+import { bridgeSpanSentence, chunkIndex, chunkLabel, chunkSpan, clearMeasure, elevationDistinction, horizontalDistance, measureDimensionNote, measureMetadata, measureSeedNote, planLength, railFixtureSentence, railStepKind, readMeasure, tunnelLengthSentence, writeMeasure } from "./measure";
 import { rankSites, readSiteMoves, separateSites, writeSiteMoves } from "./sites";
 
 describe("simulated measure and markers", () => {
@@ -179,6 +179,9 @@ describe("simulated measure and markers", () => {
     storage.setItem("3dmc.measure.v1", "{\"fromX\":1}");
     expect(readMeasure(storage)).toBeNull();
     storage.setItem("3dmc.measure.v1", "not json");
+    expect(readMeasure(storage)).toBeNull();
+    writeMeasure(storage, { fromX: 0, fromZ: 0, toX: 3, toZ: 4 });
+    clearMeasure(storage);
     expect(readMeasure(storage)).toBeNull();
   });
 });

@@ -182,3 +182,5 @@ Coordination history only. Product acceptance results stay in the completion led
 - Deleting a local account leaves the outbox in this browser. Nothing is sent. O-12 stays open.
 - Saving the workspace keeps the edition and version choice. Bedrock still does not generate a world. An unknown stored edition or version falls back to Java and 1.21.11. No engine is selected.
 - A local project names when its edition or version differs. Opening it restores that choice and does not generate a world. A project with no saved edition or version does not invent a difference. No engine is selected.
+- A saved measurement can be cleared from this browser. The form coordinates stay. PLN-08 stays not started.
+- One local outbox message can be removed. Nothing is sent. O-12 stays open.

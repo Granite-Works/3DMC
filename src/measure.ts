@@ -140,6 +140,11 @@ export function writeMeasure(storage: Storage, measure: SavedMeasure): void {
   storage.setItem(measureKey, JSON.stringify(measure));
 }
 
+/** Removes the saved measurement from this browser. It was not a Minecraft path. */
+export function clearMeasure(storage: Storage): void {
+  storage.removeItem(measureKey);
+}
+
 export function measuredLength(measure: SavedMeasure): number {
   const points = [{ x: measure.fromX, z: measure.fromZ }];
   if (measure.waypointX !== undefined && measure.waypointZ !== undefined) {

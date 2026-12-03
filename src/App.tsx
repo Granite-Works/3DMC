@@ -32,7 +32,7 @@ import { attachGround, groundComponent } from "./terrainProvider";
 import { catalogIcon, productionCatalog, searchCatalog, villageExamples, type CatalogEntry, type Dimension } from "./catalog";
 import type { MapTile } from "./map/MapCanvas";
 import { createLocalAccount, deleteLocalAccount, readAccount, accountError, type LocalAccount } from "./account";
-import { readOutbox, type LocalMessage } from "./mail";
+import { readOutbox, removeLocalMessage, type LocalMessage } from "./mail";
 import { deleteProject, projectDimensionNote, projectEditionNote, projectError, projectMetadata, projectVersionNote, readProjects, renameProject, saveProject, storedNameError, type LocalProject } from "./projects";
 import {
   firstPlacementY,
@@ -75,7 +75,7 @@ import {
 import { themes, type ThemeId } from "./themes";
 import { MapCanvas, type MapCameraHandle } from "./map/MapCanvas";
 import { markerDimensionNote, markerMetadata, markerSeedNote, readMarkers, replaceMarker, viewMarkerSentence, writeMarkers, type SimulatedMarker } from "./markers";
-import { bridgeSpanSentence, chunkLabel, chunkSpan, elevationDistinction, horizontalDistance, measureDimensionNote, measureMetadata, measureSeedNote, measuredLength, measuredSpan, planLength, railFixtureSentence, readMeasure, tunnelLengthSentence, writeMeasure, type SavedMeasure } from "./measure";
+import { bridgeSpanSentence, chunkLabel, chunkSpan, clearMeasure, elevationDistinction, horizontalDistance, measureDimensionNote, measureMetadata, measureSeedNote, measuredLength, measuredSpan, planLength, railFixtureSentence, readMeasure, tunnelLengthSentence, writeMeasure, type SavedMeasure } from "./measure";
 import { readRoutes, replaceRoute, acceptedRouteKind, lengthTradeoff, linkedSiteMoveNote, linkedSiteNote, routeDimensionNote, routeKindSentence, routeMetadata, routeSeedNote, routeSummary, shortestHorizontal, writeRoutes, type SimulatedRoute } from "./routes";
 import { approximateScenicColumns, clearScenicColumns, obstructedScenicColumns, scenicView } from "./scenic";
 import { readSiteChoices, writeSiteChoices } from "./siteChoices";
@@ -918,6 +918,14 @@ export function App() {
                   void navigator.clipboard?.writeText(measureMetadata(current));
                   notify("Copied measurement metadata. It has no terrain.");
                 }}>Copy measurement metadata</button> : null}
+                {distance !== null ? <button type="button" onClick={() => {
+                  clearMeasure(window.localStorage);
+                  setDistance(null);
+                  setMeasureSpan(null);
+                  setMeasureSeed(undefined);
+                  setMeasureDimension(undefined);
+                  notify("Cleared the saved measurement. It was not a Minecraft path.");
+                }}>Clear measurement</button> : null}
                 <small>{elevationDistinction}</small>
                 <small>Synthetic scenic fixture. Not a world view.</small>
                 <strong>Flat ground: {scenicView(clearScenicColumns).state}. Obstacle {scenicView(clearScenicColumns).obstacle}.</strong>
@@ -1463,7 +1471,13 @@ export function App() {
         <h3>Local outbox</h3>
         <p>The outbox stays in this browser after the account is deleted. Nothing is sent.</p>
         {outbox.length === 0 ? <p>No local message.</p> : outbox.map((message) => (
-          <p key={message.id}>{message.to}: {message.subject}. {message.body}</p>
+          <div key={message.id}>
+            <p>{message.to}: {message.subject}. {message.body}</p>
+            <button type="button" onClick={() => {
+              setOutbox(removeLocalMessage(window.localStorage, message.id));
+              notify("Removed a local message. Nothing was sent.");
+            }}>Remove {message.subject}</button>
+          </div>
         ))}
         <button type="button" onClick={() => accountDialogRef.current?.close()}>Close</button>
       </dialog>
@@ -1566,11 +1580,13 @@ export function App() {
         <p>The hand-written search says whether its defined area is covered. It is not a world search.</p>
         <p>A saved measurement names when the seed differs. The distance is not recalculated.</p>
         <p>A saved measurement names when the dimension differs. The distance is not recalculated.</p>
+        <p>A saved measurement can be cleared from this browser. It is not a Minecraft path.</p>
         <p>Copying a measurement copies its ends, waypoint, seed, and dimension. It does not copy terrain.</p>
         <p>A saved marker names when the dimension differs. The coordinates are not moved.</p>
         <p>A saved marker names when the seed differs. The coordinates are not moved.</p>
         <p>Copying a marker copies its name, coordinates, dimension, and seed. It does not copy terrain.</p>
         <p>Deleting a local account leaves the outbox in this browser. Nothing is sent.</p>
+        <p>A local outbox message can be removed from this browser. Nothing is sent.</p>
         <p>The two listed sites say how far apart they are and whether cut and fill differ.</p>
         <p>A saved route names when the seed differs. The length is not recalculated.</p>
         <p>Two hand-written regions keep a fixed offset, including a negative coordinate. That offset is not read from a schematic file.</p>

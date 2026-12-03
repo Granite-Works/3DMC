@@ -124,4 +124,5 @@ Coordination history only. Product acceptance results stay in the completion led
 - A measurement names the chunks at its ends and waypoint. A half-filled waypoint leaves that sentence in place.
 - A visible planning site names its 16-block chunk. ground-64 at 80, 0 is chunk 5, 0. A site total of 0 removes those labels.
 - Help says a measurement, a route, a marker, and a planning site name their chunk. Hiding view coordinates hides the view chunk. Sharing and mail stay unconnected.
+- The simulated view can move to a saved marker. The marker coordinates stay.
 - A synthetic foundation limit hides the recommendation when cut plus fill is too large. A manual elevation still applies. The same limit removes synthetic build-planning sites. PLN-05 and PLN-15 stay not started.

@@ -464,6 +464,23 @@ describe("exploration shell", () => {
     expect(screen.getByRole("button", { name: "Camp 0, 0" })).toBeTruthy();
   });
 
+  it("moves the view to a marker without moving the marker", () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Markers" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save marker here" }));
+    fireEvent.change(screen.getByLabelText("X"), { target: { value: "20" } });
+    fireEvent.change(screen.getByLabelText("Z"), { target: { value: "0" } });
+    fireEvent.click(screen.getByRole("button", { name: "Go" }));
+    expect(screen.getByText("Simulated view X: 20 Z: 0")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Show Camp" }));
+    expect(screen.getByRole("status").textContent).toBe("Simulated view moved to the marker. Not a generated location.");
+    expect(screen.getByText("Simulated view X: 0 Z: 0")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Camp 0, 0" })).toBeTruthy();
+    expect(JSON.parse(localStorage.getItem("3dmc.markers.v1") ?? "[]")).toEqual([
+      expect.objectContaining({ name: "Camp", x: 0, z: 0, origin: "simulated" }),
+    ]);
+  });
+
   it("keeps a saved marker when the site limit removes the fixture sites", () => {
     render(<App />);
     fireEvent.click(screen.getByRole("button", { name: "Markers" }));

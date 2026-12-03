@@ -853,6 +853,15 @@ export function App() {
                     <button
                       type="button"
                       onClick={() => {
+                        setView((current) => ({ ...current, x: marker.x, z: marker.z }));
+                        notify("Simulated view moved to the marker. Not a generated location.");
+                      }}
+                    >
+                      Show {marker.name}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
                         const next = markers.filter((item) => item.id !== marker.id);
                         if (editingMarkerId === marker.id) setEditingMarkerId(null);
                         setMarkers(next);

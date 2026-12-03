@@ -123,6 +123,13 @@ export function markerDimensionNote(saved: Dimension | undefined, current: Dimen
   return "This marker was saved for a different dimension. The coordinates were not moved.";
 }
 
+/** Saved markers that were not all saved for the same seed say so. The markers stay. */
+export function markerSeedDifference(markers: readonly Pick<SimulatedMarker, "seed">[]): string | null {
+  if (markers.length < 2) return null;
+  if (new Set(markers.map((marker) => marker.seed ?? "")).size < 2) return null;
+  return "The saved markers were not all saved for the same seed. The markers were not moved.";
+}
+
 /** A saved marker keeps its coordinates when the seed changes. A missing seed is not a difference. */
 export function markerSeedNote(savedSeed: string | undefined, currentSeed: string | null): string | null {
   if (!savedSeed || !currentSeed || savedSeed === currentSeed) return null;

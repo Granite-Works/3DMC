@@ -209,3 +209,4 @@ Coordination history only. Product acceptance results stay in the completion led
 - A hand-written placement height stays inside the current dimension. Overworld is -64 through 319. Nether and the End are 0 through 127. A saved Overworld height that does not fit the Nether stays in place and says so. SCH-04 stays not started.
 - A quarter turn lists each hand-written cell at the current placement. SCH-05 stays not started.
 - The 1.21.11 overworld surface rule names beach and does not name river. The 26.3 material rule names neither. The sampler was not changed. GEN-02 and GEN-04 stay failed.
+- A saved route can name a proposed elevation. Ground elevation stays unknown, and the length stays horizontal. RTE-04 stays not started.

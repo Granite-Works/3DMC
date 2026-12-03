@@ -78,7 +78,7 @@ import { themes, type ThemeId } from "./themes";
 import { MapCanvas, type MapCameraHandle } from "./map/MapCanvas";
 import { clearMarkers, markerDimensionNote, markerMetadata, markerSeedNote, readMarkers, replaceMarker, viewMarkerSentence, writeMarkers, type SimulatedMarker } from "./markers";
 import { bridgeSpanSentence, chunkLabel, chunkSpan, clearMeasure, elevationDistinction, horizontalDistance, measureDimensionNote, measureMetadata, measureSamePoint, measureSeedNote, measuredLength, measuredSpan, planLength, railFixtureSentence, readMeasure, tunnelLengthSentence, writeMeasure, type SavedMeasure } from "./measure";
-import { readRoutes, replaceRoute, acceptedRouteKind, clearRoutes, lengthTradeoff, linkedSiteMoveNote, linkedSiteNote, routeDimensionNote, routeKindSentence, routeMetadata, routeSeedNote, routeSummary, shortestHorizontal, writeRoutes, type SimulatedRoute } from "./routes";
+import { readRoutes, replaceRoute, acceptedRouteKind, clearRoutes, lengthTradeoff, linkedSiteMoveNote, linkedSiteNote, routeDimensionNote, routeKindSentence, routeMetadata, routeProposedHeightNote, routeSeedNote, routeSummary, shortestHorizontal, writeRoutes, type SimulatedRoute } from "./routes";
 import { approximateScenicColumns, clearScenicColumns, obstructedScenicColumns, scenicView } from "./scenic";
 import { readSiteChoices, writeSiteChoices } from "./siteChoices";
 import { acceptedAvoid, diversitySentence, emptySiteSentence, preferSite, rankSites, readSiteMoves, separateSites, linkedSiteChunk, linkedSitePoint, placeSites, visibleSiteIds, writeSiteMoves, type SitePoint } from "./sites";
@@ -465,6 +465,7 @@ export function App() {
   const [routeToZ, setRouteToZ] = useState("0");
   const [routeLink, setRouteLink] = useState("");
   const [routeKind, setRouteKind] = useState("");
+  const [routeProposedY, setRouteProposedY] = useState("");
   const [editingRouteId, setEditingRouteId] = useState<string | null>(null);
   const [layers, setLayers] = useState<LayerSettings>(() => readLayers(window.localStorage));
   const [hiddenGroups, setHiddenGroups] = useState<CatalogGroup[]>(() => readHiddenGroups(window.localStorage));
@@ -1037,6 +1038,17 @@ export function App() {
                     notify("Those coordinates are outside the horizontal world.");
                     return;
                   }
+                  const proposedBlank = routeProposedY.trim() === "";
+                  const proposedSet = /^-?\d+$/.test(routeProposedY.trim());
+                  if (!proposedBlank && !proposedSet) {
+                    notify("Enter an integer proposed elevation or leave it blank.");
+                    return;
+                  }
+                  const proposedY = proposedSet ? Number(routeProposedY.trim()) : undefined;
+                  if (proposedY !== undefined && !withinVerticalWorld(proposedY, dimension)) {
+                    notify("That height is outside the vertical world.");
+                    return;
+                  }
                   const routeLabel = routeName.trim() || "Route";
                   const routeNameError = storedNameError(routeLabel);
                   if (routeNameError) {
@@ -1061,6 +1073,7 @@ export function App() {
                       : {}),
                     ...(routeSeed ? { seed: routeSeed } : {}),
                     ...(kind ? { kind } : {}),
+                    ...(proposedY === undefined ? {} : { proposedY }),
                     dimension,
                     origin: "simulated",
                   };
@@ -1090,6 +1103,7 @@ export function App() {
                 <label>Waypoint Z<input aria-label="Route waypoint Z" value={routeWayZ} onChange={(event) => setRouteWayZ(event.target.value)} /></label>
                 <label>To X<input aria-label="Route to X" value={routeToX} onChange={(event) => setRouteToX(event.target.value)} /></label>
                 <label>To Z<input aria-label="Route to Z" value={routeToZ} onChange={(event) => setRouteToZ(event.target.value)} /></label>
+                <label>Proposed Y<input aria-label="Route proposed Y" value={routeProposedY} onChange={(event) => setRouteProposedY(event.target.value)} /></label>
                 <label>
                   Kind
                   <select aria-label="Route kind" value={routeKind} onChange={(event) => setRouteKind(event.target.value)}>
@@ -1118,6 +1132,7 @@ export function App() {
                     {routeKindSentence(route.kind) ? <p>{routeKindSentence(route.kind)}</p> : null}
                     {routeSeedNote(route.seed, signedSeed(seed.trim())) ? <p>{routeSeedNote(route.seed, signedSeed(seed.trim()))}</p> : null}
                     {routeDimensionNote(route.dimension, dimension) ? <p>{routeDimensionNote(route.dimension, dimension)}</p> : null}
+                    {routeProposedHeightNote(route.proposedY, dimension) ? <p>{routeProposedHeightNote(route.proposedY, dimension)}</p> : null}
                     <p>{chunkSpan(route.fromX, route.fromZ, route.toX, route.toZ, route.waypointX, route.waypointZ)}</p>
                     {siteNote ? <p>{siteNote}</p> : null}
                     {siteMove ? <p>{siteMove}</p> : null}
@@ -1132,6 +1147,7 @@ export function App() {
                       setRouteWayX(route.waypointX === undefined ? "" : String(route.waypointX));
                       setRouteWayZ(route.waypointZ === undefined ? "" : String(route.waypointZ));
                       setRouteLink(route.linkedSiteId ?? "");
+                      setRouteProposedY(route.proposedY === undefined ? "" : String(route.proposedY));
                       setRouteKind(route.kind ?? "");
                     }}>Edit {route.name}</button>
                     <button type="button" onClick={() => {
@@ -1699,6 +1715,7 @@ export function App() {
         <p>The hand-written placement uses integer coordinates. Reset restores quarter turns, the mirror, and that placement. It does not change the unknown-air choice.</p>
         <p>A hand-written placement height stays inside the current dimension.</p>
         <p>A quarter turn lists each hand-written cell at its placement. It is not a file transform.</p>
+        <p>A saved route can name a proposed elevation. Ground elevation stays unknown.</p>
         <p>A saved hand-written transform stays in this browser. The schematic file is missing, so that transform is not a preview.</p>
         <p>A malformed hand-written transform is discarded. The schematic file is still missing.</p>
         <p>A suggested placement can be used or replaced with other integer coordinates. It is not a schematic file.</p>

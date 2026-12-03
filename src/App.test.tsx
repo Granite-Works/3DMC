@@ -99,6 +99,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("A hand-written rail accepts a straight step and one turn. A diagonal step is not a connection. It is not a placed rail.")).toBeTruthy();
     expect(screen.getByText("Two saved routes say which is longer by horizontal length. That difference is not a construction cost.")).toBeTruthy();
     expect(screen.getByText("Fewer than two saved routes still leave construction effort and scenic value unknown.")).toBeTruthy();
+    expect(screen.getByText("A saved route can name a proposed elevation. Ground elevation stays unknown.")).toBeTruthy();
     expect(screen.getByText("One labelled column can be water and vegetation together. Neither label becomes ground.")).toBeTruthy();
     expect(screen.getByText("Unknown surface is counted apart from water, trees, and structures.")).toBeTruthy();
     expect(screen.getByText("Copying a local project copies its name, seed, dimension, placement, edition, and version. It does not copy terrain.")).toBeTruthy();
@@ -127,6 +128,22 @@ describe("exploration shell", () => {
     expect(screen.getByText("Hand-written bridge from 0, 0 to 16, 0. Span 16. Clearance is unknown. Not a built route.")).toBeTruthy();
     expect(screen.getByText("Hand-written tunnel from 0, 0 to 8, 0. Length 8. Excavation is unknown. Not a built route.")).toBeTruthy();
     expect(screen.getByText("Hand-written rails. 0, 0 to 1, 0 is straight. 0, 0 then 1, 0 then 1, 1 is one turn. 0, 0 to 1, 1 is not a rail connection. Not a placed rail.")).toBeTruthy();
+  });
+
+  it("saves a proposed elevation without changing the route length", () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Infrastructure" }));
+    fireEvent.change(screen.getByLabelText("Route proposed Y"), { target: { value: "200" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save route" }));
+    expect(screen.getByText("Path: length 3. Proposed Y 200. Ground elevation is unknown.")).toBeTruthy();
+    fireEvent.change(screen.getByLabelText("Dimension"), { target: { value: "Nether" } });
+    expect(screen.getByText("The saved proposed elevation is outside this dimension. The length was not recalculated.")).toBeTruthy();
+    expect(screen.getByText("Path: length 3. Proposed Y 200. Ground elevation is unknown.")).toBeTruthy();
+    fireEvent.change(screen.getByLabelText("Dimension"), { target: { value: "Overworld" } });
+    fireEvent.change(screen.getByLabelText("Route proposed Y"), { target: { value: "400" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save route" }));
+    expect(screen.getByRole("status").textContent).toBe("That height is outside the vertical world.");
+    expect(screen.getByText("Path: length 3. Proposed Y 200. Ground elevation is unknown.")).toBeTruthy();
   });
 
   it("saves a horizontal route and does not rank effort or scenery", () => {

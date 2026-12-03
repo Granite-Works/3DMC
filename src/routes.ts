@@ -2,7 +2,7 @@ import { signedSeed } from "./biomeGrid";
 import type { Dimension } from "./catalog";
 import { horizontalDistance } from "./measure";
 import { storedNameError } from "./projects";
-import { withinHorizontalWorld } from "./worldBounds";
+import { withinAnyVerticalWorld, withinHorizontalWorld, withinVerticalWorld } from "./worldBounds";
 
 /** A guest route on integer plan coordinates. It is not a built Minecraft path. */
 export type SimulatedRoute = {
@@ -20,6 +20,7 @@ export type SimulatedRoute = {
   seed?: string;
   kind?: RouteKind;
   dimension?: Dimension;
+  proposedY?: number;
   origin: "simulated";
 };
 
@@ -53,6 +54,7 @@ export function routeMetadata(route: SimulatedRoute): string {
     kind?: RouteKind;
     seed?: string;
     dimension?: Dimension;
+    proposedY?: number;
   } = {
     name: route.name,
     fromX: route.fromX,
@@ -68,6 +70,7 @@ export function routeMetadata(route: SimulatedRoute): string {
   if (route.kind) record.kind = route.kind;
   if (route.seed) record.seed = route.seed;
   if (route.dimension) record.dimension = route.dimension;
+  if (route.proposedY !== undefined) record.proposedY = route.proposedY;
   return JSON.stringify(record);
 }
 
@@ -124,8 +127,17 @@ export function linkedSiteMoveNote(
 }
 
 export function routeSummary(route: SimulatedRoute): string {
-  const base = `${route.name}: length ${routeLength(route)}. Elevation unknown.`;
+  const elevation = route.proposedY === undefined
+    ? "Elevation unknown."
+    : `Proposed Y ${route.proposedY}. Ground elevation is unknown.`;
+  const base = `${route.name}: length ${routeLength(route)}. ${elevation}`;
   return routeLink(route) === "infeasible" ? `${base} Infeasible link. The ends are the same point.` : base;
+}
+
+/** A saved proposal that does not fit the current dimension stays stored. The length stays. */
+export function routeProposedHeightNote(proposedY: number | undefined, dimension: Dimension): string | null {
+  if (proposedY === undefined || withinVerticalWorld(proposedY, dimension)) return null;
+  return "The saved proposed elevation is outside this dimension. The length was not recalculated.";
 }
 
 /** The smaller horizontal length. Construction effort and scenic value are not compared. */
@@ -178,6 +190,8 @@ export function readRoutes(storage: Storage): SimulatedRoute[] {
       const seed = typeof route.seed === "string" ? signedSeed(route.seed) ?? undefined : undefined;
       const kind = acceptedRouteKind(route.kind);
       const dimension = acceptedDimension(route.dimension);
+      const proposedY = integer(route.proposedY);
+      const proposedFits = proposedY !== undefined && (dimension ? withinVerticalWorld(proposedY, dimension) : withinAnyVerticalWorld(proposedY));
       return [{
         id: route.id,
         name: route.name,
@@ -191,6 +205,7 @@ export function readRoutes(storage: Storage): SimulatedRoute[] {
         ...(seed ? { seed } : {}),
         ...(kind ? { kind } : {}),
         ...(dimension ? { dimension } : {}),
+        ...(proposedFits ? { proposedY } : {}),
         origin: "simulated" as const,
       }];
     });

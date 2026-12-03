@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readRoutes, replaceRoute, acceptedRouteKind, clearRoutes, routeDimensionNote, routeKindSentence, routeLength, routeLink, routeMetadata, routeSeedNote, routeSummary, lengthTradeoff, linkedSiteMoveNote, linkedSiteNote, shortestHorizontal, writeRoutes, type SimulatedRoute } from "./routes";
+import { readRoutes, replaceRoute, acceptedRouteKind, clearRoutes, routeDimensionNote, routeKindSentence, routeLength, routeLink, routeMetadata, routeProposedHeightNote, routeSeedNote, routeSummary, lengthTradeoff, linkedSiteMoveNote, linkedSiteNote, shortestHorizontal, writeRoutes, type SimulatedRoute } from "./routes";
 
 function memoryStorage(): Storage {
   const values = new Map<string, string>();
@@ -27,6 +27,14 @@ function memoryStorage(): Storage {
 
 describe("simulated routes", () => {
   it("adds a waypoint to the horizontal length", () => {
+    expect(routeLength({ fromX: 0, fromZ: 0, toX: 3, toZ: 0, proposedY: 70 })).toBe(3);
+    expect(routeSummary({
+      id: "a", name: "Direct", fromX: 0, fromZ: 0, toX: 3, toZ: 0, origin: "simulated", proposedY: 70,
+    })).toBe("Direct: length 3. Proposed Y 70. Ground elevation is unknown.");
+    expect(routeProposedHeightNote(70, "Overworld")).toBeNull();
+    expect(routeProposedHeightNote(200, "Nether")).toBe(
+      "The saved proposed elevation is outside this dimension. The length was not recalculated.",
+    );
     expect(routeLength({ fromX: 0, fromZ: 0, toX: 3, toZ: 0 })).toBe(3);
     expect(routeLength({ fromX: 0, fromZ: 0, toX: 3, toZ: 0, waypointX: 0, waypointZ: 4 })).toBe(9);
     expect(routeKindSentence("bridge")).toBe("Kind: bridge. The length stays horizontal. Not a built route.");
@@ -97,6 +105,11 @@ describe("simulated routes", () => {
     expect(readRoutes(storage)[0]?.dimension).toBe("Overworld");
     storage.setItem("3dmc.routes.v1", JSON.stringify([{ ...direct, dimension: "other" }]));
     expect(readRoutes(storage)[0]?.dimension).toBeUndefined();
+    storage.setItem("3dmc.routes.v1", JSON.stringify([{ ...direct, dimension: "Overworld", proposedY: 70 }]));
+    expect(readRoutes(storage)[0]?.proposedY).toBe(70);
+    storage.setItem("3dmc.routes.v1", JSON.stringify([{ ...direct, dimension: "Nether", proposedY: 200 }]));
+    expect(readRoutes(storage)[0]?.proposedY).toBeUndefined();
+    expect(readRoutes(storage)[0]?.id).toBe("a");
     writeRoutes(storage, [direct]);
     clearRoutes(storage);
     expect(readRoutes(storage)).toEqual([]);

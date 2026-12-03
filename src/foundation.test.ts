@@ -15,6 +15,8 @@ import {
   terrainCutFillForPlacement,
   withinCutFillLimit,
   unresolvedConstraints,
+  groundSeparation,
+  surfaceClassFixture,
 } from "./foundation";
 
 describe("foundation elevation", () => {
@@ -117,5 +119,16 @@ describe("foundation elevation", () => {
     expect(orientedFootprintCovered(centerOnly, 0)).toBe(false);
     expect(orientedFootprintCovered(centerOnly, 1)).toBe(false);
     expect(orientedFootprintCovered([[true, false], [true, true]], 3)).toBe(false);
+  });
+
+  it("counts only ground as ground", () => {
+    expect(surfaceClassFixture.map((kind) => groundSeparation(kind).label)).toEqual([
+      "Ground.",
+      "Water. Not ground.",
+      "Vegetation. Not ground.",
+      "Structure. Not ground.",
+      "Unknown. Not counted as ground.",
+    ]);
+    expect(surfaceClassFixture.filter((kind) => groundSeparation(kind).countsAsGround)).toEqual(["ground"]);
   });
 });

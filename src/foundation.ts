@@ -172,3 +172,23 @@ export function orientedFootprintCovered(
   }
   return current.every((row) => row.every(Boolean));
 }
+
+export type SurfaceClass = "ground" | "water" | "vegetation" | "structure" | "unknown";
+
+/** Ground is the only class that counts as terrain. The others stay labelled. */
+export function groundSeparation(kind: SurfaceClass): { countsAsGround: boolean; label: string } {
+  switch (kind) {
+    case "ground":
+      return { countsAsGround: true, label: "Ground." };
+    case "water":
+      return { countsAsGround: false, label: "Water. Not ground." };
+    case "vegetation":
+      return { countsAsGround: false, label: "Vegetation. Not ground." };
+    case "structure":
+      return { countsAsGround: false, label: "Structure. Not ground." };
+    case "unknown":
+      return { countsAsGround: false, label: "Unknown. Not counted as ground." };
+  }
+}
+
+export const surfaceClassFixture: readonly SurfaceClass[] = ["ground", "water", "vegetation", "structure", "unknown"];

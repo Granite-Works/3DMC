@@ -175,6 +175,7 @@ describe("exploration shell", () => {
     render(<App />);
     fireEvent.click(screen.getByRole("button", { name: "Foundation" }));
     expect(screen.getByText("Synthetic fixture. Fifty solid columns. Not a generated Minecraft world.")).toBeTruthy();
+    expect(screen.getByText("Ground. Water. Not ground. Vegetation. Not ground. Structure. Not ground. Unknown. Not counted as ground. Not a world profile.")).toBeTruthy();
     expect(screen.getByText("Span minimum 64, maximum 68, variation 4. Not a biome classification.")).toBeTruthy();
     expect(screen.getByText("Using the recommendation.")).toBeTruthy();
     expect(screen.getByText("Applied placement Y").nextElementSibling?.textContent).toBe("67");

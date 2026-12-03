@@ -46,5 +46,11 @@ describe("local workspace", () => {
     expect(stored.themeId).toBe("worldcraft-v2");
     expect(stored.dimension).toBe("Nether");
     expect(stored).toMatchObject({ viewX: -16, viewZ: 32, zoom: 4 });
+    expect(stored.edition).toBe("Java");
+    expect(stored.versionLabel).toBe("1.21.11");
+    writeWorkspace(storage, { ...stored, edition: "Bedrock", versionLabel: "26.3" });
+    expect(readWorkspace(storage)).toMatchObject({ edition: "Bedrock", versionLabel: "26.3" });
+    storage.setItem("3dmc.workspace.v1", JSON.stringify({ seed: "1", edition: "Pocket", versionLabel: "1.20" }));
+    expect(readWorkspace(storage)).toMatchObject({ edition: "Java", versionLabel: "1.21.11", seed: "1" });
   });
 });

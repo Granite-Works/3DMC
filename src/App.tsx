@@ -412,8 +412,8 @@ export function App() {
     const stored = readWorkspace(window.localStorage);
     return { x: stored.viewX, z: stored.viewZ, zoom: stored.zoom };
   });
-  const [edition, setEdition] = useState<"Java" | "Bedrock">("Java");
-  const [versionLabel, setVersionLabel] = useState("1.21.11");
+  const [edition, setEdition] = useState<"Java" | "Bedrock">(() => readWorkspace(window.localStorage).edition);
+  const [versionLabel, setVersionLabel] = useState(() => readWorkspace(window.localStorage).versionLabel);
   const [generation, setGeneration] = useState<{ seed: string } | null>(null);
   const [prediction, setPrediction] = useState<BiomeGrid | null>(null);
   const [ground, setGround] = useState<GroundGrid | null>(null);
@@ -692,6 +692,8 @@ export function App() {
       writeWorkspace(window.localStorage, {
         themeId,
         seed,
+        edition,
+        versionLabel,
         dimension,
         viewX: view.x,
         viewZ: view.z,
@@ -1583,6 +1585,7 @@ export function App() {
         <p>A fictional address can be at most 80 characters. A longer address does not create an account.</p>
         <p>A local project names when its dimension differs. The project is not changed.</p>
         <p>A local outbox message can be at most 80 characters. A longer message is not kept.</p>
+        <p>Saving the workspace keeps the edition and version choice. Bedrock still does not generate a world.</p>
         <p>Public sharing and outbound mail are not connected.</p>
         <button type="button" onClick={() => helpDialogRef.current?.close()}>Close</button>
       </dialog>

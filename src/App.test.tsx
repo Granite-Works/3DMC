@@ -70,6 +70,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("A saved marker names when the seed differs. The coordinates are not moved.")).toBeTruthy();
     expect(screen.getByText("Copying a marker copies its name, coordinates, dimension, and seed. It does not copy terrain.")).toBeTruthy();
     expect(screen.getByText("Deleting a local account leaves the outbox in this browser. Nothing is sent.")).toBeTruthy();
+    expect(screen.getByText("Saving the workspace keeps the edition and version choice. Bedrock still does not generate a world.")).toBeTruthy();
     expect(screen.getByText("The two listed sites say how far apart they are and whether cut and fill differ.")).toBeTruthy();
     expect(screen.getByText("A saved route names when the seed differs. The length is not recalculated.")).toBeTruthy();
     expect(screen.getByText("Two hand-written regions keep a fixed offset, including a negative coordinate. That offset is not read from a schematic file.")).toBeTruthy();
@@ -625,6 +626,15 @@ describe("exploration shell", () => {
     const stored = JSON.parse(localStorage.getItem("3dmc.workspace.v1") ?? "{}") as { seed?: unknown };
     expect(stored.seed).toBe("847291630");
     expect(typeof stored.seed).toBe("string");
+    fireEvent.change(screen.getByLabelText("Edition"), { target: { value: "Bedrock" } });
+    fireEvent.change(screen.getByLabelText("Version"), { target: { value: "26.3" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    cleanup();
+    render(<App />);
+    expect(screen.getByLabelText("Edition")).toHaveProperty("value", "Bedrock");
+    expect(screen.getByLabelText("Version")).toHaveProperty("value", "26.3");
+    fireEvent.click(screen.getByRole("button", { name: "Generate" }));
+    expect(screen.getByRole("status").textContent).toBe("Bedrock generation is unsupported.");
   });
 
   it("shows a name match without a world coordinate", () => {

@@ -1,10 +1,15 @@
 import type { Dimension } from "./catalog";
 import { defaultThemeId, themes, type ThemeId } from "./themes";
 
+export type WorkspaceEdition = "Java" | "Bedrock";
+export type WorkspaceVersion = "1.21.11" | "26.3";
+
 /** Guest workspace metadata. No terrain, structure, or account payload. */
 export type WorkspaceRecord = {
   themeId: ThemeId;
   seed: string;
+  edition: WorkspaceEdition;
+  versionLabel: WorkspaceVersion;
   dimension: Dimension;
   viewX: number;
   viewZ: number;
@@ -17,6 +22,8 @@ export function emptyWorkspace(): WorkspaceRecord {
   return {
     themeId: defaultThemeId,
     seed: "847291630",
+    edition: "Java",
+    versionLabel: "1.21.11",
     dimension: "Overworld",
     viewX: 0,
     viewZ: 0,
@@ -26,6 +33,14 @@ export function emptyWorkspace(): WorkspaceRecord {
 
 function themeId(value: unknown): ThemeId {
   return themes.some((theme) => theme.id === value) ? (value as ThemeId) : defaultThemeId;
+}
+
+function edition(value: unknown): WorkspaceEdition {
+  return value === "Bedrock" ? "Bedrock" : "Java";
+}
+
+function versionLabel(value: unknown): WorkspaceVersion {
+  return value === "26.3" ? "26.3" : "1.21.11";
 }
 
 function dimension(value: unknown): Dimension {
@@ -49,6 +64,8 @@ export function readWorkspace(storage: Storage): WorkspaceRecord {
     return {
       themeId: themeId(parsed.themeId),
       seed: parsed.seed,
+      edition: edition(parsed.edition),
+      versionLabel: versionLabel(parsed.versionLabel),
       dimension: dimension(parsed.dimension),
       viewX: integer(parsed.viewX),
       viewZ: integer(parsed.viewZ),

@@ -92,6 +92,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("A saved marker names when the seed differs. The coordinates are not moved.")).toBeTruthy();
     expect(screen.getByText("Copying a marker copies its name, coordinates, dimension, seed, and a linked project when one is saved. It does not copy terrain.")).toBeTruthy();
     expect(screen.getByText("A saved marker can name a local project. A later placement change flags that marker and leaves its coordinates.")).toBeTruthy();
+    expect(screen.getByText("A saved marker with no linked project says so when another saved marker has one. The marker was not moved.")).toBeTruthy();
     expect(screen.getByText("A linked project in another dimension is named. The saved route, measurement, and marker stay.")).toBeTruthy();
     expect(screen.getByText("A linked project saved for another seed is named. The saved route, measurement, and marker stay.")).toBeTruthy();
     expect(screen.getByText("Saved routes with different seeds say so. The lengths stay horizontal.")).toBeTruthy();
@@ -549,6 +550,26 @@ describe("exploration shell", () => {
     expect(JSON.parse(localStorage.getItem("3dmc.markers.v1") ?? "[]")).toEqual([
       expect.objectContaining({ name: "Camp", x: 0, z: 0, linkedProjectId: projectId, linkedProjectPlacementY: 70 }),
     ]);
+  });
+
+  it("names a marker with no linked project when another marker has one", () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "My Worlds" }));
+    fireEvent.change(screen.getByLabelText("Project name"), { target: { value: "Lookout" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save local project" }));
+    const projectId = (JSON.parse(localStorage.getItem("3dmc.projects.v1") ?? "[]") as { id: string }[])[0]?.id ?? "";
+    fireEvent.click(screen.getByRole("button", { name: "Close" }));
+    fireEvent.click(screen.getByRole("button", { name: "Markers" }));
+    fireEvent.change(screen.getByLabelText("Marker linked project"), { target: { value: projectId } });
+    fireEvent.click(screen.getByRole("button", { name: "Save marker here" }));
+    fireEvent.change(screen.getByLabelText("Marker linked project"), { target: { value: "" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save marker here" }));
+    expect(screen.getByText("No linked project is saved. The marker was not moved.")).toBeTruthy();
+    const stored = JSON.parse(localStorage.getItem("3dmc.markers.v1") ?? "[]") as { linkedProjectId?: string; x: number; z: number }[];
+    expect(stored).toHaveLength(2);
+    expect(stored[0]?.linkedProjectId).toBe(projectId);
+    expect(stored[1]?.linkedProjectId).toBeUndefined();
+    expect(stored.every((marker) => marker.x === 0 && marker.z === 0)).toBe(true);
   });
 
   it("names a linked project saved in another dimension", () => {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { clearMarkers, markerDimensionNote, markerMetadata, markerProjectNote, markerSeedNote, readMarkers, replaceMarker, viewMarkerSentence, writeMarkers, type SimulatedMarker } from "./markers";
+import { clearMarkers, markerDimensionNote, markerMetadata, markerProjectNote, markerSeedNote, missingMarkerProjectNote, readMarkers, replaceMarker, viewMarkerSentence, writeMarkers, type SimulatedMarker } from "./markers";
 import { bridgeSpanSentence, chunkIndex, chunkLabel, chunkSpan, clearMeasure, elevationDistinction, horizontalDistance, measureDimensionNote, measureDistanceSentence, measureElevationSentence, measureMetadata, measureProjectNote, measureProposedHeightNote, measureSamePoint, measureSeedNote, measuredLength, planLength, railFixtureSentence, railStepKind, readMeasure, tunnelLengthSentence, writeMeasure } from "./measure";
 import { rankSites, readSiteMoves, separateSites, writeSiteMoves } from "./sites";
 
@@ -101,6 +101,10 @@ describe("simulated measure and markers", () => {
     expect(markerDimensionNote("Overworld", "Nether")).toBe(
       "This marker was saved for a different dimension. The coordinates were not moved.",
     );
+    expect(missingMarkerProjectNote(marker, [marker, { ...marker, id: "b", linkedProjectId: "p1" }])).toBe(
+      "No linked project is saved. The marker was not moved.",
+    );
+    expect(missingMarkerProjectNote(marker, [marker, { ...marker, id: "b" }])).toBeNull();
     const stored: SimulatedMarker = { ...marker, dimension: "Overworld" };
     expect(replaceMarker([stored], { ...stored, name: "Lookout", x: 9, z: 9 })[0]).toEqual({ ...stored, name: "Lookout" });
     const copied = JSON.parse(markerMetadata(stored)) as Record<string, unknown>;

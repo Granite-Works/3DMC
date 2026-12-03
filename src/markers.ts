@@ -83,6 +83,16 @@ export function replaceMarker(markers: readonly SimulatedMarker[], next: Simulat
   });
 }
 
+/** A marker with no project says so when another saved marker has one. The marker stays. */
+export function missingMarkerProjectNote(
+  marker: Pick<SimulatedMarker, "linkedProjectId">,
+  markers: readonly Pick<SimulatedMarker, "linkedProjectId">[],
+): string | null {
+  if (marker.linkedProjectId) return null;
+  if (!markers.some((item) => item.linkedProjectId)) return null;
+  return "No linked project is saved. The marker was not moved.";
+}
+
 /** A changed project placement is flagged. The marker stays where it was saved. */
 export function markerProjectNote(
   marker: Pick<SimulatedMarker, "linkedProjectId" | "linkedProjectPlacementY">,

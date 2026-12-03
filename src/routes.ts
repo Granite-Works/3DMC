@@ -1,0 +1,80 @@
+import { horizontalDistance } from "./measure";
+
+/** A guest route on integer plan coordinates. It is not a built Minecraft path. */
+export type SimulatedRoute = {
+  id: string;
+  name: string;
+  fromX: number;
+  fromZ: number;
+  toX: number;
+  toZ: number;
+  waypointX?: number;
+  waypointZ?: number;
+  origin: "simulated";
+};
+
+const storageKey = "3dmc.routes.v1";
+
+function integer(value: unknown): number | undefined {
+  return typeof value === "number" && Number.isInteger(value) ? value : undefined;
+}
+
+export function routeLength(route: Pick<SimulatedRoute, "fromX" | "fromZ" | "toX" | "toZ" | "waypointX" | "waypointZ">): number {
+  const points = [{ x: route.fromX, z: route.fromZ }];
+  if (route.waypointX !== undefined && route.waypointZ !== undefined) {
+    points.push({ x: route.waypointX, z: route.waypointZ });
+  }
+  points.push({ x: route.toX, z: route.toZ });
+  let total = 0;
+  for (let index = 1; index < points.length; index += 1) {
+    const previous = points[index - 1];
+    const next = points[index];
+    total += horizontalDistance(previous.x, previous.z, next.x, next.z);
+  }
+  return total;
+}
+
+/** The smaller horizontal length. Construction effort and scenic value are not compared. */
+export function shortestHorizontal(routes: readonly SimulatedRoute[]): SimulatedRoute | null {
+  if (routes.length === 0) return null;
+  return [...routes].sort((left, right) => routeLength(left) - routeLength(right) || left.name.localeCompare(right.name))[0] ?? null;
+}
+
+export function readRoutes(storage: Storage): SimulatedRoute[] {
+  try {
+    const raw = storage.getItem(storageKey);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw) as unknown;
+    if (!Array.isArray(parsed)) return [];
+    return parsed.flatMap((item) => {
+      if (!item || typeof item !== "object") return [];
+      const route = item as Partial<SimulatedRoute>;
+      if (typeof route.id !== "string" || typeof route.name !== "string" || route.origin !== "simulated") return [];
+      const fromX = integer(route.fromX);
+      const fromZ = integer(route.fromZ);
+      const toX = integer(route.toX);
+      const toZ = integer(route.toZ);
+      if (fromX === undefined || fromZ === undefined || toX === undefined || toZ === undefined) return [];
+      const waypointX = integer(route.waypointX);
+      const waypointZ = integer(route.waypointZ);
+      const hasWaypoint = route.waypointX !== undefined || route.waypointZ !== undefined;
+      if (hasWaypoint && (waypointX === undefined || waypointZ === undefined)) return [];
+      return [{
+        id: route.id,
+        name: route.name,
+        fromX,
+        fromZ,
+        toX,
+        toZ,
+        ...(waypointX === undefined ? {} : { waypointX, waypointZ }),
+        origin: "simulated" as const,
+      }];
+    });
+  } catch {
+    return [];
+  }
+}
+
+export function writeRoutes(storage: Storage, routes: readonly SimulatedRoute[]): void {
+  storage.setItem(storageKey, JSON.stringify(routes));
+}

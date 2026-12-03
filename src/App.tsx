@@ -54,6 +54,7 @@ import { themes, type ThemeId } from "./themes";
 import { MapCanvas, type MapCameraHandle } from "./map/MapCanvas";
 import { readMarkers, writeMarkers, type SimulatedMarker } from "./markers";
 import { horizontalDistance } from "./measure";
+import { readRoutes, routeLength, shortestHorizontal, writeRoutes, type SimulatedRoute } from "./routes";
 import { approximateScenicColumns, clearScenicColumns, obstructedScenicColumns, scenicView } from "./scenic";
 import { rankSites, separateSites } from "./sites";
 import { readWorkspace, writeWorkspace } from "./workspace";
@@ -234,6 +235,14 @@ export function App() {
   const [measureToX, setMeasureToX] = useState("3");
   const [measureToZ, setMeasureToZ] = useState("4");
   const [distance, setDistance] = useState<number | null>(null);
+  const [routes, setRoutes] = useState<SimulatedRoute[]>(() => readRoutes(window.localStorage));
+  const [routeName, setRouteName] = useState("Path");
+  const [routeFromX, setRouteFromX] = useState("0");
+  const [routeFromZ, setRouteFromZ] = useState("0");
+  const [routeWayX, setRouteWayX] = useState("");
+  const [routeWayZ, setRouteWayZ] = useState("");
+  const [routeToX, setRouteToX] = useState("3");
+  const [routeToZ, setRouteToZ] = useState("0");
   const [account, setAccount] = useState<LocalAccount | null>(() => readAccount(window.localStorage));
   const [outbox, setOutbox] = useState<LocalMessage[]>(() => readOutbox(window.localStorage));
   const [accountName, setAccountName] = useState("Ada");
@@ -623,10 +632,68 @@ export function App() {
               </form>
             ) : null}
             {tool === "infrastructure" ? (
-              <div className="foundation-panel">
+              <form
+                className="foundation-panel"
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  const ends = [routeFromX, routeFromZ, routeToX, routeToZ];
+                  if (!ends.every((value) => /^-?\d+$/.test(value.trim()))) {
+                    notify("Enter integer route coordinates.");
+                    return;
+                  }
+                  const wayBlank = routeWayX.trim() === "" && routeWayZ.trim() === "";
+                  const waySet = /^-?\d+$/.test(routeWayX.trim()) && /^-?\d+$/.test(routeWayZ.trim());
+                  if (!wayBlank && !waySet) {
+                    notify("Enter both waypoint coordinates or leave both blank.");
+                    return;
+                  }
+                  const next = [
+                    ...routes,
+                    {
+                      id: crypto.randomUUID(),
+                      name: routeName.trim() || "Route",
+                      fromX: Number(routeFromX.trim()),
+                      fromZ: Number(routeFromZ.trim()),
+                      toX: Number(routeToX.trim()),
+                      toZ: Number(routeToZ.trim()),
+                      ...(waySet ? { waypointX: Number(routeWayX.trim()), waypointZ: Number(routeWayZ.trim()) } : {}),
+                      origin: "simulated" as const,
+                    },
+                  ];
+                  setRoutes(next);
+                  try {
+                    writeRoutes(window.localStorage, next);
+                    notify("Saved a simulated route in this browser.");
+                  } catch {
+                    notify("This browser did not keep the route.");
+                  }
+                }}
+              >
                 <small>Simulated span. Not a built route.</small>
                 <strong>From 0, 0 to the simulated view: {horizontalDistance(0, 0, view.x, view.z)}</strong>
-              </div>
+                <small>Manual route. Horizontal length only. Elevation is unknown.</small>
+                <label>Name<input aria-label="Route name" value={routeName} onChange={(event) => setRouteName(event.target.value)} /></label>
+                <label>From X<input aria-label="Route from X" value={routeFromX} onChange={(event) => setRouteFromX(event.target.value)} /></label>
+                <label>From Z<input aria-label="Route from Z" value={routeFromZ} onChange={(event) => setRouteFromZ(event.target.value)} /></label>
+                <label>Waypoint X<input aria-label="Route waypoint X" value={routeWayX} onChange={(event) => setRouteWayX(event.target.value)} /></label>
+                <label>Waypoint Z<input aria-label="Route waypoint Z" value={routeWayZ} onChange={(event) => setRouteWayZ(event.target.value)} /></label>
+                <label>To X<input aria-label="Route to X" value={routeToX} onChange={(event) => setRouteToX(event.target.value)} /></label>
+                <label>To Z<input aria-label="Route to Z" value={routeToZ} onChange={(event) => setRouteToZ(event.target.value)} /></label>
+                <button type="submit">Save route</button>
+                {routes.map((route) => (
+                  <div key={route.id}>
+                    <p>{route.name}: length {routeLength(route)}. Elevation unknown.</p>
+                    <button type="button" onClick={() => {
+                      const next = routes.filter((item) => item.id !== route.id);
+                      setRoutes(next);
+                      writeRoutes(window.localStorage, next);
+                    }}>Delete {route.name}</button>
+                  </div>
+                ))}
+                {routes.length >= 2 && shortestHorizontal(routes) ? (
+                  <p>Shortest horizontal length: {shortestHorizontal(routes)?.name}. Construction effort and scenic value are unknown.</p>
+                ) : null}
+              </form>
             ) : null}
             {tool === "terraforming" ? <Terraforming /> : null}
             {tool === "markers" ? (

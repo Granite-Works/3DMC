@@ -45,6 +45,21 @@ describe("exploration shell", () => {
     expect(screen.getByText("From 0, 0 to the simulated view: 0")).toBeTruthy();
   });
 
+  it("saves a horizontal route and does not rank effort or scenery", () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Infrastructure" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save route" }));
+    expect(screen.getByText("Path: length 3. Elevation unknown.")).toBeTruthy();
+    fireEvent.change(screen.getByLabelText("Route name"), { target: { value: "Bent" } });
+    fireEvent.change(screen.getByLabelText("Route waypoint X"), { target: { value: "0" } });
+    fireEvent.change(screen.getByLabelText("Route waypoint Z"), { target: { value: "4" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save route" }));
+    expect(screen.getByText("Bent: length 9. Elevation unknown.")).toBeTruthy();
+    expect(screen.getByText("Shortest horizontal length: Path. Construction effort and scenic value are unknown.")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Delete Path" }));
+    expect(screen.queryByText("Shortest horizontal length: Path. Construction effort and scenic value are unknown.")).toBeNull();
+  });
+
   it("restores a synthetic placement saved with a local project", () => {
     render(<App />);
     fireEvent.click(screen.getByRole("button", { name: "Foundation" }));

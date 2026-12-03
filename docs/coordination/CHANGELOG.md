@@ -104,4 +104,5 @@ Coordination history only. Product acceptance results stay in the completion led
 - Clearing the synthetic site list leaves a saved marker in place. PLN-13 stays not started.
 - A local project stores an integer synthetic placement override and restores it. A real site is still not saved.
 - The foundation fixture counts only ground as ground. Water, vegetation, structures, and unknown stay labelled. PLN-14 stays not started.
+- A manual route stores horizontal length, including one waypoint. Elevation, construction effort, and scenic value stay unknown.
 - A synthetic foundation limit hides the recommendation when cut plus fill is too large. A manual elevation still applies. The same limit removes synthetic build-planning sites. PLN-05 and PLN-15 stay not started.

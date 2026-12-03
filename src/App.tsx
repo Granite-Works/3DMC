@@ -57,6 +57,8 @@ import { horizontalDistance } from "./measure";
 import { readRoutes, replaceRoute, linkedSiteNote, routeSummary, shortestHorizontal, writeRoutes, type SimulatedRoute } from "./routes";
 import { approximateScenicColumns, clearScenicColumns, obstructedScenicColumns, scenicView } from "./scenic";
 import { planningSites, rankSites, separateSites, visibleSiteIds } from "./sites";
+import { catalogGroups, readHiddenGroups, writeHiddenGroups } from "./catalogGroups";
+import type { CatalogGroup } from "./catalog";
 import { extendSearch, type SearchMode } from "./searchScope";
 import { readWorkspace, writeWorkspace } from "./workspace";
 import { readLayers, writeLayers, type LayerSettings } from "./layers";
@@ -64,7 +66,6 @@ import "./shell.css";
 
 const iconProps = { size: 18, strokeWidth: 2, "aria-hidden": true as const };
 const catalog = productionCatalog();
-const groups = ["Biomes", "Structures and features", "Structure variants"] as const;
 
 const tools = [
   { id: "explore", label: "Explore", icon: Compass, connected: true },
@@ -254,6 +255,7 @@ export function App() {
   const [routeLink, setRouteLink] = useState("");
   const [editingRouteId, setEditingRouteId] = useState<string | null>(null);
   const [layers, setLayers] = useState<LayerSettings>(() => readLayers(window.localStorage));
+  const [hiddenGroups, setHiddenGroups] = useState<CatalogGroup[]>(() => readHiddenGroups(window.localStorage));
   const [siteLimit, setSiteLimit] = useState<number | null>(null);
   const [account, setAccount] = useState<LocalAccount | null>(() => readAccount(window.localStorage));
   const [outbox, setOutbox] = useState<LocalMessage[]>(() => readOutbox(window.localStorage));
@@ -936,6 +938,28 @@ export function App() {
             </button>
           </div>
           <div className="search-wrap" ref={searchRef}>
+            <p>Catalog groups. Hiding a group removes it from search. It does not remove a saved result.</p>
+            {catalogGroups.map((group) => (
+              <label key={group}>
+                <input
+                  type="checkbox"
+                  aria-label={`Show ${group}`}
+                  checked={!hiddenGroups.includes(group)}
+                  onChange={() => {
+                    const next = hiddenGroups.includes(group)
+                      ? hiddenGroups.filter((item) => item !== group)
+                      : [...hiddenGroups, group];
+                    setHiddenGroups(next);
+                    try {
+                      writeHiddenGroups(window.localStorage, next);
+                    } catch {
+                      notify("This browser did not keep the catalog groups.");
+                    }
+                  }}
+                />
+                {group}
+              </label>
+            ))}
             <button className="search-box" type="button" aria-expanded={searchOpen} onClick={() => setSearchOpen((open) => !open)}>
               <Search {...iconProps} />
               <CatalogGlyph id={selection?.id ?? ""} />
@@ -947,22 +971,26 @@ export function App() {
                 <input id={searchFieldId} autoFocus placeholder="Name or describe…" value={query} onChange={(event) => setQuery(event.target.value)} onKeyDown={(event) => {
                   if (event.key === "Enter") activateFirstMatch();
                 }} />
-                {matches.length === 0 ? <p>No matching catalog entries in this dimension.</p> : groups.map((group) => {
-                  const rows = matches.filter((hit) => hit.entry.group === group);
-                  if (rows.length === 0) return null;
-                  return (
-                    <div key={group}>
-                      <h3>{group}</h3>
-                      {rows.map((hit) => (
-                        <button key={hit.entry.id} type="button" onClick={() => chooseCatalog(hit.entry)}>
-                          <CatalogGlyph id={hit.entry.id} />
-                          {hit.entry.name}
-                          <small>{hit.matchReason}</small>
-                        </button>
-                      ))}
-                    </div>
-                  );
-                })}
+                {(() => {
+                  const visible = matches.filter((hit) => !hiddenGroups.includes(hit.entry.group));
+                  if (visible.length === 0) return <p>No matching catalog entries in this dimension.</p>;
+                  return catalogGroups.filter((group) => !hiddenGroups.includes(group)).map((group) => {
+                    const rows = visible.filter((hit) => hit.entry.group === group);
+                    if (rows.length === 0) return null;
+                    return (
+                      <div key={group}>
+                        <h3>{group}</h3>
+                        {rows.map((hit) => (
+                          <button key={hit.entry.id} type="button" onClick={() => chooseCatalog(hit.entry)}>
+                            <CatalogGlyph id={hit.entry.id} />
+                            {hit.entry.name}
+                            <small>{hit.matchReason}</small>
+                          </button>
+                        ))}
+                      </div>
+                    );
+                  });
+                })()}
               </div>
             ) : null}
           </div>

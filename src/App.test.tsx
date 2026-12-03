@@ -307,6 +307,19 @@ describe("exploration shell", () => {
     expect(screen.queryByRole("button", { name: "Buried Treasure" })).toBeNull();
   });
 
+  it("hides a catalog group and keeps the current selection", () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Village" }));
+    expect(screen.getByRole("heading", { name: "Structures and features" })).toBeTruthy();
+    fireEvent.click(screen.getByLabelText("Show Structures and features"));
+    expect(screen.queryByRole("heading", { name: "Structures and features" })).toBeNull();
+    expect(screen.getByRole("heading", { name: "Biomes" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Village" })).toBeTruthy();
+    expect(JSON.parse(localStorage.getItem("3dmc.catalog-groups.v1") ?? "[]")).toEqual(["Structures and features"]);
+    fireEvent.click(screen.getByLabelText("Show Structures and features"));
+    expect(screen.getByRole("heading", { name: "Structures and features" })).toBeTruthy();
+  });
+
   it("moves a simulated view and keeps the generated-world disclaimer", () => {
     render(<App />);
     fireEvent.change(screen.getByLabelText("X"), { target: { value: "12" } });

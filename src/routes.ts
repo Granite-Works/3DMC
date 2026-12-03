@@ -318,6 +318,17 @@ export function markerWaypointNote(
   return `${repeatedName(markers, marker)} is at a saved waypoint. The marker was not moved.`;
 }
 
+/** A saved marker at a linked site point is named. The marker stays. */
+export function markerSitePointNote(
+  marker: { id: string; name: string; x: number; z: number },
+  markers: readonly { id: string; name: string }[],
+  routes: readonly { linkedSiteX?: number; linkedSiteZ?: number }[],
+): string | null {
+  const hit = routes.some((route) => route.linkedSiteX === marker.x && route.linkedSiteZ === marker.z);
+  if (!hit) return null;
+  return `${repeatedName(markers, marker)} is at a saved site point. The marker was not moved.`;
+}
+
 /** A saved route that uses the measured ends is named. The distance stays. */
 export function measureRouteEndsNote(
   measure: { fromX: number; fromZ: number; toX: number; toZ: number } | null,

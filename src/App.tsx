@@ -2119,6 +2119,7 @@ export function App() {
         <p>A saved route with no version says so when another saved route has one. The ends stay.</p>
         <p>A saved route with no edition says so when another saved route has one. The ends stay.</p>
         <p>A saved route with no linked project says so when another saved route has one. The ends stay. The projects are not changed.</p>
+        <p>Saved routes whose linked projects were saved with different placements say so. The lengths stay horizontal. The projects are not changed.</p>
         <p>Saved routes linked to different projects say so. The lengths stay horizontal. The projects are not changed.</p>
         <p>A repeated marker name is numbered on its controls. The saved name stays.</p>
         <p>A repeated project name is numbered on its controls. The saved name stays.</p>

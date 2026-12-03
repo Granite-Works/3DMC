@@ -201,6 +201,18 @@ describe("simulated routes", () => {
     ])).toBe(
       "Direct and Also have the same horizontal length. The saved linked projects differ. Construction effort is unknown.",
     );
+    expect(lengthTradeoff([
+      { ...direct, linkedProjectId: "p1", linkedProjectPlacementY: 70 },
+      { ...direct, id: "c", name: "Also", linkedProjectId: "p1", linkedProjectPlacementY: null },
+    ])).toBe(
+      "Direct and Also have the same horizontal length. The saved linked project placements differ. Construction effort is unknown.",
+    );
+    expect(lengthTradeoff([
+      { ...direct, linkedProjectId: "p1", linkedProjectPlacementY: 70 },
+      { ...direct, id: "c", name: "Also", linkedProjectId: "p1", linkedProjectPlacementY: 70 },
+    ])).toBe(
+      "Direct and Also have the same horizontal length. Construction effort is unknown.",
+    );
     expect(lengthTradeoff([direct, { ...direct, id: "c", name: "Also" }])).toBe(
       "Direct and Also have the same horizontal length. Construction effort is unknown.",
     );

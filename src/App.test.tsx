@@ -156,6 +156,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("A repeated project name is numbered on its controls. The saved name stays.")).toBeTruthy();
     expect(screen.getByText("Saved projects that were not all saved for the same dimension say so. The projects were not changed.")).toBeTruthy();
     expect(screen.getByText("Saved projects that were not all saved for the same version say so. The projects were not changed.")).toBeTruthy();
+    expect(screen.getByText("A saved project with no edition says so when another saved project has one. The project was not changed.")).toBeTruthy();
     expect(screen.getByText("Saved projects that were not all saved for the same edition say so. The projects were not changed.")).toBeTruthy();
     expect(screen.getByText("Saved projects that were not all saved for the same seed say so. The projects were not changed.")).toBeTruthy();
     expect(screen.getByText("More than two saved routes name how many were compared. When every length matches, all of them are counted.")).toBeTruthy();
@@ -528,6 +529,26 @@ describe("exploration shell", () => {
     const stored = JSON.parse(localStorage.getItem("3dmc.projects.v1") ?? "[]") as { name: string; edition?: string }[];
     expect(stored.map((project) => project.name)).toEqual(["Lookout", "Also"]);
     expect(stored.map((project) => project.edition)).toEqual(["Java", "Bedrock"]);
+  });
+
+  it("names a saved project with no edition when another project has one", () => {
+    localStorage.setItem("3dmc.projects.v1", JSON.stringify([{
+      id: "old",
+      name: "Lookout",
+      seed: "847291630",
+      dimension: "Overworld",
+      origin: "simulated",
+    }]));
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "My Worlds" }));
+    fireEvent.change(screen.getByLabelText("Project name"), { target: { value: "Also" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save local project" }));
+    expect(screen.getByText("No edition is saved. The project was not changed.")).toBeTruthy();
+    const stored = JSON.parse(localStorage.getItem("3dmc.projects.v1") ?? "[]") as { name: string; edition?: string; seed: string }[];
+    expect(stored.map((project) => project.name)).toEqual(["Lookout", "Also"]);
+    expect(stored[0]?.edition).toBeUndefined();
+    expect(stored[0]?.seed).toBe("847291630");
+    expect(stored[1]?.edition).toBe("Java");
   });
 
   it("names saved projects that were not all saved for the same version", () => {

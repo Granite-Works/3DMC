@@ -33,7 +33,7 @@ import { catalogIcon, productionCatalog, searchCatalog, villageExamples, type Ca
 import type { MapTile } from "./map/MapCanvas";
 import { createLocalAccount, deleteLocalAccount, readAccount, accountError, type LocalAccount } from "./account";
 import { readOutbox, removeLocalMessage, type LocalMessage } from "./mail";
-import { deleteProject, linkedProjectDimensionNote, linkedProjectEditionNote, linkedProjectSeedNote, linkedProjectVersionNote, projectDimensionDifference, projectDimensionNote, projectEditionDifference, projectEditionNote, projectError, projectMetadata, projectSeedDifference, projectVersionDifference, projectVersionNote, readProjects, renameProject, replaceProjectPlacement, saveProject, storedNameError, type LocalProject } from "./projects";
+import { deleteProject, linkedProjectDimensionNote, linkedProjectEditionNote, linkedProjectSeedNote, linkedProjectVersionNote, projectDimensionDifference, projectDimensionNote, missingProjectEditionNote, projectEditionDifference, projectEditionNote, projectError, projectMetadata, projectSeedDifference, projectVersionDifference, projectVersionNote, readProjects, renameProject, replaceProjectPlacement, saveProject, storedNameError, type LocalProject } from "./projects";
 import {
   firstPlacementY,
   orientedFootprintCovered,
@@ -1964,6 +1964,7 @@ export function App() {
             <p>{project.dimension} · seed {project.seed} · simulated{project.placementY == null ? "" : ` · placement Y ${project.placementY}`}{project.seed === seed.trim() ? "" : " · saved seed differs from the current seed"}</p>
             {projectDimensionNote(project.dimension, dimension) ? <p>{projectDimensionNote(project.dimension, dimension)}</p> : null}
             {projectEditionNote(project.edition, edition) ? <p>{projectEditionNote(project.edition, edition)}</p> : null}
+            {missingProjectEditionNote(project, projects) ? <p>{missingProjectEditionNote(project, projects)}</p> : null}
             {projectVersionNote(project.versionLabel, versionLabel) ? <p>{projectVersionNote(project.versionLabel, versionLabel)}</p> : null}
             <button type="button" onClick={() => {
               setEditingProjectId(project.id);
@@ -2053,6 +2054,7 @@ export function App() {
         <p>Saved markers that were not all saved for the same seed say so. The markers were not moved.</p>
         <p>Saved projects that were not all saved for the same dimension say so. The projects were not changed.</p>
         <p>Saved projects that were not all saved for the same version say so. The projects were not changed.</p>
+        <p>A saved project with no edition says so when another saved project has one. The project was not changed.</p>
         <p>Saved projects that were not all saved for the same edition say so. The projects were not changed.</p>
         <p>Saved projects that were not all saved for the same seed say so. The projects were not changed.</p>
         <p>A linked project in another dimension is named. The saved route, measurement, and marker stay.</p>

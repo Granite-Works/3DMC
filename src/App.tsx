@@ -74,7 +74,7 @@ import {
 } from "./foundation";
 import { themes, type ThemeId } from "./themes";
 import { MapCanvas, type MapCameraHandle } from "./map/MapCanvas";
-import { readMarkers, replaceMarker, viewMarkerSentence, writeMarkers, type SimulatedMarker } from "./markers";
+import { markerDimensionNote, markerMetadata, readMarkers, replaceMarker, viewMarkerSentence, writeMarkers, type SimulatedMarker } from "./markers";
 import { bridgeSpanSentence, chunkLabel, chunkSpan, elevationDistinction, horizontalDistance, measureDimensionNote, measureMetadata, measureSeedNote, measuredLength, measuredSpan, planLength, railFixtureSentence, readMeasure, tunnelLengthSentence, writeMeasure, type SavedMeasure } from "./measure";
 import { readRoutes, replaceRoute, acceptedRouteKind, lengthTradeoff, linkedSiteMoveNote, linkedSiteNote, routeDimensionNote, routeKindSentence, routeMetadata, routeSeedNote, routeSummary, shortestHorizontal, writeRoutes, type SimulatedRoute } from "./routes";
 import { approximateScenicColumns, clearScenicColumns, obstructedScenicColumns, scenicView } from "./scenic";
@@ -1112,7 +1112,7 @@ export function App() {
                     ? replaceMarker(markers, { id: editingMarkerId, name, x: view.x, z: view.z, origin: "simulated" })
                     : [
                       ...markers,
-                      { id: crypto.randomUUID(), name, x: view.x, z: view.z, origin: "simulated" as const },
+                      { id: crypto.randomUUID(), name, x: view.x, z: view.z, dimension, origin: "simulated" as const },
                     ];
                   setMarkers(next);
                   setEditingMarkerId(null);
@@ -1139,6 +1139,7 @@ export function App() {
                       {marker.name} {marker.x}, {marker.z}
                     </button>
                     <small>{chunkLabel(marker.x, marker.z)}</small>
+                    {markerDimensionNote(marker.dimension, dimension) ? <small>{markerDimensionNote(marker.dimension, dimension)}</small> : null}
                     <button
                       type="button"
                       onClick={() => {
@@ -1147,6 +1148,15 @@ export function App() {
                       }}
                     >
                       Show {marker.name}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        void navigator.clipboard?.writeText(markerMetadata(marker));
+                        notify("Copied marker metadata. It has no terrain.");
+                      }}
+                    >
+                      Copy {marker.name} metadata
                     </button>
                     <button
                       type="button"
@@ -1365,7 +1375,7 @@ export function App() {
               if (!example) return;
               const next = [
                 ...markers,
-                { id: crypto.randomUUID(), name: example.name, x: example.x, z: example.z, origin: "simulated" as const },
+                { id: crypto.randomUUID(), name: example.name, x: example.x, z: example.z, dimension, origin: "simulated" as const },
               ];
               setMarkers(next);
               try {
@@ -1537,6 +1547,8 @@ export function App() {
         <p>A saved measurement names when the seed differs. The distance is not recalculated.</p>
         <p>A saved measurement names when the dimension differs. The distance is not recalculated.</p>
         <p>Copying a measurement copies its ends, waypoint, seed, and dimension. It does not copy terrain.</p>
+        <p>A saved marker names when the dimension differs. The coordinates are not moved.</p>
+        <p>Copying a marker copies its name, coordinates, and dimension. It does not copy terrain.</p>
         <p>The two listed sites say how far apart they are and whether cut and fill differ.</p>
         <p>A saved route names when the seed differs. The length is not recalculated.</p>
         <p>Two hand-written regions keep a fixed offset, including a negative coordinate. That offset is not read from a schematic file.</p>

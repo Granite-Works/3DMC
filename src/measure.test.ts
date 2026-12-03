@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readMarkers, replaceMarker, viewMarkerSentence, writeMarkers, type SimulatedMarker } from "./markers";
+import { markerDimensionNote, markerMetadata, readMarkers, replaceMarker, viewMarkerSentence, writeMarkers, type SimulatedMarker } from "./markers";
 import { bridgeSpanSentence, chunkIndex, chunkLabel, chunkSpan, elevationDistinction, horizontalDistance, measureDimensionNote, measureMetadata, measureSeedNote, planLength, railFixtureSentence, railStepKind, readMeasure, tunnelLengthSentence, writeMeasure } from "./measure";
 import { rankSites, readSiteMoves, separateSites, writeSiteMoves } from "./sites";
 
@@ -64,6 +64,10 @@ describe("simulated measure and markers", () => {
     const marker: SimulatedMarker = { id: "a", name: "Camp", x: 12, z: -4, origin: "simulated" };
     writeMarkers(memory, [marker]);
     expect(readMarkers(memory)).toEqual([marker]);
+    writeMarkers(memory, [{ ...marker, dimension: "Overworld" }]);
+    expect(readMarkers(memory)[0]?.dimension).toBe("Overworld");
+    memory.setItem("3dmc.markers.v1", JSON.stringify([{ ...marker, dimension: "other" }]));
+    expect(readMarkers(memory)[0]?.dimension).toBeUndefined();
     memory.setItem("3dmc.markers.v1", JSON.stringify([{ id: "b", name: "Ore", x: 1.5, z: 2, origin: "actual" }]));
     expect(readMarkers(memory)).toEqual([]);
   });
@@ -72,6 +76,15 @@ describe("simulated measure and markers", () => {
     const marker: SimulatedMarker = { id: "a", name: "Camp", x: 12, z: -4, origin: "simulated" };
     const renamed = replaceMarker([marker], { ...marker, name: "Lookout", x: 0, z: 0 });
     expect(renamed).toEqual([{ ...marker, name: "Lookout" }]);
+    expect(markerDimensionNote(undefined, "Nether")).toBeNull();
+    expect(markerDimensionNote("Overworld", "Nether")).toBe(
+      "This marker was saved for a different dimension. The coordinates were not moved.",
+    );
+    const stored: SimulatedMarker = { ...marker, dimension: "Overworld" };
+    expect(replaceMarker([stored], { ...stored, name: "Lookout", x: 9, z: 9 })[0]).toEqual({ ...stored, name: "Lookout" });
+    const copied = JSON.parse(markerMetadata(stored)) as Record<string, unknown>;
+    expect(copied).toEqual({ name: "Camp", x: 12, z: -4, origin: "simulated", dimension: "Overworld" });
+    expect(copied.terrain).toBeUndefined();
     expect(replaceMarker([marker], { ...marker, id: "missing", name: "Lookout" })).toEqual([marker]);
   });
 

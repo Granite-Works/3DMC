@@ -66,6 +66,8 @@ describe("exploration shell", () => {
     expect(screen.getByText("A saved measurement names when the seed differs. The distance is not recalculated.")).toBeTruthy();
     expect(screen.getByText("A saved measurement names when the dimension differs. The distance is not recalculated.")).toBeTruthy();
     expect(screen.getByText("Copying a measurement copies its ends, waypoint, seed, and dimension. It does not copy terrain.")).toBeTruthy();
+    expect(screen.getByText("A saved marker names when the dimension differs. The coordinates are not moved.")).toBeTruthy();
+    expect(screen.getByText("Copying a marker copies its name, coordinates, and dimension. It does not copy terrain.")).toBeTruthy();
     expect(screen.getByText("The two listed sites say how far apart they are and whether cut and fill differ.")).toBeTruthy();
     expect(screen.getByText("A saved route names when the seed differs. The length is not recalculated.")).toBeTruthy();
     expect(screen.getByText("Two hand-written regions keep a fixed offset, including a negative coordinate. That offset is not read from a schematic file.")).toBeTruthy();
@@ -725,6 +727,32 @@ describe("exploration shell", () => {
     expect(screen.getByRole("status").textContent).toBe("Copied measurement metadata. It has no terrain.");
     const copied = JSON.parse(String(writeText.mock.calls[0]?.[0])) as Record<string, unknown>;
     expect(copied).toEqual({ fromX: 0, fromZ: 0, toX: 3, toZ: 4, seed: "847291630", dimension: "Overworld" });
+    expect(copied.terrain).toBeUndefined();
+  });
+
+  it("names a saved marker when the dimension differs", () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Markers" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save marker here" }));
+    expect(screen.queryByText("This marker was saved for a different dimension. The coordinates were not moved.")).toBeNull();
+    fireEvent.change(screen.getByLabelText("Dimension"), { target: { value: "Nether" } });
+    expect(screen.getByRole("button", { name: "Camp 0, 0" })).toBeTruthy();
+    expect(screen.getByText("This marker was saved for a different dimension. The coordinates were not moved.")).toBeTruthy();
+    expect(JSON.parse(localStorage.getItem("3dmc.markers.v1") ?? "[]")[0].dimension).toBe("Overworld");
+    fireEvent.change(screen.getByLabelText("Dimension"), { target: { value: "Overworld" } });
+    expect(screen.queryByText("This marker was saved for a different dimension. The coordinates were not moved.")).toBeNull();
+  });
+
+  it("copies marker metadata without terrain", () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText } });
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Markers" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save marker here" }));
+    fireEvent.click(screen.getByRole("button", { name: "Copy Camp metadata" }));
+    expect(screen.getByRole("status").textContent).toBe("Copied marker metadata. It has no terrain.");
+    const copied = JSON.parse(String(writeText.mock.calls[0]?.[0])) as Record<string, unknown>;
+    expect(copied).toEqual({ name: "Camp", x: 0, z: 0, origin: "simulated", dimension: "Overworld" });
     expect(copied.terrain).toBeUndefined();
   });
 

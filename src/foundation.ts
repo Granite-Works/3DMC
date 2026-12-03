@@ -163,6 +163,26 @@ export function hingeSentence(turns: number, mirrored: boolean): string {
   return `Hand-written hinge: ${hingeSide(turns, mirrored)}. A quarter turn does not change it. Not a block state from a file.`;
 }
 
+export type HandHalf = "bottom" | "top";
+
+/** The written half stays. A mirror and a quarter turn do not move it. */
+export function preservedHalf(half: HandHalf): HandHalf {
+  return half === "top" ? "top" : "bottom";
+}
+
+export function halfSentence(half: HandHalf): string {
+  return `Hand-written half: ${preservedHalf(half)}. A mirror and a quarter turn do not change it. Not a block state from a file.`;
+}
+
+/** Waterlogged stays as written. A mirror and a quarter turn do not change it. */
+export function preservedWaterlogged(waterlogged: boolean): boolean {
+  return waterlogged === true;
+}
+
+export function waterloggedSentence(waterlogged: boolean): string {
+  return `Hand-written waterlogged: ${preservedWaterlogged(waterlogged) ? "true" : "false"}. A mirror and a quarter turn do not change it. Not a block state from a file.`;
+}
+
 /** Applies the requested number of quarter turns. Zero leaves the layer as written. */
 export function quarterTurnedLayer(layer: readonly (readonly SchematicCell[])[], turns: number): SchematicCell[][] {
   let current = layer.map((row) => [...row]);

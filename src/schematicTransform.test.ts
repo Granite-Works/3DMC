@@ -18,11 +18,16 @@ function memoryStorage(): Storage {
 describe("hand-written transform storage", () => {
   it("restores a valid transform and drops a malformed one", () => {
     const storage = memoryStorage();
-    const saved = { turns: 1, placement: { x: 16, y: 5, z: -1 }, countUnknownAir: true, mirrored: true };
+    const saved = { turns: 1, placement: { x: 16, y: 5, z: -1 }, countUnknownAir: true, mirrored: true, half: "top" as const, waterlogged: true };
     writeSchematicTransform(storage, saved);
     expect(readSchematicTransform(storage)).toEqual(saved);
     storage.setItem("3dmc.schematic-transform.v1", "{\"turns\":1,\"placement\":{\"x\":16,\"y\":5,\"z\":-1},\"countUnknownAir\":true}");
     expect(readSchematicTransform(storage).mirrored).toBe(false);
+    expect(readSchematicTransform(storage).half).toBe("bottom");
+    expect(readSchematicTransform(storage).waterlogged).toBe(false);
+    storage.setItem("3dmc.schematic-transform.v1", "{\"turns\":1,\"placement\":{\"x\":16,\"y\":5,\"z\":-1},\"half\":\"side\",\"waterlogged\":\"yes\"}");
+    expect(readSchematicTransform(storage).half).toBe("bottom");
+    expect(readSchematicTransform(storage).waterlogged).toBe(false);
     storage.setItem("3dmc.schematic-transform.v1", "{\"turns\":4}");
     expect(readSchematicTransformRecord(storage)).toEqual({ transform: defaultSchematicTransform(), discarded: true, outside: false });
     storage.setItem("3dmc.schematic-transform.v1", "not json");

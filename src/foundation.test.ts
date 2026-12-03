@@ -31,6 +31,8 @@ import {
   basementSentence,
   facingSentence,
   hingeSentence,
+  halfSentence,
+  waterloggedSentence,
   quarterTurnedLayer,
   turnedFacing,
   turnedCellSentence,
@@ -203,6 +205,18 @@ describe("foundation elevation", () => {
     expect(turnedFacing(1, false)).toBe("south");
     expect(turnedFacing(0, true)).toBe("west");
     expect(turnedFacing(1, true)).toBe("north");
+    expect(halfSentence("bottom")).toBe(
+      "Hand-written half: bottom. A mirror and a quarter turn do not change it. Not a block state from a file.",
+    );
+    expect(halfSentence("top")).toBe(
+      "Hand-written half: top. A mirror and a quarter turn do not change it. Not a block state from a file.",
+    );
+    expect(waterloggedSentence(false)).toBe(
+      "Hand-written waterlogged: false. A mirror and a quarter turn do not change it. Not a block state from a file.",
+    );
+    expect(waterloggedSentence(true)).toBe(
+      "Hand-written waterlogged: true. A mirror and a quarter turn do not change it. Not a block state from a file.",
+    );
     expect(facingSentence(1, true)).toBe("Hand-written facing: north. Not a block state from a file.");
     expect(hingeSentence(0, false)).toBe(
       "Hand-written hinge: left. A quarter turn does not change it. Not a block state from a file.",

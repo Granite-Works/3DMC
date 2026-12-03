@@ -217,3 +217,4 @@ Coordination history only. Product acceptance results stay in the completion led
 - Two quarter turns list solid at X 1, Z 1 and face west. Three turns list solid at X 0, Z 1 and face north. SCH-05 stays not started.
 - The search mode, the clearance label, and the covered cells stay in this browser. They are not a world search. PLN-03 stays not started.
 - A virtual earthwork readout stays in this browser. The map is not changed. PLN-14 stays not started.
+- A hand-written half and waterlogged value stay through a mirror and a quarter turn. Reset leaves both. SCH-02 stays not started.

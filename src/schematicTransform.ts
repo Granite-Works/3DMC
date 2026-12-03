@@ -1,4 +1,4 @@
-import { defaultHandPlacement, type HandPlacement } from "./foundation";
+import { defaultHandPlacement, preservedHalf, preservedWaterlogged, type HandHalf, type HandPlacement } from "./foundation";
 import { withinAnyVerticalWorld, withinHorizontalWorld } from "./worldBounds";
 
 /** A hand-written transform. There is no schematic file behind it. */
@@ -7,12 +7,14 @@ export type SchematicTransform = {
   placement: HandPlacement;
   countUnknownAir: boolean;
   mirrored: boolean;
+  half: HandHalf;
+  waterlogged: boolean;
 };
 
 const storageKey = "3dmc.schematic-transform.v1";
 
 export function defaultSchematicTransform(): SchematicTransform {
-  return { turns: 0, placement: { ...defaultHandPlacement }, countUnknownAir: false, mirrored: false };
+  return { turns: 0, placement: { ...defaultHandPlacement }, countUnknownAir: false, mirrored: false, half: "bottom", waterlogged: false };
 }
 
 function quarterTurns(value: unknown): number | null {
@@ -37,6 +39,8 @@ export function readSchematicTransformRecord(storage: Storage): TransformRead {
       turns?: unknown;
       countUnknownAir?: unknown;
       mirrored?: unknown;
+      half?: unknown;
+      waterlogged?: unknown;
       placement?: { x?: unknown; y?: unknown; z?: unknown };
     };
     const turns = quarterTurns(parsed.turns);
@@ -55,6 +59,8 @@ export function readSchematicTransformRecord(storage: Storage): TransformRead {
         placement: { x, y, z },
         countUnknownAir: parsed.countUnknownAir === true,
         mirrored: parsed.mirrored === true,
+        half: preservedHalf(parsed.half === "top" ? "top" : "bottom"),
+        waterlogged: preservedWaterlogged(parsed.waterlogged === true),
       },
       discarded: false,
       outside: false,

@@ -59,7 +59,8 @@ describe("exploration shell", () => {
     expect(screen.getByText("Unknown air in the hand-written basement stays unknown until it is explicitly counted. The footprint is not flattened.")).toBeTruthy();
     expect(screen.getByText("The hand-written layer shows its mirror. That mirror is not a schematic file.")).toBeTruthy();
     expect(screen.getByText("The quarter-turn control turns the hand-written layer. Zero leaves that layer as written.")).toBeTruthy();
-    expect(screen.getByText("The hand-written placement uses integer coordinates. Reset restores quarter turns, the mirror, and that placement. It does not change the unknown-air choice.")).toBeTruthy();
+    expect(screen.getByText("The hand-written placement uses integer coordinates. Reset restores quarter turns, the mirror, and that placement. The unknown-air choice, the half, and the waterlogged value stay.")).toBeTruthy();
+    expect(screen.getByText("A hand-written half and waterlogged value stay through a mirror and a quarter turn. They are not block states from a file.")).toBeTruthy();
     expect(screen.getByText("A hand-written placement height stays inside the current dimension.")).toBeTruthy();
     expect(screen.getByText("A quarter turn lists each hand-written cell at its placement. It is not a file transform.")).toBeTruthy();
     expect(screen.getByText("A saved hand-written transform stays in this browser. The schematic file is missing, so that transform is not a preview.")).toBeTruthy();
@@ -1431,6 +1432,28 @@ describe("exploration shell", () => {
     fireEvent.click(screen.getByRole("button", { name: "Clearance is unknown" }));
     expect(screen.getByText("Unresolved: none")).toBeTruthy();
     expect(JSON.parse(localStorage.getItem("3dmc.planning-fixture.v1") ?? "{}").evidence).toBe("match");
+  });
+
+  it("keeps a hand-written half and waterlogged value through a turn and a reset", () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Build planning" }));
+    expect(screen.getByText("Hand-written half: bottom. A mirror and a quarter turn do not change it. Not a block state from a file.")).toBeTruthy();
+    expect(screen.getByText("Hand-written waterlogged: false. A mirror and a quarter turn do not change it. Not a block state from a file.")).toBeTruthy();
+    fireEvent.click(screen.getByLabelText("Half is top"));
+    fireEvent.click(screen.getByLabelText("Waterlogged"));
+    fireEvent.click(screen.getByLabelText("Mirror the layer"));
+    fireEvent.change(screen.getByLabelText("Quarter turns"), { target: { value: "1" } });
+    expect(screen.getByText("Hand-written facing: north. Not a block state from a file.")).toBeTruthy();
+    expect(screen.getByText("Hand-written half: top. A mirror and a quarter turn do not change it. Not a block state from a file.")).toBeTruthy();
+    expect(screen.getByText("Hand-written waterlogged: true. A mirror and a quarter turn do not change it. Not a block state from a file.")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Reset placement" }));
+    expect(screen.getByText("Hand-written facing: east. Not a block state from a file.")).toBeTruthy();
+    expect(screen.getByText("Hand-written half: top. A mirror and a quarter turn do not change it. Not a block state from a file.")).toBeTruthy();
+    expect(screen.getByText("Hand-written waterlogged: true. A mirror and a quarter turn do not change it. Not a block state from a file.")).toBeTruthy();
+    const stored = JSON.parse(localStorage.getItem("3dmc.schematic-transform.v1") ?? "{}") as { half?: string; waterlogged?: boolean; turns?: number };
+    expect(stored.half).toBe("top");
+    expect(stored.waterlogged).toBe(true);
+    expect(stored.turns).toBe(0);
   });
 
   it("restores a saved planning fixture", () => {

@@ -39,7 +39,9 @@ import {
   orientedFootprintCovered,
   recommendGroundY,
   facingSentence,
+  halfSentence,
   hingeSentence,
+  waterloggedSentence,
   mirrorHorizontal,
   turnedCellSentence,
   turnedLayerSentence,
@@ -71,6 +73,7 @@ import {
   suggestedPlacement,
   suggestionSentence,
   virtualEarthworkSentence,
+  type HandHalf,
   type HandPlacement,
   type ConstraintEvidence,
 } from "./foundation";
@@ -200,17 +203,19 @@ function BuildPlanning({
   const [searchMode, setSearchMode] = useState<SearchMode>(storedPlanning.searchMode);
   const [countUnknownAir, setCountUnknownAir] = useState(storedTransform.countUnknownAir);
   const [mirrorOn, setMirrorOn] = useState(storedTransform.mirrored);
+  const [half, setHalf] = useState<HandHalf>(storedTransform.half);
+  const [waterlogged, setWaterlogged] = useState(storedTransform.waterlogged);
   const [placement, setPlacement] = useState<HandPlacement>(storedTransform.placement);
   const [placeX, setPlaceX] = useState(String(storedTransform.placement.x));
   const [placeY, setPlaceY] = useState(String(storedTransform.placement.y));
   const [placeZ, setPlaceZ] = useState(String(storedTransform.placement.z));
   useEffect(() => {
     try {
-      writeSchematicTransform(window.localStorage, { turns, placement, countUnknownAir, mirrored: mirrorOn });
+      writeSchematicTransform(window.localStorage, { turns, placement, countUnknownAir, mirrored: mirrorOn, half, waterlogged });
     } catch {
       onNotice("This browser did not keep the hand-written transform.");
     }
-  }, [turns, placement, countUnknownAir, mirrorOn]);
+  }, [turns, placement, countUnknownAir, mirrorOn, half, waterlogged]);
   useEffect(() => {
     try {
       writePlanningFixture(window.localStorage, { searchMode, evidence, cells });
@@ -361,6 +366,16 @@ function BuildPlanning({
       <small>{layerLimitSentence(9)}</small>
       <small>{facingSentence(turns, mirrorOn)}</small>
       <small>{hingeSentence(turns, mirrorOn)}</small>
+      <small>{halfSentence(half)}</small>
+      <small>{waterloggedSentence(waterlogged)}</small>
+      <label>
+        <input type="checkbox" aria-label="Half is top" checked={half === "top"} onChange={(event) => setHalf(event.target.checked ? "top" : "bottom")} />
+        Half is top
+      </label>
+      <label>
+        <input type="checkbox" aria-label="Waterlogged" checked={waterlogged} onChange={(event) => setWaterlogged(event.target.checked)} />
+        Waterlogged
+      </label>
       <small>Mirrored layer: {mirrored.map((row) => row.join(" ")).join(" / ")}. Not a schematic file.</small>
       <small>{mirrorOn ? "Mirror is on. The layer is mirrored, then turned." : "Mirror is off."}</small>
       <label>
@@ -415,7 +430,7 @@ function BuildPlanning({
         setPlaceY("0");
         setPlaceZ("0");
       }}>Reset placement</button>
-      <small>Reset restores quarter turns, the mirror, and placement. It does not change the unknown-air choice.</small>
+      <small>Reset restores quarter turns, the mirror, and placement. It leaves the unknown-air choice, the half, and the waterlogged value.</small>
     </form>
   );
 }
@@ -1755,7 +1770,8 @@ export function App() {
         <p>Unknown air in the hand-written basement stays unknown until it is explicitly counted. The footprint is not flattened.</p>
         <p>The hand-written layer shows its mirror. That mirror is not a schematic file.</p>
         <p>The quarter-turn control turns the hand-written layer. Zero leaves that layer as written.</p>
-        <p>The hand-written placement uses integer coordinates. Reset restores quarter turns, the mirror, and that placement. It does not change the unknown-air choice.</p>
+        <p>The hand-written placement uses integer coordinates. Reset restores quarter turns, the mirror, and that placement. The unknown-air choice, the half, and the waterlogged value stay.</p>
+        <p>A hand-written half and waterlogged value stay through a mirror and a quarter turn. They are not block states from a file.</p>
         <p>A hand-written placement height stays inside the current dimension.</p>
         <p>A quarter turn lists each hand-written cell at its placement. It is not a file transform.</p>
         <p>A saved route can name a proposed elevation. Ground elevation stays unknown.</p>

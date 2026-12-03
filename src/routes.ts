@@ -379,6 +379,24 @@ export function measureRouteEndsNote(
   return `${named} ${verb} these ends. The distance was not recalculated.`;
 }
 
+/** A saved route that uses the measured waypoint is named. The distance stays. */
+export function measureRouteWaypointNote(
+  waypoint: { x: number; z: number } | null,
+  routes: readonly SimulatedRoute[],
+): string | null {
+  if (!waypoint) return null;
+  const matches = routes.filter((route) => route.waypointX === waypoint.x && route.waypointZ === waypoint.z);
+  if (matches.length === 0) return null;
+  const names = matches.map((route) => repeatedName(routes, route));
+  const named = names.length === 1
+    ? names[0]
+    : names.length === 2
+      ? `${names[0]} and ${names[1]}`
+      : `${names.slice(0, -1).join(", ")}, and ${names[names.length - 1]}`;
+  const verb = names.length === 1 ? "uses" : "use";
+  return `${named} ${verb} this waypoint. The distance was not recalculated.`;
+}
+
 /** A saved marker at a measured end is named. The marker stays. */
 export function measureMarkerNote(
   measure: { fromX: number; fromZ: number; toX: number; toZ: number } | null,

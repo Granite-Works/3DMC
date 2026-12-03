@@ -159,6 +159,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("A repeated route name is numbered in the length comparison. The saved name stays.")).toBeTruthy();
     expect(screen.getByText("A saved route that includes one waypoint says so on its length summary. The length stays horizontal.")).toBeTruthy();
     expect(screen.getByText("A saved route that uses the measured ends is named. The distance is not recalculated.")).toBeTruthy();
+    expect(screen.getByText("A saved route that uses the measured waypoint is named. The distance is not recalculated.")).toBeTruthy();
     expect(screen.getByText("A saved marker at a measured end is named. The marker is not moved.")).toBeTruthy();
     expect(screen.getByText("A saved marker at the measured waypoint is named. The marker is not moved.")).toBeTruthy();
     expect(screen.getByText("A saved site point at a measured end is named. The site point is not moved.")).toBeTruthy();
@@ -749,6 +750,31 @@ describe("exploration shell", () => {
     const storedMarkers = JSON.parse(localStorage.getItem("3dmc.markers.v1") ?? "[]") as { x: number; z: number }[];
     const measure = JSON.parse(localStorage.getItem("3dmc.measure.v1") ?? "{}") as { waypointZ: number };
     expect(storedMarkers[0]?.z).toBe(4);
+    expect(measure.waypointZ).toBe(4);
+  });
+
+  it("names a saved route that uses the measured waypoint", () => {
+    localStorage.setItem("3dmc.routes.v1", JSON.stringify([{
+      id: "a",
+      name: "Path",
+      fromX: 0,
+      fromZ: 0,
+      toX: 3,
+      toZ: 0,
+      waypointX: 0,
+      waypointZ: 4,
+      origin: "simulated",
+    }]));
+    localStorage.setItem("3dmc.measure.v1", JSON.stringify({
+      fromX: 0, fromZ: 0, toX: 3, toZ: 0, waypointX: 0, waypointZ: 4,
+    }));
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Measure" }));
+    expect(screen.getByText("Path uses this waypoint. The distance was not recalculated.")).toBeTruthy();
+    expect(screen.getByText("Distance 9. Includes one waypoint.")).toBeTruthy();
+    const storedRoutes = JSON.parse(localStorage.getItem("3dmc.routes.v1") ?? "[]") as { waypointZ: number }[];
+    const measure = JSON.parse(localStorage.getItem("3dmc.measure.v1") ?? "{}") as { waypointZ: number };
+    expect(storedRoutes[0]?.waypointZ).toBe(4);
     expect(measure.waypointZ).toBe(4);
   });
 

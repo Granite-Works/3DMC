@@ -82,6 +82,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("A completed measurement stays in this browser. It is not a Minecraft path.")).toBeTruthy();
     expect(screen.getByText("The hand-written search says whether its defined area is covered. It is not a world search.")).toBeTruthy();
     expect(screen.getByText("A search mode, a clearance label, and covered cells stay in this browser. They are not a world search.")).toBeTruthy();
+    expect(screen.getByText("A saved measurement names when the edition differs. The distance is not recalculated.")).toBeTruthy();
     expect(screen.getByText("A saved measurement names when the seed differs. The distance is not recalculated.")).toBeTruthy();
     expect(screen.getByText("A saved measurement names when the dimension differs. The distance is not recalculated.")).toBeTruthy();
     expect(screen.getByText("A saved measurement can be cleared from this browser. It is not a Minecraft path.")).toBeTruthy();
@@ -1536,6 +1537,11 @@ describe("exploration shell", () => {
     expect(screen.getByText("Distance 7. Includes one waypoint.")).toBeTruthy();
     fireEvent.change(screen.getByLabelText("Seed"), { target: { value: "847291630" } });
     expect(screen.queryByText("This measurement was saved for a different seed. The distance was not recalculated.")).toBeNull();
+    fireEvent.change(screen.getByLabelText("Edition"), { target: { value: "Bedrock" } });
+    expect(screen.getByText("This measurement was saved for a different edition. The distance was not recalculated.")).toBeTruthy();
+    expect(screen.getByText("Distance 7. Includes one waypoint.")).toBeTruthy();
+    fireEvent.change(screen.getByLabelText("Edition"), { target: { value: "Java" } });
+    expect(screen.queryByText("This measurement was saved for a different edition. The distance was not recalculated.")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Markers" }));
     fireEvent.click(screen.getByRole("button", { name: "Save marker here" }));
     expect(screen.getByText("Simulated marker. Not a generated location.")).toBeTruthy();

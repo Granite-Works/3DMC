@@ -80,7 +80,7 @@ import {
 import { themes, type ThemeId } from "./themes";
 import { MapCanvas, type MapCameraHandle } from "./map/MapCanvas";
 import { clearMarkers, markerDimensionDifference, markerDimensionNote, markerEditionDifference, markerEditionNote, markerMetadata, markerVersionNote, markerProjectNote, markerSeedDifference, markerSeedNote, markerVersionDifference, missingMarkerProjectNote, readMarkers, replaceMarker, viewMarkerSentence, writeMarkers, type SimulatedMarker } from "./markers";
-import { bridgeSpanSentence, chunkLabel, chunkSpan, clearMeasure, elevationDistinction, horizontalDistance, measureDimensionNote, measureDistanceSentence, measureElevationSentence, measureMetadata, measureProjectNote, measureProposedHeightNote, measureSamePoint, measureSeedNote, measuredLength, measuredSpan, planLength, railFixtureSentence, readMeasure, tunnelLengthSentence, writeMeasure, type SavedMeasure } from "./measure";
+import { bridgeSpanSentence, chunkLabel, chunkSpan, clearMeasure, elevationDistinction, horizontalDistance, measureDimensionNote, measureDistanceSentence, measureElevationSentence, measureMetadata, measureProjectNote, measureProposedHeightNote, measureEditionNote, measureSamePoint, measureSeedNote, measuredLength, measuredSpan, planLength, railFixtureSentence, readMeasure, tunnelLengthSentence, writeMeasure, type SavedMeasure } from "./measure";
 import { readRoutes, replaceRoute, acceptedRouteKind, clearRoutes, lengthTradeoff, linkedProjectNote, linkedSiteMoveNote, linkedSiteNote, missingLinkedProjectNote, missingLinkedSiteNote, repeatedName, routeActionName, routeDimensionNote, routeKindSentence, routeMetadata, routeEditionNote, routeProposedHeightNote, routeSeedNote, routeSummary, routeVersionNote, shortestLengthSentence, writeRoutes, type SimulatedRoute } from "./routes";
 import { approximateScenicColumns, clearScenicColumns, obstructedScenicColumns, scenicView } from "./scenic";
 import { readBridgeClearance, writeBridgeClearance } from "./bridgeClearance";
@@ -1137,6 +1137,7 @@ export function App() {
                 <small>{measureElevationSentence(measureProposed)}</small>
                 {measureProposedHeightNote(measureProposed, dimension) ? <small>{measureProposedHeightNote(measureProposed, dimension)}</small> : null}
                 <small>This measurement stays in this browser. It is not a Minecraft path.</small>
+                {measureEditionNote(measureEdition, edition) ? <small>{measureEditionNote(measureEdition, edition)}</small> : null}
                 {measureSeedNote(measureSeed, signedSeed(seed.trim())) ? <small>{measureSeedNote(measureSeed, signedSeed(seed.trim()))}</small> : null}
                 {measureDimensionNote(measureDimension, dimension) ? <small>{measureDimensionNote(measureDimension, dimension)}</small> : null}
                 {measureSavedLink && measureProjectNote(measureSavedLink, projects) ? <small>{measureProjectNote(measureSavedLink, projects)}</small> : null}
@@ -2030,6 +2031,7 @@ export function App() {
         <p>A completed measurement stays in this browser. It is not a Minecraft path.</p>
         <p>The hand-written search says whether its defined area is covered. It is not a world search.</p>
         <p>A search mode, a clearance label, and covered cells stay in this browser. They are not a world search.</p>
+        <p>A saved measurement names when the edition differs. The distance is not recalculated.</p>
         <p>A saved measurement names when the seed differs. The distance is not recalculated.</p>
         <p>A saved measurement names when the dimension differs. The distance is not recalculated.</p>
         <p>A saved measurement can be cleared from this browser. It is not a Minecraft path.</p>

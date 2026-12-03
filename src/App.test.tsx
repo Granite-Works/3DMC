@@ -130,6 +130,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("Two saved routes of the same horizontal length say so. That is not a construction cost.")).toBeTruthy();
     expect(screen.getByText("A repeated route name is numbered on its controls. The saved name stays.")).toBeTruthy();
     expect(screen.getByText("A repeated route name is numbered on its length summary. The saved name stays.")).toBeTruthy();
+    expect(screen.getByText("A repeated route name is numbered in the length comparison. The saved name stays.")).toBeTruthy();
     expect(screen.getByText("A repeated marker name is numbered on its controls. The saved name stays.")).toBeTruthy();
     expect(screen.getByText("A repeated project name is numbered on its controls. The saved name stays.")).toBeTruthy();
     expect(screen.getByText("More than two saved routes name how many were compared. When every length matches, all of them are counted.")).toBeTruthy();
@@ -321,6 +322,18 @@ describe("exploration shell", () => {
     fireEvent.click(screen.getByRole("button", { name: "Save route" }));
     expect(screen.getByText("Path 1: length 3. Elevation unknown.")).toBeTruthy();
     expect(screen.getByText("Path 2: length 3. Elevation unknown.")).toBeTruthy();
+    expect(JSON.parse(localStorage.getItem("3dmc.routes.v1") ?? "[]")).toEqual([
+      expect.objectContaining({ name: "Path", toX: 3 }),
+      expect.objectContaining({ name: "Path", toX: 3 }),
+    ]);
+  });
+
+  it("numbers a repeated route name in the length comparison", () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Infrastructure" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save route" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save route" }));
+    expect(screen.getByText("Path 2 and Path 1 have the same horizontal length. Construction effort is unknown.")).toBeTruthy();
     expect(JSON.parse(localStorage.getItem("3dmc.routes.v1") ?? "[]")).toEqual([
       expect.objectContaining({ name: "Path", toX: 3 }),
       expect.objectContaining({ name: "Path", toX: 3 }),

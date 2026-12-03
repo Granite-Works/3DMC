@@ -91,6 +91,12 @@ describe("simulated routes", () => {
       "Shortest horizontal length: Direct 1 and Direct 2. That tie is not a preference. Construction effort and scenic value are unknown.",
     );
     expect(shortestLengthSentence([direct])).toBeNull();
+    expect(lengthTradeoff([direct, { ...direct, id: "c", name: "Direct" }])).toBe(
+      "Direct 2 and Direct 1 have the same horizontal length. Construction effort is unknown.",
+    );
+    expect(lengthTradeoff([direct, { ...direct, id: "c", name: "Direct", toX: 9 }])).toBe(
+      "Direct 2 is 6 blocks longer than Direct 1. That difference is horizontal length only. Construction effort is unknown.",
+    );
     expect(lengthTradeoff([bent, direct])).toBe(
       "Bent is 6 blocks longer than Direct. That difference is horizontal length only. The saved routes do not all include a waypoint. Construction effort is unknown.",
     );

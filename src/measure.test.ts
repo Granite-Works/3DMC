@@ -16,6 +16,9 @@ describe("simulated measure and markers", () => {
     expect(tunnelLengthSentence()).toBe(
       "Hand-written tunnel from 0, 0 to 8, 0. Length 8. Excavation is unknown. Not a built route.",
     );
+    expect(tunnelLengthSentence(undefined, 3)).toBe(
+      "Hand-written tunnel from 0, 0 to 8, 0. Length 8. Proposed excavation 3. Not a measured excavation. Not a built route.",
+    );
     expect(railStepKind([{ x: 0, z: 0 }, { x: 1, z: 0 }])).toBe("straight");
     expect(railStepKind([{ x: 0, z: 0 }, { x: 1, z: 0 }, { x: 1, z: 1 }])).toBe("turn");
     expect(railStepKind([{ x: 0, z: 0 }, { x: 1, z: 1 }])).toBe("invalid");

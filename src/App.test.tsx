@@ -118,6 +118,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("Fewer than two saved routes still leave construction effort and scenic value unknown.")).toBeTruthy();
     expect(screen.getByText("A saved route can name a proposed elevation. Ground elevation stays unknown.")).toBeTruthy();
     expect(screen.getByText("A hand-written bridge can name a proposed clearance. It is not a measured clearance.")).toBeTruthy();
+    expect(screen.getByText("A hand-written tunnel can name a proposed excavation. It is not a measured excavation.")).toBeTruthy();
     expect(screen.getByText("A saved measurement can name a proposed elevation. Ground elevation stays unknown.")).toBeTruthy();
     expect(screen.getByText("A cut plus fill limit stays in this browser. Clearing it shows the recommendation again.")).toBeTruthy();
     expect(screen.getByText("One labelled column can be water and vegetation together. Neither label becomes ground.")).toBeTruthy();
@@ -164,6 +165,22 @@ describe("exploration shell", () => {
     fireEvent.change(screen.getByLabelText("Proposed clearance"), { target: { value: "" } });
     fireEvent.click(screen.getByRole("button", { name: "Apply clearance" }));
     expect(screen.getByText("Hand-written bridge from 0, 0 to 16, 0. Span 16. Clearance is unknown. Not a built route.")).toBeTruthy();
+  });
+
+  it("names a proposed tunnel excavation without changing the length", () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Infrastructure" }));
+    fireEvent.change(screen.getByLabelText("Proposed excavation"), { target: { value: "3" } });
+    fireEvent.click(screen.getByRole("button", { name: "Apply excavation" }));
+    expect(screen.getByText("Hand-written tunnel from 0, 0 to 8, 0. Length 8. Proposed excavation 3. Not a measured excavation. Not a built route.")).toBeTruthy();
+    expect(JSON.parse(localStorage.getItem("3dmc.tunnel-excavation.v1") ?? "{}").excavation).toBe(3);
+    fireEvent.change(screen.getByLabelText("Proposed excavation"), { target: { value: "-1" } });
+    fireEvent.click(screen.getByRole("button", { name: "Apply excavation" }));
+    expect(screen.getByRole("status").textContent).toBe("Enter a whole proposed excavation or leave it blank.");
+    expect(screen.getByText("Hand-written tunnel from 0, 0 to 8, 0. Length 8. Proposed excavation 3. Not a measured excavation. Not a built route.")).toBeTruthy();
+    fireEvent.change(screen.getByLabelText("Proposed excavation"), { target: { value: "" } });
+    fireEvent.click(screen.getByRole("button", { name: "Apply excavation" }));
+    expect(screen.getByText("Hand-written tunnel from 0, 0 to 8, 0. Length 8. Excavation is unknown. Not a built route.")).toBeTruthy();
   });
 
   it("saves a proposed elevation without changing the route length", () => {

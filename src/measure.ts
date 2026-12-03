@@ -55,9 +55,13 @@ export const handWrittenTunnel = { fromX: 0, fromZ: 0, toX: 8, toZ: 0 } as const
 
 export function tunnelLengthSentence(
   tunnel: { fromX: number; fromZ: number; toX: number; toZ: number } = handWrittenTunnel,
+  proposedExcavation?: number,
 ): string {
   const length = horizontalDistance(tunnel.fromX, tunnel.fromZ, tunnel.toX, tunnel.toZ);
-  return `Hand-written tunnel from ${tunnel.fromX}, ${tunnel.fromZ} to ${tunnel.toX}, ${tunnel.toZ}. Length ${length}. Excavation is unknown. Not a built route.`;
+  const excavation = proposedExcavation === undefined
+    ? "Excavation is unknown."
+    : `Proposed excavation ${proposedExcavation}. Not a measured excavation.`;
+  return `Hand-written tunnel from ${tunnel.fromX}, ${tunnel.fromZ} to ${tunnel.toX}, ${tunnel.toZ}. Length ${length}. ${excavation} Not a built route.`;
 }
 
 type RailPoint = { x: number; z: number };

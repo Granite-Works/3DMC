@@ -84,6 +84,7 @@ import { bridgeSpanSentence, chunkLabel, chunkSpan, clearMeasure, elevationDisti
 import { readRoutes, replaceRoute, acceptedRouteKind, clearRoutes, lengthTradeoff, linkedSiteMoveNote, linkedSiteNote, routeDimensionNote, routeKindSentence, routeMetadata, routeProposedHeightNote, routeSeedNote, routeSummary, shortestHorizontal, writeRoutes, type SimulatedRoute } from "./routes";
 import { approximateScenicColumns, clearScenicColumns, obstructedScenicColumns, scenicView } from "./scenic";
 import { readBridgeClearance, writeBridgeClearance } from "./bridgeClearance";
+import { readTunnelExcavation, writeTunnelExcavation } from "./tunnelExcavation";
 import { readEarthworkView, writeEarthworkView } from "./earthworkView";
 import { readFoundationLimit, writeFoundationLimit } from "./foundationLimit";
 import { readSiteChoices, writeSiteChoices } from "./siteChoices";
@@ -506,6 +507,9 @@ export function App() {
   const [storedBridgeClearance] = useState(() => readBridgeClearance(window.localStorage));
   const [bridgeClearance, setBridgeClearance] = useState<number | null>(storedBridgeClearance);
   const [bridgeClearanceDraft, setBridgeClearanceDraft] = useState(storedBridgeClearance === null ? "" : String(storedBridgeClearance));
+  const [storedTunnelExcavation] = useState(() => readTunnelExcavation(window.localStorage));
+  const [tunnelExcavation, setTunnelExcavation] = useState<number | null>(storedTunnelExcavation);
+  const [tunnelExcavationDraft, setTunnelExcavationDraft] = useState(storedTunnelExcavation === null ? "" : String(storedTunnelExcavation));
   const [editingRouteId, setEditingRouteId] = useState<string | null>(null);
   const [layers, setLayers] = useState<LayerSettings>(() => readLayers(window.localStorage));
   const [hiddenGroups, setHiddenGroups] = useState<CatalogGroup[]>(() => readHiddenGroups(window.localStorage));
@@ -549,6 +553,14 @@ export function App() {
       setNotice("This browser did not keep the proposed clearance.");
     }
   }, [bridgeClearance]);
+
+  useEffect(() => {
+    try {
+      writeTunnelExcavation(window.localStorage, tunnelExcavation);
+    } catch {
+      setNotice("This browser did not keep the proposed excavation.");
+    }
+  }, [tunnelExcavation]);
 
   useEffect(() => {
     try {
@@ -1206,7 +1218,32 @@ export function App() {
                   Apply clearance
                 </button>
                 <small>{bridgeGapSentence()}</small>
-                <small>{tunnelLengthSentence()}</small>
+                <small>{tunnelLengthSentence(undefined, tunnelExcavation === null ? undefined : tunnelExcavation)}</small>
+                <label>
+                  Proposed excavation
+                  <input
+                    aria-label="Proposed excavation"
+                    inputMode="numeric"
+                    value={tunnelExcavationDraft}
+                    onChange={(event) => setTunnelExcavationDraft(event.target.value)}
+                  />
+                </label>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (tunnelExcavationDraft.trim() === "") {
+                      setTunnelExcavation(null);
+                      return;
+                    }
+                    if (!/^\d+$/.test(tunnelExcavationDraft.trim())) {
+                      notify("Enter a whole proposed excavation or leave it blank.");
+                      return;
+                    }
+                    setTunnelExcavation(Number(tunnelExcavationDraft.trim()));
+                  }}
+                >
+                  Apply excavation
+                </button>
                 <small>{railFixtureSentence()}</small>
                 <small>Manual route. Horizontal length only. Elevation is unknown.</small>
                 <small>{elevationDistinction}</small>
@@ -1836,6 +1873,7 @@ export function App() {
         <p>A quarter turn lists each hand-written cell at its placement. It is not a file transform.</p>
         <p>A saved route can name a proposed elevation. Ground elevation stays unknown.</p>
         <p>A hand-written bridge can name a proposed clearance. It is not a measured clearance.</p>
+        <p>A hand-written tunnel can name a proposed excavation. It is not a measured excavation.</p>
         <p>A saved measurement can name a proposed elevation. Ground elevation stays unknown.</p>
         <p>A cut plus fill limit stays in this browser. Clearing it shows the recommendation again.</p>
         <p>A saved hand-written transform stays in this browser. The schematic file is missing, so that transform is not a preview.</p>

@@ -152,6 +152,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("A saved measurement that includes one waypoint says so beside its distance. The distance stays horizontal.")).toBeTruthy();
     expect(screen.getByText("Saved routes linked to different sites say so. The lengths stay horizontal.")).toBeTruthy();
     expect(screen.getByText("A saved route with no linked site says so when another saved route has one. The ends stay.")).toBeTruthy();
+    expect(screen.getByText("A saved route with no edition says so when another saved route has one. The ends stay.")).toBeTruthy();
     expect(screen.getByText("A saved route with no linked project says so when another saved route has one. The ends stay. The projects are not changed.")).toBeTruthy();
     expect(screen.getByText("Saved routes linked to different projects say so. The lengths stay horizontal. The projects are not changed.")).toBeTruthy();
     expect(screen.getByText("A repeated marker name is numbered on its controls. The saved name stays.")).toBeTruthy();
@@ -441,6 +442,29 @@ describe("exploration shell", () => {
     expect(stored.find((route) => route.name === "Path")?.linkedProjectId).toBe(projectId);
     expect(stored.find((route) => route.name === "Also")?.linkedProjectId).toBeUndefined();
     expect(screen.getByText("No linked project is saved. The saved ends stay.")).toBeTruthy();
+  });
+
+  it("names a saved route with no edition when another route has one", () => {
+    localStorage.setItem("3dmc.routes.v1", JSON.stringify([{
+      id: "old",
+      name: "Path",
+      fromX: 0,
+      fromZ: 0,
+      toX: 3,
+      toZ: 0,
+      origin: "simulated",
+    }]));
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Infrastructure" }));
+    fireEvent.change(screen.getByLabelText("Route name"), { target: { value: "Also" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save route" }));
+    expect(screen.getByText("No edition is saved. The saved ends stay.")).toBeTruthy();
+    const stored = JSON.parse(localStorage.getItem("3dmc.routes.v1") ?? "[]") as { name: string; edition?: string; toX: number }[];
+    expect(stored.map((route) => route.name)).toEqual(["Path", "Also"]);
+    expect(stored[0]?.edition).toBeUndefined();
+    expect(stored[0]?.toX).toBe(3);
+    expect(stored[1]?.edition).toBe("Java");
+    expect(stored[1]?.toX).toBe(3);
   });
 
   it("numbers a repeated route name on its controls", () => {

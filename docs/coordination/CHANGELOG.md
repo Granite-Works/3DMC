@@ -276,3 +276,4 @@ Coordination history only. Product acceptance results stay in the completion led
 - A saved project with no version says so when another saved project has one. The project was not changed. SEC-09 stays not started.
 - A saved marker with no edition says so when another saved marker has one. The marker was not moved. SEC-09 stays not started.
 - A saved marker with no version says so when another saved marker has one. The marker was not moved. SEC-09 stays not started.
+- A saved route with no edition says so when another saved route has one. The ends stay. RTE-04 stays not started.

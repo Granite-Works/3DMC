@@ -1149,7 +1149,9 @@ export function App() {
                 }}>Clear saved routes</button> : null}
                 {routes.length >= 2 && shortestHorizontal(routes) ? (
                   <p>Shortest horizontal length: {shortestHorizontal(routes)?.name}. Construction effort and scenic value are unknown.</p>
-                ) : null}
+                ) : (
+                  <p>Construction effort and scenic value are unknown.</p>
+                )}
                 {lengthTradeoff(routes) ? <p>{lengthTradeoff(routes)}</p> : null}
               </form>
             ) : null}
@@ -1709,6 +1711,7 @@ export function App() {
         <p>A hand-written tunnel names its horizontal length. Excavation stays unknown. It is not a built route.</p>
         <p>A hand-written rail accepts a straight step and one turn. A diagonal step is not a connection. It is not a placed rail.</p>
         <p>Two saved routes say which is longer by horizontal length. That difference is not a construction cost.</p>
+        <p>Fewer than two saved routes still leave construction effort and scenic value unknown.</p>
         <p>An account uses a fictional @example.com address. Its message stays in the local outbox.</p>
         <p>One labelled column can be water and vegetation together. Neither label becomes ground.</p>
         <p>Unknown surface is counted apart from water, trees, and structures.</p>

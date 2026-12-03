@@ -96,6 +96,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("A hand-written tunnel names its horizontal length. Excavation stays unknown. It is not a built route.")).toBeTruthy();
     expect(screen.getByText("A hand-written rail accepts a straight step and one turn. A diagonal step is not a connection. It is not a placed rail.")).toBeTruthy();
     expect(screen.getByText("Two saved routes say which is longer by horizontal length. That difference is not a construction cost.")).toBeTruthy();
+    expect(screen.getByText("Fewer than two saved routes still leave construction effort and scenic value unknown.")).toBeTruthy();
     expect(screen.getByText("One labelled column can be water and vegetation together. Neither label becomes ground.")).toBeTruthy();
     expect(screen.getByText("Unknown surface is counted apart from water, trees, and structures.")).toBeTruthy();
     expect(screen.getByText("Copying a local project copies its name, seed, dimension, placement, edition, and version. It does not copy terrain.")).toBeTruthy();
@@ -120,6 +121,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("Simulated span. Not a built route.")).toBeTruthy();
     expect(screen.getByText("Proposed elevation is unknown. Ground elevation is unknown.")).toBeTruthy();
     expect(screen.getByText("From 0, 0 to the simulated view: 0")).toBeTruthy();
+    expect(screen.getByText("Construction effort and scenic value are unknown.")).toBeTruthy();
     expect(screen.getByText("Hand-written bridge from 0, 0 to 16, 0. Span 16. Clearance is unknown. Not a built route.")).toBeTruthy();
     expect(screen.getByText("Hand-written tunnel from 0, 0 to 8, 0. Length 8. Excavation is unknown. Not a built route.")).toBeTruthy();
     expect(screen.getByText("Hand-written rails. 0, 0 to 1, 0 is straight. 0, 0 then 1, 0 then 1, 1 is one turn. 0, 0 to 1, 1 is not a rail connection. Not a placed rail.")).toBeTruthy();
@@ -148,6 +150,7 @@ describe("exploration shell", () => {
     fireEvent.click(screen.getByRole("button", { name: "Delete Path" }));
     expect(screen.queryByText("Shortest horizontal length: Path. Construction effort and scenic value are unknown.")).toBeNull();
     expect(screen.queryByText("Bent is 6 blocks longer than Path. That difference is horizontal length only. Construction effort is unknown.")).toBeNull();
+    expect(screen.getByText("Construction effort and scenic value are unknown.")).toBeTruthy();
   });
 
   it("updates a saved route in place", () => {

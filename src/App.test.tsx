@@ -115,6 +115,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("A hand-written tunnel names its horizontal length. Excavation stays unknown. It is not a built route.")).toBeTruthy();
     expect(screen.getByText("A hand-written rail accepts a straight step and one turn. A diagonal step is not a connection. It is not a placed rail.")).toBeTruthy();
     expect(screen.getByText("Two saved routes say which is longer by horizontal length. That difference is not a construction cost.")).toBeTruthy();
+    expect(screen.getByText("Two saved routes of the same horizontal length say so. That is not a construction cost.")).toBeTruthy();
     expect(screen.getByText("Fewer than two saved routes still leave construction effort and scenic value unknown.")).toBeTruthy();
     expect(screen.getByText("A saved route can name a proposed elevation. Ground elevation stays unknown.")).toBeTruthy();
     expect(screen.getByText("A hand-written bridge can name a proposed clearance. It is not a measured clearance.")).toBeTruthy();
@@ -223,6 +224,18 @@ describe("exploration shell", () => {
     expect(screen.queryByText("Shortest horizontal length: Path. Construction effort and scenic value are unknown.")).toBeNull();
     expect(screen.queryByText("Bent is 6 blocks longer than Path. That difference is horizontal length only. Construction effort is unknown.")).toBeNull();
     expect(screen.getByText("Construction effort and scenic value are unknown.")).toBeTruthy();
+  });
+
+  it("says when two saved routes have the same horizontal length", () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Infrastructure" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save route" }));
+    fireEvent.change(screen.getByLabelText("Route name"), { target: { value: "Also" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save route" }));
+    expect(screen.getByText("Path: length 3. Elevation unknown.")).toBeTruthy();
+    expect(screen.getByText("Also: length 3. Elevation unknown.")).toBeTruthy();
+    expect(screen.getByText("Shortest horizontal length: Also. Construction effort and scenic value are unknown.")).toBeTruthy();
+    expect(screen.getByText("Path and Also have the same horizontal length. Construction effort is unknown.")).toBeTruthy();
   });
 
   it("updates a saved route in place", () => {

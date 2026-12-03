@@ -273,6 +273,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("Synthetic fixture. Fifty solid columns. Not a generated Minecraft world.")).toBeTruthy();
     expect(screen.getByText("Ground. Water. Not ground. Vegetation. Not ground. Structure. Not ground. Unknown. Not counted as ground. Not a world profile.")).toBeTruthy();
     expect(screen.getByText("Span minimum 64, maximum 68, variation 4. Not a biome classification.")).toBeTruthy();
+    expect(screen.getByText("Footprint width 10, depth 5. 50 columns. Slope is not classified.")).toBeTruthy();
     expect(screen.getByText("Hand-written collision. Terrain 1. Vegetation 1. Liquid 1. Structure 1. Intentional air 1. Unknown 1. Not a schematic file.")).toBeTruthy();
     expect(screen.getByText("Using the recommendation.")).toBeTruthy();
     expect(screen.getByText("Applied placement Y").nextElementSibling?.textContent).toBe("67");

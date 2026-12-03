@@ -40,6 +40,8 @@ import {
   recommendGroundY,
   rotateQuarterTurn,
   specificationFootprint,
+  specificationFootprintSize,
+  footprintSentence,
   supportingGroundY,
   terrainCutFill,
   terrainCutFillForPlacement,
@@ -910,6 +912,7 @@ export function App() {
                 <small>{surfaceClassFixture.map((kind) => groundSeparation(kind).label).join(" ")} Not a world profile.</small>
                 <small>Hand-written collision. {collisionSentence(placementCollision(collisionFixture))}</small>
                 <small>Span minimum {terrainSpan(footprint).minimum}, maximum {terrainSpan(footprint).maximum}, variation {terrainSpan(footprint).variation}. Not a biome classification.</small>
+                <small>{footprintSentence(specificationFootprintSize)}</small>
                 <small>Recommendation objective: smallest cut plus fill, reported separately. {recommendation.tie ? "Tied; the lower ground is used." : "No tie on this fixture."}</small>
                 {recommendationAllowed ? null : <p>No valid match on this fixture.</p>}
                 <div><span>Applied placement Y</span><strong>{placementY === null ? "none" : placementY}</strong></div>

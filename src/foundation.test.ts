@@ -9,6 +9,8 @@ import {
   recommendGroundY,
   rotateQuarterTurn,
   specificationFootprint,
+  specificationFootprintSize,
+  footprintSentence,
   terrainSpan,
   supportingGroundY,
   terrainCutFill,
@@ -56,6 +58,11 @@ describe("foundation elevation", () => {
     expect(footprint).toHaveLength(50);
     expect(footprint.slice(0, 10).every((height) => height === 64)).toBe(true);
     expect(footprint.slice(40).every((height) => height === 68)).toBe(true);
+    expect(specificationFootprintSize).toEqual({ width: 10, depth: 5 });
+    expect(specificationFootprintSize.width * specificationFootprintSize.depth).toBe(footprint.length);
+    expect(footprintSentence(specificationFootprintSize)).toBe(
+      "Footprint width 10, depth 5. 50 columns. Slope is not classified.",
+    );
   });
 
   it("matches the specified cut and fill for supporting ground", () => {

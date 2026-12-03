@@ -34,6 +34,13 @@ export function specificationFootprint(): number[] {
   return [64, 65, 66, 67, 68].flatMap((height) => Array.from({ length: 10 }, () => height));
 }
 
+/** Five heights, each repeated across a width of ten. Slope is not derived from the span. */
+export const specificationFootprintSize = { width: 10, depth: 5 } as const;
+
+export function footprintSentence(size: { width: number; depth: number }): string {
+  return `Footprint width ${size.width}, depth ${size.depth}. ${size.width * size.depth} columns. Slope is not classified.`;
+}
+
 /** Cut and fill use supporting-ground heights. Air is not an input. */
 export function terrainCutFill(columnGroundHeights: readonly number[], desiredGroundY: number): CutFill {
   let cut = 0;

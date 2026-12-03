@@ -127,6 +127,16 @@ export function routeLink(route: Pick<SimulatedRoute, "fromX" | "fromZ" | "toX" 
   return sameEnds && !leaves ? "infeasible" : "open";
 }
 
+/** A route with no site says so when another saved route has one. The ends stay. */
+export function missingLinkedSiteNote(
+  route: Pick<SimulatedRoute, "linkedSiteId">,
+  routes: readonly Pick<SimulatedRoute, "linkedSiteId">[],
+): string | null {
+  if (route.linkedSiteId) return null;
+  if (!routes.some((item) => item.linkedSiteId)) return null;
+  return "No linked site is saved. The saved ends stay.";
+}
+
 export function linkedSiteNote(linkedSiteId: string | undefined, visibleIds: readonly string[]): string | null {
   if (!linkedSiteId) return null;
   return visibleIds.includes(linkedSiteId)

@@ -134,6 +134,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("A saved route that includes one waypoint says so on its length summary. The length stays horizontal.")).toBeTruthy();
     expect(screen.getByText("A saved measurement that includes one waypoint says so beside its distance. The distance stays horizontal.")).toBeTruthy();
     expect(screen.getByText("Saved routes linked to different sites say so. The lengths stay horizontal.")).toBeTruthy();
+    expect(screen.getByText("A saved route with no linked site says so when another saved route has one. The ends stay.")).toBeTruthy();
     expect(screen.getByText("Saved routes linked to different projects say so. The lengths stay horizontal. The projects are not changed.")).toBeTruthy();
     expect(screen.getByText("A repeated marker name is numbered on its controls. The saved name stays.")).toBeTruthy();
     expect(screen.getByText("A repeated project name is numbered on its controls. The saved name stays.")).toBeTruthy();
@@ -353,6 +354,7 @@ describe("exploration shell", () => {
     fireEvent.change(screen.getByLabelText("Linked site"), { target: { value: "" } });
     fireEvent.click(screen.getByRole("button", { name: "Save route" }));
     expect(screen.getByText("Path and Also have the same horizontal length. The saved linked sites differ. Construction effort is unknown.")).toBeTruthy();
+    expect(screen.getByText("No linked site is saved. The saved ends stay.")).toBeTruthy();
     expect(JSON.parse(localStorage.getItem("3dmc.routes.v1") ?? "[]")).toEqual([
       expect.objectContaining({ name: "Path", linkedSiteId: "ground-66", toX: 3 }),
       expect.objectContaining({ name: "Also", toX: 3 }),

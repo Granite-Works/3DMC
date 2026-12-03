@@ -101,6 +101,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("Fewer than two saved routes still leave construction effort and scenic value unknown.")).toBeTruthy();
     expect(screen.getByText("A saved route can name a proposed elevation. Ground elevation stays unknown.")).toBeTruthy();
     expect(screen.getByText("A saved measurement can name a proposed elevation. Ground elevation stays unknown.")).toBeTruthy();
+    expect(screen.getByText("A cut plus fill limit stays in this browser. Clearing it shows the recommendation again.")).toBeTruthy();
     expect(screen.getByText("One labelled column can be water and vegetation together. Neither label becomes ground.")).toBeTruthy();
     expect(screen.getByText("Unknown surface is counted apart from water, trees, and structures.")).toBeTruthy();
     expect(screen.getByText("Copying a local project copies its name, seed, dimension, placement, edition, and version. It does not copy terrain.")).toBeTruthy();
@@ -664,6 +665,7 @@ describe("exploration shell", () => {
     fireEvent.change(screen.getByLabelText("Maximum cut plus fill"), { target: { value: "0" } });
     fireEvent.click(screen.getByRole("button", { name: "Apply limit" }));
     expect(screen.getByText("No valid match on this fixture.")).toBeTruthy();
+    expect(JSON.parse(localStorage.getItem("3dmc.foundation-limit.v1") ?? "{}").limit).toBe(0);
     expect(screen.getByText("Applied placement Y").nextElementSibling?.textContent).toBe("none");
     expect(screen.queryByText("Using the recommendation.")).toBeNull();
 
@@ -676,6 +678,15 @@ describe("exploration shell", () => {
     fireEvent.click(screen.getByRole("button", { name: "Apply limit" }));
     expect(screen.getByText("Manual override.")).toBeTruthy();
     expect(screen.getByText("Applied placement Y").nextElementSibling?.textContent).toBe("65");
+    expect(JSON.parse(localStorage.getItem("3dmc.foundation-limit.v1") ?? "{}").limit).toBeNull();
+  });
+
+  it("restores a saved cut plus fill limit", () => {
+    window.localStorage.setItem("3dmc.foundation-limit.v1", JSON.stringify({ limit: 0 }));
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Foundation" }));
+    expect(screen.getByText("The recommendation exceeds the cut plus fill limit.")).toBeTruthy();
+    expect(screen.getByLabelText("Maximum cut plus fill")).toHaveProperty("value", "0");
   });
 
   it("drops example villages when the dimension changes", () => {

@@ -80,6 +80,7 @@ import { clearMarkers, markerDimensionNote, markerMetadata, markerSeedNote, read
 import { bridgeSpanSentence, chunkLabel, chunkSpan, clearMeasure, elevationDistinction, horizontalDistance, measureDimensionNote, measureElevationSentence, measureMetadata, measureProposedHeightNote, measureSamePoint, measureSeedNote, measuredLength, measuredSpan, planLength, railFixtureSentence, readMeasure, tunnelLengthSentence, writeMeasure, type SavedMeasure } from "./measure";
 import { readRoutes, replaceRoute, acceptedRouteKind, clearRoutes, lengthTradeoff, linkedSiteMoveNote, linkedSiteNote, routeDimensionNote, routeKindSentence, routeMetadata, routeProposedHeightNote, routeSeedNote, routeSummary, shortestHorizontal, writeRoutes, type SimulatedRoute } from "./routes";
 import { approximateScenicColumns, clearScenicColumns, obstructedScenicColumns, scenicView } from "./scenic";
+import { readFoundationLimit, writeFoundationLimit } from "./foundationLimit";
 import { readSiteChoices, writeSiteChoices } from "./siteChoices";
 import { acceptedAvoid, diversitySentence, emptySiteSentence, preferSite, rankSites, readSiteMoves, separateSites, linkedSiteChunk, linkedSitePoint, placeSites, visibleSiteIds, writeSiteMoves, type SitePoint } from "./sites";
 import { catalogGroups, readHiddenGroups, writeHiddenGroups } from "./catalogGroups";
@@ -491,8 +492,9 @@ export function App() {
   const recommendedPlacement = firstPlacementY(recommendation.groundY);
   const [placementOverride, setPlacementOverride] = useState<number | null>(null);
   const [placementDraft, setPlacementDraft] = useState(String(recommendedPlacement));
-  const [cutFillLimit, setCutFillLimit] = useState<number | null>(null);
-  const [cutFillLimitDraft, setCutFillLimitDraft] = useState("");
+  const [storedFoundationLimit] = useState(() => readFoundationLimit(window.localStorage));
+  const [cutFillLimit, setCutFillLimit] = useState<number | null>(storedFoundationLimit);
+  const [cutFillLimitDraft, setCutFillLimitDraft] = useState(storedFoundationLimit === null ? "" : String(storedFoundationLimit));
   const recommendedVolumes = terrainCutFill(footprint, recommendation.groundY);
   const recommendationAllowed = withinCutFillLimit(recommendedVolumes, cutFillLimit);
   const placementY = placementOverride ?? (recommendationAllowed ? recommendedPlacement : null);
@@ -513,6 +515,14 @@ export function App() {
     style.textContent = theme.css;
     document.documentElement.style.colorScheme = theme.scheme;
   }, [theme]);
+
+  useEffect(() => {
+    try {
+      writeFoundationLimit(window.localStorage, cutFillLimit);
+    } catch {
+      setNotice("This browser did not keep the cut plus fill limit.");
+    }
+  }, [cutFillLimit]);
 
   useEffect(() => {
     try {
@@ -1735,6 +1745,7 @@ export function App() {
         <p>A quarter turn lists each hand-written cell at its placement. It is not a file transform.</p>
         <p>A saved route can name a proposed elevation. Ground elevation stays unknown.</p>
         <p>A saved measurement can name a proposed elevation. Ground elevation stays unknown.</p>
+        <p>A cut plus fill limit stays in this browser. Clearing it shows the recommendation again.</p>
         <p>A saved hand-written transform stays in this browser. The schematic file is missing, so that transform is not a preview.</p>
         <p>A malformed hand-written transform is discarded. The schematic file is still missing.</p>
         <p>A suggested placement can be used or replaced with other integer coordinates. It is not a schematic file.</p>

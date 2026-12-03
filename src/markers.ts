@@ -51,6 +51,11 @@ export function writeMarkers(storage: Storage, markers: readonly SimulatedMarker
   storage.setItem(storageKey, JSON.stringify(markers));
 }
 
+/** Removes every saved marker from this browser. They were not generated locations. */
+export function clearMarkers(storage: Storage): void {
+  storage.removeItem(storageKey);
+}
+
 /** Replaces the name of one marker. The stored coordinates stay. An unknown id is unchanged. */
 export function replaceMarker(markers: readonly SimulatedMarker[], next: SimulatedMarker): SimulatedMarker[] {
   if (!markers.some((marker) => marker.id === next.id)) return [...markers];

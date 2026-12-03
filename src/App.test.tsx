@@ -75,6 +75,8 @@ describe("exploration shell", () => {
     expect(screen.getByText("Saving the workspace keeps the edition and version choice. Bedrock still does not generate a world.")).toBeTruthy();
     expect(screen.getByText("Saving the workspace keeps a decimal seed. Another seed is not saved.")).toBeTruthy();
     expect(screen.getByText("Saved routes can be cleared from this browser. They are not built routes.")).toBeTruthy();
+    expect(screen.getByText("Saved markers can be cleared from this browser. They are not generated locations.")).toBeTruthy();
+    expect(screen.getByText("Site choices can be restored. The view is not moved, and it is not a world search.")).toBeTruthy();
     expect(screen.getByText("The two listed sites say how far apart they are and whether cut and fill differ.")).toBeTruthy();
     expect(screen.getByText("A saved route names when the seed differs. The length is not recalculated.")).toBeTruthy();
     expect(screen.getByText("Two hand-written regions keep a fixed offset, including a negative coordinate. That offset is not read from a schematic file.")).toBeTruthy();
@@ -908,6 +910,34 @@ describe("exploration shell", () => {
     expect(JSON.parse(localStorage.getItem("3dmc.markers.v1") ?? "[]")).toEqual([
       expect.objectContaining({ name: "Camp", x: 0, z: 0, origin: "simulated" }),
     ]);
+  });
+
+  it("clears saved markers and leaves the view", () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Markers" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save marker here" }));
+    fireEvent.click(screen.getByRole("button", { name: "Clear saved markers" }));
+    expect(screen.getByRole("status").textContent).toBe("Cleared the saved markers. They were not generated locations.");
+    expect(screen.queryByRole("button", { name: "Camp 0, 0" })).toBeNull();
+    expect(screen.getByLabelText("Marker name")).toHaveProperty("value", "Camp");
+    expect(screen.getByText("Simulated view X: 0 Z: 0")).toBeTruthy();
+    expect(localStorage.getItem("3dmc.markers.v1")).toBeNull();
+  });
+
+  it("restores site choices without moving the view", () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Build planning" }));
+    fireEvent.click(screen.getByLabelText("Prefer ground-64"));
+    fireEvent.change(screen.getByLabelText("Maximum site total"), { target: { value: "0" } });
+    fireEvent.click(screen.getByRole("button", { name: "Apply site limit" }));
+    fireEvent.click(screen.getByLabelText("Require classified slope"));
+    fireEvent.click(screen.getByRole("button", { name: "Restore site choices" }));
+    expect(screen.getByRole("status").textContent).toBe("Restored the site choices. The view was not moved.");
+    expect(screen.getByText("ground-66: cut 30, fill 30. ground-64: cut 100, fill 0. No suitability percentage.")).toBeTruthy();
+    expect(screen.getByLabelText("Require classified slope")).toHaveProperty("checked", false);
+    expect(screen.getByLabelText("Prefer ground-64")).toHaveProperty("checked", false);
+    expect(screen.getByLabelText("Maximum site total")).toHaveProperty("value", "");
+    expect(screen.getByText("Simulated view X: 0 Z: 0")).toBeTruthy();
   });
 
   it("keeps a saved marker when the site limit removes the fixture sites", () => {

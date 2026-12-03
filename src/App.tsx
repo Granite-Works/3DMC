@@ -74,7 +74,7 @@ import {
 } from "./foundation";
 import { themes, type ThemeId } from "./themes";
 import { MapCanvas, type MapCameraHandle } from "./map/MapCanvas";
-import { markerDimensionNote, markerMetadata, markerSeedNote, readMarkers, replaceMarker, viewMarkerSentence, writeMarkers, type SimulatedMarker } from "./markers";
+import { clearMarkers, markerDimensionNote, markerMetadata, markerSeedNote, readMarkers, replaceMarker, viewMarkerSentence, writeMarkers, type SimulatedMarker } from "./markers";
 import { bridgeSpanSentence, chunkLabel, chunkSpan, clearMeasure, elevationDistinction, horizontalDistance, measureDimensionNote, measureMetadata, measureSeedNote, measuredLength, measuredSpan, planLength, railFixtureSentence, readMeasure, tunnelLengthSentence, writeMeasure, type SavedMeasure } from "./measure";
 import { readRoutes, replaceRoute, acceptedRouteKind, clearRoutes, lengthTradeoff, linkedSiteMoveNote, linkedSiteNote, routeDimensionNote, routeKindSentence, routeMetadata, routeSeedNote, routeSummary, shortestHorizontal, writeRoutes, type SimulatedRoute } from "./routes";
 import { approximateScenicColumns, clearScenicColumns, obstructedScenicColumns, scenicView } from "./scenic";
@@ -147,6 +147,7 @@ function BuildPlanning({
   requireSlope,
   onRequireSlope,
   onRestoreSites,
+  onRestoreChoices,
 }: {
   siteLimit: number | null;
   setSiteLimit: (value: number | null) => void;
@@ -162,6 +163,7 @@ function BuildPlanning({
   requireSlope: boolean;
   onRequireSlope: (required: boolean) => void;
   onRestoreSites: () => void;
+  onRestoreChoices: () => void;
 }) {
   const [siteLimitDraft, setSiteLimitDraft] = useState(siteLimit === null ? "" : String(siteLimit));
   const placed = placeSites(siteMoves);
@@ -254,6 +256,10 @@ function BuildPlanning({
       </label>
       <small>A classified slope is a must-have only when it is required. The fixture slope is unknown.</small>
       <button type="button" onClick={onRestoreSites}>Restore fixture positions</button>
+      <button type="button" onClick={() => {
+        setSiteLimitDraft("");
+        onRestoreChoices();
+      }}>Restore site choices</button>
       <small>A moved site stays in this browser. Restore returns the fixture positions.</small>
       <label>
         <input
@@ -861,7 +867,13 @@ export function App() {
               notify("Simulated view moved to the hand-written placement. Not a generated location.");
             }} onNotice={notify} avoided={avoided} onAvoid={(id, avoid) => {
               setAvoided((current) => acceptedAvoid(avoid ? [...current, id] : current.filter((item) => item !== id)));
-            }} preferredId={preferredId} onPrefer={setPreferredId} requireSlope={requireSlope} onRequireSlope={setRequireSlope} onRestoreSites={() => setSiteMoves({})} /> : null}
+            }} preferredId={preferredId} onPrefer={setPreferredId} requireSlope={requireSlope} onRequireSlope={setRequireSlope} onRestoreSites={() => setSiteMoves({})} onRestoreChoices={() => {
+              setSiteLimit(null);
+              setAvoided([]);
+              setPreferredId(null);
+              setRequireSlope(false);
+              notify("Restored the site choices. The view was not moved.");
+            }} /> : null}
             {tool === "measure" ? (
               <form
                 className="foundation-panel"
@@ -1202,6 +1214,12 @@ export function App() {
                     </button>
                   </div>
                 ))}
+                {markers.length > 0 ? <button type="button" onClick={() => {
+                  clearMarkers(window.localStorage);
+                  setMarkers([]);
+                  setEditingMarkerId(null);
+                  notify("Cleared the saved markers. They were not generated locations.");
+                }}>Clear saved markers</button> : null}
               </form>
             ) : null}
             {tool === "foundation" ? (
@@ -1623,6 +1641,8 @@ export function App() {
         <p>Saving the workspace keeps the edition and version choice. Bedrock still does not generate a world.</p>
         <p>Saving the workspace keeps a decimal seed. Another seed is not saved.</p>
         <p>Saved routes can be cleared from this browser. They are not built routes.</p>
+        <p>Saved markers can be cleared from this browser. They are not generated locations.</p>
+        <p>Site choices can be restored. The view is not moved, and it is not a world search.</p>
         <p>Public sharing and outbound mail are not connected.</p>
         <button type="button" onClick={() => helpDialogRef.current?.close()}>Close</button>
       </dialog>

@@ -186,3 +186,5 @@ Coordination history only. Product acceptance results stay in the completion led
 - One local outbox message can be removed. Nothing is sent. O-12 stays open.
 - Saving the workspace keeps a decimal seed. Another seed is not saved, and the previous workspace stays.
 - Saved routes can be cleared from this browser. The route form stays. RTE-04 stays not started.
+- Saved markers can be cleared from this browser. The view stays.
+- Site choices can be restored without moving the view. The check is not a world search. PLN-03 stays not started.

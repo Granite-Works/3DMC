@@ -33,7 +33,7 @@ import { catalogIcon, productionCatalog, searchCatalog, villageExamples, type Ca
 import type { MapTile } from "./map/MapCanvas";
 import { createLocalAccount, deleteLocalAccount, readAccount, accountError, type LocalAccount } from "./account";
 import { readOutbox, removeLocalMessage, type LocalMessage } from "./mail";
-import { deleteProject, linkedProjectDimensionNote, linkedProjectSeedNote, projectDimensionDifference, projectDimensionNote, projectEditionDifference, projectEditionNote, projectError, projectMetadata, projectSeedDifference, projectVersionDifference, projectVersionNote, readProjects, renameProject, replaceProjectPlacement, saveProject, storedNameError, type LocalProject } from "./projects";
+import { deleteProject, linkedProjectDimensionNote, linkedProjectEditionNote, linkedProjectSeedNote, projectDimensionDifference, projectDimensionNote, projectEditionDifference, projectEditionNote, projectError, projectMetadata, projectSeedDifference, projectVersionDifference, projectVersionNote, readProjects, renameProject, replaceProjectPlacement, saveProject, storedNameError, type LocalProject } from "./projects";
 import {
   firstPlacementY,
   orientedFootprintCovered,
@@ -494,6 +494,7 @@ export function App() {
   );
   const [measurePointNote, setMeasurePointNote] = useState<string | null>(savedMeasure ? measureSamePoint(savedMeasure) : null);
   const [measureSeed, setMeasureSeed] = useState<string | undefined>(savedMeasure?.seed);
+  const [measureEdition, setMeasureEdition] = useState(savedMeasure?.edition);
   const [measureDimension, setMeasureDimension] = useState(savedMeasure?.dimension);
   const [measureSpan, setMeasureSpan] = useState<string | null>(savedMeasure ? measuredSpan(savedMeasure) : null);
   const [measureProposedDraft, setMeasureProposedDraft] = useState(savedMeasure?.proposedY === undefined ? "" : String(savedMeasure.proposedY));
@@ -1076,6 +1077,7 @@ export function App() {
                   const saved: SavedMeasure = { fromX, fromZ, toX, toZ };
                   const savedSeed = signedSeed(seed.trim());
                   if (savedSeed) saved.seed = savedSeed;
+                  saved.edition = edition;
                   saved.dimension = dimension;
                   if (waypointX !== undefined && waypointZ !== undefined) {
                     saved.waypointX = waypointX;
@@ -1094,6 +1096,7 @@ export function App() {
                   setMeasurePointNote(measureSamePoint(saved));
                   setMeasureSpan(chunkSpan(fromX, fromZ, toX, toZ, waypointX, waypointZ));
                   setMeasureSeed(saved.seed);
+                  setMeasureEdition(saved.edition);
                   setMeasureDimension(saved.dimension);
                   setMeasureProposed(proposedY);
                   setMeasureSavedLink(saved.linkedProjectId
@@ -1136,6 +1139,7 @@ export function App() {
                 {measureSavedLink && measureProjectNote(measureSavedLink, projects) ? <small>{measureProjectNote(measureSavedLink, projects)}</small> : null}
                 {measureSavedLink && linkedProjectDimensionNote({ ...measureSavedLink, dimension: measureDimension }, projects, "distance") ? <small>{linkedProjectDimensionNote({ ...measureSavedLink, dimension: measureDimension }, projects, "distance")}</small> : null}
                 {measureSavedLink && linkedProjectSeedNote({ ...measureSavedLink, seed: measureSeed }, projects, "distance") ? <small>{linkedProjectSeedNote({ ...measureSavedLink, seed: measureSeed }, projects, "distance")}</small> : null}
+                {measureSavedLink && linkedProjectEditionNote({ ...measureSavedLink, edition: measureEdition }, projects, "distance") ? <small>{linkedProjectEditionNote({ ...measureSavedLink, edition: measureEdition }, projects, "distance")}</small> : null}
                 {distance !== null ? <button type="button" onClick={() => {
                   const current = readMeasure(window.localStorage);
                   if (!current) return;
@@ -1149,6 +1153,7 @@ export function App() {
                   setMeasurePointNote(null);
                   setMeasureSpan(null);
                   setMeasureSeed(undefined);
+                  setMeasureEdition(undefined);
                   setMeasureDimension(undefined);
                   setMeasureProposed(undefined);
                   setMeasureProjectId("");
@@ -1229,6 +1234,7 @@ export function App() {
                       : {}),
                     ...projectLink,
                     ...(routeSeed ? { seed: routeSeed } : {}),
+                    edition,
                     ...(kind ? { kind } : {}),
                     ...(proposedY === undefined ? {} : { proposedY }),
                     dimension,
@@ -1360,6 +1366,7 @@ export function App() {
                     {projectNote ? <p>{projectNote}</p> : null}
                     {linkedProjectDimensionNote(route, projects, "ends") ? <p>{linkedProjectDimensionNote(route, projects, "ends")}</p> : null}
                     {linkedProjectSeedNote(route, projects, "ends") ? <p>{linkedProjectSeedNote(route, projects, "ends")}</p> : null}
+                    {linkedProjectEditionNote(route, projects, "ends") ? <p>{linkedProjectEditionNote(route, projects, "ends")}</p> : null}
                     <button type="button" onClick={() => {
                       setEditingRouteId(route.id);
                       setRouteName(route.name);
@@ -1476,6 +1483,7 @@ export function App() {
                         z: view.z,
                         dimension,
                         ...(markerSeed ? { seed: markerSeed } : {}),
+                        edition,
                         ...projectLink,
                         origin: "simulated" as const,
                       },
@@ -1524,6 +1532,7 @@ export function App() {
                     {missingMarkerProjectNote(marker, markers) ? <small>{missingMarkerProjectNote(marker, markers)}</small> : null}
                     {linkedProjectDimensionNote(marker, projects, "marker") ? <small>{linkedProjectDimensionNote(marker, projects, "marker")}</small> : null}
                     {linkedProjectSeedNote(marker, projects, "marker") ? <small>{linkedProjectSeedNote(marker, projects, "marker")}</small> : null}
+                    {linkedProjectEditionNote(marker, projects, "marker") ? <small>{linkedProjectEditionNote(marker, projects, "marker")}</small> : null}
                     <button
                       type="button"
                       onClick={() => {
@@ -1783,7 +1792,7 @@ export function App() {
               const exampleSeed = signedSeed(seed.trim());
               const next = [
                 ...markers,
-                { id: crypto.randomUUID(), name: example.name, x: example.x, z: example.z, dimension, ...(exampleSeed ? { seed: exampleSeed } : {}), origin: "simulated" as const },
+                { id: crypto.randomUUID(), name: example.name, x: example.x, z: example.z, dimension, edition, ...(exampleSeed ? { seed: exampleSeed } : {}), origin: "simulated" as const },
               ];
               setMarkers(next);
               try {
@@ -2009,12 +2018,12 @@ export function App() {
         <p>A saved measurement names when the seed differs. The distance is not recalculated.</p>
         <p>A saved measurement names when the dimension differs. The distance is not recalculated.</p>
         <p>A saved measurement can be cleared from this browser. It is not a Minecraft path.</p>
-        <p>Copying a measurement copies its ends, waypoint, seed, dimension, a proposed elevation when one is saved, and a linked project when one is saved. It does not copy terrain.</p>
+        <p>Copying a measurement copies its ends, waypoint, seed, dimension, edition, a proposed elevation when one is saved, and a linked project when one is saved. It does not copy terrain.</p>
         <p>A saved measurement can name a local project. A later placement change flags that measurement and leaves the saved distance.</p>
         <p>An applied elevation stays in this browser. Restoring the recommendation clears it.</p>
         <p>A saved marker names when the dimension differs. The coordinates are not moved.</p>
         <p>A saved marker names when the seed differs. The coordinates are not moved.</p>
-        <p>Copying a marker copies its name, coordinates, dimension, seed, and a linked project when one is saved. It does not copy terrain.</p>
+        <p>Copying a marker copies its name, coordinates, dimension, seed, edition, and a linked project when one is saved. It does not copy terrain.</p>
         <p>A saved marker can name a local project. A later placement change flags that marker and leaves its coordinates.</p>
         <p>A saved marker with no linked project says so when another saved marker has one. The marker was not moved.</p>
         <p>Saved markers that were not all saved for the same dimension say so. The markers were not moved.</p>
@@ -2025,6 +2034,7 @@ export function App() {
         <p>Saved projects that were not all saved for the same seed say so. The projects were not changed.</p>
         <p>A linked project in another dimension is named. The saved route, measurement, and marker stay.</p>
         <p>A linked project saved for another seed is named. The saved route, measurement, and marker stay.</p>
+        <p>A linked project saved for another edition is named. The saved route, measurement, and marker stay.</p>
         <p>Saved routes with different seeds say so. The lengths stay horizontal.</p>
         <p>Saved routes with different dimensions say so. The lengths stay horizontal.</p>
         <p>Saved routes with different kinds say so. A kind is not a built route, and the length stays horizontal.</p>
@@ -2067,7 +2077,7 @@ export function App() {
         <p>A display name uses that same 80-character limit. A longer name does not create an account.</p>
         <p>A saved route can name a road, a bridge, or a tunnel. That label does not change the length.</p>
         <p>A saved route names when the dimension differs. The length is not recalculated.</p>
-        <p>Copying a route copies its name, ends, kind, seed, dimension, a waypoint when one is saved, a proposed elevation when one is saved, a linked project when one is saved, and a linked site when one is saved. It does not copy terrain.</p>
+        <p>Copying a route copies its name, ends, kind, seed, dimension, edition, a waypoint when one is saved, a proposed elevation when one is saved, a linked project when one is saved, and a linked site when one is saved. It does not copy terrain.</p>
         <p>A saved route can name a local project. A later placement change flags that route and leaves the saved ends.</p>
         <p>A fictional address can be at most 80 characters. A longer address does not create an account.</p>
         <p>A local project names when its dimension differs. The project is not changed.</p>

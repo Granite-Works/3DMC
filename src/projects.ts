@@ -35,6 +35,20 @@ function placementY(value: unknown, savedDimension: Dimension): number | undefin
   return value;
 }
 
+/** A linked project saved for another edition is named. The saved record stays. */
+export function linkedProjectEditionNote(
+  record: { linkedProjectId?: string; edition?: string },
+  projects: readonly { id: string; edition?: string }[],
+  kept: "ends" | "distance" | "marker",
+): string | null {
+  if (!record.linkedProjectId || !record.edition) return null;
+  const project = projects.find((item) => item.id === record.linkedProjectId);
+  if (!project?.edition || project.edition === record.edition) return null;
+  if (kept === "ends") return "Linked project edition differs. The saved ends were not changed.";
+  if (kept === "distance") return "Linked project edition differs. The saved distance was not recalculated.";
+  return "Linked project edition differs. The marker was not moved.";
+}
+
 /** A linked project saved for another seed is named. The saved record stays. */
 export function linkedProjectSeedNote(
   record: { linkedProjectId?: string; seed?: string },

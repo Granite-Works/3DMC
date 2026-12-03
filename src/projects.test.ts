@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { deleteProject, linkedProjectDimensionNote, linkedProjectSeedNote, projectDimensionDifference, projectDimensionNote, projectEditionDifference, projectEditionNote, projectError, projectMetadata, projectSeedDifference, projectVersionDifference, projectVersionNote, readProjects, renameProject, replaceProjectPlacement, saveProject, storedNameError } from "./projects";
+import { deleteProject, linkedProjectDimensionNote, linkedProjectSeedNote, linkedProjectEditionNote, projectDimensionDifference, projectDimensionNote, projectEditionDifference, projectEditionNote, projectError, projectMetadata, projectSeedDifference, projectVersionDifference, projectVersionNote, readProjects, renameProject, replaceProjectPlacement, saveProject, storedNameError } from "./projects";
 
 function memoryStorage(): Storage {
   const values = new Map<string, string>();
@@ -111,6 +111,16 @@ describe("local projects", () => {
       "The saved projects were not all saved for the same version. The projects were not changed.",
     );
     expect(projectVersionDifference([{ versionLabel: "1.21.11" }])).toBeNull();
+    expect(linkedProjectEditionNote({ linkedProjectId: "p", edition: "Bedrock" }, [{ id: "p", edition: "Java" }], "ends")).toBe(
+      "Linked project edition differs. The saved ends were not changed.",
+    );
+    expect(linkedProjectEditionNote({ linkedProjectId: "p", edition: "Bedrock" }, [{ id: "p", edition: "Java" }], "distance")).toBe(
+      "Linked project edition differs. The saved distance was not recalculated.",
+    );
+    expect(linkedProjectEditionNote({ linkedProjectId: "p", edition: "Bedrock" }, [{ id: "p", edition: "Java" }], "marker")).toBe(
+      "Linked project edition differs. The marker was not moved.",
+    );
+    expect(linkedProjectEditionNote({ linkedProjectId: "p", edition: "Java" }, [{ id: "p", edition: "Java" }], "ends")).toBeNull();
     expect(projectEditionDifference([{ edition: "Java" }, { edition: "Bedrock" }])).toBe(
       "The saved projects were not all saved for the same edition. The projects were not changed.",
     );

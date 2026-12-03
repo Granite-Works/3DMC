@@ -1,5 +1,6 @@
 import { signedSeed } from "./biomeGrid";
 import type { Dimension } from "./catalog";
+import type { WorkspaceEdition } from "./workspace";
 import { withinAnyVerticalWorld, withinHorizontalWorld, withinVerticalWorld } from "./worldBounds";
 
 /** Horizontal distance on a simulated plan. This is not a path through a world. */
@@ -113,6 +114,7 @@ export type SavedMeasure = {
   waypointX?: number;
   waypointZ?: number;
   seed?: string;
+  edition?: WorkspaceEdition;
   dimension?: Dimension;
   proposedY?: number;
   linkedProjectId?: string;
@@ -142,6 +144,7 @@ export function readMeasure(storage: Storage): SavedMeasure | null {
     if (waypointX !== undefined && waypointZ !== undefined && !withinHorizontalWorld(waypointX, waypointZ)) return null;
     const waypoint = waypointX !== undefined && waypointZ !== undefined ? { waypointX, waypointZ } : {};
     const seed = typeof parsed.seed === "string" ? signedSeed(parsed.seed) ?? undefined : undefined;
+    const edition = parsed.edition === "Java" || parsed.edition === "Bedrock" ? parsed.edition : undefined;
     const dimension = parsed.dimension === "Overworld" || parsed.dimension === "Nether" || parsed.dimension === "End"
       ? parsed.dimension
       : undefined;
@@ -163,6 +166,7 @@ export function readMeasure(storage: Storage): SavedMeasure | null {
       toZ,
       ...waypoint,
       ...(seed ? { seed } : {}),
+      ...(edition ? { edition } : {}),
       ...(dimension ? { dimension } : {}),
       ...(proposedFits ? { proposedY } : {}),
       ...projectLink,
@@ -232,6 +236,7 @@ export function measureMetadata(measure: SavedMeasure): string {
     waypointX?: number;
     waypointZ?: number;
     seed?: string;
+    edition?: WorkspaceEdition;
     dimension?: Dimension;
     proposedY?: number;
     linkedProjectId?: string;
@@ -247,6 +252,7 @@ export function measureMetadata(measure: SavedMeasure): string {
     record.waypointZ = measure.waypointZ;
   }
   if (measure.seed) record.seed = measure.seed;
+  if (measure.edition) record.edition = measure.edition;
   if (measure.dimension) record.dimension = measure.dimension;
   if (measure.proposedY !== undefined) record.proposedY = measure.proposedY;
   if (measure.linkedProjectId) {

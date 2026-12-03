@@ -85,18 +85,19 @@ describe("exploration shell", () => {
     expect(screen.getByText("A saved measurement names when the seed differs. The distance is not recalculated.")).toBeTruthy();
     expect(screen.getByText("A saved measurement names when the dimension differs. The distance is not recalculated.")).toBeTruthy();
     expect(screen.getByText("A saved measurement can be cleared from this browser. It is not a Minecraft path.")).toBeTruthy();
-    expect(screen.getByText("Copying a measurement copies its ends, waypoint, seed, dimension, a proposed elevation when one is saved, and a linked project when one is saved. It does not copy terrain.")).toBeTruthy();
+    expect(screen.getByText("Copying a measurement copies its ends, waypoint, seed, dimension, edition, a proposed elevation when one is saved, and a linked project when one is saved. It does not copy terrain.")).toBeTruthy();
     expect(screen.getByText("A saved measurement can name a local project. A later placement change flags that measurement and leaves the saved distance.")).toBeTruthy();
     expect(screen.getByText("An applied elevation stays in this browser. Restoring the recommendation clears it.")).toBeTruthy();
     expect(screen.getByText("A saved marker names when the dimension differs. The coordinates are not moved.")).toBeTruthy();
     expect(screen.getByText("A saved marker names when the seed differs. The coordinates are not moved.")).toBeTruthy();
-    expect(screen.getByText("Copying a marker copies its name, coordinates, dimension, seed, and a linked project when one is saved. It does not copy terrain.")).toBeTruthy();
+    expect(screen.getByText("Copying a marker copies its name, coordinates, dimension, seed, edition, and a linked project when one is saved. It does not copy terrain.")).toBeTruthy();
     expect(screen.getByText("A saved marker can name a local project. A later placement change flags that marker and leaves its coordinates.")).toBeTruthy();
     expect(screen.getByText("A saved marker with no linked project says so when another saved marker has one. The marker was not moved.")).toBeTruthy();
     expect(screen.getByText("Saved markers that were not all saved for the same dimension say so. The markers were not moved.")).toBeTruthy();
     expect(screen.getByText("Saved markers that were not all saved for the same seed say so. The markers were not moved.")).toBeTruthy();
     expect(screen.getByText("A linked project in another dimension is named. The saved route, measurement, and marker stay.")).toBeTruthy();
     expect(screen.getByText("A linked project saved for another seed is named. The saved route, measurement, and marker stay.")).toBeTruthy();
+    expect(screen.getByText("A linked project saved for another edition is named. The saved route, measurement, and marker stay.")).toBeTruthy();
     expect(screen.getByText("Saved routes with different seeds say so. The lengths stay horizontal.")).toBeTruthy();
     expect(screen.getByText("Saved routes with different dimensions say so. The lengths stay horizontal.")).toBeTruthy();
     expect(screen.getByText("Saved routes with different kinds say so. A kind is not a built route, and the length stays horizontal.")).toBeTruthy();
@@ -164,7 +165,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("A display name uses that same 80-character limit. A longer name does not create an account.")).toBeTruthy();
     expect(screen.getByText("A saved route can name a road, a bridge, or a tunnel. That label does not change the length.")).toBeTruthy();
     expect(screen.getByText("A saved route names when the dimension differs. The length is not recalculated.")).toBeTruthy();
-    expect(screen.getByText("Copying a route copies its name, ends, kind, seed, dimension, a waypoint when one is saved, a proposed elevation when one is saved, a linked project when one is saved, and a linked site when one is saved. It does not copy terrain.")).toBeTruthy();
+    expect(screen.getByText("Copying a route copies its name, ends, kind, seed, dimension, edition, a waypoint when one is saved, a proposed elevation when one is saved, a linked project when one is saved, and a linked site when one is saved. It does not copy terrain.")).toBeTruthy();
     expect(screen.getByText("A saved route can name a local project. A later placement change flags that route and leaves the saved ends.")).toBeTruthy();
     expect(screen.getByText("A fictional address can be at most 80 characters. A longer address does not create an account.")).toBeTruthy();
     expect(screen.getByText("A local project names when its dimension differs. The project is not changed.")).toBeTruthy();
@@ -492,6 +493,25 @@ describe("exploration shell", () => {
     const stored = JSON.parse(localStorage.getItem("3dmc.projects.v1") ?? "[]") as { name: string; versionLabel?: string }[];
     expect(stored.map((project) => project.name)).toEqual(["Lookout", "Also"]);
     expect(stored.map((project) => project.versionLabel)).toEqual(["1.21.11", "26.3"]);
+  });
+
+  it("names a linked project saved for another edition", () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "My Worlds" }));
+    fireEvent.change(screen.getByLabelText("Project name"), { target: { value: "Lookout" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save local project" }));
+    fireEvent.click(screen.getByRole("button", { name: "Close" }));
+    const projectId = (JSON.parse(localStorage.getItem("3dmc.projects.v1") ?? "[]") as { id: string; edition?: string }[])[0];
+    fireEvent.change(screen.getByLabelText("Edition"), { target: { value: "Bedrock" } });
+    fireEvent.click(screen.getByRole("button", { name: "Infrastructure" }));
+    fireEvent.change(screen.getByLabelText("Linked project"), { target: { value: projectId?.id ?? "" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save route" }));
+    expect(screen.getByText("Linked project edition differs. The saved ends were not changed.")).toBeTruthy();
+    const routes = JSON.parse(localStorage.getItem("3dmc.routes.v1") ?? "[]") as { edition?: string; fromX: number; toX: number }[];
+    expect(routes[0]?.edition).toBe("Bedrock");
+    expect(routes[0]?.fromX).toBe(0);
+    expect(routes[0]?.toX).toBe(3);
+    expect(projectId?.edition).toBe("Java");
   });
 
   it("counts every saved route when more than two lengths are compared", () => {
@@ -1066,6 +1086,7 @@ describe("exploration shell", () => {
       toZ: 0,
       origin: "simulated",
       seed: "847291630",
+      edition: "Java",
       dimension: "Overworld",
     });
     expect(copied.terrain).toBeUndefined();
@@ -1479,7 +1500,7 @@ describe("exploration shell", () => {
     fireEvent.click(screen.getByRole("button", { name: "Copy measurement metadata" }));
     expect(screen.getByRole("status").textContent).toBe("Copied measurement metadata. It has no terrain.");
     const copied = JSON.parse(String(writeText.mock.calls[0]?.[0])) as Record<string, unknown>;
-    expect(copied).toEqual({ fromX: 0, fromZ: 0, toX: 3, toZ: 4, seed: "847291630", dimension: "Overworld" });
+    expect(copied).toEqual({ fromX: 0, fromZ: 0, toX: 3, toZ: 4, seed: "847291630", edition: "Java", dimension: "Overworld" });
     expect(copied.terrain).toBeUndefined();
   });
 
@@ -1531,7 +1552,7 @@ describe("exploration shell", () => {
     fireEvent.click(screen.getByRole("button", { name: "Copy Camp metadata" }));
     expect(screen.getByRole("status").textContent).toBe("Copied marker metadata. It has no terrain.");
     const copied = JSON.parse(String(writeText.mock.calls[0]?.[0])) as Record<string, unknown>;
-    expect(copied).toEqual({ name: "Camp", x: 0, z: 0, origin: "simulated", dimension: "Overworld", seed: "847291630" });
+    expect(copied).toEqual({ name: "Camp", x: 0, z: 0, origin: "simulated", dimension: "Overworld", seed: "847291630", edition: "Java" });
     expect(copied.terrain).toBeUndefined();
   });
 

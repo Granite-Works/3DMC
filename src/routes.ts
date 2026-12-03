@@ -2,6 +2,7 @@ import { signedSeed } from "./biomeGrid";
 import type { Dimension } from "./catalog";
 import { horizontalDistance } from "./measure";
 import { storedNameError } from "./projects";
+import type { WorkspaceEdition } from "./workspace";
 import { withinAnyVerticalWorld, withinHorizontalWorld, withinVerticalWorld } from "./worldBounds";
 
 /** A guest route on integer plan coordinates. It is not a built Minecraft path. */
@@ -20,6 +21,7 @@ export type SimulatedRoute = {
   linkedProjectId?: string;
   linkedProjectPlacementY?: number | null;
   seed?: string;
+  edition?: WorkspaceEdition;
   kind?: RouteKind;
   dimension?: Dimension;
   proposedY?: number;
@@ -55,6 +57,7 @@ export function routeMetadata(route: SimulatedRoute): string {
     waypointZ?: number;
     kind?: RouteKind;
     seed?: string;
+    edition?: WorkspaceEdition;
     dimension?: Dimension;
     proposedY?: number;
     linkedProjectId?: string;
@@ -76,6 +79,7 @@ export function routeMetadata(route: SimulatedRoute): string {
   }
   if (route.kind) record.kind = route.kind;
   if (route.seed) record.seed = route.seed;
+  if (route.edition) record.edition = route.edition;
   if (route.dimension) record.dimension = route.dimension;
   if (route.proposedY !== undefined) record.proposedY = route.proposedY;
   if (route.linkedProjectId) {
@@ -305,6 +309,7 @@ export function readRoutes(storage: Storage): SimulatedRoute[] {
         ? { linkedSiteX, linkedSiteZ }
         : {};
       const seed = typeof route.seed === "string" ? signedSeed(route.seed) ?? undefined : undefined;
+      const edition = route.edition === "Java" || route.edition === "Bedrock" ? route.edition : undefined;
       const kind = acceptedRouteKind(route.kind);
       const dimension = acceptedDimension(route.dimension);
       const proposedY = integer(route.proposedY);
@@ -329,6 +334,7 @@ export function readRoutes(storage: Storage): SimulatedRoute[] {
         ...(linkedSiteId === undefined ? {} : { linkedSiteId }),
         ...linkedPoint,
         ...(seed ? { seed } : {}),
+        ...(edition ? { edition } : {}),
         ...(kind ? { kind } : {}),
         ...(dimension ? { dimension } : {}),
         ...(proposedFits ? { proposedY } : {}),

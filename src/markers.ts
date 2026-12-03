@@ -1,6 +1,7 @@
 import { signedSeed } from "./biomeGrid";
 import type { Dimension } from "./catalog";
 import { storedNameError } from "./projects";
+import type { WorkspaceEdition } from "./workspace";
 import { withinAnyVerticalWorld, withinHorizontalWorld } from "./worldBounds";
 
 /** A guest marker on the simulated view. It has no generated world coordinate. */
@@ -11,6 +12,7 @@ export type SimulatedMarker = {
   z: number;
   dimension?: Dimension;
   seed?: string;
+  edition?: WorkspaceEdition;
   linkedProjectId?: string;
   linkedProjectPlacementY?: number | null;
   origin: "simulated";
@@ -36,6 +38,7 @@ export function readMarkers(storage: Storage): SimulatedMarker[] {
         ? marker.dimension
         : undefined;
       const seed = typeof marker.seed === "string" ? signedSeed(marker.seed) ?? undefined : undefined;
+      const edition = marker.edition === "Java" || marker.edition === "Bedrock" ? marker.edition : undefined;
       const linkedProjectId = typeof marker.linkedProjectId === "string" && marker.linkedProjectId.length > 0 ? marker.linkedProjectId : undefined;
       const storedPlacement = marker.linkedProjectPlacementY;
       const parsedPlacement = typeof storedPlacement === "number" && Number.isInteger(storedPlacement) ? storedPlacement : undefined;
@@ -52,6 +55,7 @@ export function readMarkers(storage: Storage): SimulatedMarker[] {
         z,
         ...(dimension ? { dimension } : {}),
         ...(seed ? { seed } : {}),
+        ...(edition ? { edition } : {}),
         ...projectLink,
         origin: "simulated" as const,
       }];
@@ -145,6 +149,7 @@ export function markerMetadata(marker: SimulatedMarker): string {
     origin: "simulated";
     dimension?: Dimension;
     seed?: string;
+    edition?: WorkspaceEdition;
     linkedProjectId?: string;
     linkedProjectPlacementY?: number | null;
   } = {
@@ -155,6 +160,7 @@ export function markerMetadata(marker: SimulatedMarker): string {
   };
   if (marker.dimension) record.dimension = marker.dimension;
   if (marker.seed) record.seed = marker.seed;
+  if (marker.edition) record.edition = marker.edition;
   if (marker.linkedProjectId) {
     record.linkedProjectId = marker.linkedProjectId;
     record.linkedProjectPlacementY = marker.linkedProjectPlacementY ?? null;

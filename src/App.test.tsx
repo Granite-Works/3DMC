@@ -314,6 +314,24 @@ describe("exploration shell", () => {
     expect(screen.getByText("Data origin: simulated. Not a validated world.")).toBeTruthy();
   });
 
+  it("hides coordinates and marker names without deleting the marker", () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Markers" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save marker here" }));
+    expect(screen.getByText("Saved markers: Camp. Simulated.")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Layers" }));
+    expect(screen.getByText("Interface layers. Not a graphics preset and not a world overlay.")).toBeTruthy();
+    fireEvent.click(screen.getByLabelText("Show saved markers"));
+    expect(screen.queryByText("Saved markers: Camp. Simulated.")).toBeNull();
+    expect(JSON.parse(localStorage.getItem("3dmc.markers.v1") ?? "[]")).toEqual([
+      expect.objectContaining({ name: "Camp", origin: "simulated" }),
+    ]);
+    fireEvent.click(screen.getByLabelText("Show view coordinates"));
+    expect(screen.getAllByText("View coordinates hidden.").length).toBeGreaterThan(0);
+    fireEvent.change(screen.getByLabelText("Overlay opacity"), { target: { value: "50" } });
+    expect(screen.getByText("Illustrative Minecraft terrain reference").parentElement?.style.opacity).toBe("0.5");
+  });
+
   it("measures a simulated plan and stores a simulated marker", () => {
     render(<App />);
     fireEvent.click(screen.getByRole("button", { name: "Measure" }));

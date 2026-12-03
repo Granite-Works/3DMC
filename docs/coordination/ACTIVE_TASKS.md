@@ -33,7 +33,7 @@ Release scope and milestone gates stay in the roadmap. This order prefers integr
 | Deliverable | State | Depends on |
 |---|---|---|
 | Generation validation | Open. Java 26.3 development ground and water match. A fresh 26.3 holdout matched ocean ground and missed some dry ground and ocean water. Its dry surface misses are snow predicted as grass. A Java 1.21.11 holdout matched dry ground and ocean water. Ocean ground missed 2 of 40. The 1.21.11 development density gaps are beach and river columns. The holdout density gap is one ocean column. GEN-02 and GEN-04 stay failed. | Placed features, snow and ice, the remaining 26.3 dry-ground and ocean-water misses, and the remaining 1.21.11 ocean-ground misses. |
-| Continuous map presentation | Generate draws predicted biomes and, in the Overworld, approximate ground height. ADR 0007. REN rows stay not started. | A validated surface provider. |
+| Continuous map presentation | Generate draws predicted biomes and, in the Overworld, approximate ground height. Interface layers can hide view coordinates and saved marker names, and set overlay opacity to 100, 75, or 50. ADR 0007. REN rows stay not started. | A validated surface provider. |
 | Exploration and navigation | Pan, zoom, and Go reload the biome sample after Generate. | The local adapter. |
 | Descriptive search | Catalog matches have reasons and no coordinates. | None. |
 | Geographical analysis | Horizontal distance works on simulated integers. A synthetic scenic line reports clear, obstructed, and an approximate obstacle. PLN-08 stays not started. Not a world path. | Validated terrain for a real profile. |

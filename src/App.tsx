@@ -59,6 +59,7 @@ import { approximateScenicColumns, clearScenicColumns, obstructedScenicColumns, 
 import { rankSites, separateSites } from "./sites";
 import { extendSearch, type SearchMode } from "./searchScope";
 import { readWorkspace, writeWorkspace } from "./workspace";
+import { readLayers, writeLayers, type LayerSettings } from "./layers";
 import "./shell.css";
 
 const iconProps = { size: 18, strokeWidth: 2, "aria-hidden": true as const };
@@ -73,7 +74,7 @@ const tools = [
   { id: "foundation", label: "Foundation", icon: Blocks, connected: true },
   { id: "infrastructure", label: "Infrastructure", icon: Route, connected: true },
   { id: "terraforming", label: "Terraforming", icon: Mountain, connected: true },
-  { id: "layers", label: "Layers", icon: Layers, connected: false },
+  { id: "layers", label: "Layers", icon: Layers, connected: true },
 ] as const;
 
 function CatalogGlyph({ id }: { id: string }) {
@@ -252,6 +253,7 @@ export function App() {
   const [routeToX, setRouteToX] = useState("3");
   const [routeToZ, setRouteToZ] = useState("0");
   const [editingRouteId, setEditingRouteId] = useState<string | null>(null);
+  const [layers, setLayers] = useState<LayerSettings>(() => readLayers(window.localStorage));
   const [account, setAccount] = useState<LocalAccount | null>(() => readAccount(window.localStorage));
   const [outbox, setOutbox] = useState<LocalMessage[]>(() => readOutbox(window.localStorage));
   const [accountName, setAccountName] = useState("Ada");
@@ -463,6 +465,15 @@ export function App() {
     });
   }
 
+  function updateLayers(next: LayerSettings) {
+    setLayers(next);
+    try {
+      writeLayers(window.localStorage, next);
+    } catch {
+      notify("This browser did not keep the layer settings.");
+    }
+  }
+
   function saveWorkspace() {
     try {
       writeWorkspace(window.localStorage, {
@@ -597,21 +608,24 @@ export function App() {
         >
           <MapCanvas ref={mapCameraRef} tiles={tiles} onStepZoom={changeZoom} />
           <div className="map-placeholder">
+            <div style={{ opacity: layers.opacity / 100 }}>
             {prediction ? (
               <>
                 <strong>Predicted biomes</strong>
                 <span>Approximate · Java {prediction.versionLabel} · seed {prediction.seed}</span>
                 <small>{ground ? "Approximate ground from the density sample. Water and vegetation are unsupported. Not a validated surface." : "Stored-cell biomes. Ground, water, and vegetation are unsupported. Not a validated Minecraft world."}</small>
-                <small>View X {view.x} Z {view.z}. Step {prediction.step}. {centerBiome ? centerBiome.registryId : "No cell at this view."}</small>
+                {layers.coordinates ? <small>View X {view.x} Z {view.z}. Step {prediction.step}. {centerBiome ? centerBiome.registryId : "No cell at this view."}</small> : <small>View coordinates hidden.</small>}
               </>
             ) : (
               <>
                 <strong>Illustrative Minecraft terrain reference</strong>
                 <span>Demo terrain · no live seed</span>
                 <small>Simulated picture. This is not a generated Minecraft world.</small>
-                <small>Simulated view X {view.x} Z {view.z}. Zoom {view.zoom}×. The picture is the synthetic fixture, not terrain at that coordinate.</small>
+                {layers.coordinates ? <small>Simulated view X {view.x} Z {view.z}. Zoom {view.zoom}×. The picture is the synthetic fixture, not terrain at that coordinate.</small> : <small>View coordinates hidden.</small>}
               </>
             )}
+            {layers.markers && markers.length > 0 ? <small>Saved markers: {markers.map((marker) => marker.name).join(", ")}. Simulated.</small> : null}
+            </div>
             {tool === "build" ? <BuildPlanning /> : null}
             {tool === "measure" ? (
               <form
@@ -715,6 +729,44 @@ export function App() {
               </form>
             ) : null}
             {tool === "terraforming" ? <Terraforming /> : null}
+            {tool === "layers" ? (
+              <form className="foundation-panel" onSubmit={(event) => event.preventDefault()}>
+                <small>Interface layers. Not a graphics preset and not a world overlay.</small>
+                <label>
+                  <input
+                    type="checkbox"
+                    aria-label="Show view coordinates"
+                    checked={layers.coordinates}
+                    onChange={(event) => updateLayers({ ...layers, coordinates: event.target.checked })}
+                  />
+                  Show view coordinates
+                </label>
+                <label>
+                  <input
+                    type="checkbox"
+                    aria-label="Show saved markers"
+                    checked={layers.markers}
+                    onChange={(event) => updateLayers({ ...layers, markers: event.target.checked })}
+                  />
+                  Show saved markers
+                </label>
+                <label>
+                  Overlay opacity
+                  <select
+                    aria-label="Overlay opacity"
+                    value={String(layers.opacity)}
+                    onChange={(event) => {
+                      const value = Number(event.target.value);
+                      if (value === 50 || value === 75 || value === 100) updateLayers({ ...layers, opacity: value });
+                    }}
+                  >
+                    <option value="100">100%</option>
+                    <option value="75">75%</option>
+                    <option value="50">50%</option>
+                  </select>
+                </label>
+              </form>
+            ) : null}
             {tool === "markers" ? (
               <form
                 className="foundation-panel"
@@ -944,7 +996,7 @@ export function App() {
       <footer className="status">
         <span>{example ? `X: ${example.x}　Y: ${formatExample(example.y)}　Z: ${example.z}` : "Coordinates not resolved"}</span>
         <span>{prediction ? `Predicted biome: ${centerBiome?.registryId ?? "outside the sample"} · approximate` : `Biome: ${example?.biome ?? "—"}`}</span>
-        <span>{prediction ? `Predicted view X: ${view.x} Z: ${view.z}` : `Simulated view X: ${view.x} Z: ${view.z}`}</span>
+        <span>{layers.coordinates ? (prediction ? `Predicted view X: ${view.x} Z: ${view.z}` : `Simulated view X: ${view.x} Z: ${view.z}`) : "View coordinates hidden."}</span>
         <span>{prediction ? `Sample zoom: ${view.zoom}×` : `Simulated zoom: ${view.zoom}×`}</span>
         <span>Scale: illustrative</span>
         <span>{prediction ? "Predicted biomes · approximate" : "Demo terrain · no live seed"}</span>

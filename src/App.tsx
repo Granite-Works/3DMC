@@ -52,7 +52,7 @@ import {
 } from "./foundation";
 import { themes, type ThemeId } from "./themes";
 import { MapCanvas, type MapCameraHandle } from "./map/MapCanvas";
-import { readMarkers, replaceMarker, writeMarkers, type SimulatedMarker } from "./markers";
+import { readMarkers, replaceMarker, viewMarkerSentence, writeMarkers, type SimulatedMarker } from "./markers";
 import { chunkLabel, chunkSpan, horizontalDistance, planLength } from "./measure";
 import { readRoutes, replaceRoute, linkedSiteNote, routeSummary, shortestHorizontal, writeRoutes, type SimulatedRoute } from "./routes";
 import { approximateScenicColumns, clearScenicColumns, obstructedScenicColumns, scenicView } from "./scenic";
@@ -637,6 +637,7 @@ export function App() {
               </>
             )}
             {layers.markers && markers.length > 0 ? <small>Saved markers: {markers.map((marker) => marker.name).join(", ")}. Simulated.</small> : null}
+            {layers.markers ? <small>{viewMarkerSentence(markers, view.x, view.z)}</small> : null}
             </div>
             {tool === "build" ? <BuildPlanning siteLimit={siteLimit} setSiteLimit={setSiteLimit} /> : null}
             {tool === "measure" ? (

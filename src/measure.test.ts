@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readMarkers, replaceMarker, writeMarkers, type SimulatedMarker } from "./markers";
+import { readMarkers, replaceMarker, viewMarkerSentence, writeMarkers, type SimulatedMarker } from "./markers";
 import { chunkIndex, chunkLabel, chunkSpan, horizontalDistance, planLength } from "./measure";
 import { rankSites, separateSites } from "./sites";
 
@@ -60,6 +60,15 @@ describe("simulated measure and markers", () => {
     const renamed = replaceMarker([marker], { ...marker, name: "Lookout", x: 0, z: 0 });
     expect(renamed).toEqual([{ ...marker, name: "Lookout" }]);
     expect(replaceMarker([marker], { ...marker, id: "missing", name: "Lookout" })).toEqual([marker]);
+  });
+
+  it("names the markers at the view and no others", () => {
+    const camp = { name: "Camp", x: 0, z: 0 };
+    const lookout = { name: "Lookout", x: 12, z: -4 };
+    expect(viewMarkerSentence([camp, lookout], 0, 0)).toBe("View is at Camp. Simulated.");
+    expect(viewMarkerSentence([camp, lookout], 12, -4)).toBe("View is at Lookout. Simulated.");
+    expect(viewMarkerSentence([camp, { name: "Base", x: 0, z: 0 }], 0, 0)).toBe("View is at Camp, Base. Simulated.");
+    expect(viewMarkerSentence([camp], 20, 0)).toBe("View is not at a saved marker.");
   });
 
   it("ranks sites by cut plus fill and does not invent a percentage", () => {

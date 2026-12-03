@@ -385,10 +385,12 @@ describe("exploration shell", () => {
     fireEvent.click(screen.getByRole("button", { name: "Markers" }));
     fireEvent.click(screen.getByRole("button", { name: "Save marker here" }));
     expect(screen.getByText("Saved markers: Camp. Simulated.")).toBeTruthy();
+    expect(screen.getByText("View is at Camp. Simulated.")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Layers" }));
     expect(screen.getByText("Interface layers. Not a graphics preset and not a world overlay.")).toBeTruthy();
     fireEvent.click(screen.getByLabelText("Show saved markers"));
     expect(screen.queryByText("Saved markers: Camp. Simulated.")).toBeNull();
+    expect(screen.queryByText("View is at Camp. Simulated.")).toBeNull();
     expect(JSON.parse(localStorage.getItem("3dmc.markers.v1") ?? "[]")).toEqual([
       expect.objectContaining({ name: "Camp", origin: "simulated" }),
     ]);
@@ -475,9 +477,11 @@ describe("exploration shell", () => {
     fireEvent.change(screen.getByLabelText("Z"), { target: { value: "0" } });
     fireEvent.click(screen.getByRole("button", { name: "Go" }));
     expect(screen.getByText("Simulated view X: 20 Z: 0")).toBeTruthy();
+    expect(screen.getByText("View is not at a saved marker.")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Show Camp" }));
     expect(screen.getByRole("status").textContent).toBe("Simulated view moved to the marker. Not a generated location.");
     expect(screen.getByText("Simulated view X: 0 Z: 0")).toBeTruthy();
+    expect(screen.getByText("View is at Camp. Simulated.")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Camp 0, 0" })).toBeTruthy();
     expect(JSON.parse(localStorage.getItem("3dmc.markers.v1") ?? "[]")).toEqual([
       expect.objectContaining({ name: "Camp", x: 0, z: 0, origin: "simulated" }),

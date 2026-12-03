@@ -39,3 +39,8 @@ export function replaceMarker(markers: readonly SimulatedMarker[], next: Simulat
   if (!markers.some((marker) => marker.id === next.id)) return [...markers];
   return markers.map((marker) => (marker.id === next.id ? { ...marker, name: next.name } : marker));
 }
+
+export function viewMarkerSentence(markers: readonly Pick<SimulatedMarker, "name" | "x" | "z">[], x: number, z: number): string {
+  const names = markers.filter((marker) => marker.x === x && marker.z === z).map((marker) => marker.name);
+  return names.length === 0 ? "View is not at a saved marker." : `View is at ${names.join(", ")}. Simulated.`;
+}

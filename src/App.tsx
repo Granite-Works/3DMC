@@ -866,6 +866,7 @@ export function App() {
                 <span>Approximate · Java {prediction.versionLabel} · seed {prediction.seed}</span>
                 <small>{ground ? "Approximate ground from the density sample. Water and vegetation are unsupported. Not a validated surface." : "Stored-cell biomes. Ground, water, and vegetation are unsupported. Not a validated Minecraft world."}</small>
                 {ground ? <small>Snow placement is not run.</small> : null}
+                {ground ? <small>Tree placement is not run.</small> : null}
                 {layers.coordinates ? <small>View X {view.x} Z {view.z}. Step {prediction.step}. {centerBiome ? centerBiome.registryId : "No cell at this view."}</small> : <small>View coordinates hidden.</small>}
               </>
             ) : (
@@ -1668,6 +1669,7 @@ export function App() {
         <p>The map picture is a synthetic height fixture. It is not a generated Minecraft world.</p>
         <p>Generate asks the local adapter for approximate stored-cell biomes. Overworld ground is a separate approximate density sample. Water and vegetation stay unsupported.</p>
         <p>The density sample does not place snow or ice.</p>
+        <p>The density sample does not place snowy trees.</p>
         <p>Catalog matches have no world coordinate. Markers, projects, and accounts stay in this browser.</p>
         <p>A saved route and a measurement use horizontal length. Either can include one waypoint. Elevation is unknown. The chunk label follows the view and is not a generated chunk.</p>
         <p>A measurement, a route, a marker, and a planning site name the chunk that contains those coordinates. Hiding view coordinates hides the view chunk.</p>

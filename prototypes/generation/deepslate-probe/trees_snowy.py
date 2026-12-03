@@ -31,13 +31,39 @@ def main() -> int:
             print(" missing")
             continue
         with zipfile.ZipFile(jar) as archive:
-            feature_name = next((name for name in archive.namelist() if name.endswith("feature/trees_snowy.json")), "")
-            placed_name = next((name for name in archive.namelist() if name.endswith("placed_feature/trees_snowy.json")), "")
+            def named(leaf: str, kind: str) -> str:
+                suffixes = (f"/worldgen/{kind}/{leaf}.json", f"/worldgen/configured_{kind}/{leaf}.json")
+                return next((name for name in archive.namelist() if name.endswith(suffixes)), "")
+
+            feature_name = named("trees_snowy", "feature")
+            placed_name = named("trees_snowy", "placed_feature")
             if not feature_name or not placed_name:
                 print(" no-json")
                 continue
             feature = json.loads(archive.read(feature_name))
             placed = json.loads(archive.read(placed_name))
+            child_types: dict[str, str] = {}
+            for leaf in ("fallen_spruce_tree", "spruce_checked"):
+                child_name = named(leaf, "feature")
+                if not child_name:
+                    placed_child = named(leaf, "placed_feature")
+                    if not placed_child:
+                        child_types[leaf] = "no-json"
+                        continue
+                    placed_body = json.loads(archive.read(placed_child))
+                    feature_id = placed_body.get("feature")
+                    child_types[leaf] = feature_id.split(":")[-1] if isinstance(feature_id, str) else "placed"
+                    if isinstance(feature_id, str):
+                        resolved = named(feature_id.split(":")[-1], "feature")
+                        if resolved:
+                            resolved_body = json.loads(archive.read(resolved))
+                            child_types[leaf] += " " + str(resolved_body.get("type", "none")).split(":")[-1]
+                    continue
+                child = json.loads(archive.read(child_name))
+                kind = str(child.get("type", "none")).split(":")[-1]
+                if kind == "none":
+                    kind = "keys " + " ".join(sorted(str(key) for key in child))
+                child_types[leaf] = kind
         placement = [
             str(item.get("type", "none")).split(":")[-1]
             for item in placed.get("placement", [])
@@ -45,6 +71,35 @@ def main() -> int:
         ]
         print(" type", str(feature.get("type", "none")).split(":")[-1])
         print(" placement", " ".join(placement) or "none")
+        chosen: list[str] = []
+
+        def walk(value: object) -> None:
+            if isinstance(value, dict):
+                feature_id = value.get("feature")
+                if isinstance(feature_id, str):
+                    chosen.append(feature_id.split(":")[-1])
+                for child in value.values():
+                    walk(child)
+            elif isinstance(value, list):
+                for child in value:
+                    walk(child)
+
+        walk(feature)
+        body = feature.get("config") if isinstance(feature.get("config"), dict) else feature
+        default = body.get("default") if isinstance(body, dict) else None
+        if isinstance(default, str):
+            chosen.append(default.split(":")[-1])
+        elif isinstance(default, dict):
+            chosen.append(str(default.get("type", "inline")).split(":")[-1])
+        print(" keys", " ".join(sorted(str(key) for key in feature)) or "none")
+        config = feature.get("config")
+        config_keys = " ".join(sorted(config)) if isinstance(config, dict) else "none"
+        print(" config", config_keys)
+        entries = body.get("features") if isinstance(body, dict) else None
+        print(" choices", len(entries) if isinstance(entries, list) else 0)
+        print(" features", " ".join(dict.fromkeys(chosen)) or "none")
+        for leaf, kind in child_types.items():
+            print(" ", leaf, kind)
     return 0
 
 

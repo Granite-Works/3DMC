@@ -202,3 +202,4 @@ Coordination history only. Product acceptance results stay in the completion led
 - Snowy plains has no temperature modifier in the 1.21.11 or 26.3 biome files. Snow was not added, and no holdout was retuned. GEN-04 stays failed.
 - Snowy plains declares freeze_top_layer. Its placement is biome. The density sample does not run it. GEN-04 stays failed.
 - Snowy plains declares trees_snowy, a random selector. That feature was not run. GEN-06 stays not started.
+- The trees_snowy choice is fallen_spruce_tree, type fallen_tree. Its default names the spruce feature, type tree. Neither was run. The density sample says tree placement is not run. GEN-06 stays not started.

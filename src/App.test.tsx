@@ -60,6 +60,22 @@ describe("exploration shell", () => {
     expect(screen.queryByText("Shortest horizontal length: Path. Construction effort and scenic value are unknown.")).toBeNull();
   });
 
+  it("updates a saved route in place", () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Infrastructure" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save route" }));
+    fireEvent.click(screen.getByRole("button", { name: "Edit Path" }));
+    fireEvent.change(screen.getByLabelText("Route to X"), { target: { value: "6" } });
+    fireEvent.click(screen.getByRole("button", { name: "Update route" }));
+    expect(screen.getByText("Path: length 6. Elevation unknown.")).toBeTruthy();
+    expect(screen.getByRole("status").textContent).toBe("Updated the simulated route.");
+    fireEvent.click(screen.getByRole("button", { name: "Edit Path" }));
+    fireEvent.change(screen.getByLabelText("Route to X"), { target: { value: "nope" } });
+    fireEvent.click(screen.getByRole("button", { name: "Update route" }));
+    expect(screen.getByRole("status").textContent).toBe("Enter integer route coordinates.");
+    expect(screen.getByText("Path: length 6. Elevation unknown.")).toBeTruthy();
+  });
+
   it("restores a synthetic placement saved with a local project", () => {
     render(<App />);
     fireEvent.click(screen.getByRole("button", { name: "Foundation" }));

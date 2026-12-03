@@ -54,7 +54,7 @@ import { themes, type ThemeId } from "./themes";
 import { MapCanvas, type MapCameraHandle } from "./map/MapCanvas";
 import { readMarkers, writeMarkers, type SimulatedMarker } from "./markers";
 import { horizontalDistance } from "./measure";
-import { readRoutes, routeLength, shortestHorizontal, writeRoutes, type SimulatedRoute } from "./routes";
+import { readRoutes, replaceRoute, routeLength, shortestHorizontal, writeRoutes, type SimulatedRoute } from "./routes";
 import { approximateScenicColumns, clearScenicColumns, obstructedScenicColumns, scenicView } from "./scenic";
 import { rankSites, separateSites } from "./sites";
 import { readWorkspace, writeWorkspace } from "./workspace";
@@ -243,6 +243,7 @@ export function App() {
   const [routeWayZ, setRouteWayZ] = useState("");
   const [routeToX, setRouteToX] = useState("3");
   const [routeToZ, setRouteToZ] = useState("0");
+  const [editingRouteId, setEditingRouteId] = useState<string | null>(null);
   const [account, setAccount] = useState<LocalAccount | null>(() => readAccount(window.localStorage));
   const [outbox, setOutbox] = useState<LocalMessage[]>(() => readOutbox(window.localStorage));
   const [accountName, setAccountName] = useState("Ada");
@@ -647,23 +648,22 @@ export function App() {
                     notify("Enter both waypoint coordinates or leave both blank.");
                     return;
                   }
-                  const next = [
-                    ...routes,
-                    {
-                      id: crypto.randomUUID(),
-                      name: routeName.trim() || "Route",
-                      fromX: Number(routeFromX.trim()),
-                      fromZ: Number(routeFromZ.trim()),
-                      toX: Number(routeToX.trim()),
-                      toZ: Number(routeToZ.trim()),
-                      ...(waySet ? { waypointX: Number(routeWayX.trim()), waypointZ: Number(routeWayZ.trim()) } : {}),
-                      origin: "simulated" as const,
-                    },
-                  ];
+                  const draft: SimulatedRoute = {
+                    id: editingRouteId ?? crypto.randomUUID(),
+                    name: routeName.trim() || "Route",
+                    fromX: Number(routeFromX.trim()),
+                    fromZ: Number(routeFromZ.trim()),
+                    toX: Number(routeToX.trim()),
+                    toZ: Number(routeToZ.trim()),
+                    ...(waySet ? { waypointX: Number(routeWayX.trim()), waypointZ: Number(routeWayZ.trim()) } : {}),
+                    origin: "simulated",
+                  };
+                  const next = editingRouteId ? replaceRoute(routes, draft) : [...routes, draft];
                   setRoutes(next);
+                  setEditingRouteId(null);
                   try {
                     writeRoutes(window.localStorage, next);
-                    notify("Saved a simulated route in this browser.");
+                    notify(editingRouteId ? "Updated the simulated route." : "Saved a simulated route in this browser.");
                   } catch {
                     notify("This browser did not keep the route.");
                   }
@@ -679,12 +679,23 @@ export function App() {
                 <label>Waypoint Z<input aria-label="Route waypoint Z" value={routeWayZ} onChange={(event) => setRouteWayZ(event.target.value)} /></label>
                 <label>To X<input aria-label="Route to X" value={routeToX} onChange={(event) => setRouteToX(event.target.value)} /></label>
                 <label>To Z<input aria-label="Route to Z" value={routeToZ} onChange={(event) => setRouteToZ(event.target.value)} /></label>
-                <button type="submit">Save route</button>
+                <button type="submit">{editingRouteId ? "Update route" : "Save route"}</button>
                 {routes.map((route) => (
                   <div key={route.id}>
                     <p>{route.name}: length {routeLength(route)}. Elevation unknown.</p>
                     <button type="button" onClick={() => {
+                      setEditingRouteId(route.id);
+                      setRouteName(route.name);
+                      setRouteFromX(String(route.fromX));
+                      setRouteFromZ(String(route.fromZ));
+                      setRouteToX(String(route.toX));
+                      setRouteToZ(String(route.toZ));
+                      setRouteWayX(route.waypointX === undefined ? "" : String(route.waypointX));
+                      setRouteWayZ(route.waypointZ === undefined ? "" : String(route.waypointZ));
+                    }}>Edit {route.name}</button>
+                    <button type="button" onClick={() => {
                       const next = routes.filter((item) => item.id !== route.id);
+                      if (editingRouteId === route.id) setEditingRouteId(null);
                       setRoutes(next);
                       writeRoutes(window.localStorage, next);
                     }}>Delete {route.name}</button>

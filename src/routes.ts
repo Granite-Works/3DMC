@@ -78,3 +78,9 @@ export function readRoutes(storage: Storage): SimulatedRoute[] {
 export function writeRoutes(storage: Storage, routes: readonly SimulatedRoute[]): void {
   storage.setItem(storageKey, JSON.stringify(routes));
 }
+
+/** Replaces one saved route. An unknown id leaves the list unchanged. */
+export function replaceRoute(routes: readonly SimulatedRoute[], next: SimulatedRoute): SimulatedRoute[] {
+  if (!routes.some((route) => route.id === next.id)) return [...routes];
+  return routes.map((route) => (route.id === next.id ? next : route));
+}

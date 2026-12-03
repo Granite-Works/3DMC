@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readRoutes, routeLength, shortestHorizontal, writeRoutes, type SimulatedRoute } from "./routes";
+import { readRoutes, replaceRoute, routeLength, shortestHorizontal, writeRoutes, type SimulatedRoute } from "./routes";
 
 function memoryStorage(): Storage {
   const values = new Map<string, string>();
@@ -47,5 +47,14 @@ describe("simulated routes", () => {
       { id: "half", name: "Half", fromX: 0, fromZ: 0, toX: 1, toZ: 0, waypointX: 1, origin: "simulated" },
     ]));
     expect(readRoutes(storage)).toEqual([direct]);
+  });
+
+  it("replaces one route and leaves an unknown id untouched", () => {
+    const direct: SimulatedRoute = {
+      id: "a", name: "Direct", fromX: 0, fromZ: 0, toX: 3, toZ: 0, origin: "simulated",
+    };
+    const longer: SimulatedRoute = { ...direct, toX: 6 };
+    expect(replaceRoute([direct], longer)).toEqual([longer]);
+    expect(replaceRoute([direct], { ...longer, id: "missing" })).toEqual([direct]);
   });
 });

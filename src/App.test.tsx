@@ -94,6 +94,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("A saved marker can name a local project. A later placement change flags that marker and leaves its coordinates.")).toBeTruthy();
     expect(screen.getByText("A linked project in another dimension is named. The saved route, measurement, and marker stay.")).toBeTruthy();
     expect(screen.getByText("A linked project saved for another seed is named. The saved route, measurement, and marker stay.")).toBeTruthy();
+    expect(screen.getByText("Saved routes with different seeds say so. The lengths stay horizontal.")).toBeTruthy();
     expect(screen.getByText("Deleting a local account leaves the outbox in this browser. Nothing is sent.")).toBeTruthy();
     expect(screen.getByText("A local outbox message can be removed from this browser. Nothing is sent.")).toBeTruthy();
     expect(screen.getByText("A repeated outbox subject is numbered on its remove control. The saved subject stays. Nothing is sent.")).toBeTruthy();
@@ -247,6 +248,20 @@ describe("exploration shell", () => {
     expect(screen.getByText("Also: length 3. Elevation unknown.")).toBeTruthy();
     expect(screen.getByText("Shortest horizontal length: Also. Construction effort and scenic value are unknown.")).toBeTruthy();
     expect(screen.getByText("Path and Also have the same horizontal length. Construction effort is unknown.")).toBeTruthy();
+  });
+
+  it("names different seeds in a horizontal length comparison", () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Infrastructure" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save route" }));
+    fireEvent.change(screen.getByLabelText("Seed"), { target: { value: "1" } });
+    fireEvent.change(screen.getByLabelText("Route name"), { target: { value: "Also" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save route" }));
+    expect(screen.getByText("Path and Also have the same horizontal length. The saved seeds differ. Construction effort is unknown.")).toBeTruthy();
+    expect(JSON.parse(localStorage.getItem("3dmc.routes.v1") ?? "[]")).toEqual([
+      expect.objectContaining({ name: "Path", seed: "847291630", toX: 3 }),
+      expect.objectContaining({ name: "Also", seed: "1", toX: 3 }),
+    ]);
   });
 
   it("numbers a repeated route name on its controls", () => {

@@ -188,15 +188,17 @@ export function lengthTradeoff(routes: readonly SimulatedRoute[]): string | null
   const shorter = ranked[0];
   const longer = ranked[ranked.length - 1];
   const difference = routeLength(longer) - routeLength(shorter);
+  const seedsDiffer = new Set(routes.map((route) => route.seed ?? "")).size > 1;
+  const seedClause = seedsDiffer ? "The saved seeds differ. " : "";
   if (difference === 0) {
     if (routes.length > 2) {
-      return `All ${routes.length} saved routes have the same horizontal length. Construction effort is unknown.`;
+      return `All ${routes.length} saved routes have the same horizontal length. ${seedClause}Construction effort is unknown.`;
     }
-    return `${longer.name} and ${shorter.name} have the same horizontal length. Construction effort is unknown.`;
+    return `${longer.name} and ${shorter.name} have the same horizontal length. ${seedClause}Construction effort is unknown.`;
   }
   const unit = difference === 1 ? "block" : "blocks";
   const compared = routes.length > 2 ? `${routes.length} saved routes were compared. ` : "";
-  return `${compared}${longer.name} is ${difference} ${unit} longer than ${shorter.name}. That difference is horizontal length only. Construction effort is unknown.`;
+  return `${compared}${longer.name} is ${difference} ${unit} longer than ${shorter.name}. That difference is horizontal length only. ${seedClause}Construction effort is unknown.`;
 }
 
 export function readRoutes(storage: Storage): SimulatedRoute[] {

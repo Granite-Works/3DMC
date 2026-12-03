@@ -211,10 +211,17 @@ export function lengthTradeoff(routes: readonly SimulatedRoute[]): string | null
   const seedsDiffer = new Set(routes.map((route) => route.seed ?? "")).size > 1;
   const dimensionsDiffer = new Set(routes.map((route) => route.dimension ?? "")).size > 1;
   const kindsDiffer = new Set(routes.map((route) => route.kind ?? "")).size > 1;
+  const waypointKeys = routes.map((route) => route.waypointX === undefined || route.waypointZ === undefined ? null : `${route.waypointX},${route.waypointZ}`);
+  const presentWaypoints = waypointKeys.filter((key) => key !== null);
+  const waypointClause = presentWaypoints.length !== 0 && presentWaypoints.length !== routes.length
+    ? "The saved routes do not all include a waypoint. "
+    : presentWaypoints.length === routes.length && new Set(presentWaypoints).size > 1
+      ? "The saved waypoints differ. "
+      : "";
   const seedClause = seedsDiffer ? "The saved seeds differ. " : "";
   const dimensionClause = dimensionsDiffer ? "The saved dimensions differ. " : "";
   const kindClause = kindsDiffer ? "The saved kinds differ. " : "";
-  const differenceClauses = `${seedClause}${dimensionClause}${kindClause}`;
+  const differenceClauses = `${seedClause}${dimensionClause}${kindClause}${waypointClause}`;
   if (difference === 0) {
     if (routes.length > 2) {
       return `All ${routes.length} saved routes have the same horizontal length. ${differenceClauses}Construction effort is unknown.`;

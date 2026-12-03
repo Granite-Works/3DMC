@@ -240,3 +240,4 @@ Coordination history only. Product acceptance results stay in the completion led
 - Saved routes with different dimensions say so in the length comparison. The lengths stay horizontal. RTE-09 stays not started.
 - Saved routes with different kinds say so in the length comparison. A kind is not a built route. The lengths stay horizontal. RTE-09 stays not started.
 - A tie for the shortest horizontal length names each of those routes. A repeated name keeps the same number as its controls. That tie is not a preference. RTE-09 stays not started.
+- Saved routes that do not all include a waypoint say so in the length comparison. Different waypoints say so. The lengths stay horizontal. RTE-09 stays not started.

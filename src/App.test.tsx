@@ -98,6 +98,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("Saved routes with different dimensions say so. The lengths stay horizontal.")).toBeTruthy();
     expect(screen.getByText("Saved routes with different kinds say so. A kind is not a built route, and the length stays horizontal.")).toBeTruthy();
     expect(screen.getByText("When more than one saved route shares the shortest horizontal length, each of those routes is named. That tie is not a preference.")).toBeTruthy();
+    expect(screen.getByText("Saved routes that do not all include a waypoint say so. Different waypoints say so. The lengths stay horizontal.")).toBeTruthy();
     expect(screen.getByText("Deleting a local account leaves the outbox in this browser. Nothing is sent.")).toBeTruthy();
     expect(screen.getByText("A local outbox message can be removed from this browser. Nothing is sent.")).toBeTruthy();
     expect(screen.getByText("A repeated outbox subject is numbered on its remove control. The saved subject stays. Nothing is sent.")).toBeTruthy();
@@ -228,7 +229,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("Bent: length 9. Elevation unknown.")).toBeTruthy();
     expect(screen.getByText("From chunk 0, 0 to chunk 0, 0. Through chunk 0, 0. Not a generated chunk.")).toBeTruthy();
     expect(screen.getByText("Shortest horizontal length: Path. Construction effort and scenic value are unknown.")).toBeTruthy();
-    expect(screen.getByText("Bent is 6 blocks longer than Path. That difference is horizontal length only. Construction effort is unknown.")).toBeTruthy();
+    expect(screen.getByText("Bent is 6 blocks longer than Path. That difference is horizontal length only. The saved routes do not all include a waypoint. Construction effort is unknown.")).toBeTruthy();
     fireEvent.change(screen.getByLabelText("Seed"), { target: { value: "1" } });
     expect(screen.getAllByText("This route was saved for a different seed. The length was not recalculated.")).toHaveLength(2);
     expect(screen.getByText("Path: length 3. Elevation unknown.")).toBeTruthy();
@@ -237,7 +238,7 @@ describe("exploration shell", () => {
     expect(screen.queryAllByText("This route was saved for a different seed. The length was not recalculated.")).toHaveLength(0);
     fireEvent.click(screen.getByRole("button", { name: "Delete Path" }));
     expect(screen.queryByText("Shortest horizontal length: Path. Construction effort and scenic value are unknown.")).toBeNull();
-    expect(screen.queryByText("Bent is 6 blocks longer than Path. That difference is horizontal length only. Construction effort is unknown.")).toBeNull();
+    expect(screen.queryByText("Bent is 6 blocks longer than Path. That difference is horizontal length only. The saved routes do not all include a waypoint. Construction effort is unknown.")).toBeNull();
     expect(screen.getByText("Construction effort and scenic value are unknown.")).toBeTruthy();
   });
 

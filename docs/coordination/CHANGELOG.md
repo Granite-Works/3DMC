@@ -261,3 +261,4 @@ Coordination history only. Product acceptance results stay in the completion led
 - Saved projects that were not all saved for the same version say so. The projects were not changed. SEC-09 stays not started.
 - A linked project saved for another edition is named. The saved route, measurement, and marker stay. RTE-10 stays not started.
 - A linked project saved for another version is named. The saved route, measurement, and marker stay. RTE-10 stays not started.
+- Saved routes with different editions say so. The lengths stay horizontal. RTE-04 stays not started.

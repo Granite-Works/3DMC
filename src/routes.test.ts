@@ -171,6 +171,12 @@ describe("simulated routes", () => {
       "Direct and Also have the same horizontal length. The saved dimensions differ. Construction effort is unknown.",
     );
     expect(lengthTradeoff([
+      { ...direct, edition: "Java" },
+      { ...direct, id: "c", name: "Also", edition: "Bedrock" },
+    ])).toBe(
+      "Direct and Also have the same horizontal length. The saved editions differ. Construction effort is unknown.",
+    );
+    expect(lengthTradeoff([
       { ...direct, kind: "road" },
       { ...direct, id: "c", name: "Also", kind: "bridge" },
     ])).toBe(

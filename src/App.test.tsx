@@ -101,6 +101,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("A linked project saved for another version is named. The saved route, measurement, and marker stay.")).toBeTruthy();
     expect(screen.getByText("Saved routes with different seeds say so. The lengths stay horizontal.")).toBeTruthy();
     expect(screen.getByText("Saved routes with different dimensions say so. The lengths stay horizontal.")).toBeTruthy();
+    expect(screen.getByText("Saved routes with different editions say so. The lengths stay horizontal.")).toBeTruthy();
     expect(screen.getByText("Saved routes with different kinds say so. A kind is not a built route, and the length stays horizontal.")).toBeTruthy();
     expect(screen.getByText("When more than one saved route shares the shortest horizontal length, each of those routes is named. That tie is not a preference.")).toBeTruthy();
     expect(screen.getByText("Saved routes that do not all include a waypoint say so. Different waypoints say so. The lengths stay horizontal.")).toBeTruthy();
@@ -297,6 +298,20 @@ describe("exploration shell", () => {
     expect(JSON.parse(localStorage.getItem("3dmc.routes.v1") ?? "[]")).toEqual([
       expect.objectContaining({ name: "Path", dimension: "Overworld", toX: 3 }),
       expect.objectContaining({ name: "Also", dimension: "Nether", toX: 3 }),
+    ]);
+  });
+
+  it("names different editions in a horizontal length comparison", () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Infrastructure" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save route" }));
+    fireEvent.change(screen.getByLabelText("Edition"), { target: { value: "Bedrock" } });
+    fireEvent.change(screen.getByLabelText("Route name"), { target: { value: "Also" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save route" }));
+    expect(screen.getByText("Path and Also have the same horizontal length. The saved editions differ. Construction effort is unknown.")).toBeTruthy();
+    expect(JSON.parse(localStorage.getItem("3dmc.routes.v1") ?? "[]")).toEqual([
+      expect.objectContaining({ name: "Path", edition: "Java", toX: 3 }),
+      expect.objectContaining({ name: "Also", edition: "Bedrock", toX: 3 }),
     ]);
   });
 

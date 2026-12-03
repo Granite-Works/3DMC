@@ -67,7 +67,9 @@ describe("exploration shell", () => {
     expect(screen.getByText("A saved measurement names when the dimension differs. The distance is not recalculated.")).toBeTruthy();
     expect(screen.getByText("Copying a measurement copies its ends, waypoint, seed, and dimension. It does not copy terrain.")).toBeTruthy();
     expect(screen.getByText("A saved marker names when the dimension differs. The coordinates are not moved.")).toBeTruthy();
-    expect(screen.getByText("Copying a marker copies its name, coordinates, and dimension. It does not copy terrain.")).toBeTruthy();
+    expect(screen.getByText("A saved marker names when the seed differs. The coordinates are not moved.")).toBeTruthy();
+    expect(screen.getByText("Copying a marker copies its name, coordinates, dimension, and seed. It does not copy terrain.")).toBeTruthy();
+    expect(screen.getByText("Deleting a local account leaves the outbox in this browser. Nothing is sent.")).toBeTruthy();
     expect(screen.getByText("The two listed sites say how far apart they are and whether cut and fill differ.")).toBeTruthy();
     expect(screen.getByText("A saved route names when the seed differs. The length is not recalculated.")).toBeTruthy();
     expect(screen.getByText("Two hand-written regions keep a fixed offset, including a negative coordinate. That offset is not read from a schematic file.")).toBeTruthy();
@@ -349,6 +351,12 @@ describe("exploration shell", () => {
     fireEvent.click(screen.getByRole("button", { name: "Create local account" }));
     expect(screen.getByText("Fictional local identity. Not a public account.")).toBeTruthy();
     expect(screen.getByText(/ada@example.com: Local verification/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Delete local account" }));
+    expect(screen.queryByText("Fictional local identity. Not a public account.")).toBeNull();
+    expect(screen.getByText(/ada@example.com: Local verification/)).toBeTruthy();
+    expect(screen.getByText("The outbox stays in this browser after the account is deleted. Nothing is sent.")).toBeTruthy();
+    expect(localStorage.getItem("3dmc.account.v1")).toBeNull();
+    expect(JSON.parse(localStorage.getItem("3dmc.outbox.v1") ?? "[]")).toHaveLength(1);
   });
 
   it("does not create an account when the display name is too long", () => {
@@ -743,6 +751,19 @@ describe("exploration shell", () => {
     expect(screen.queryByText("This marker was saved for a different dimension. The coordinates were not moved.")).toBeNull();
   });
 
+  it("names a saved marker when the seed differs", () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Markers" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save marker here" }));
+    expect(screen.queryByText("This marker was saved for a different seed. The coordinates were not moved.")).toBeNull();
+    fireEvent.change(screen.getByLabelText("Seed"), { target: { value: "1" } });
+    expect(screen.getByRole("button", { name: "Camp 0, 0" })).toBeTruthy();
+    expect(screen.getByText("This marker was saved for a different seed. The coordinates were not moved.")).toBeTruthy();
+    expect(JSON.parse(localStorage.getItem("3dmc.markers.v1") ?? "[]")[0].seed).toBe("847291630");
+    fireEvent.change(screen.getByLabelText("Seed"), { target: { value: "847291630" } });
+    expect(screen.queryByText("This marker was saved for a different seed. The coordinates were not moved.")).toBeNull();
+  });
+
   it("copies marker metadata without terrain", () => {
     const writeText = vi.fn().mockResolvedValue(undefined);
     Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText } });
@@ -752,7 +773,7 @@ describe("exploration shell", () => {
     fireEvent.click(screen.getByRole("button", { name: "Copy Camp metadata" }));
     expect(screen.getByRole("status").textContent).toBe("Copied marker metadata. It has no terrain.");
     const copied = JSON.parse(String(writeText.mock.calls[0]?.[0])) as Record<string, unknown>;
-    expect(copied).toEqual({ name: "Camp", x: 0, z: 0, origin: "simulated", dimension: "Overworld" });
+    expect(copied).toEqual({ name: "Camp", x: 0, z: 0, origin: "simulated", dimension: "Overworld", seed: "847291630" });
     expect(copied.terrain).toBeUndefined();
   });
 

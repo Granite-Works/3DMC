@@ -74,7 +74,7 @@ import {
 } from "./foundation";
 import { themes, type ThemeId } from "./themes";
 import { MapCanvas, type MapCameraHandle } from "./map/MapCanvas";
-import { markerDimensionNote, markerMetadata, readMarkers, replaceMarker, viewMarkerSentence, writeMarkers, type SimulatedMarker } from "./markers";
+import { markerDimensionNote, markerMetadata, markerSeedNote, readMarkers, replaceMarker, viewMarkerSentence, writeMarkers, type SimulatedMarker } from "./markers";
 import { bridgeSpanSentence, chunkLabel, chunkSpan, elevationDistinction, horizontalDistance, measureDimensionNote, measureMetadata, measureSeedNote, measuredLength, measuredSpan, planLength, railFixtureSentence, readMeasure, tunnelLengthSentence, writeMeasure, type SavedMeasure } from "./measure";
 import { readRoutes, replaceRoute, acceptedRouteKind, lengthTradeoff, linkedSiteMoveNote, linkedSiteNote, routeDimensionNote, routeKindSentence, routeMetadata, routeSeedNote, routeSummary, shortestHorizontal, writeRoutes, type SimulatedRoute } from "./routes";
 import { approximateScenicColumns, clearScenicColumns, obstructedScenicColumns, scenicView } from "./scenic";
@@ -1108,11 +1108,20 @@ export function App() {
                     notify(markerNameError);
                     return;
                   }
+                  const markerSeed = signedSeed(seed.trim());
                   const next = editingMarkerId
                     ? replaceMarker(markers, { id: editingMarkerId, name, x: view.x, z: view.z, origin: "simulated" })
                     : [
                       ...markers,
-                      { id: crypto.randomUUID(), name, x: view.x, z: view.z, dimension, origin: "simulated" as const },
+                      {
+                        id: crypto.randomUUID(),
+                        name,
+                        x: view.x,
+                        z: view.z,
+                        dimension,
+                        ...(markerSeed ? { seed: markerSeed } : {}),
+                        origin: "simulated" as const,
+                      },
                     ];
                   setMarkers(next);
                   setEditingMarkerId(null);
@@ -1140,6 +1149,7 @@ export function App() {
                     </button>
                     <small>{chunkLabel(marker.x, marker.z)}</small>
                     {markerDimensionNote(marker.dimension, dimension) ? <small>{markerDimensionNote(marker.dimension, dimension)}</small> : null}
+                    {markerSeedNote(marker.seed, signedSeed(seed.trim())) ? <small>{markerSeedNote(marker.seed, signedSeed(seed.trim()))}</small> : null}
                     <button
                       type="button"
                       onClick={() => {
@@ -1373,9 +1383,10 @@ export function App() {
             <button className="action" type="button" disabled={!example} onClick={() => void copyExample()}><Copy {...iconProps} />Copy</button>
             <button className="action marker" type="button" disabled={!example} onClick={() => {
               if (!example) return;
+              const exampleSeed = signedSeed(seed.trim());
               const next = [
                 ...markers,
-                { id: crypto.randomUUID(), name: example.name, x: example.x, z: example.z, dimension, origin: "simulated" as const },
+                { id: crypto.randomUUID(), name: example.name, x: example.x, z: example.z, dimension, ...(exampleSeed ? { seed: exampleSeed } : {}), origin: "simulated" as const },
               ];
               setMarkers(next);
               try {
@@ -1448,6 +1459,7 @@ export function App() {
           </form>
         )}
         <h3>Local outbox</h3>
+        <p>The outbox stays in this browser after the account is deleted. Nothing is sent.</p>
         {outbox.length === 0 ? <p>No local message.</p> : outbox.map((message) => (
           <p key={message.id}>{message.to}: {message.subject}. {message.body}</p>
         ))}
@@ -1548,7 +1560,9 @@ export function App() {
         <p>A saved measurement names when the dimension differs. The distance is not recalculated.</p>
         <p>Copying a measurement copies its ends, waypoint, seed, and dimension. It does not copy terrain.</p>
         <p>A saved marker names when the dimension differs. The coordinates are not moved.</p>
-        <p>Copying a marker copies its name, coordinates, and dimension. It does not copy terrain.</p>
+        <p>A saved marker names when the seed differs. The coordinates are not moved.</p>
+        <p>Copying a marker copies its name, coordinates, dimension, and seed. It does not copy terrain.</p>
+        <p>Deleting a local account leaves the outbox in this browser. Nothing is sent.</p>
         <p>The two listed sites say how far apart they are and whether cut and fill differ.</p>
         <p>A saved route names when the seed differs. The length is not recalculated.</p>
         <p>Two hand-written regions keep a fixed offset, including a negative coordinate. That offset is not read from a schematic file.</p>

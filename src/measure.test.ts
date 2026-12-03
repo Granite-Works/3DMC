@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { markerDimensionNote, markerMetadata, readMarkers, replaceMarker, viewMarkerSentence, writeMarkers, type SimulatedMarker } from "./markers";
+import { markerDimensionNote, markerMetadata, markerSeedNote, readMarkers, replaceMarker, viewMarkerSentence, writeMarkers, type SimulatedMarker } from "./markers";
 import { bridgeSpanSentence, chunkIndex, chunkLabel, chunkSpan, elevationDistinction, horizontalDistance, measureDimensionNote, measureMetadata, measureSeedNote, planLength, railFixtureSentence, railStepKind, readMeasure, tunnelLengthSentence, writeMeasure } from "./measure";
 import { rankSites, readSiteMoves, separateSites, writeSiteMoves } from "./sites";
 
@@ -68,6 +68,14 @@ describe("simulated measure and markers", () => {
     expect(readMarkers(memory)[0]?.dimension).toBe("Overworld");
     memory.setItem("3dmc.markers.v1", JSON.stringify([{ ...marker, dimension: "other" }]));
     expect(readMarkers(memory)[0]?.dimension).toBeUndefined();
+    writeMarkers(memory, [{ ...marker, seed: "847291630" }]);
+    expect(readMarkers(memory)[0]?.seed).toBe("847291630");
+    memory.setItem("3dmc.markers.v1", JSON.stringify([{ ...marker, seed: "12.5" }]));
+    expect(readMarkers(memory)[0]?.seed).toBeUndefined();
+    expect(markerSeedNote(undefined, "1")).toBeNull();
+    expect(markerSeedNote("847291630", "1")).toBe(
+      "This marker was saved for a different seed. The coordinates were not moved.",
+    );
     memory.setItem("3dmc.markers.v1", JSON.stringify([{ id: "b", name: "Ore", x: 1.5, z: 2, origin: "actual" }]));
     expect(readMarkers(memory)).toEqual([]);
   });

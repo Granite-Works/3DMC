@@ -178,3 +178,5 @@ Coordination history only. Product acceptance results stay in the completion led
 - Copying a measurement copies its ends, waypoint, seed, and dimension. It does not copy terrain. SEC-11 stays not started.
 - A saved marker names when the dimension differs. The coordinates are not moved. A marker with no saved dimension does not invent a difference.
 - Copying a marker copies its name, coordinates, and dimension. It does not copy terrain. SEC-11 stays not started.
+- A saved marker names when the seed differs. The coordinates are not moved. A marker with no saved seed does not invent a difference.
+- Deleting a local account leaves the outbox in this browser. Nothing is sent. O-12 stays open.

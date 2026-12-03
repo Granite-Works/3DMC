@@ -8,6 +8,7 @@ export type SimulatedMarker = {
   x: number;
   z: number;
   dimension?: Dimension;
+  seed?: string;
   origin: "simulated";
 };
 
@@ -30,7 +31,16 @@ export function readMarkers(storage: Storage): SimulatedMarker[] {
       const dimension = marker.dimension === "Overworld" || marker.dimension === "Nether" || marker.dimension === "End"
         ? marker.dimension
         : undefined;
-      return [{ id: marker.id, name: marker.name, x, z, ...(dimension ? { dimension } : {}), origin: "simulated" as const }];
+      const seed = typeof marker.seed === "string" && /^-?\d+$/.test(marker.seed) ? marker.seed : undefined;
+      return [{
+        id: marker.id,
+        name: marker.name,
+        x,
+        z,
+        ...(dimension ? { dimension } : {}),
+        ...(seed ? { seed } : {}),
+        origin: "simulated" as const,
+      }];
     });
   } catch {
     return [];
@@ -53,15 +63,22 @@ export function markerDimensionNote(saved: Dimension | undefined, current: Dimen
   return "This marker was saved for a different dimension. The coordinates were not moved.";
 }
 
-/** Name, coordinates, and dimension. Terrain is not included. */
+/** A saved marker keeps its coordinates when the seed changes. A missing seed is not a difference. */
+export function markerSeedNote(savedSeed: string | undefined, currentSeed: string | null): string | null {
+  if (!savedSeed || !currentSeed || savedSeed === currentSeed) return null;
+  return "This marker was saved for a different seed. The coordinates were not moved.";
+}
+
+/** Name, coordinates, dimension, and seed. Terrain is not included. */
 export function markerMetadata(marker: SimulatedMarker): string {
-  const record: { name: string; x: number; z: number; origin: "simulated"; dimension?: Dimension } = {
+  const record: { name: string; x: number; z: number; origin: "simulated"; dimension?: Dimension; seed?: string } = {
     name: marker.name,
     x: marker.x,
     z: marker.z,
     origin: "simulated",
   };
   if (marker.dimension) record.dimension = marker.dimension;
+  if (marker.seed) record.seed = marker.seed;
   return JSON.stringify(record);
 }
 

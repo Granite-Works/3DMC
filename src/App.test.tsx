@@ -116,6 +116,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("A hand-written rail accepts a straight step and one turn. A diagonal step is not a connection. It is not a placed rail.")).toBeTruthy();
     expect(screen.getByText("Two saved routes say which is longer by horizontal length. That difference is not a construction cost.")).toBeTruthy();
     expect(screen.getByText("Two saved routes of the same horizontal length say so. That is not a construction cost.")).toBeTruthy();
+    expect(screen.getByText("A repeated route name is numbered on its controls. The saved name stays.")).toBeTruthy();
     expect(screen.getByText("Fewer than two saved routes still leave construction effort and scenic value unknown.")).toBeTruthy();
     expect(screen.getByText("A saved route can name a proposed elevation. Ground elevation stays unknown.")).toBeTruthy();
     expect(screen.getByText("A hand-written bridge can name a proposed clearance. It is not a measured clearance.")).toBeTruthy();
@@ -236,6 +237,21 @@ describe("exploration shell", () => {
     expect(screen.getByText("Also: length 3. Elevation unknown.")).toBeTruthy();
     expect(screen.getByText("Shortest horizontal length: Also. Construction effort and scenic value are unknown.")).toBeTruthy();
     expect(screen.getByText("Path and Also have the same horizontal length. Construction effort is unknown.")).toBeTruthy();
+  });
+
+  it("numbers a repeated route name on its controls", () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Infrastructure" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save route" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save route" }));
+    expect(screen.getByRole("button", { name: "Edit Path 1" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Edit Path 2" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Copy Path 1 metadata" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Delete Path 2" })).toBeTruthy();
+    expect(screen.getAllByText("Path: length 3. Elevation unknown.")).toHaveLength(2);
+    fireEvent.click(screen.getByRole("button", { name: "Delete Path 1" }));
+    expect(screen.getByRole("button", { name: "Delete Path" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Delete Path 2" })).toBeNull();
   });
 
   it("updates a saved route in place", () => {

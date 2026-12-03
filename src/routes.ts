@@ -140,6 +140,14 @@ export function routeProposedHeightNote(proposedY: number | undefined, dimension
   return "The saved proposed elevation is outside this dimension. The length was not recalculated.";
 }
 
+/** A repeated name gets its place in the list. A unique name stays as written. */
+export function routeActionName(routes: readonly { id: string; name: string }[], route: { id: string; name: string }, action: string): string {
+  const same = routes.filter((item) => item.name === route.name);
+  if (same.length < 2) return `${action} ${route.name}`;
+  const place = same.findIndex((item) => item.id === route.id) + 1;
+  return `${action} ${route.name} ${place}`;
+}
+
 /** The smaller horizontal length. Construction effort and scenic value are not compared. */
 export function shortestHorizontal(routes: readonly SimulatedRoute[]): SimulatedRoute | null {
   if (routes.length === 0) return null;

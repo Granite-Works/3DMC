@@ -81,7 +81,7 @@ import { themes, type ThemeId } from "./themes";
 import { MapCanvas, type MapCameraHandle } from "./map/MapCanvas";
 import { clearMarkers, markerDimensionNote, markerMetadata, markerSeedNote, readMarkers, replaceMarker, viewMarkerSentence, writeMarkers, type SimulatedMarker } from "./markers";
 import { bridgeSpanSentence, chunkLabel, chunkSpan, clearMeasure, elevationDistinction, horizontalDistance, measureDimensionNote, measureElevationSentence, measureMetadata, measureProposedHeightNote, measureSamePoint, measureSeedNote, measuredLength, measuredSpan, planLength, railFixtureSentence, readMeasure, tunnelLengthSentence, writeMeasure, type SavedMeasure } from "./measure";
-import { readRoutes, replaceRoute, acceptedRouteKind, clearRoutes, lengthTradeoff, linkedSiteMoveNote, linkedSiteNote, routeDimensionNote, routeKindSentence, routeMetadata, routeProposedHeightNote, routeSeedNote, routeSummary, shortestHorizontal, writeRoutes, type SimulatedRoute } from "./routes";
+import { readRoutes, replaceRoute, acceptedRouteKind, clearRoutes, lengthTradeoff, linkedSiteMoveNote, linkedSiteNote, routeActionName, routeDimensionNote, routeKindSentence, routeMetadata, routeProposedHeightNote, routeSeedNote, routeSummary, shortestHorizontal, writeRoutes, type SimulatedRoute } from "./routes";
 import { approximateScenicColumns, clearScenicColumns, obstructedScenicColumns, scenicView } from "./scenic";
 import { readBridgeClearance, writeBridgeClearance } from "./bridgeClearance";
 import { readTunnelExcavation, writeTunnelExcavation } from "./tunnelExcavation";
@@ -1300,11 +1300,11 @@ export function App() {
                       setRouteLink(route.linkedSiteId ?? "");
                       setRouteProposedY(route.proposedY === undefined ? "" : String(route.proposedY));
                       setRouteKind(route.kind ?? "");
-                    }}>Edit {route.name}</button>
+                    }}>{routeActionName(routes, route, "Edit")}</button>
                     <button type="button" onClick={() => {
                       void navigator.clipboard?.writeText(routeMetadata(route));
                       notify("Copied route metadata. It has no terrain.");
-                    }}>Copy {route.name} metadata</button>
+                    }}>{routeActionName(routes, route, "Copy")} metadata</button>
                     <button type="button" onClick={() => {
                       const next = routes.filter((item) => item.id !== route.id);
                       if (editingRouteId === route.id) {
@@ -1314,7 +1314,7 @@ export function App() {
                       }
                       setRoutes(next);
                       writeRoutes(window.localStorage, next);
-                    }}>Delete {route.name}</button>
+                    }}>{routeActionName(routes, route, "Delete")}</button>
                   </div>
                   );
                 })}
@@ -1908,6 +1908,7 @@ export function App() {
         <p>A hand-written rail accepts a straight step and one turn. A diagonal step is not a connection. It is not a placed rail.</p>
         <p>Two saved routes say which is longer by horizontal length. That difference is not a construction cost.</p>
         <p>Two saved routes of the same horizontal length say so. That is not a construction cost.</p>
+        <p>A repeated route name is numbered on its controls. The saved name stays.</p>
         <p>Fewer than two saved routes still leave construction effort and scenic value unknown.</p>
         <p>An account uses a fictional @example.com address. Its message stays in the local outbox.</p>
         <p>One labelled column can be water and vegetation together. Neither label becomes ground.</p>

@@ -91,6 +91,7 @@ import { catalogGroups, readHiddenGroups, writeHiddenGroups } from "./catalogGro
 import type { CatalogGroup } from "./catalog";
 import { readPanelLayout, writePanelLayout } from "./panelLayout";
 import { readPlanningFixture, writePlanningFixture } from "./planningFixture";
+import { readSelectedTool, writeSelectedTool } from "./selectedTool";
 import { coverageSentence, extendSearch, type SearchMode } from "./searchScope";
 import { discardedTransform, missingSchematicFile, outsidePlacement, readSchematicTransformRecord, writeSchematicTransform } from "./schematicTransform";
 import { readWorkspace, viewMetadata, writeWorkspace } from "./workspace";
@@ -451,7 +452,7 @@ export function App() {
   const [themeId, setThemeId] = useState<ThemeId>(() => readWorkspace(window.localStorage).themeId);
   const [seed, setSeed] = useState(() => readWorkspace(window.localStorage).seed);
   const [dimension, setDimension] = useState<Dimension>(() => readWorkspace(window.localStorage).dimension);
-  const [tool, setTool] = useState<(typeof tools)[number]["id"]>("explore");
+  const [tool, setTool] = useState<(typeof tools)[number]["id"]>(() => readSelectedTool(window.localStorage));
   const [storedPanels] = useState(() => readPanelLayout(window.localStorage));
   const [leftClosed, setLeftClosed] = useState(storedPanels.toolsClosed);
   const [rightClosed, setRightClosed] = useState(storedPanels.searchClosed);
@@ -536,6 +537,14 @@ export function App() {
   const matches = useMemo(() => searchCatalog(catalog, dimension, query), [dimension, query]);
   const showingExamples = selection?.id === "village" && dimension === "Overworld";
   const example = showingExamples ? villageExamples[exampleIndex] : null;
+
+  useEffect(() => {
+    try {
+      writeSelectedTool(window.localStorage, tool);
+    } catch {
+      setNotice("This browser did not keep the open tool.");
+    }
+  }, [tool]);
 
   useEffect(() => {
     try {
@@ -1770,6 +1779,7 @@ export function App() {
         <p>The map picture is a synthetic height fixture. It is not a generated Minecraft world.</p>
         <p>A collapsed tools sidebar and a collapsed search stay collapsed in this browser.</p>
         <p>A collapsed tools sidebar keeps each tool name.</p>
+        <p>The open tool stays in this browser.</p>
         <p>Generate asks the local adapter for approximate stored-cell biomes. Overworld ground is a separate approximate density sample. Water and vegetation stay unsupported.</p>
         <p>The density sample does not place snow or ice.</p>
         <p>The density sample does not place snowy trees.</p>

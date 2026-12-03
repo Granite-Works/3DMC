@@ -14,6 +14,42 @@ VERSIONS = {
 TARGETS = ("beach", "river")
 
 
+def result_names(value: object, names: set[str]) -> None:
+    if isinstance(value, dict):
+        state = value.get("result_state")
+        if isinstance(state, dict) and isinstance(state.get("Name"), str):
+            names.add(str(state["Name"]).split(":")[-1])
+        for child in value.values():
+            result_names(child, names)
+    elif isinstance(value, list):
+        for child in value:
+            result_names(child, names)
+
+
+def beach_context(value: object, kind: str, found: set[str]) -> None:
+    if isinstance(value, dict):
+        next_kind = str(value.get("type", kind)).split(":")[-1]
+        biome_is = value.get("biome_is")
+        if isinstance(biome_is, list) and any(isinstance(item, str) and item.split(":")[-1] == "beach" for item in biome_is):
+            found.add(f"condition {next_kind}")
+        if_true = value.get("if_true")
+        nested: set[str] = set()
+        if if_true is not None:
+            beach_context(if_true, next_kind, nested)
+        if any(item.startswith("condition ") for item in nested):
+            names: set[str] = set()
+            result_names(value.get("then_run"), names)
+            if names:
+                found.add("then " + " ".join(sorted(names)))
+        found.update(nested)
+        for key, child in value.items():
+            if key != "if_true":
+                beach_context(child, next_kind, found)
+    elif isinstance(value, list):
+        for child in value:
+            beach_context(child, kind, found)
+
+
 def named(value: object, found: set[str]) -> None:
     if isinstance(value, str):
         leaf = value.split(":")[-1].split("/")[-1]
@@ -56,7 +92,10 @@ def main() -> int:
             rule = settings.get("surface_rule", settings.get("material_rule"))
             found: set[str] = set()
             named(rule, found)
+            context: set[str] = set()
+            beach_context(rule, "none", context)
             print(" rule", " ".join(sorted(found)) if found else "none")
+            print(" beach", " ".join(sorted(context)) if context else "none")
             for target in TARGETS:
                 matches = sorted({
                     name.split("worldgen/")[-1]

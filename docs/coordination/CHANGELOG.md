@@ -210,3 +210,4 @@ Coordination history only. Product acceptance results stay in the completion led
 - A quarter turn lists each hand-written cell at the current placement. SCH-05 stays not started.
 - The 1.21.11 overworld surface rule names beach and does not name river. The 26.3 material rule names neither. The sampler was not changed. GEN-02 and GEN-04 stay failed.
 - A saved route can name a proposed elevation. Ground elevation stays unknown, and the length stays horizontal. RTE-04 stays not started.
+- The 1.21.11 beach surface condition is a biome check whose results are sand and sandstone. It was not applied. GEN-02 and GEN-04 stay failed.

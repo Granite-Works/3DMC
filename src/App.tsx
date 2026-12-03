@@ -899,7 +899,7 @@ export function App() {
             {tools.map((item) => {
               const Icon = item.icon;
               return (
-                <button key={item.id} className={tool === item.id ? "active" : undefined} type="button" onClick={() => {
+                <button key={item.id} className={tool === item.id ? "active" : undefined} type="button" aria-label={item.label} onClick={() => {
                   setTool(item.id);
                   if (!item.connected) notify(`${item.label} is not connected.`);
                 }}>
@@ -1769,6 +1769,7 @@ export function App() {
         <h2 id="help-title">Local testing</h2>
         <p>The map picture is a synthetic height fixture. It is not a generated Minecraft world.</p>
         <p>A collapsed tools sidebar and a collapsed search stay collapsed in this browser.</p>
+        <p>A collapsed tools sidebar keeps each tool name.</p>
         <p>Generate asks the local adapter for approximate stored-cell biomes. Overworld ground is a separate approximate density sample. Water and vegetation stay unsupported.</p>
         <p>The density sample does not place snow or ice.</p>
         <p>The density sample does not place snowy trees.</p>

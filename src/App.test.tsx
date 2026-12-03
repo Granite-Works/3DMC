@@ -52,6 +52,7 @@ describe("exploration shell", () => {
     fireEvent.click(screen.getByRole("button", { name: "Help" }));
     expect(screen.getByText("The map picture is a synthetic height fixture. It is not a generated Minecraft world.")).toBeTruthy();
     expect(screen.getByText("A collapsed tools sidebar and a collapsed search stay collapsed in this browser.")).toBeTruthy();
+    expect(screen.getByText("A collapsed tools sidebar keeps each tool name.")).toBeTruthy();
     expect(screen.getByText("A saved route and a measurement use horizontal length. Either can include one waypoint. Elevation is unknown. The chunk label follows the view and is not a generated chunk.")).toBeTruthy();
     expect(screen.getByText("A measurement, a route, a marker, and a planning site name the chunk that contains those coordinates. Hiding view coordinates hides the view chunk.")).toBeTruthy();
     expect(screen.getByText("The view can move to a saved marker without moving the marker. A route names a linked site's chunk only while that site is listed.")).toBeTruthy();
@@ -809,6 +810,14 @@ describe("exploration shell", () => {
     fireEvent.click(screen.getByRole("button", { name: "Collapse search" }));
     expect(screen.getByRole("button", { name: "Expand search" }).getAttribute("aria-expanded")).toBe("false");
     expect(JSON.parse(localStorage.getItem("3dmc.panels.v1") ?? "{}").searchClosed).toBe(true);
+  });
+
+  it("keeps each tool name when the sidebar is collapsed", () => {
+    window.localStorage.setItem("3dmc.panels.v1", JSON.stringify({ toolsClosed: true, searchClosed: false }));
+    render(<App />);
+    expect(screen.getAllByRole("button", { name: "Explore" })).toHaveLength(2);
+    expect(screen.getByRole("button", { name: "Markers" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Build planning" })).toBeTruthy();
   });
 
   it("restores a collapsed sidebar and search", () => {

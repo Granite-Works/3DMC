@@ -1171,6 +1171,7 @@ export function App() {
         <p>The map picture is a synthetic height fixture. It is not a generated Minecraft world.</p>
         <p>Generate asks the local adapter for approximate stored-cell biomes. Overworld ground is a separate approximate density sample. Water and vegetation stay unsupported.</p>
         <p>Catalog matches have no world coordinate. Markers, projects, and accounts stay in this browser.</p>
+        <p>A saved route and a measurement use horizontal length. Either can include one waypoint. Elevation is unknown. The chunk label follows the view and is not a generated chunk.</p>
         <p>An account uses a fictional @example.com address. Its message stays in the local outbox.</p>
         <p>Public sharing and outbound mail are not connected.</p>
         <button type="button" onClick={() => helpDialogRef.current?.close()}>Close</button>

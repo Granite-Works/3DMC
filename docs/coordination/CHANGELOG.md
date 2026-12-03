@@ -117,4 +117,5 @@ Coordination history only. Product acceptance results stay in the completion led
 - The measure panel reports horizontal distance and says elevation is unknown.
 - The view names the 16-block chunk that contains it. Hiding coordinates hides that chunk label. It is not a generated chunk.
 - A measurement can include one waypoint. A half-filled waypoint leaves the previous distance in place. Elevation stays unknown.
+- Help says a route and a measurement use horizontal length, and that the chunk label is not a generated chunk. Sharing and mail stay unconnected.
 - A synthetic foundation limit hides the recommendation when cut plus fill is too large. A manual elevation still applies. The same limit removes synthetic build-planning sites. PLN-05 and PLN-15 stay not started.

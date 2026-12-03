@@ -161,6 +161,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("A saved route that uses the measured ends is named. The distance is not recalculated.")).toBeTruthy();
     expect(screen.getByText("A saved route that uses the measured waypoint is named. The distance is not recalculated.")).toBeTruthy();
     expect(screen.getByText("A saved route with an end at the measured waypoint is named. The distance is not recalculated.")).toBeTruthy();
+    expect(screen.getByText("A saved route with a waypoint at a measured end is named. The distance is not recalculated.")).toBeTruthy();
     expect(screen.getByText("A saved site point at the measured waypoint is named. The site point is not moved.")).toBeTruthy();
     expect(screen.getByText("A saved marker at a measured end is named. The marker is not moved.")).toBeTruthy();
     expect(screen.getByText("A saved marker at the measured waypoint is named. The marker is not moved.")).toBeTruthy();
@@ -828,6 +829,29 @@ describe("exploration shell", () => {
     expect(storedRoutes[0]?.fromX).toBe(0);
     expect(measure.waypointX).toBe(0);
     expect(measure.toX).toBe(4);
+  });
+
+  it("names a saved route waypoint at a measured end", () => {
+    localStorage.setItem("3dmc.routes.v1", JSON.stringify([{
+      id: "a",
+      name: "Path",
+      fromX: 0,
+      fromZ: 0,
+      toX: 3,
+      toZ: 0,
+      waypointX: 0,
+      waypointZ: 4,
+      origin: "simulated",
+    }]));
+    localStorage.setItem("3dmc.measure.v1", JSON.stringify({ fromX: 0, fromZ: 4, toX: 0, toZ: 0 }));
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Measure" }));
+    expect(screen.getByText("Path has a waypoint at a measured end. The distance was not recalculated.")).toBeTruthy();
+    expect(screen.getByText("Distance 4")).toBeTruthy();
+    const storedRoutes = JSON.parse(localStorage.getItem("3dmc.routes.v1") ?? "[]") as { waypointZ: number }[];
+    const measure = JSON.parse(localStorage.getItem("3dmc.measure.v1") ?? "{}") as { fromZ: number };
+    expect(storedRoutes[0]?.waypointZ).toBe(4);
+    expect(measure.fromZ).toBe(4);
   });
 
   it("names a saved site point at a measured end", () => {

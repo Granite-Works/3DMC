@@ -41,6 +41,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("The view says when it is at a saved marker. Hiding marker names hides that sentence. A visible planning site can move the view, and that control goes away when the site leaves the list.")).toBeTruthy();
     expect(screen.getByText("Moving a linked planning site flags the route and keeps the saved ends.")).toBeTruthy();
     expect(screen.getByText("Unknown air in the hand-written basement stays unknown until it is explicitly counted. The footprint is not flattened.")).toBeTruthy();
+    expect(screen.getByText("The hand-written layer shows its mirror. That mirror is not a schematic file.")).toBeTruthy();
     expect(screen.getByText("Public sharing and outbound mail are not connected.")).toBeTruthy();
   });
 
@@ -527,6 +528,7 @@ describe("exploration shell", () => {
   it("leaves unknown basement air unknown until it is explicitly counted", () => {
     render(<App />);
     fireEvent.click(screen.getByRole("button", { name: "Build planning" }));
+    expect(screen.getByText("Mirrored layer: air solid / air unknown. Not a schematic file.")).toBeTruthy();
     expect(screen.getByText("Explicit clearance 2. Unknown air 1. A quarter turn does not change that. The footprint was not flattened. Not a schematic file.")).toBeTruthy();
     fireEvent.change(screen.getByLabelText("Quarter turns"), { target: { value: "1" } });
     expect(screen.getByText("Explicit clearance 2. Unknown air 1. A quarter turn does not change that. The footprint was not flattened. Not a schematic file.")).toBeTruthy();

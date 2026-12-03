@@ -39,6 +39,7 @@ import {
   orientedFootprintCovered,
   recommendGroundY,
   rotateQuarterTurn,
+  mirrorHorizontal,
   specificationFootprint,
   specificationFootprintSize,
   footprintSentence,
@@ -143,6 +144,7 @@ function BuildPlanning({
     { id: "clearance", evidence },
   ]);
   const turned = rotateQuarterTurn(handWrittenLayer);
+  const mirrored = mirrorHorizontal(handWrittenLayer);
   const basement = basementClearance(handWrittenLayer.flat(), countUnknownAir);
 
   return (
@@ -230,6 +232,7 @@ function BuildPlanning({
         Clearance is {evidence}
       </button>
       <small>Turned layer: {turned.map((row) => row.join(" ")).join(" / ")}</small>
+      <small>Mirrored layer: {mirrored.map((row) => row.join(" ")).join(" / ")}. Not a schematic file.</small>
       <small>{basementSentence(basement)}</small>
       <button type="button" onClick={() => setCountUnknownAir((current) => !current)}>
         {countUnknownAir ? "Leave unknown air unknown" : "Count unknown air as clearance"}
@@ -1274,6 +1277,7 @@ export function App() {
         <p>The view says when it is at a saved marker. Hiding marker names hides that sentence. A visible planning site can move the view, and that control goes away when the site leaves the list.</p>
         <p>Moving a linked planning site flags the route and keeps the saved ends.</p>
         <p>Unknown air in the hand-written basement stays unknown until it is explicitly counted. The footprint is not flattened.</p>
+        <p>The hand-written layer shows its mirror. That mirror is not a schematic file.</p>
         <p>An account uses a fictional @example.com address. Its message stays in the local outbox.</p>
         <p>Public sharing and outbound mail are not connected.</p>
         <button type="button" onClick={() => helpDialogRef.current?.close()}>Close</button>

@@ -132,6 +132,7 @@ describe("foundation elevation", () => {
     const cells = layer.flat();
     expect(basementClearance(cells, false)).toEqual({ explicit: 2, unknown: 1, definedByChoice: false });
     expect(basementClearance(rotateQuarterTurn(layer).flat(), false)).toEqual(basementClearance(cells, false));
+    expect(basementClearance(mirrorHorizontal(layer).flat(), false)).toEqual(basementClearance(cells, false));
     expect(basementClearance(cells, true)).toEqual({ explicit: 3, unknown: 0, definedByChoice: true });
     expect(basementSentence(basementClearance(cells, false))).toBe(
       "Explicit clearance 2. Unknown air 1. A quarter turn does not change that. The footprint was not flattened. Not a schematic file.",

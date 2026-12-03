@@ -65,6 +65,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("The hand-written facing turns with the layer and flips east and west when mirrored. It is not a block state from a file.")).toBeTruthy();
     expect(screen.getByText("A completed measurement stays in this browser. It is not a Minecraft path.")).toBeTruthy();
     expect(screen.getByText("The hand-written search says whether its defined area is covered. It is not a world search.")).toBeTruthy();
+    expect(screen.getByText("A search mode, a clearance label, and covered cells stay in this browser. They are not a world search.")).toBeTruthy();
     expect(screen.getByText("A saved measurement names when the seed differs. The distance is not recalculated.")).toBeTruthy();
     expect(screen.getByText("A saved measurement names when the dimension differs. The distance is not recalculated.")).toBeTruthy();
     expect(screen.getByText("A saved measurement can be cleared from this browser. It is not a Minecraft path.")).toBeTruthy();
@@ -1391,6 +1392,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("Checked saved. The defined area is incomplete. This is not a world search.")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Search mode fixed" }));
     expect(screen.getByText("Viewport mode added the newly visible cell. Added cell-c.")).toBeTruthy();
+    expect(JSON.parse(localStorage.getItem("3dmc.planning-fixture.v1") ?? "{}").searchMode).toBe("viewport");
     expect(screen.getByText("Checked saved, cell-c. The defined area is covered. This is not a world search.")).toBeTruthy();
     expect(screen.getByText(/ground-66: cut 30, fill 30/)).toBeTruthy();
     expect(screen.getByText("ground-64 is 80 blocks from ground-66. Cut and fill differ. No suitability percentage.")).toBeTruthy();
@@ -1417,5 +1419,24 @@ describe("exploration shell", () => {
     expect(screen.getByText("Full footprint is covered.")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Clearance is unknown" }));
     expect(screen.getByText("Unresolved: none")).toBeTruthy();
+    expect(JSON.parse(localStorage.getItem("3dmc.planning-fixture.v1") ?? "{}").evidence).toBe("match");
+  });
+
+  it("restores a saved planning fixture", () => {
+    window.localStorage.setItem("3dmc.planning-fixture.v1", JSON.stringify({
+      searchMode: "viewport",
+      evidence: "match",
+      cells: [
+        [true, true, true],
+        [true, true, true],
+        [true, true, true],
+      ],
+    }));
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Build planning" }));
+    expect(screen.getByText("Viewport mode added the newly visible cell. Added cell-c.")).toBeTruthy();
+    expect(screen.getByText("Unresolved: none")).toBeTruthy();
+    expect(screen.getByText("Full footprint is covered.")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Search mode viewport" })).toBeTruthy();
   });
 });

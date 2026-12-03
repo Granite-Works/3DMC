@@ -85,6 +85,7 @@ import { readSiteChoices, writeSiteChoices } from "./siteChoices";
 import { acceptedAvoid, diversitySentence, emptySiteSentence, preferSite, rankSites, readSiteMoves, separateSites, linkedSiteChunk, linkedSitePoint, placeSites, visibleSiteIds, writeSiteMoves, type SitePoint } from "./sites";
 import { catalogGroups, readHiddenGroups, writeHiddenGroups } from "./catalogGroups";
 import type { CatalogGroup } from "./catalog";
+import { readPlanningFixture, writePlanningFixture } from "./planningFixture";
 import { coverageSentence, extendSearch, type SearchMode } from "./searchScope";
 import { discardedTransform, missingSchematicFile, outsidePlacement, readSchematicTransformRecord, writeSchematicTransform } from "./schematicTransform";
 import { readWorkspace, viewMetadata, writeWorkspace } from "./workspace";
@@ -181,16 +182,13 @@ function BuildPlanning({
   const separated = separateSites(ranked, 16);
   const rankedSites = preferSite(separated.filter((site) => !requireSlope && !acceptedAvoid(avoided).includes(site.id)), preferredId);
   const removedNearby = ranked.length - separated.length;
-  const [cells, setCells] = useState([
-    [true, true, true],
-    [true, false, true],
-    [true, true, true],
-  ]);
+  const [storedPlanning] = useState(() => readPlanningFixture(window.localStorage));
+  const [cells, setCells] = useState(storedPlanning.cells);
   const [storedRead] = useState(() => readSchematicTransformRecord(window.localStorage));
   const storedTransform = storedRead.transform;
   const [turns, setTurns] = useState(storedTransform.turns);
-  const [evidence, setEvidence] = useState<ConstraintEvidence>("unknown");
-  const [searchMode, setSearchMode] = useState<SearchMode>("fixed");
+  const [evidence, setEvidence] = useState<ConstraintEvidence>(storedPlanning.evidence);
+  const [searchMode, setSearchMode] = useState<SearchMode>(storedPlanning.searchMode);
   const [countUnknownAir, setCountUnknownAir] = useState(storedTransform.countUnknownAir);
   const [mirrorOn, setMirrorOn] = useState(storedTransform.mirrored);
   const [placement, setPlacement] = useState<HandPlacement>(storedTransform.placement);
@@ -204,6 +202,13 @@ function BuildPlanning({
       onNotice("This browser did not keep the hand-written transform.");
     }
   }, [turns, placement, countUnknownAir, mirrorOn]);
+  useEffect(() => {
+    try {
+      writePlanningFixture(window.localStorage, { searchMode, evidence, cells });
+    } catch {
+      onNotice("This browser did not keep the planning fixture.");
+    }
+  }, [searchMode, evidence, cells]);
   const definedSearch = ["saved", "cell-c"];
   const searchStep = extendSearch(["saved"], definedSearch, searchMode);
   const covered = orientedFootprintCovered(cells, turns);
@@ -224,6 +229,7 @@ function BuildPlanning({
       <button type="button" onClick={() => setSearchMode((mode) => (mode === "fixed" ? "viewport" : "fixed"))}>
         Search mode {searchMode}
       </button>
+      <small>The search mode, the clearance label, and the covered cells stay in this browser. They are not a world search.</small>
       <small>
         {rankedSites.length === 0 ? emptySiteSentence(limitRemovedAll, bothAvoided, requireSlope) : `${rankedSites.map((site) => `${site.id}: ${site.reason}`).join(". ")}. No suitability percentage.`}
       </small>
@@ -1759,6 +1765,7 @@ export function App() {
         <p>The hand-written facing turns with the layer and flips east and west when mirrored. It is not a block state from a file.</p>
         <p>A completed measurement stays in this browser. It is not a Minecraft path.</p>
         <p>The hand-written search says whether its defined area is covered. It is not a world search.</p>
+        <p>A search mode, a clearance label, and covered cells stay in this browser. They are not a world search.</p>
         <p>A saved measurement names when the seed differs. The distance is not recalculated.</p>
         <p>A saved measurement names when the dimension differs. The distance is not recalculated.</p>
         <p>A saved measurement can be cleared from this browser. It is not a Minecraft path.</p>

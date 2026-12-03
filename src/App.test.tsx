@@ -134,6 +134,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("A saved route that includes one waypoint says so on its length summary. The length stays horizontal.")).toBeTruthy();
     expect(screen.getByText("A saved measurement that includes one waypoint says so beside its distance. The distance stays horizontal.")).toBeTruthy();
     expect(screen.getByText("Saved routes linked to different sites say so. The lengths stay horizontal.")).toBeTruthy();
+    expect(screen.getByText("Saved routes linked to different projects say so. The lengths stay horizontal. The projects are not changed.")).toBeTruthy();
     expect(screen.getByText("A repeated marker name is numbered on its controls. The saved name stays.")).toBeTruthy();
     expect(screen.getByText("A repeated project name is numbered on its controls. The saved name stays.")).toBeTruthy();
     expect(screen.getByText("More than two saved routes name how many were compared. When every length matches, all of them are counted.")).toBeTruthy();
@@ -356,6 +357,25 @@ describe("exploration shell", () => {
       expect.objectContaining({ name: "Path", linkedSiteId: "ground-66", toX: 3 }),
       expect.objectContaining({ name: "Also", toX: 3 }),
     ]);
+  });
+
+  it("names different linked projects in a horizontal length comparison", () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "My Worlds" }));
+    fireEvent.change(screen.getByLabelText("Project name"), { target: { value: "Lookout" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save local project" }));
+    const projectId = (JSON.parse(localStorage.getItem("3dmc.projects.v1") ?? "[]") as { id: string }[])[0]?.id ?? "";
+    fireEvent.click(screen.getByRole("button", { name: "Close" }));
+    fireEvent.click(screen.getByRole("button", { name: "Infrastructure" }));
+    fireEvent.change(screen.getByLabelText("Linked project"), { target: { value: projectId } });
+    fireEvent.click(screen.getByRole("button", { name: "Save route" }));
+    fireEvent.change(screen.getByLabelText("Route name"), { target: { value: "Also" } });
+    fireEvent.change(screen.getByLabelText("Linked project"), { target: { value: "" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save route" }));
+    expect(screen.getByText("Path and Also have the same horizontal length. The saved linked projects differ. Construction effort is unknown.")).toBeTruthy();
+    const stored = JSON.parse(localStorage.getItem("3dmc.routes.v1") ?? "[]") as { name: string; linkedProjectId?: string }[];
+    expect(stored.find((route) => route.name === "Path")?.linkedProjectId).toBe(projectId);
+    expect(stored.find((route) => route.name === "Also")?.linkedProjectId).toBeUndefined();
   });
 
   it("numbers a repeated route name on its controls", () => {

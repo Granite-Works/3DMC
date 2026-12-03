@@ -249,3 +249,4 @@ Coordination history only. Product acceptance results stay in the completion led
 - Copying a route includes a waypoint when one is saved. It does not copy terrain. RTE-04 stays not started.
 - Copying a route includes a linked site when one is saved, including the saved site point. It does not copy terrain. RTE-04 stays not started.
 - Saved routes linked to different sites say so in the length comparison. The lengths stay horizontal. RTE-09 stays not started.
+- Saved routes linked to different projects say so in the length comparison. The projects are not changed. The lengths stay horizontal. RTE-09 stays not started.

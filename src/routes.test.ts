@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readRoutes, replaceRoute, routeLength, routeLink, routeSeedNote, routeSummary, linkedSiteMoveNote, linkedSiteNote, shortestHorizontal, writeRoutes, type SimulatedRoute } from "./routes";
+import { readRoutes, replaceRoute, routeLength, routeLink, routeSeedNote, routeSummary, lengthTradeoff, linkedSiteMoveNote, linkedSiteNote, shortestHorizontal, writeRoutes, type SimulatedRoute } from "./routes";
 
 function memoryStorage(): Storage {
   const values = new Map<string, string>();
@@ -39,6 +39,20 @@ describe("simulated routes", () => {
       id: "b", name: "Bent", fromX: 0, fromZ: 0, toX: 3, toZ: 0, waypointX: 0, waypointZ: 4, origin: "simulated",
     };
     expect(shortestHorizontal([bent, direct])?.name).toBe("Direct");
+    expect(lengthTradeoff([bent, direct])).toBe(
+      "Bent is 6 blocks longer than Direct. That difference is horizontal length only. Construction effort is unknown.",
+    );
+    expect(lengthTradeoff([direct, { ...direct, id: "c", name: "Also" }])).toBe(
+      "Direct and Also have the same horizontal length. Construction effort is unknown.",
+    );
+    expect(lengthTradeoff([direct])).toBeNull();
+    expect(lengthTradeoff([
+      direct,
+      bent,
+      { ...direct, id: "d", name: "Far", toX: 12 },
+    ])).toBe(
+      "Far is 9 blocks longer than Direct. That difference is horizontal length only. Construction effort is unknown.",
+    );
     const storage = memoryStorage();
     writeRoutes(storage, [direct]);
     storage.setItem("3dmc.routes.v1", JSON.stringify([

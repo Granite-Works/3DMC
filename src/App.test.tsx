@@ -60,6 +60,8 @@ describe("exploration shell", () => {
     expect(screen.getByText("Two hand-written regions keep a fixed offset, including a negative coordinate. That offset is not read from a schematic file.")).toBeTruthy();
     expect(screen.getByText("A hand-written bridge names its horizontal span. Clearance stays unknown. It is not a built route.")).toBeTruthy();
     expect(screen.getByText("A hand-written tunnel names its horizontal length. Excavation stays unknown. It is not a built route.")).toBeTruthy();
+    expect(screen.getByText("A hand-written rail accepts a straight step and one turn. A diagonal step is not a connection. It is not a placed rail.")).toBeTruthy();
+    expect(screen.getByText("Two saved routes say which is longer by horizontal length. That difference is not a construction cost.")).toBeTruthy();
     expect(screen.getByText("Public sharing and outbound mail are not connected.")).toBeTruthy();
   });
 
@@ -71,6 +73,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("From 0, 0 to the simulated view: 0")).toBeTruthy();
     expect(screen.getByText("Hand-written bridge from 0, 0 to 16, 0. Span 16. Clearance is unknown. Not a built route.")).toBeTruthy();
     expect(screen.getByText("Hand-written tunnel from 0, 0 to 8, 0. Length 8. Excavation is unknown. Not a built route.")).toBeTruthy();
+    expect(screen.getByText("Hand-written rails. 0, 0 to 1, 0 is straight. 0, 0 then 1, 0 then 1, 1 is one turn. 0, 0 to 1, 1 is not a rail connection. Not a placed rail.")).toBeTruthy();
   });
 
   it("saves a horizontal route and does not rank effort or scenery", () => {
@@ -86,6 +89,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("Bent: length 9. Elevation unknown.")).toBeTruthy();
     expect(screen.getByText("From chunk 0, 0 to chunk 0, 0. Through chunk 0, 0. Not a generated chunk.")).toBeTruthy();
     expect(screen.getByText("Shortest horizontal length: Path. Construction effort and scenic value are unknown.")).toBeTruthy();
+    expect(screen.getByText("Bent is 6 blocks longer than Path. That difference is horizontal length only. Construction effort is unknown.")).toBeTruthy();
     fireEvent.change(screen.getByLabelText("Seed"), { target: { value: "1" } });
     expect(screen.getAllByText("This route was saved for a different seed. The length was not recalculated.")).toHaveLength(2);
     expect(screen.getByText("Path: length 3. Elevation unknown.")).toBeTruthy();
@@ -94,6 +98,7 @@ describe("exploration shell", () => {
     expect(screen.queryAllByText("This route was saved for a different seed. The length was not recalculated.")).toHaveLength(0);
     fireEvent.click(screen.getByRole("button", { name: "Delete Path" }));
     expect(screen.queryByText("Shortest horizontal length: Path. Construction effort and scenic value are unknown.")).toBeNull();
+    expect(screen.queryByText("Bent is 6 blocks longer than Path. That difference is horizontal length only. Construction effort is unknown.")).toBeNull();
   });
 
   it("updates a saved route in place", () => {

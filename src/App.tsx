@@ -69,8 +69,8 @@ import {
 import { themes, type ThemeId } from "./themes";
 import { MapCanvas, type MapCameraHandle } from "./map/MapCanvas";
 import { readMarkers, replaceMarker, viewMarkerSentence, writeMarkers, type SimulatedMarker } from "./markers";
-import { bridgeSpanSentence, chunkLabel, chunkSpan, elevationDistinction, horizontalDistance, measureSeedNote, measuredLength, measuredSpan, planLength, readMeasure, tunnelLengthSentence, writeMeasure, type SavedMeasure } from "./measure";
-import { readRoutes, replaceRoute, linkedSiteMoveNote, linkedSiteNote, routeSeedNote, routeSummary, shortestHorizontal, writeRoutes, type SimulatedRoute } from "./routes";
+import { bridgeSpanSentence, chunkLabel, chunkSpan, elevationDistinction, horizontalDistance, measureSeedNote, measuredLength, measuredSpan, planLength, railFixtureSentence, readMeasure, tunnelLengthSentence, writeMeasure, type SavedMeasure } from "./measure";
+import { readRoutes, replaceRoute, lengthTradeoff, linkedSiteMoveNote, linkedSiteNote, routeSeedNote, routeSummary, shortestHorizontal, writeRoutes, type SimulatedRoute } from "./routes";
 import { approximateScenicColumns, clearScenicColumns, obstructedScenicColumns, scenicView } from "./scenic";
 import { readSiteChoices, writeSiteChoices } from "./siteChoices";
 import { acceptedAvoid, diversitySentence, emptySiteSentence, preferSite, rankSites, readSiteMoves, separateSites, linkedSiteChunk, linkedSitePoint, placeSites, visibleSiteIds, writeSiteMoves, type SitePoint } from "./sites";
@@ -937,6 +937,7 @@ export function App() {
                 <strong>From 0, 0 to the simulated view: {horizontalDistance(0, 0, view.x, view.z)}</strong>
                 <small>{bridgeSpanSentence()}</small>
                 <small>{tunnelLengthSentence()}</small>
+                <small>{railFixtureSentence()}</small>
                 <small>Manual route. Horizontal length only. Elevation is unknown.</small>
                 <small>{elevationDistinction}</small>
                 <label>Name<input aria-label="Route name" value={routeName} onChange={(event) => setRouteName(event.target.value)} /></label>
@@ -993,6 +994,7 @@ export function App() {
                 {routes.length >= 2 && shortestHorizontal(routes) ? (
                   <p>Shortest horizontal length: {shortestHorizontal(routes)?.name}. Construction effort and scenic value are unknown.</p>
                 ) : null}
+                {lengthTradeoff(routes) ? <p>{lengthTradeoff(routes)}</p> : null}
               </form>
             ) : null}
             {tool === "terraforming" ? <Terraforming /> : null}
@@ -1463,6 +1465,8 @@ export function App() {
         <p>Two hand-written regions keep a fixed offset, including a negative coordinate. That offset is not read from a schematic file.</p>
         <p>A hand-written bridge names its horizontal span. Clearance stays unknown. It is not a built route.</p>
         <p>A hand-written tunnel names its horizontal length. Excavation stays unknown. It is not a built route.</p>
+        <p>A hand-written rail accepts a straight step and one turn. A diagonal step is not a connection. It is not a placed rail.</p>
+        <p>Two saved routes say which is longer by horizontal length. That difference is not a construction cost.</p>
         <p>An account uses a fictional @example.com address. Its message stays in the local outbox.</p>
         <p>Public sharing and outbound mail are not connected.</p>
         <button type="button" onClick={() => helpDialogRef.current?.close()}>Close</button>

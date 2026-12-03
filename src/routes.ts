@@ -74,6 +74,20 @@ export function shortestHorizontal(routes: readonly SimulatedRoute[]): Simulated
   return [...routes].sort((left, right) => routeLength(left) - routeLength(right) || left.name.localeCompare(right.name))[0] ?? null;
 }
 
+/** Compares the shortest saved length with the longest. The difference is not a construction cost. */
+export function lengthTradeoff(routes: readonly SimulatedRoute[]): string | null {
+  if (routes.length < 2) return null;
+  const ranked = [...routes].sort((left, right) => routeLength(left) - routeLength(right) || left.name.localeCompare(right.name));
+  const shorter = ranked[0];
+  const longer = ranked[ranked.length - 1];
+  const difference = routeLength(longer) - routeLength(shorter);
+  if (difference === 0) {
+    return `${longer.name} and ${shorter.name} have the same horizontal length. Construction effort is unknown.`;
+  }
+  const unit = difference === 1 ? "block" : "blocks";
+  return `${longer.name} is ${difference} ${unit} longer than ${shorter.name}. That difference is horizontal length only. Construction effort is unknown.`;
+}
+
 export function readRoutes(storage: Storage): SimulatedRoute[] {
   try {
     const raw = storage.getItem(storageKey);

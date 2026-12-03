@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { readMarkers, replaceMarker, viewMarkerSentence, writeMarkers, type SimulatedMarker } from "./markers";
-import { bridgeSpanSentence, chunkIndex, chunkLabel, chunkSpan, elevationDistinction, horizontalDistance, measureSeedNote, planLength, readMeasure, tunnelLengthSentence, writeMeasure } from "./measure";
+import { bridgeSpanSentence, chunkIndex, chunkLabel, chunkSpan, elevationDistinction, horizontalDistance, measureSeedNote, planLength, railFixtureSentence, railStepKind, readMeasure, tunnelLengthSentence, writeMeasure } from "./measure";
 import { rankSites, readSiteMoves, separateSites, writeSiteMoves } from "./sites";
 
 describe("simulated measure and markers", () => {
@@ -12,6 +12,12 @@ describe("simulated measure and markers", () => {
     );
     expect(tunnelLengthSentence()).toBe(
       "Hand-written tunnel from 0, 0 to 8, 0. Length 8. Excavation is unknown. Not a built route.",
+    );
+    expect(railStepKind([{ x: 0, z: 0 }, { x: 1, z: 0 }])).toBe("straight");
+    expect(railStepKind([{ x: 0, z: 0 }, { x: 1, z: 0 }, { x: 1, z: 1 }])).toBe("turn");
+    expect(railStepKind([{ x: 0, z: 0 }, { x: 1, z: 1 }])).toBe("invalid");
+    expect(railFixtureSentence()).toBe(
+      "Hand-written rails. 0, 0 to 1, 0 is straight. 0, 0 then 1, 0 then 1, 1 is one turn. 0, 0 to 1, 1 is not a rail connection. Not a placed rail.",
     );
     expect(horizontalDistance(3, 4, 0, 0)).toBe(5);
   });

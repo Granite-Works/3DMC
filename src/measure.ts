@@ -52,6 +52,47 @@ export function tunnelLengthSentence(
   return `Hand-written tunnel from ${tunnel.fromX}, ${tunnel.fromZ} to ${tunnel.toX}, ${tunnel.toZ}. Length ${length}. Excavation is unknown. Not a built route.`;
 }
 
+type RailPoint = { x: number; z: number };
+
+/** One block along X or Z. A diagonal step is not a connection. */
+function cardinalRail(from: RailPoint, to: RailPoint): boolean {
+  const dx = Math.abs(to.x - from.x);
+  const dz = Math.abs(to.z - from.z);
+  return (dx === 1 && dz === 0) || (dx === 0 && dz === 1);
+}
+
+/** Straight shares one axis. One axis change is a turn. Anything else is not this fixture. */
+export function railStepKind(points: readonly RailPoint[]): "straight" | "turn" | "invalid" {
+  if (points.length < 2) return "invalid";
+  let turns = 0;
+  let previousAxis: "x" | "z" | null = null;
+  for (let index = 1; index < points.length; index += 1) {
+    const from = points[index - 1];
+    const to = points[index];
+    if (!cardinalRail(from, to)) return "invalid";
+    const axis = to.x === from.x ? "z" : "x";
+    if (previousAxis !== null && axis !== previousAxis) turns += 1;
+    previousAxis = axis;
+  }
+  if (turns === 0) return "straight";
+  if (turns === 1) return "turn";
+  return "invalid";
+}
+
+function railWord(kind: "straight" | "turn" | "invalid"): string {
+  if (kind === "straight") return "straight";
+  if (kind === "turn") return "one turn";
+  return "not a rail connection";
+}
+
+/** Three labelled steps. This is not a placed Minecraft rail. */
+export function railFixtureSentence(): string {
+  const straight = railWord(railStepKind([{ x: 0, z: 0 }, { x: 1, z: 0 }]));
+  const turn = railWord(railStepKind([{ x: 0, z: 0 }, { x: 1, z: 0 }, { x: 1, z: 1 }]));
+  const diagonal = railWord(railStepKind([{ x: 0, z: 0 }, { x: 1, z: 1 }]));
+  return `Hand-written rails. 0, 0 to 1, 0 is ${straight}. 0, 0 then 1, 0 then 1, 1 is ${turn}. 0, 0 to 1, 1 is ${diagonal}. Not a placed rail.`;
+}
+
 export type SavedMeasure = {
   fromX: number;
   fromZ: number;

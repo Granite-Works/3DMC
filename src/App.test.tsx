@@ -133,6 +133,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("A repeated route name is numbered in the length comparison. The saved name stays.")).toBeTruthy();
     expect(screen.getByText("A saved route that includes one waypoint says so on its length summary. The length stays horizontal.")).toBeTruthy();
     expect(screen.getByText("A saved measurement that includes one waypoint says so beside its distance. The distance stays horizontal.")).toBeTruthy();
+    expect(screen.getByText("Saved routes linked to different sites say so. The lengths stay horizontal.")).toBeTruthy();
     expect(screen.getByText("A repeated marker name is numbered on its controls. The saved name stays.")).toBeTruthy();
     expect(screen.getByText("A repeated project name is numbered on its controls. The saved name stays.")).toBeTruthy();
     expect(screen.getByText("More than two saved routes name how many were compared. When every length matches, all of them are counted.")).toBeTruthy();
@@ -339,6 +340,21 @@ describe("exploration shell", () => {
     expect(JSON.parse(localStorage.getItem("3dmc.routes.v1") ?? "[]")).toEqual([
       expect.objectContaining({ name: "Path", toX: 3 }),
       expect.objectContaining({ name: "Path", toX: 3 }),
+    ]);
+  });
+
+  it("names different linked sites in a horizontal length comparison", () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Infrastructure" }));
+    fireEvent.change(screen.getByLabelText("Linked site"), { target: { value: "ground-66" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save route" }));
+    fireEvent.change(screen.getByLabelText("Route name"), { target: { value: "Also" } });
+    fireEvent.change(screen.getByLabelText("Linked site"), { target: { value: "" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save route" }));
+    expect(screen.getByText("Path and Also have the same horizontal length. The saved linked sites differ. Construction effort is unknown.")).toBeTruthy();
+    expect(JSON.parse(localStorage.getItem("3dmc.routes.v1") ?? "[]")).toEqual([
+      expect.objectContaining({ name: "Path", linkedSiteId: "ground-66", toX: 3 }),
+      expect.objectContaining({ name: "Also", toX: 3 }),
     ]);
   });
 

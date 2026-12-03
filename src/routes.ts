@@ -239,7 +239,9 @@ export function lengthTradeoff(routes: readonly SimulatedRoute[]): string | null
   const seedClause = seedsDiffer ? "The saved seeds differ. " : "";
   const dimensionClause = dimensionsDiffer ? "The saved dimensions differ. " : "";
   const kindClause = kindsDiffer ? "The saved kinds differ. " : "";
-  const differenceClauses = `${seedClause}${dimensionClause}${kindClause}${waypointClause}${elevationClause}`;
+  const sitesDiffer = new Set(routes.map((route) => route.linkedSiteId ?? "")).size > 1;
+  const siteClause = sitesDiffer ? "The saved linked sites differ. " : "";
+  const differenceClauses = `${seedClause}${dimensionClause}${kindClause}${waypointClause}${elevationClause}${siteClause}`;
   const longerName = repeatedName(routes, longer);
   const shorterName = repeatedName(routes, shorter);
   if (difference === 0) {

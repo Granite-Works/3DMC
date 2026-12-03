@@ -135,6 +135,12 @@ describe("simulated routes", () => {
     ])).toBe(
       "Direct and Also have the same horizontal length. The saved proposed elevations differ. Ground elevation stays unknown. Construction effort is unknown.",
     );
+    expect(lengthTradeoff([
+      { ...direct, linkedSiteId: "ground-66" },
+      { ...direct, id: "c", name: "Also" },
+    ])).toBe(
+      "Direct and Also have the same horizontal length. The saved linked sites differ. Construction effort is unknown.",
+    );
     expect(lengthTradeoff([direct, { ...direct, id: "c", name: "Also" }])).toBe(
       "Direct and Also have the same horizontal length. Construction effort is unknown.",
     );

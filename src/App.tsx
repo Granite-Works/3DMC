@@ -2024,6 +2024,7 @@ export function App() {
         <p>A repeated route name is numbered on its controls. The saved name stays.</p>
         <p>A repeated route name is numbered on its length summary. The saved name stays.</p>
         <p>A repeated route name is numbered in the length comparison. The saved name stays.</p>
+        <p>A saved route that includes one waypoint says so on its length summary. The length stays horizontal.</p>
         <p>A repeated marker name is numbered on its controls. The saved name stays.</p>
         <p>A repeated project name is numbered on its controls. The saved name stays.</p>
         <p>More than two saved routes name how many were compared. When every length matches, all of them are counted.</p>

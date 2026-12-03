@@ -153,7 +153,8 @@ export function routeSummary(route: SimulatedRoute, routes: readonly { id: strin
   const elevation = route.proposedY === undefined
     ? "Elevation unknown."
     : `Proposed Y ${route.proposedY}. Ground elevation is unknown.`;
-  const base = `${repeatedName(routes, route)}: length ${routeLength(route)}. ${elevation}`;
+  const bend = route.waypointX !== undefined && route.waypointZ !== undefined ? " Includes one waypoint." : "";
+  const base = `${repeatedName(routes, route)}: length ${routeLength(route)}.${bend} ${elevation}`;
   return routeLink(route) === "infeasible" ? `${base} Infeasible link. The ends are the same point.` : base;
 }
 

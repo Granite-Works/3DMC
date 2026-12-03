@@ -131,6 +131,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("A repeated route name is numbered on its controls. The saved name stays.")).toBeTruthy();
     expect(screen.getByText("A repeated route name is numbered on its length summary. The saved name stays.")).toBeTruthy();
     expect(screen.getByText("A repeated route name is numbered in the length comparison. The saved name stays.")).toBeTruthy();
+    expect(screen.getByText("A saved route that includes one waypoint says so on its length summary. The length stays horizontal.")).toBeTruthy();
     expect(screen.getByText("A repeated marker name is numbered on its controls. The saved name stays.")).toBeTruthy();
     expect(screen.getByText("A repeated project name is numbered on its controls. The saved name stays.")).toBeTruthy();
     expect(screen.getByText("More than two saved routes name how many were compared. When every length matches, all of them are counted.")).toBeTruthy();
@@ -229,14 +230,14 @@ describe("exploration shell", () => {
     fireEvent.change(screen.getByLabelText("Route waypoint X"), { target: { value: "0" } });
     fireEvent.change(screen.getByLabelText("Route waypoint Z"), { target: { value: "4" } });
     fireEvent.click(screen.getByRole("button", { name: "Save route" }));
-    expect(screen.getByText("Bent: length 9. Elevation unknown.")).toBeTruthy();
+    expect(screen.getByText("Bent: length 9. Includes one waypoint. Elevation unknown.")).toBeTruthy();
     expect(screen.getByText("From chunk 0, 0 to chunk 0, 0. Through chunk 0, 0. Not a generated chunk.")).toBeTruthy();
     expect(screen.getByText("Shortest horizontal length: Path. Construction effort and scenic value are unknown.")).toBeTruthy();
     expect(screen.getByText("Bent is 6 blocks longer than Path. That difference is horizontal length only. The saved routes do not all include a waypoint. Construction effort is unknown.")).toBeTruthy();
     fireEvent.change(screen.getByLabelText("Seed"), { target: { value: "1" } });
     expect(screen.getAllByText("This route was saved for a different seed. The length was not recalculated.")).toHaveLength(2);
     expect(screen.getByText("Path: length 3. Elevation unknown.")).toBeTruthy();
-    expect(screen.getByText("Bent: length 9. Elevation unknown.")).toBeTruthy();
+    expect(screen.getByText("Bent: length 9. Includes one waypoint. Elevation unknown.")).toBeTruthy();
     fireEvent.change(screen.getByLabelText("Seed"), { target: { value: "847291630" } });
     expect(screen.queryAllByText("This route was saved for a different seed. The length was not recalculated.")).toHaveLength(0);
     fireEvent.click(screen.getByRole("button", { name: "Delete Path" }));

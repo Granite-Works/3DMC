@@ -37,6 +37,9 @@ describe("simulated routes", () => {
     );
     expect(routeLength({ fromX: 0, fromZ: 0, toX: 3, toZ: 0 })).toBe(3);
     expect(routeLength({ fromX: 0, fromZ: 0, toX: 3, toZ: 0, waypointX: 0, waypointZ: 4 })).toBe(9);
+    expect(routeSummary({
+      id: "b", name: "Bent", fromX: 0, fromZ: 0, toX: 3, toZ: 0, waypointX: 0, waypointZ: 4, origin: "simulated",
+    })).toBe("Bent: length 9. Includes one waypoint. Elevation unknown.");
     expect(routeKindSentence("bridge")).toBe("Kind: bridge. The length stays horizontal. Not a built route.");
     expect(routeKindSentence(undefined)).toBeNull();
     expect(acceptedRouteKind("canal")).toBeUndefined();

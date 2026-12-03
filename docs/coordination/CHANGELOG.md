@@ -194,3 +194,5 @@ Coordination history only. Product acceptance results stay in the completion led
 - A saved seed that is not a decimal string is not used. The rest of the workspace stays.
 - A measurement whose ends are the same point says so. The distance stays. PLN-08 stays not started.
 - A project seed outside the decimal range is not saved. The current seed stays.
+- Zoom stops at 1× and 8×. Another step does not change it.
+- A hand-written gap does not count air as required fill. Unknown stays unknown. SCH-09 stays not started.

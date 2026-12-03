@@ -83,6 +83,8 @@ describe("exploration shell", () => {
     expect(screen.getByText("A saved seed that is not a decimal string is not used. The rest of the workspace stays.")).toBeTruthy();
     expect(screen.getByText("A measurement with the same ends says so. The distance stays.")).toBeTruthy();
     expect(screen.getByText("A project seed must be a decimal string inside the seed range. Another seed is not saved.")).toBeTruthy();
+    expect(screen.getByText("Zoom stops at 1× and 8×. It does not keep going.")).toBeTruthy();
+    expect(screen.getByText("A hand-written gap does not count air as required fill. Unknown stays unknown.")).toBeTruthy();
     expect(screen.getByText("The two listed sites say how far apart they are and whether cut and fill differ.")).toBeTruthy();
     expect(screen.getByText("A saved route names when the seed differs. The length is not recalculated.")).toBeTruthy();
     expect(screen.getByText("Two hand-written regions keep a fixed offset, including a negative coordinate. That offset is not read from a schematic file.")).toBeTruthy();
@@ -916,6 +918,25 @@ describe("exploration shell", () => {
     expect(JSON.parse(localStorage.getItem("3dmc.markers.v1") ?? "[]")).toEqual([
       expect.objectContaining({ name: "Camp", x: 0, z: 0, origin: "simulated" }),
     ]);
+  });
+
+  it("stops zoom at the ends of the scale", () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Zoom out" }));
+    expect(screen.getByRole("status").textContent).toBe("Simulated zoom stays at 1×.");
+    expect(screen.getByText("Simulated zoom: 1×")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Zoom in" }));
+    fireEvent.click(screen.getByRole("button", { name: "Zoom in" }));
+    fireEvent.click(screen.getByRole("button", { name: "Zoom in" }));
+    fireEvent.click(screen.getByRole("button", { name: "Zoom in" }));
+    expect(screen.getByRole("status").textContent).toBe("Simulated zoom stays at 8×.");
+    expect(screen.getByText("Simulated zoom: 8×")).toBeTruthy();
+  });
+
+  it("shows a hand-written gap that does not fill air", () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Infrastructure" }));
+    expect(screen.getByText("Hand-written gap. Required fill 0. Unknown 1. Air is not soil. Not a built route.")).toBeTruthy();
   });
 
   it("names a measurement whose ends are the same point", () => {

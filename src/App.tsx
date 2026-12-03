@@ -51,6 +51,7 @@ import {
   withinCutFillLimit,
   terrainSpan,
   unresolvedConstraints,
+  bridgeGapSentence,
   groundSeparation,
   mixedColumnSentence,
   surfaceClassFixture,
@@ -688,13 +689,16 @@ export function App() {
   }
 
   function changeZoom(direction: 1 | -1) {
+    const steps = [1, 2, 4, 8];
+    const index = Math.max(0, steps.indexOf(view.zoom));
+    const nextIndex = Math.min(steps.length - 1, Math.max(0, index + direction));
+    if (nextIndex === index) {
+      const kind = prediction ? "Sample" : "Simulated";
+      notify(`${kind} zoom stays at ${steps[index]}×.`);
+      return;
+    }
     if (!prediction) mapCameraRef.current?.zoomBy(direction === 1 ? 1.4 : 1 / 1.4);
-    setView((current) => {
-      const steps = [1, 2, 4, 8];
-      const index = Math.max(0, steps.indexOf(current.zoom));
-      const next = steps[Math.min(steps.length - 1, Math.max(0, index + direction))];
-      return { ...current, zoom: next };
-    });
+    setView((current) => ({ ...current, zoom: steps[nextIndex] }));
   }
 
   function updateLayers(next: LayerSettings) {
@@ -1046,6 +1050,7 @@ export function App() {
                 <small>Simulated span. Not a built route.</small>
                 <strong>From 0, 0 to the simulated view: {horizontalDistance(0, 0, view.x, view.z)}</strong>
                 <small>{bridgeSpanSentence()}</small>
+                <small>{bridgeGapSentence()}</small>
                 <small>{tunnelLengthSentence()}</small>
                 <small>{railFixtureSentence()}</small>
                 <small>Manual route. Horizontal length only. Elevation is unknown.</small>
@@ -1702,6 +1707,8 @@ export function App() {
         <p>A saved seed that is not a decimal string is not used. The rest of the workspace stays.</p>
         <p>A measurement with the same ends says so. The distance stays.</p>
         <p>A project seed must be a decimal string inside the seed range. Another seed is not saved.</p>
+        <p>Zoom stops at 1× and 8×. It does not keep going.</p>
+        <p>A hand-written gap does not count air as required fill. Unknown stays unknown.</p>
         <p>Public sharing and outbound mail are not connected.</p>
         <button type="button" onClick={() => helpDialogRef.current?.close()}>Close</button>
       </dialog>

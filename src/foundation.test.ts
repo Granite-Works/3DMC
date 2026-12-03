@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   accountSchematic,
   bridgeGap,
+  bridgeGapSentence,
   coversFullFootprint,
   orientedFootprintCovered,
   firstPlacementY,
@@ -244,6 +245,7 @@ describe("foundation elevation", () => {
 
   it("does not fill the air gap in a bridge", () => {
     expect(bridgeGap(["solid", "air", "solid", "unknown"])).toEqual({ requiredFill: 0, unknown: 1 });
+    expect(bridgeGapSentence()).toBe("Hand-written gap. Required fill 0. Unknown 1. Air is not soil. Not a built route.");
   });
 
   it("keeps an unknown constraint unresolved and requires every footprint column", () => {

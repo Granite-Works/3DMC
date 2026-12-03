@@ -294,6 +294,12 @@ export function bridgeGap(layer: readonly SchematicCell[]): { requiredFill: numb
   return { requiredFill: 0, unknown };
 }
 
+/** Air in the hand-written gap is not required fill. Unknown stays unknown. */
+export function bridgeGapSentence(layer: readonly SchematicCell[] = ["solid", "air", "solid", "unknown"]): string {
+  const gap = bridgeGap(layer);
+  return `Hand-written gap. Required fill ${gap.requiredFill}. Unknown ${gap.unknown}. Air is not soil. Not a built route.`;
+}
+
 export type ConstraintEvidence = "match" | "miss" | "unknown";
 
 /** Unknown and a miss both stay unresolved. Unknown is not a verified match. */

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { readMarkers, replaceMarker, viewMarkerSentence, writeMarkers, type SimulatedMarker } from "./markers";
-import { chunkIndex, chunkLabel, chunkSpan, elevationDistinction, horizontalDistance, planLength, readMeasure, writeMeasure } from "./measure";
+import { chunkIndex, chunkLabel, chunkSpan, elevationDistinction, horizontalDistance, measureSeedNote, planLength, readMeasure, writeMeasure } from "./measure";
 import { rankSites, readSiteMoves, separateSites, writeSiteMoves } from "./sites";
 
 describe("simulated measure and markers", () => {
@@ -125,6 +125,11 @@ describe("simulated measure and markers", () => {
     };
     writeMeasure(storage, { fromX: 0, fromZ: 0, toX: 3, toZ: 4, waypointX: 0, waypointZ: 4 });
     expect(readMeasure(storage)).toEqual({ fromX: 0, fromZ: 0, toX: 3, toZ: 4, waypointX: 0, waypointZ: 4 });
+    writeMeasure(storage, { fromX: 0, fromZ: 0, toX: 3, toZ: 4, seed: "847291630" });
+    expect(readMeasure(storage)?.seed).toBe("847291630");
+    expect(measureSeedNote("847291630", "1")).toBe("This measurement was saved for a different seed. The distance was not recalculated.");
+    expect(measureSeedNote("847291630", "847291630")).toBeNull();
+    expect(measureSeedNote(undefined, "1")).toBeNull();
     storage.setItem("3dmc.measure.v1", "{\"fromX\":1}");
     expect(readMeasure(storage)).toBeNull();
     storage.setItem("3dmc.measure.v1", "not json");

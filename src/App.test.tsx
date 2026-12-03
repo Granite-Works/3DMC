@@ -53,6 +53,8 @@ describe("exploration shell", () => {
     expect(screen.getByText("Moving a planning site stays in this browser until the fixture positions are restored.")).toBeTruthy();
     expect(screen.getByText("The hand-written facing turns with the layer and flips east and west when mirrored. It is not a block state from a file.")).toBeTruthy();
     expect(screen.getByText("A completed measurement stays in this browser. It is not a Minecraft path.")).toBeTruthy();
+    expect(screen.getByText("The hand-written search says whether its defined area is covered. It is not a world search.")).toBeTruthy();
+    expect(screen.getByText("A saved measurement names when the seed differs. The distance is not recalculated.")).toBeTruthy();
     expect(screen.getByText("Public sharing and outbound mail are not connected.")).toBeTruthy();
   });
 
@@ -520,6 +522,11 @@ describe("exploration shell", () => {
     expect(screen.getByLabelText("Measure waypoint X")).toHaveProperty("value", "0");
     expect(screen.getByLabelText("Measure waypoint Z")).toHaveProperty("value", "4");
     expect(screen.getByText("From chunk 0, 0 to chunk 0, 0. Through chunk 0, 0. Not a generated chunk.")).toBeTruthy();
+    fireEvent.change(screen.getByLabelText("Seed"), { target: { value: "1" } });
+    expect(screen.getByText("This measurement was saved for a different seed. The distance was not recalculated.")).toBeTruthy();
+    expect(screen.getByText("Distance 7")).toBeTruthy();
+    fireEvent.change(screen.getByLabelText("Seed"), { target: { value: "847291630" } });
+    expect(screen.queryByText("This measurement was saved for a different seed. The distance was not recalculated.")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Markers" }));
     fireEvent.click(screen.getByRole("button", { name: "Save marker here" }));
     expect(screen.getByText("Simulated marker. Not a generated location.")).toBeTruthy();
@@ -742,8 +749,10 @@ describe("exploration shell", () => {
     fireEvent.click(screen.getByRole("button", { name: "Build planning" }));
     expect(screen.getByText("Hand-written cells. Not a schematic file and not a generated Minecraft world.")).toBeTruthy();
     expect(screen.getByText("Fixed scope kept the saved cells. Added none.")).toBeTruthy();
+    expect(screen.getByText("Checked saved. The defined area is incomplete. This is not a world search.")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Search mode fixed" }));
     expect(screen.getByText("Viewport mode added the newly visible cell. Added cell-c.")).toBeTruthy();
+    expect(screen.getByText("Checked saved, cell-c. The defined area is covered. This is not a world search.")).toBeTruthy();
     expect(screen.getByText(/ground-66: cut 30, fill 30/)).toBeTruthy();
     expect(screen.getByText("ground-66. Chunk 0, 0. Not a generated chunk. ground-64. Chunk 5, 0. Not a generated chunk.")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Show ground-64" }));

@@ -67,14 +67,14 @@ import {
 import { themes, type ThemeId } from "./themes";
 import { MapCanvas, type MapCameraHandle } from "./map/MapCanvas";
 import { readMarkers, replaceMarker, viewMarkerSentence, writeMarkers, type SimulatedMarker } from "./markers";
-import { chunkLabel, chunkSpan, elevationDistinction, horizontalDistance, measuredLength, measuredSpan, planLength, readMeasure, writeMeasure, type SavedMeasure } from "./measure";
+import { chunkLabel, chunkSpan, elevationDistinction, horizontalDistance, measureSeedNote, measuredLength, measuredSpan, planLength, readMeasure, writeMeasure, type SavedMeasure } from "./measure";
 import { readRoutes, replaceRoute, linkedSiteMoveNote, linkedSiteNote, routeSummary, shortestHorizontal, writeRoutes, type SimulatedRoute } from "./routes";
 import { approximateScenicColumns, clearScenicColumns, obstructedScenicColumns, scenicView } from "./scenic";
 import { readSiteChoices, writeSiteChoices } from "./siteChoices";
 import { acceptedAvoid, emptySiteSentence, preferSite, rankSites, readSiteMoves, separateSites, linkedSiteChunk, linkedSitePoint, placeSites, visibleSiteIds, writeSiteMoves, type SitePoint } from "./sites";
 import { catalogGroups, readHiddenGroups, writeHiddenGroups } from "./catalogGroups";
 import type { CatalogGroup } from "./catalog";
-import { extendSearch, type SearchMode } from "./searchScope";
+import { coverageSentence, extendSearch, type SearchMode } from "./searchScope";
 import { missingSchematicFile, readSchematicTransform, writeSchematicTransform } from "./schematicTransform";
 import { readWorkspace, writeWorkspace } from "./workspace";
 import { readLayers, writeLayers, type LayerSettings } from "./layers";
@@ -182,7 +182,8 @@ function BuildPlanning({
       onNotice("This browser did not keep the hand-written transform.");
     }
   }, [turns, placement, countUnknownAir, mirrorOn]);
-  const searchStep = extendSearch(["saved"], ["saved", "cell-c"], searchMode);
+  const definedSearch = ["saved", "cell-c"];
+  const searchStep = extendSearch(["saved"], definedSearch, searchMode);
   const covered = orientedFootprintCovered(cells, turns);
   const unresolved = unresolvedConstraints([
     { id: "flat-ground", evidence: "match" },
@@ -197,6 +198,7 @@ function BuildPlanning({
       <small>Hand-written cells. Not a schematic file and not a generated Minecraft world.</small>
       <small>Search fixture. Not a world search.</small>
       <p>{searchMode === "fixed" ? "Fixed scope kept the saved cells." : "Viewport mode added the newly visible cell."} Added {searchStep.added.join(", ") || "none"}.</p>
+      <small>{coverageSentence(searchStep.evaluated, definedSearch)}</small>
       <button type="button" onClick={() => setSearchMode((mode) => (mode === "fixed" ? "viewport" : "fixed"))}>
         Search mode {searchMode}
       </button>
@@ -397,6 +399,7 @@ export function App() {
   const [measureWayX, setMeasureWayX] = useState(savedMeasure?.waypointX === undefined ? "" : String(savedMeasure.waypointX));
   const [measureWayZ, setMeasureWayZ] = useState(savedMeasure?.waypointZ === undefined ? "" : String(savedMeasure.waypointZ));
   const [distance, setDistance] = useState<number | null>(savedMeasure ? measuredLength(savedMeasure) : null);
+  const [measureSeed, setMeasureSeed] = useState<string | undefined>(savedMeasure?.seed);
   const [measureSpan, setMeasureSpan] = useState<string | null>(savedMeasure ? measuredSpan(savedMeasure) : null);
   const [routes, setRoutes] = useState<SimulatedRoute[]>(() => readRoutes(window.localStorage));
   const [routeName, setRouteName] = useState("Path");
@@ -844,12 +847,15 @@ export function App() {
                   if (waypointX !== undefined && waypointZ !== undefined) points.push({ x: waypointX, z: waypointZ });
                   points.push({ x: toX, z: toZ });
                   const saved: SavedMeasure = { fromX, fromZ, toX, toZ };
+                  const savedSeed = signedSeed(seed.trim());
+                  if (savedSeed) saved.seed = savedSeed;
                   if (waypointX !== undefined && waypointZ !== undefined) {
                     saved.waypointX = waypointX;
                     saved.waypointZ = waypointZ;
                   }
                   setDistance(planLength(points));
                   setMeasureSpan(chunkSpan(fromX, fromZ, toX, toZ, waypointX, waypointZ));
+                  setMeasureSeed(saved.seed);
                   try {
                     writeMeasure(window.localStorage, saved);
                   } catch {
@@ -869,6 +875,7 @@ export function App() {
                 {measureSpan ? <p>{measureSpan}</p> : null}
                 <small>Elevation is unknown.</small>
                 <small>This measurement stays in this browser. It is not a Minecraft path.</small>
+                {measureSeedNote(measureSeed, signedSeed(seed.trim())) ? <small>{measureSeedNote(measureSeed, signedSeed(seed.trim()))}</small> : null}
                 <small>{elevationDistinction}</small>
                 <small>Synthetic scenic fixture. Not a world view.</small>
                 <strong>Flat ground: {scenicView(clearScenicColumns).state}. Obstacle {scenicView(clearScenicColumns).obstacle}.</strong>
@@ -1439,6 +1446,8 @@ export function App() {
         <p>Moving a planning site stays in this browser until the fixture positions are restored.</p>
         <p>The hand-written facing turns with the layer and flips east and west when mirrored. It is not a block state from a file.</p>
         <p>A completed measurement stays in this browser. It is not a Minecraft path.</p>
+        <p>The hand-written search says whether its defined area is covered. It is not a world search.</p>
+        <p>A saved measurement names when the seed differs. The distance is not recalculated.</p>
         <p>An account uses a fictional @example.com address. Its message stays in the local outbox.</p>
         <p>Public sharing and outbound mail are not connected.</p>
         <button type="button" onClick={() => helpDialogRef.current?.close()}>Close</button>

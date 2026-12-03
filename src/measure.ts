@@ -39,6 +39,7 @@ export type SavedMeasure = {
   toZ: number;
   waypointX?: number;
   waypointZ?: number;
+  seed?: string;
 };
 
 const measureKey = "3dmc.measure.v1";
@@ -61,7 +62,8 @@ export function readMeasure(storage: Storage): SavedMeasure | null {
     const waypointX = storedInteger(parsed.waypointX);
     const waypointZ = storedInteger(parsed.waypointZ);
     const waypoint = waypointX !== undefined && waypointZ !== undefined ? { waypointX, waypointZ } : {};
-    return { fromX, fromZ, toX, toZ, ...waypoint };
+    const seed = typeof parsed.seed === "string" && /^-?\d+$/.test(parsed.seed) ? parsed.seed : undefined;
+    return { fromX, fromZ, toX, toZ, ...waypoint, ...(seed ? { seed } : {}) };
   } catch {
     return null;
   }
@@ -78,6 +80,12 @@ export function measuredLength(measure: SavedMeasure): number {
   }
   points.push({ x: measure.toX, z: measure.toZ });
   return planLength(points);
+}
+
+/** A saved measurement keeps its distance when the seed changes. */
+export function measureSeedNote(savedSeed: string | undefined, currentSeed: string | null): string | null {
+  if (!savedSeed || !currentSeed || savedSeed === currentSeed) return null;
+  return "This measurement was saved for a different seed. The distance was not recalculated.";
 }
 
 export function measuredSpan(measure: SavedMeasure): string {

@@ -150,3 +150,5 @@ Coordination history only. Product acceptance results stay in the completion led
 - The hand-written facing starts east. A mirror flips east and west, and quarter turns then move that facing. Reset returns it to east. SCH-02 and SCH-05 stay not started.
 - Requiring a classified slope removes the fixture sites because the slope is unknown. The requirement stays until the user clears it. PLN-04 stays passed on the earlier footprint fixture.
 - A moved planning site stays in this browser. Restore returns the fixture positions and clears the moved-site flag. RTE-10 stays not started.
+- The hand-written search says when its defined area is incomplete and when that area is covered. It does not claim a world search. PLN-11 stays not started.
+- A saved measurement keeps its distance when the seed changes and says the measurement was saved for a different seed. PLN-13 stays not started.

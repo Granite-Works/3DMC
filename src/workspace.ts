@@ -1,5 +1,6 @@
 import type { Dimension } from "./catalog";
 import { defaultThemeId, themes, type ThemeId } from "./themes";
+import { clampHorizontal } from "./worldBounds";
 
 export type WorkspaceEdition = "Java" | "Bedrock";
 export type WorkspaceVersion = "1.21.11" | "26.3";
@@ -67,13 +68,24 @@ export function readWorkspace(storage: Storage): WorkspaceRecord {
       edition: edition(parsed.edition),
       versionLabel: versionLabel(parsed.versionLabel),
       dimension: dimension(parsed.dimension),
-      viewX: integer(parsed.viewX),
-      viewZ: integer(parsed.viewZ),
+      viewX: clampHorizontal(integer(parsed.viewX)),
+      viewZ: clampHorizontal(integer(parsed.viewZ)),
       zoom: zoom(parsed.zoom),
     };
   } catch {
     return emptyWorkspace();
   }
+}
+
+/** The current view only. It has no terrain. */
+export function viewMetadata(view: { x: number; z: number; seed: string; dimension: Dimension }): string {
+  return JSON.stringify({
+    x: view.x,
+    z: view.z,
+    ...(view.seed ? { seed: view.seed } : {}),
+    dimension: view.dimension,
+    origin: "simulated",
+  });
 }
 
 export function writeWorkspace(storage: Storage, record: WorkspaceRecord): void {

@@ -35,6 +35,8 @@ describe("biome grid adapter", () => {
   it("rejects a sample that claims terrain and keeps predicted cells", () => {
     expect(biomeGridArguments(new URLSearchParams("version=1.20.2&seed=1&dimension=overworld&x=0&z=0&columns=1&rows=1&step=64")))
       .toEqual({ error: "The requested profile is unsupported." });
+    expect(biomeGridArguments(new URLSearchParams("version=1.21.11&seed=1&dimension=overworld&x=30000001&z=0&columns=1&rows=1&step=64")))
+      .toEqual({ error: "The requested coordinates are unsupported." });
     const grid = parseBiomeGrid([
       "origin=predicted accuracy=approximate elevation=unsupported water=unsupported vegetation=unsupported sample_y=64 scale=4",
       "x=-64 z=32 biome=snowy_plains color=ffffff",

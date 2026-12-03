@@ -1,5 +1,7 @@
 /** Local biome sample. Contract 0.2. Not a terrain payload and not a validated world. */
 
+import { withinHorizontalWorld } from "./worldBounds";
+
 export const GRID_COLUMNS = 24;
 export const GRID_ROWS = 16;
 
@@ -98,7 +100,7 @@ export function biomeGridArguments(params: URLSearchParams): { args: string[] } 
   if (!version || !versions.has(version) || !seed || !dimension || !dimensions.has(dimension)) {
     return { error: "The requested profile is unsupported." };
   }
-  if (!Number.isInteger(x) || !Number.isInteger(z) || x < -30000000 || x > 30000000 || z < -30000000 || z > 30000000) {
+  if (!withinHorizontalWorld(x, z)) {
     return { error: "The requested coordinates are unsupported." };
   }
   if (!Number.isInteger(columns) || !Number.isInteger(rows) || columns < 1 || columns > 32 || rows < 1 || rows > 32 || !steps.has(step)) {

@@ -84,7 +84,8 @@ import { catalogGroups, readHiddenGroups, writeHiddenGroups } from "./catalogGro
 import type { CatalogGroup } from "./catalog";
 import { coverageSentence, extendSearch, type SearchMode } from "./searchScope";
 import { discardedTransform, missingSchematicFile, readSchematicTransformRecord, writeSchematicTransform } from "./schematicTransform";
-import { readWorkspace, writeWorkspace } from "./workspace";
+import { readWorkspace, viewMetadata, writeWorkspace } from "./workspace";
+import { clampHorizontal, withinHorizontalWorld } from "./worldBounds";
 import { readLayers, writeLayers, type LayerSettings } from "./layers";
 import "./shell.css";
 
@@ -371,7 +372,12 @@ function BuildPlanning({
           onNotice("Enter integer placement coordinates.");
           return;
         }
-        setPlacement({ x: Number(placeX.trim()), y: Number(placeY.trim()), z: Number(placeZ.trim()) });
+        const nextPlacement = { x: Number(placeX.trim()), y: Number(placeY.trim()), z: Number(placeZ.trim()) };
+        if (!withinHorizontalWorld(nextPlacement.x, nextPlacement.z)) {
+          onNotice("Those coordinates are outside the horizontal world.");
+          return;
+        }
+        setPlacement(nextPlacement);
       }}>Apply placement</button>
       <button type="button" onClick={() => onShowPlacement(placement.x, placement.z)}>Show placement</button>
       <button type="button" onClick={() => {
@@ -670,7 +676,13 @@ export function App() {
       notify("Enter valid integer X and Z coordinates.");
       return;
     }
-    setView((current) => ({ ...current, x: Number(jumpX.trim()), z: Number(jumpZ.trim()) }));
+    const nextX = Number(jumpX.trim());
+    const nextZ = Number(jumpZ.trim());
+    if (!withinHorizontalWorld(nextX, nextZ)) {
+      notify("Those coordinates are outside the horizontal world.");
+      return;
+    }
+    setView((current) => ({ ...current, x: nextX, z: nextZ }));
     notify(prediction ? "View moved. Predicted biomes are approximate." : "Simulated view moved. Not a generated Minecraft location.");
   }
 
@@ -729,8 +741,8 @@ export function App() {
     const blocksPerPixel = 16 / view.zoom;
     setView((current) => ({
       ...current,
-      x: drag.originX + Math.round((drag.x - event.clientX) * blocksPerPixel),
-      z: drag.originZ + Math.round((event.clientY - drag.y) * blocksPerPixel),
+      x: clampHorizontal(drag.originX + Math.round((drag.x - event.clientX) * blocksPerPixel)),
+      z: clampHorizontal(drag.originZ + Math.round((event.clientY - drag.y) * blocksPerPixel)),
     }));
   }
 
@@ -893,6 +905,12 @@ export function App() {
                   const [fromX, fromZ, toX, toZ] = values.map((value) => Number(value.trim()));
                   const waypointX = waySet ? Number(measureWayX.trim()) : undefined;
                   const waypointZ = waySet ? Number(measureWayZ.trim()) : undefined;
+                  const measuredPoints = [{ x: fromX, z: fromZ }, { x: toX, z: toZ }];
+                  if (waypointX !== undefined && waypointZ !== undefined) measuredPoints.push({ x: waypointX, z: waypointZ });
+                  if (measuredPoints.some((point) => !withinHorizontalWorld(point.x, point.z))) {
+                    notify("Those coordinates are outside the horizontal world.");
+                    return;
+                  }
                   const points = [{ x: fromX, z: fromZ }];
                   if (waypointX !== undefined && waypointZ !== undefined) points.push({ x: waypointX, z: waypointZ });
                   points.push({ x: toX, z: toZ });
@@ -964,6 +982,15 @@ export function App() {
                   const waySet = /^-?\d+$/.test(routeWayX.trim()) && /^-?\d+$/.test(routeWayZ.trim());
                   if (!wayBlank && !waySet) {
                     notify("Enter both waypoint coordinates or leave both blank.");
+                    return;
+                  }
+                  const routePoints = [
+                    { x: Number(routeFromX.trim()), z: Number(routeFromZ.trim()) },
+                    { x: Number(routeToX.trim()), z: Number(routeToZ.trim()) },
+                  ];
+                  if (waySet) routePoints.push({ x: Number(routeWayX.trim()), z: Number(routeWayZ.trim()) });
+                  if (routePoints.some((point) => !withinHorizontalWorld(point.x, point.z))) {
+                    notify("Those coordinates are outside the horizontal world.");
                     return;
                   }
                   const routeLabel = routeName.trim() || "Route";
@@ -1442,6 +1469,16 @@ export function App() {
         <span>{example ? `X: ${example.x}　Y: ${formatExample(example.y)}　Z: ${example.z}` : "Coordinates not resolved"}</span>
         <span>{prediction ? `Predicted biome: ${centerBiome?.registryId ?? "outside the sample"} · approximate` : `Biome: ${example?.biome ?? "—"}`}</span>
         <span>{layers.coordinates ? (prediction ? `Predicted view X: ${view.x} Z: ${view.z}` : `Simulated view X: ${view.x} Z: ${view.z}`) : "View coordinates hidden."}</span>
+        <button type="button" onClick={() => {
+          const savedSeed = signedSeed(seed.trim());
+          void navigator.clipboard?.writeText(viewMetadata({
+            x: view.x,
+            z: view.z,
+            seed: savedSeed ?? "",
+            dimension,
+          }));
+          notify("Copied the view. It has no terrain.");
+        }}>Copy view</button>
         {layers.coordinates ? <span>{chunkLabel(view.x, view.z)}</span> : null}
         <span>{prediction ? `Sample zoom: ${view.zoom}×` : `Simulated zoom: ${view.zoom}×`}</span>
         <span>Scale: illustrative</span>
@@ -1643,6 +1680,8 @@ export function App() {
         <p>Saved routes can be cleared from this browser. They are not built routes.</p>
         <p>Saved markers can be cleared from this browser. They are not generated locations.</p>
         <p>Site choices can be restored. The view is not moved, and it is not a world search.</p>
+        <p>Go and placement stay inside the horizontal world. A coordinate past that edge is not used.</p>
+        <p>Copying the view copies its coordinates, seed, and dimension. It does not copy terrain.</p>
         <p>Public sharing and outbound mail are not connected.</p>
         <button type="button" onClick={() => helpDialogRef.current?.close()}>Close</button>
       </dialog>

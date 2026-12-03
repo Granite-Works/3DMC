@@ -77,6 +77,8 @@ describe("exploration shell", () => {
     expect(screen.getByText("Saved routes can be cleared from this browser. They are not built routes.")).toBeTruthy();
     expect(screen.getByText("Saved markers can be cleared from this browser. They are not generated locations.")).toBeTruthy();
     expect(screen.getByText("Site choices can be restored. The view is not moved, and it is not a world search.")).toBeTruthy();
+    expect(screen.getByText("Go and placement stay inside the horizontal world. A coordinate past that edge is not used.")).toBeTruthy();
+    expect(screen.getByText("Copying the view copies its coordinates, seed, and dimension. It does not copy terrain.")).toBeTruthy();
     expect(screen.getByText("The two listed sites say how far apart they are and whether cut and fill differ.")).toBeTruthy();
     expect(screen.getByText("A saved route names when the seed differs. The length is not recalculated.")).toBeTruthy();
     expect(screen.getByText("Two hand-written regions keep a fixed offset, including a negative coordinate. That offset is not read from a schematic file.")).toBeTruthy();
@@ -910,6 +912,35 @@ describe("exploration shell", () => {
     expect(JSON.parse(localStorage.getItem("3dmc.markers.v1") ?? "[]")).toEqual([
       expect.objectContaining({ name: "Camp", x: 0, z: 0, origin: "simulated" }),
     ]);
+  });
+
+  it("keeps the view inside the horizontal world", () => {
+    render(<App />);
+    fireEvent.change(screen.getByLabelText("X"), { target: { value: "30000001" } });
+    fireEvent.change(screen.getByLabelText("Z"), { target: { value: "0" } });
+    fireEvent.click(screen.getByRole("button", { name: "Go" }));
+    expect(screen.getByRole("status").textContent).toBe("Those coordinates are outside the horizontal world.");
+    expect(screen.getByText("Simulated view X: 0 Z: 0")).toBeTruthy();
+  });
+
+  it("keeps a hand-written placement inside the horizontal world", () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Build planning" }));
+    fireEvent.change(screen.getByLabelText("Placement X"), { target: { value: "30000001" } });
+    fireEvent.click(screen.getByRole("button", { name: "Apply placement" }));
+    expect(screen.getByRole("status").textContent).toBe("Those coordinates are outside the horizontal world.");
+    expect(screen.getByText("Hand-written placement X 0, Y 0, Z 0. Chunk 0, 0. Not a generated chunk. Not a schematic file.")).toBeTruthy();
+  });
+
+  it("copies the view without terrain", () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText } });
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Copy view" }));
+    expect(screen.getByRole("status").textContent).toBe("Copied the view. It has no terrain.");
+    const copied = JSON.parse(String(writeText.mock.calls[0]?.[0])) as Record<string, unknown>;
+    expect(copied).toEqual({ x: 0, z: 0, seed: "847291630", dimension: "Overworld", origin: "simulated" });
+    expect(copied.terrain).toBeUndefined();
   });
 
   it("clears saved markers and leaves the view", () => {

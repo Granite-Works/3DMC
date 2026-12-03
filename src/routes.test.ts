@@ -40,6 +40,12 @@ describe("simulated routes", () => {
     expect(routeSummary({
       id: "b", name: "Bent", fromX: 0, fromZ: 0, toX: 3, toZ: 0, waypointX: 0, waypointZ: 4, origin: "simulated",
     })).toBe("Bent: length 9. Includes one waypoint. Elevation unknown.");
+    const bentCopy = JSON.parse(routeMetadata({
+      id: "b", name: "Bent", fromX: 0, fromZ: 0, toX: 3, toZ: 0, waypointX: 0, waypointZ: 4, origin: "simulated",
+    })) as Record<string, unknown>;
+    expect(bentCopy.waypointX).toBe(0);
+    expect(bentCopy.waypointZ).toBe(4);
+    expect(bentCopy.terrain).toBeUndefined();
     expect(routeKindSentence("bridge")).toBe("Kind: bridge. The length stays horizontal. Not a built route.");
     expect(routeKindSentence(undefined)).toBeNull();
     expect(acceptedRouteKind("canal")).toBeUndefined();

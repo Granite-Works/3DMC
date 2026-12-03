@@ -196,3 +196,5 @@ Coordination history only. Product acceptance results stay in the completion led
 - A project seed outside the decimal range is not saved. The current seed stays.
 - Zoom stops at 1× and 8×. Another step does not change it.
 - A hand-written gap does not count air as required fill. Unknown stays unknown. SCH-09 stays not started.
+- Go to spawn stays put when the view is already at 0, 0. A move to the current view says so.
+- Enter with no catalog match leaves the selection unchanged.

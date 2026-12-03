@@ -670,7 +670,11 @@ export function App() {
 
   function activateFirstMatch() {
     const first = matches[0];
-    if (first) chooseCatalog(first.entry);
+    if (!first) {
+      notify("No catalog match.");
+      return;
+    }
+    chooseCatalog(first.entry);
   }
 
   function goToCoordinates() {
@@ -682,6 +686,10 @@ export function App() {
     const nextZ = Number(jumpZ.trim());
     if (!withinHorizontalWorld(nextX, nextZ)) {
       notify("Those coordinates are outside the horizontal world.");
+      return;
+    }
+    if (view.x === nextX && view.z === nextZ) {
+      notify(prediction ? "View is already there. Predicted biomes are approximate." : "Simulated view is already there.");
       return;
     }
     setView((current) => ({ ...current, x: nextX, z: nextZ }));
@@ -881,11 +889,19 @@ export function App() {
                 notify("Those coordinates are outside the horizontal world.");
                 return;
               }
+              if (view.x === x && view.z === z) {
+                notify("Simulated view is already at that site.");
+                return;
+              }
               setView((current) => ({ ...current, x, z }));
               notify("Simulated view moved to the planning site. Not a generated location.");
             }} onShowPlacement={(x, z) => {
               if (!withinHorizontalWorld(x, z)) {
                 notify("Those coordinates are outside the horizontal world.");
+                return;
+              }
+              if (view.x === x && view.z === z) {
+                notify("Simulated view is already at that placement.");
                 return;
               }
               setView((current) => ({ ...current, x, z }));
@@ -1234,6 +1250,10 @@ export function App() {
                           notify("Those coordinates are outside the horizontal world.");
                           return;
                         }
+                        if (view.x === marker.x && view.z === marker.z) {
+                          notify("Simulated view is already at the marker.");
+                          return;
+                        }
                         setView((current) => ({ ...current, x: marker.x, z: marker.z }));
                         notify("Simulated view moved to the marker. Not a generated location.");
                       }}
@@ -1355,6 +1375,10 @@ export function App() {
               <button type="button" aria-label="Zoom out" onClick={() => changeZoom(-1)}><Minus {...iconProps} /></button>
             </div>
             <button type="button" aria-label="Go to spawn" onClick={() => {
+              if (view.x === 0 && view.z === 0) {
+                notify(prediction ? "View is already at 0, 0. Predicted biomes are approximate." : "Simulated view is already at 0, 0.");
+                return;
+              }
               setView((current) => ({ ...current, x: 0, z: 0 }));
               notify(prediction ? "View returned to 0, 0. Predicted biomes are approximate." : "Simulated view returned to 0, 0. Not a generated location.");
             }}><Crosshair {...iconProps} /></button>
@@ -1708,6 +1732,8 @@ export function App() {
         <p>A measurement with the same ends says so. The distance stays.</p>
         <p>A project seed must be a decimal string inside the seed range. Another seed is not saved.</p>
         <p>Zoom stops at 1× and 8×. It does not keep going.</p>
+        <p>Go to spawn stays put when the view is already at 0, 0.</p>
+        <p>Enter chooses the first catalog match. No match leaves the selection unchanged.</p>
         <p>A hand-written gap does not count air as required fill. Unknown stays unknown.</p>
         <p>Public sharing and outbound mail are not connected.</p>
         <button type="button" onClick={() => helpDialogRef.current?.close()}>Close</button>

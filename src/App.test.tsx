@@ -84,6 +84,8 @@ describe("exploration shell", () => {
     expect(screen.getByText("A measurement with the same ends says so. The distance stays.")).toBeTruthy();
     expect(screen.getByText("A project seed must be a decimal string inside the seed range. Another seed is not saved.")).toBeTruthy();
     expect(screen.getByText("Zoom stops at 1× and 8×. It does not keep going.")).toBeTruthy();
+    expect(screen.getByText("Go to spawn stays put when the view is already at 0, 0.")).toBeTruthy();
+    expect(screen.getByText("Enter chooses the first catalog match. No match leaves the selection unchanged.")).toBeTruthy();
     expect(screen.getByText("A hand-written gap does not count air as required fill. Unknown stays unknown.")).toBeTruthy();
     expect(screen.getByText("The two listed sites say how far apart they are and whether cut and fill differ.")).toBeTruthy();
     expect(screen.getByText("A saved route names when the seed differs. The length is not recalculated.")).toBeTruthy();
@@ -918,6 +920,36 @@ describe("exploration shell", () => {
     expect(JSON.parse(localStorage.getItem("3dmc.markers.v1") ?? "[]")).toEqual([
       expect.objectContaining({ name: "Camp", x: 0, z: 0, origin: "simulated" }),
     ]);
+  });
+
+  it("stays at spawn when the view is already there", () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Go to spawn" }));
+    expect(screen.getByRole("status").textContent).toBe("Simulated view is already at 0, 0.");
+    expect(screen.getByText("Simulated view X: 0 Z: 0")).toBeTruthy();
+    fireEvent.change(screen.getByLabelText("X"), { target: { value: "0" } });
+    fireEvent.change(screen.getByLabelText("Z"), { target: { value: "0" } });
+    fireEvent.click(screen.getByRole("button", { name: "Go" }));
+    expect(screen.getByRole("status").textContent).toBe("Simulated view is already there.");
+  });
+
+  it("leaves the selection when the catalog has no match", () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Village" }));
+    const field = screen.getByPlaceholderText("Name or describe…");
+    fireEvent.change(field, { target: { value: "zzzz-no-such" } });
+    fireEvent.keyDown(field, { key: "Enter" });
+    expect(screen.getByRole("status").textContent).toBe("No catalog match.");
+    expect(screen.getByRole("button", { name: "Village" })).toBeTruthy();
+  });
+
+  it("stays at a marker when the view is already there", () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Markers" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save marker here" }));
+    fireEvent.click(screen.getByRole("button", { name: "Show Camp" }));
+    expect(screen.getByRole("status").textContent).toBe("Simulated view is already at the marker.");
+    expect(screen.getByText("Simulated view X: 0 Z: 0")).toBeTruthy();
   });
 
   it("stops zoom at the ends of the scale", () => {

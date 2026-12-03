@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readRoutes, replaceRoute, acceptedRouteKind, clearRoutes, routeActionName, routeDimensionNote, routeKindSentence, routeLength, routeLink, routeMetadata, routeProposedHeightNote, routeSeedNote, routeSummary, lengthTradeoff, linkedSiteMoveNote, linkedSiteNote, shortestHorizontal, writeRoutes, type SimulatedRoute } from "./routes";
+import { readRoutes, replaceRoute, acceptedRouteKind, clearRoutes, repeatedName, routeActionName, routeDimensionNote, routeKindSentence, routeLength, routeLink, routeMetadata, routeProposedHeightNote, routeSeedNote, routeSummary, lengthTradeoff, linkedSiteMoveNote, linkedSiteNote, shortestHorizontal, writeRoutes, type SimulatedRoute } from "./routes";
 
 function memoryStorage(): Storage {
   const values = new Map<string, string>();
@@ -73,6 +73,8 @@ describe("simulated routes", () => {
     const bent: SimulatedRoute = {
       id: "b", name: "Bent", fromX: 0, fromZ: 0, toX: 3, toZ: 0, waypointX: 0, waypointZ: 4, origin: "simulated",
     };
+    expect(repeatedName([direct], direct)).toBe("Direct");
+    expect(repeatedName([direct, { ...direct, id: "c", name: "Direct" }], { ...direct, id: "c", name: "Direct" })).toBe("Direct 2");
     expect(routeActionName([direct], direct, "Edit")).toBe("Edit Direct");
     expect(routeActionName([direct, { ...direct, id: "c", name: "Direct" }], direct, "Delete")).toBe("Delete Direct 1");
     expect(routeActionName([direct, { ...direct, id: "c", name: "Direct" }], { ...direct, id: "c", name: "Direct" }, "Copy")).toBe("Copy Direct 2");

@@ -81,7 +81,7 @@ import { themes, type ThemeId } from "./themes";
 import { MapCanvas, type MapCameraHandle } from "./map/MapCanvas";
 import { clearMarkers, markerDimensionNote, markerMetadata, markerSeedNote, readMarkers, replaceMarker, viewMarkerSentence, writeMarkers, type SimulatedMarker } from "./markers";
 import { bridgeSpanSentence, chunkLabel, chunkSpan, clearMeasure, elevationDistinction, horizontalDistance, measureDimensionNote, measureElevationSentence, measureMetadata, measureProposedHeightNote, measureSamePoint, measureSeedNote, measuredLength, measuredSpan, planLength, railFixtureSentence, readMeasure, tunnelLengthSentence, writeMeasure, type SavedMeasure } from "./measure";
-import { readRoutes, replaceRoute, acceptedRouteKind, clearRoutes, lengthTradeoff, linkedSiteMoveNote, linkedSiteNote, routeActionName, routeDimensionNote, routeKindSentence, routeMetadata, routeProposedHeightNote, routeSeedNote, routeSummary, shortestHorizontal, writeRoutes, type SimulatedRoute } from "./routes";
+import { readRoutes, replaceRoute, acceptedRouteKind, clearRoutes, lengthTradeoff, linkedSiteMoveNote, linkedSiteNote, repeatedName, routeActionName, routeDimensionNote, routeKindSentence, routeMetadata, routeProposedHeightNote, routeSeedNote, routeSummary, shortestHorizontal, writeRoutes, type SimulatedRoute } from "./routes";
 import { approximateScenicColumns, clearScenicColumns, obstructedScenicColumns, scenicView } from "./scenic";
 import { readBridgeClearance, writeBridgeClearance } from "./bridgeClearance";
 import { readTunnelExcavation, writeTunnelExcavation } from "./tunnelExcavation";
@@ -973,8 +973,8 @@ export function App() {
                 {layers.coordinates ? <small>Simulated view X {view.x} Z {view.z}. Zoom {view.zoom}×. The picture is the synthetic fixture, not terrain at that coordinate.</small> : <small>View coordinates hidden.</small>}
               </>
             )}
-            {layers.markers && markers.length > 0 ? <small>Saved markers: {markers.map((marker) => marker.name).join(", ")}. Simulated.</small> : null}
-            {layers.markers ? <small>{viewMarkerSentence(markers, view.x, view.z)}</small> : null}
+            {layers.markers && markers.length > 0 ? <small>Saved markers: {markers.map((marker) => repeatedName(markers, marker)).join(", ")}. Simulated.</small> : null}
+            {layers.markers ? <small>{viewMarkerSentence(markers.map((marker) => ({ ...marker, name: repeatedName(markers, marker) })), view.x, view.z)}</small> : null}
             </div>
             {tool === "build" ? <BuildPlanning siteLimit={siteLimit} setSiteLimit={setSiteLimit} siteMoves={siteMoves} onMoveSite={(id) => {
               setSiteMoves((current) => {
@@ -1419,7 +1419,7 @@ export function App() {
                         setMarkerName(marker.name);
                       }}
                     >
-                      {marker.name} {marker.x}, {marker.z}
+                      {repeatedName(markers, marker)} {marker.x}, {marker.z}
                     </button>
                     <small>{chunkLabel(marker.x, marker.z)}</small>
                     {markerDimensionNote(marker.dimension, dimension) ? <small>{markerDimensionNote(marker.dimension, dimension)}</small> : null}
@@ -1439,7 +1439,7 @@ export function App() {
                         notify("Simulated view moved to the marker. Not a generated location.");
                       }}
                     >
-                      Show {marker.name}
+                      Show {repeatedName(markers, marker)}
                     </button>
                     <button
                       type="button"
@@ -1448,7 +1448,7 @@ export function App() {
                         notify("Copied marker metadata. It has no terrain.");
                       }}
                     >
-                      Copy {marker.name} metadata
+                      Copy {repeatedName(markers, marker)} metadata
                     </button>
                     <button
                       type="button"
@@ -1459,7 +1459,7 @@ export function App() {
                         writeMarkers(window.localStorage, next);
                       }}
                     >
-                      Delete {marker.name}
+                      Delete {repeatedName(markers, marker)}
                     </button>
                   </div>
                 ))}
@@ -1909,6 +1909,7 @@ export function App() {
         <p>Two saved routes say which is longer by horizontal length. That difference is not a construction cost.</p>
         <p>Two saved routes of the same horizontal length say so. That is not a construction cost.</p>
         <p>A repeated route name is numbered on its controls. The saved name stays.</p>
+        <p>A repeated marker name is numbered on its controls. The saved name stays.</p>
         <p>More than two saved routes name how many were compared. When every length matches, all of them are counted.</p>
         <p>Fewer than two saved routes still leave construction effort and scenic value unknown.</p>
         <p>An account uses a fictional @example.com address. Its message stays in the local outbox.</p>

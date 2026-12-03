@@ -117,6 +117,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("Two saved routes say which is longer by horizontal length. That difference is not a construction cost.")).toBeTruthy();
     expect(screen.getByText("Two saved routes of the same horizontal length say so. That is not a construction cost.")).toBeTruthy();
     expect(screen.getByText("A repeated route name is numbered on its controls. The saved name stays.")).toBeTruthy();
+    expect(screen.getByText("A repeated marker name is numbered on its controls. The saved name stays.")).toBeTruthy();
     expect(screen.getByText("More than two saved routes name how many were compared. When every length matches, all of them are counted.")).toBeTruthy();
     expect(screen.getByText("Fewer than two saved routes still leave construction effort and scenic value unknown.")).toBeTruthy();
     expect(screen.getByText("A saved route can name a proposed elevation. Ground elevation stays unknown.")).toBeTruthy();
@@ -253,6 +254,23 @@ describe("exploration shell", () => {
     fireEvent.click(screen.getByRole("button", { name: "Delete Path 1" }));
     expect(screen.getByRole("button", { name: "Delete Path" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Delete Path 2" })).toBeNull();
+  });
+
+  it("numbers a repeated marker name on its controls", () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Markers" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save marker here" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save marker here" }));
+    expect(screen.getByRole("button", { name: "Camp 1 0, 0" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Show Camp 2" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Copy Camp 1 metadata" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Delete Camp 2" })).toBeTruthy();
+    expect(screen.getByText("Saved markers: Camp 1, Camp 2. Simulated.")).toBeTruthy();
+    expect(screen.getByText("View is at Camp 1, Camp 2. Simulated.")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Delete Camp 1" }));
+    expect(screen.getByRole("button", { name: "Camp 0, 0" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Delete Camp" })).toBeTruthy();
+    expect(screen.getByText("Saved markers: Camp. Simulated.")).toBeTruthy();
   });
 
   it("counts every saved route when more than two lengths are compared", () => {

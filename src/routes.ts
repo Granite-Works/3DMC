@@ -141,11 +141,15 @@ export function routeProposedHeightNote(proposedY: number | undefined, dimension
 }
 
 /** A repeated name gets its place in the list. A unique name stays as written. */
+export function repeatedName(items: readonly { id: string; name: string }[], item: { id: string; name: string }): string {
+  const same = items.filter((entry) => entry.name === item.name);
+  if (same.length < 2) return item.name;
+  return `${item.name} ${same.findIndex((entry) => entry.id === item.id) + 1}`;
+}
+
+/** A repeated name gets its place in the list. A unique name stays as written. */
 export function routeActionName(routes: readonly { id: string; name: string }[], route: { id: string; name: string }, action: string): string {
-  const same = routes.filter((item) => item.name === route.name);
-  if (same.length < 2) return `${action} ${route.name}`;
-  const place = same.findIndex((item) => item.id === route.id) + 1;
-  return `${action} ${route.name} ${place}`;
+  return `${action} ${repeatedName(routes, route)}`;
 }
 
 /** The smaller horizontal length. Construction effort and scenic value are not compared. */

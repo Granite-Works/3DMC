@@ -227,3 +227,4 @@ Coordination history only. Product acceptance results stay in the completion led
 - Two saved routes of the same horizontal length say so. That is not a construction cost. RTE-09 stays not started.
 - A repeated route name is numbered on its edit, copy, and delete controls. The saved name stays. RTE-09 stays not started.
 - More than two saved routes name how many were compared. When every length matches, all of them are counted. RTE-09 stays not started.
+- A repeated marker name is numbered on its show, copy, and delete controls. The saved name stays. SEC-09 stays not started.

@@ -445,6 +445,19 @@ describe("exploration shell", () => {
     ]);
   });
 
+  it("keeps a marker chunk when the view moves", () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Markers" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save marker here" }));
+    expect(screen.getAllByText("Chunk 0, 0. Not a generated chunk.").length).toBeGreaterThan(0);
+    fireEvent.change(screen.getByLabelText("X"), { target: { value: "20" } });
+    fireEvent.change(screen.getByLabelText("Z"), { target: { value: "0" } });
+    fireEvent.click(screen.getByRole("button", { name: "Go" }));
+    expect(screen.getByText("Chunk 1, 0. Not a generated chunk.")).toBeTruthy();
+    expect(screen.getByText("Chunk 0, 0. Not a generated chunk.")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Camp 0, 0" })).toBeTruthy();
+  });
+
   it("keeps a saved marker when the site limit removes the fixture sites", () => {
     render(<App />);
     fireEvent.click(screen.getByRole("button", { name: "Markers" }));

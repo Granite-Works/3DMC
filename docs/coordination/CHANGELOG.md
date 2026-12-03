@@ -119,4 +119,5 @@ Coordination history only. Product acceptance results stay in the completion led
 - A measurement can include one waypoint. A half-filled waypoint leaves the previous distance in place. Elevation stays unknown.
 - Help says a route and a measurement use horizontal length, and that the chunk label is not a generated chunk. Sharing and mail stay unconnected.
 - A local project can be renamed. Its seed and placement stay. A blank name leaves the saved project in place.
+- A marker names the 16-block chunk that contains it. That chunk stays when the view moves.
 - A synthetic foundation limit hides the recommendation when cut plus fill is too large. A manual elevation still applies. The same limit removes synthetic build-planning sites. PLN-05 and PLN-15 stay not started.

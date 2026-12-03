@@ -838,6 +838,7 @@ export function App() {
                     >
                       {marker.name} {marker.x}, {marker.z}
                     </button>
+                    <small>{chunkLabel(marker.x, marker.z)}</small>
                     <button
                       type="button"
                       onClick={() => {

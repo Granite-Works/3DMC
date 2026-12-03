@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readRoutes, replaceRoute, acceptedRouteKind, clearRoutes, linkedProjectNote, repeatedName, routeActionName, routeDimensionNote, routeKindSentence, routeLength, routeLink, routeMetadata, routeEditionNote, routeProposedHeightNote, routeSeedNote, routeSummary, routeVersionNote, lengthTradeoff, linkedSiteMoveNote, linkedSiteNote, missingLinkedProjectNote, missingLinkedSiteNote, missingLinkedSitePointNote, missingRouteDimensionNote, missingRouteEditionNote, missingRouteElevationNote, missingRouteKindNote, missingRouteSeedNote, missingRouteVersionNote, missingRouteWaypointNote, shortestHorizontal, shortestLengthSentence, writeRoutes, type SimulatedRoute } from "./routes";
+import { readRoutes, replaceRoute, acceptedRouteKind, clearRoutes, linkedProjectNote, repeatedName, routeActionName, routeDimensionNote, routeKindSentence, routeLength, routeLink, routeMetadata, routeEditionNote, routeProposedHeightNote, routeSeedNote, routeSummary, routeVersionNote, lengthTradeoff, linkedSiteMoveNote, linkedSiteNote, missingLinkedProjectNote, missingLinkedSiteNote, missingLinkedSitePointNote, missingRouteProjectPlacementNote, missingRouteDimensionNote, missingRouteEditionNote, missingRouteElevationNote, missingRouteKindNote, missingRouteSeedNote, missingRouteVersionNote, missingRouteWaypointNote, shortestHorizontal, shortestLengthSentence, writeRoutes, type SimulatedRoute } from "./routes";
 
 function memoryStorage(): Storage {
   const values = new Map<string, string>();
@@ -139,6 +139,14 @@ describe("simulated routes", () => {
       "No linked project is saved. The saved ends stay.",
     );
     expect(missingLinkedProjectNote(direct, [direct, { ...direct, id: "c", name: "Also" }])).toBeNull();
+    expect(missingRouteProjectPlacementNote(
+      { ...direct, linkedProjectId: "p1", linkedProjectPlacementY: null },
+      [
+        { ...direct, linkedProjectId: "p1", linkedProjectPlacementY: null },
+        { ...direct, linkedProjectId: "p1", linkedProjectPlacementY: 70 },
+      ],
+    )).toBe("No project placement is saved. The saved ends stay.");
+    expect(missingRouteProjectPlacementNote(direct, [direct, { ...direct, linkedProjectId: "p1", linkedProjectPlacementY: 70 }])).toBeNull();
     expect(missingRouteEditionNote(direct, [direct, { ...direct, edition: "Java" }])).toBe(
       "No edition is saved. The saved ends stay.",
     );

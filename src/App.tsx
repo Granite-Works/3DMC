@@ -81,7 +81,7 @@ import { themes, type ThemeId } from "./themes";
 import { MapCanvas, type MapCameraHandle } from "./map/MapCanvas";
 import { clearMarkers, markerDimensionDifference, markerDimensionNote, markerEditionDifference, markerEditionNote, markerMetadata, markerVersionNote, markerProjectNote, markerProjectPlacementDifference, markerSeedDifference, markerSeedNote, markerVersionDifference, missingMarkerDimensionNote, missingMarkerEditionNote, missingMarkerPlacementNote, missingMarkerProjectNote, missingMarkerSeedNote, missingMarkerVersionNote, readMarkers, replaceMarker, viewMarkerSentence, writeMarkers, type SimulatedMarker } from "./markers";
 import { bridgeSpanSentence, chunkLabel, chunkSpan, clearMeasure, elevationDistinction, horizontalDistance, measureDimensionNote, measureDistanceSentence, measureElevationSentence, measureMetadata, measureProjectNote, measureProposedHeightNote, measureEditionNote, measureSamePoint, measureSeedNote, measureVersionNote, measuredLength, measuredSpan, planLength, railFixtureSentence, readMeasure, tunnelLengthSentence, writeMeasure, type SavedMeasure } from "./measure";
-import { readRoutes, replaceRoute, acceptedRouteKind, clearRoutes, lengthTradeoff, linkedProjectNote, linkedSiteMoveNote, linkedSiteNote, missingLinkedProjectNote, missingLinkedSiteNote, missingLinkedSitePointNote, missingRouteDimensionNote, missingRouteEditionNote, missingRouteElevationNote, missingRouteKindNote, missingRouteSeedNote, missingRouteVersionNote, missingRouteWaypointNote, repeatedName, routeActionName, routeDimensionNote, routeKindSentence, routeMetadata, routeEditionNote, routeProposedHeightNote, routeSeedNote, routeSummary, routeVersionNote, shortestLengthSentence, writeRoutes, type SimulatedRoute } from "./routes";
+import { readRoutes, replaceRoute, acceptedRouteKind, clearRoutes, lengthTradeoff, linkedProjectNote, linkedSiteMoveNote, linkedSiteNote, missingLinkedProjectNote, missingLinkedSiteNote, missingLinkedSitePointNote, missingRouteProjectPlacementNote, missingRouteDimensionNote, missingRouteEditionNote, missingRouteElevationNote, missingRouteKindNote, missingRouteSeedNote, missingRouteVersionNote, missingRouteWaypointNote, repeatedName, routeActionName, routeDimensionNote, routeKindSentence, routeMetadata, routeEditionNote, routeProposedHeightNote, routeSeedNote, routeSummary, routeVersionNote, shortestLengthSentence, writeRoutes, type SimulatedRoute } from "./routes";
 import { approximateScenicColumns, clearScenicColumns, obstructedScenicColumns, scenicView } from "./scenic";
 import { readBridgeClearance, writeBridgeClearance } from "./bridgeClearance";
 import { readTunnelExcavation, writeTunnelExcavation } from "./tunnelExcavation";
@@ -1378,6 +1378,7 @@ export function App() {
                     {missingRouteSeedNote(route, routes) ? <p>{missingRouteSeedNote(route, routes)}</p> : null}
                     {missingRouteVersionNote(route, routes) ? <p>{missingRouteVersionNote(route, routes)}</p> : null}
                     {missingRouteEditionNote(route, routes) ? <p>{missingRouteEditionNote(route, routes)}</p> : null}
+                    {missingRouteProjectPlacementNote(route, routes) ? <p>{missingRouteProjectPlacementNote(route, routes)}</p> : null}
                     {missingLinkedProjectNote(route, routes) ? <p>{missingLinkedProjectNote(route, routes)}</p> : null}
                     {siteMove ? <p>{siteMove}</p> : null}
                     {siteChunk ? <p>{siteChunk}</p> : null}
@@ -2122,6 +2123,7 @@ export function App() {
         <p>A saved route with no seed says so when another saved route has one. The ends stay.</p>
         <p>A saved route with no version says so when another saved route has one. The ends stay.</p>
         <p>A saved route with no edition says so when another saved route has one. The ends stay.</p>
+        <p>A saved route linked to a project with no placement says so when another saved route has one. The ends stay.</p>
         <p>A saved route with no linked project says so when another saved route has one. The ends stay. The projects are not changed.</p>
         <p>Saved routes whose linked projects were saved with different placements say so. The lengths stay horizontal. The projects are not changed.</p>
         <p>Saved routes linked to different projects say so. The lengths stay horizontal. The projects are not changed.</p>

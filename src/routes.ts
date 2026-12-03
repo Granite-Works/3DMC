@@ -206,6 +206,17 @@ export function missingRouteEditionNote(
   return "No edition is saved. The saved ends stay.";
 }
 
+/** A saved route linked to a project with no placement says so when another saved route has one. The ends stay. */
+export function missingRouteProjectPlacementNote(
+  route: Pick<SimulatedRoute, "linkedProjectId" | "linkedProjectPlacementY">,
+  routes: readonly Pick<SimulatedRoute, "linkedProjectId" | "linkedProjectPlacementY">[],
+): string | null {
+  if (!route.linkedProjectId) return null;
+  if (route.linkedProjectPlacementY != null) return null;
+  if (!routes.some((item) => item.linkedProjectId && item.linkedProjectPlacementY != null)) return null;
+  return "No project placement is saved. The saved ends stay.";
+}
+
 /** A route with no project says so when another saved route has one. The ends stay. */
 export function missingLinkedProjectNote(
   route: Pick<SimulatedRoute, "linkedProjectId">,

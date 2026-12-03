@@ -126,6 +126,20 @@ export function mirrorHorizontal(layer: readonly (readonly SchematicCell[])[]): 
   return layer.map((row) => [...row].reverse());
 }
 
+/** Applies the requested number of quarter turns. Zero leaves the layer as written. */
+export function quarterTurnedLayer(layer: readonly (readonly SchematicCell[])[], turns: number): SchematicCell[][] {
+  let current = layer.map((row) => [...row]);
+  const count = ((turns % 4) + 4) % 4;
+  for (let step = 0; step < count; step += 1) current = rotateQuarterTurn(current);
+  return current;
+}
+
+export function turnedLayerSentence(layer: readonly (readonly SchematicCell[])[], turns: number): string {
+  const label = Math.abs(turns) === 1 ? "quarter turn" : "quarter turns";
+  const shown = quarterTurnedLayer(layer, turns).map((row) => row.join(" ")).join(" / ");
+  return `Layer after ${turns} ${label}: ${shown}. Not a schematic file.`;
+}
+
 export type BasementClearance = {
   explicit: number;
   unknown: number;

@@ -24,6 +24,8 @@ import {
   placementCollision,
   basementClearance,
   basementSentence,
+  quarterTurnedLayer,
+  turnedLayerSentence,
 } from "./foundation";
 
 describe("foundation elevation", () => {
@@ -113,6 +115,17 @@ describe("foundation elevation", () => {
       ["unknown", "solid"],
       ["air", "air"],
     ]);
+    expect(quarterTurnedLayer(layer, 0)).toEqual([
+      ["solid", "air"],
+      ["unknown", "air"],
+    ]);
+    expect(quarterTurnedLayer(layer, 1)).toEqual(rotateQuarterTurn(layer));
+    expect(turnedLayerSentence(layer, 0)).toBe(
+      "Layer after 0 quarter turns: solid air / unknown air. Not a schematic file.",
+    );
+    expect(turnedLayerSentence(layer, 1)).toBe(
+      "Layer after 1 quarter turn: unknown solid / air air. Not a schematic file.",
+    );
     expect(mirrorHorizontal(layer)).toEqual([
       ["air", "solid"],
       ["air", "unknown"],

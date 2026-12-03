@@ -136,3 +136,4 @@ Coordination history only. Product acceptance results stay in the completion led
 - Moving a linked planning site flags the saved route and leaves its ends unchanged. Help says so. Sharing and mail stay unconnected.
 - Explicit air in the hand-written basement counts as clearance. Unknown air stays unknown until it is explicitly counted, and the footprint is not flattened. SCH-09 stays not started.
 - The hand-written layer shows its horizontal mirror. That mirror is not a schematic file. File parsing stays not started.
+- The quarter-turn control turns the hand-written layer. Zero leaves that layer as written. Clearance counts stay the same. SCH-09 stays not started.

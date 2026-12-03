@@ -33,7 +33,7 @@ import { catalogIcon, productionCatalog, searchCatalog, villageExamples, type Ca
 import type { MapTile } from "./map/MapCanvas";
 import { createLocalAccount, deleteLocalAccount, readAccount, accountError, type LocalAccount } from "./account";
 import { readOutbox, type LocalMessage } from "./mail";
-import { deleteProject, projectError, readProjects, renameProject, saveProject, type LocalProject } from "./projects";
+import { deleteProject, projectError, projectMetadata, readProjects, renameProject, saveProject, type LocalProject } from "./projects";
 import {
   firstPlacementY,
   orientedFootprintCovered,
@@ -51,6 +51,7 @@ import {
   terrainSpan,
   unresolvedConstraints,
   groundSeparation,
+  mixedColumnSentence,
   surfaceClassFixture,
   surfaceInterference,
   interferenceSentence,
@@ -1129,6 +1130,7 @@ export function App() {
               >
                 <small>Synthetic fixture. Fifty solid columns. Not a generated Minecraft world.</small>
                 <small>{surfaceClassFixture.map((kind) => groundSeparation(kind).label).join(" ")} Not a world profile.</small>
+                <small>{mixedColumnSentence()}</small>
                 <small>{interferenceSentence(surfaceInterference(Array.from({ length: footprint.length }, () => "ground" as const)), "The fifty columns are ground.")}</small>
                 <small>{interferenceSentence(surfaceInterference(surfaceClassFixture), "That labelled sample is not the footprint.")}</small>
                 <small>Hand-written collision. {collisionSentence(placementCollision(collisionFixture))}</small>
@@ -1446,6 +1448,10 @@ export function App() {
               setProjectName(project.name);
             }}>Rename {project.name}</button>
             <button type="button" onClick={() => {
+              void navigator.clipboard?.writeText(projectMetadata(project));
+              notify("Copied project metadata. It has no terrain.");
+            }}>Copy {project.name} metadata</button>
+            <button type="button" onClick={() => {
               if (editingProjectId === project.id) setEditingProjectId(null);
               setProjects(deleteProject(window.localStorage, project.id));
             }}>Delete {project.name}</button>
@@ -1489,6 +1495,8 @@ export function App() {
         <p>A hand-written rail accepts a straight step and one turn. A diagonal step is not a connection. It is not a placed rail.</p>
         <p>Two saved routes say which is longer by horizontal length. That difference is not a construction cost.</p>
         <p>An account uses a fictional @example.com address. Its message stays in the local outbox.</p>
+        <p>One labelled column can be water and vegetation together. Neither label becomes ground.</p>
+        <p>Copying a local project copies its name, seed, dimension, and placement. It does not copy terrain.</p>
         <p>Public sharing and outbound mail are not connected.</p>
         <button type="button" onClick={() => helpDialogRef.current?.close()}>Close</button>
       </dialog>

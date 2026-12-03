@@ -162,3 +162,5 @@ Coordination history only. Product acceptance results stay in the completion led
 - A malformed hand-written transform is discarded and the default is kept. The schematic file is still missing. SCH-12 stays not started.
 - A suggested placement can be used or replaced with other integer coordinates. SCH-11 stays not started. No schematic file is parsed.
 - The terraforming readout can show the original fixture or a virtual change at ground Y 66. The map is not changed. SCH-14 stays not started.
+- One column can be water and vegetation together. Neither label becomes ground. PLN-01 stays not started.
+- Copying a local project copies its name, seed, dimension, and placement. It does not copy terrain. SEC-11 stays not started.

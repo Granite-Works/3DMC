@@ -18,6 +18,7 @@ import {
   withinCutFillLimit,
   unresolvedConstraints,
   groundSeparation,
+  mixedColumnSentence,
   surfaceClassFixture,
   surfaceInterference,
   interferenceSentence,
@@ -263,5 +264,8 @@ describe("foundation elevation", () => {
       "Unknown. Not counted as ground.",
     ]);
     expect(surfaceClassFixture.filter((kind) => groundSeparation(kind).countsAsGround)).toEqual(["ground"]);
+    expect(mixedColumnSentence()).toBe(
+      "One column is water and vegetation. Both stay labelled. Neither is ground. Not a world profile.",
+    );
   });
 });

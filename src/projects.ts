@@ -21,6 +21,18 @@ function placementY(value: unknown): number | undefined {
   return typeof value === "number" && Number.isInteger(value) ? value : undefined;
 }
 
+/** Name, seed, dimension, origin, and an optional placement. Terrain is not included. */
+export function projectMetadata(project: LocalProject): string {
+  const record: { name: string; seed: string; dimension: Dimension; origin: "simulated"; placementY?: number } = {
+    name: project.name,
+    seed: project.seed,
+    dimension: project.dimension,
+    origin: project.origin,
+  };
+  if (project.placementY !== undefined) record.placementY = project.placementY;
+  return JSON.stringify(record);
+}
+
 export function projectError(input: { name: string; seed: string }): string | null {
   if (input.name.trim().length === 0) return "Enter a project name.";
   if (!/^-?\d+$/.test(input.seed)) return "A project seed is a decimal string.";

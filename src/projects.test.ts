@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { deleteProject, projectError, readProjects, renameProject, saveProject } from "./projects";
+import { deleteProject, projectError, projectMetadata, readProjects, renameProject, saveProject } from "./projects";
 
 function memoryStorage(): Storage {
   const values = new Map<string, string>();
@@ -74,6 +74,15 @@ describe("local projects", () => {
       dimension: "Overworld",
       placementY: 1.5,
     })).toThrow(/integer/);
+    const copied = JSON.parse(projectMetadata(saved[0])) as Record<string, unknown>;
+    expect(copied).toEqual({
+      name: "Camp",
+      seed: "847291630",
+      dimension: "Overworld",
+      origin: "simulated",
+      placementY: 70,
+    });
+    expect(copied.terrain).toBeUndefined();
   });
 
   it("renames a project and keeps its seed and placement", () => {

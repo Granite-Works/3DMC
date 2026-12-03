@@ -336,6 +336,15 @@ export function groundSeparation(kind: SurfaceClass): { countsAsGround: boolean;
 
 export const surfaceClassFixture: readonly SurfaceClass[] = ["ground", "water", "vegetation", "structure", "unknown"];
 
+/** One column may carry more than one label. Ground is still the only terrain class. */
+export const mixedColumn: readonly SurfaceClass[] = ["water", "vegetation"];
+
+export function mixedColumnSentence(classes: readonly SurfaceClass[] = mixedColumn): string {
+  const ground = classes.some((kind) => groundSeparation(kind).countsAsGround);
+  const groundNote = ground ? "Ground is included." : "Neither is ground.";
+  return `One column is ${classes.join(" and ")}. Both stay labelled. ${groundNote} Not a world profile.`;
+}
+
 export type SurfaceInterference = { water: number; vegetation: number; structure: number };
 
 /** Water, vegetation, and structures are counted apart from ground. Unknown is not one of these. */

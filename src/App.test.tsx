@@ -71,6 +71,8 @@ describe("exploration shell", () => {
     expect(screen.getByText("A hand-written tunnel names its horizontal length. Excavation stays unknown. It is not a built route.")).toBeTruthy();
     expect(screen.getByText("A hand-written rail accepts a straight step and one turn. A diagonal step is not a connection. It is not a placed rail.")).toBeTruthy();
     expect(screen.getByText("Two saved routes say which is longer by horizontal length. That difference is not a construction cost.")).toBeTruthy();
+    expect(screen.getByText("One labelled column can be water and vegetation together. Neither label becomes ground.")).toBeTruthy();
+    expect(screen.getByText("Copying a local project copies its name, seed, dimension, and placement. It does not copy terrain.")).toBeTruthy();
     expect(screen.getByText("Public sharing and outbound mail are not connected.")).toBeTruthy();
   });
 
@@ -208,6 +210,26 @@ describe("exploration shell", () => {
     expect(screen.getByLabelText("Require classified slope")).toHaveProperty("checked", true);
     fireEvent.click(screen.getByLabelText("Require classified slope"));
     expect(screen.getByText("ground-66: cut 30, fill 30. ground-64: cut 100, fill 0. No suitability percentage.")).toBeTruthy();
+  });
+
+  it("keeps water and vegetation labelled on one column", () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Foundation" }));
+    expect(screen.getByText("One column is water and vegetation. Both stay labelled. Neither is ground. Not a world profile.")).toBeTruthy();
+  });
+
+  it("copies project metadata without terrain", () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText } });
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "My Worlds" }));
+    fireEvent.change(screen.getByLabelText("Project name"), { target: { value: "Camp" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save local project" }));
+    fireEvent.click(screen.getByRole("button", { name: "Copy Camp metadata" }));
+    expect(screen.getByRole("status").textContent).toBe("Copied project metadata. It has no terrain.");
+    const copied = JSON.parse(String(writeText.mock.calls[0]?.[0])) as Record<string, unknown>;
+    expect(copied).toEqual({ name: "Camp", seed: "847291630", dimension: "Overworld", origin: "simulated" });
+    expect(copied.terrain).toBeUndefined();
   });
 
   it("restores a synthetic placement saved with a local project", () => {

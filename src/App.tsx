@@ -83,6 +83,7 @@ import { clearMarkers, markerDimensionNote, markerMetadata, markerSeedNote, read
 import { bridgeSpanSentence, chunkLabel, chunkSpan, clearMeasure, elevationDistinction, horizontalDistance, measureDimensionNote, measureElevationSentence, measureMetadata, measureProposedHeightNote, measureSamePoint, measureSeedNote, measuredLength, measuredSpan, planLength, railFixtureSentence, readMeasure, tunnelLengthSentence, writeMeasure, type SavedMeasure } from "./measure";
 import { readRoutes, replaceRoute, acceptedRouteKind, clearRoutes, lengthTradeoff, linkedSiteMoveNote, linkedSiteNote, routeDimensionNote, routeKindSentence, routeMetadata, routeProposedHeightNote, routeSeedNote, routeSummary, shortestHorizontal, writeRoutes, type SimulatedRoute } from "./routes";
 import { approximateScenicColumns, clearScenicColumns, obstructedScenicColumns, scenicView } from "./scenic";
+import { readBridgeClearance, writeBridgeClearance } from "./bridgeClearance";
 import { readEarthworkView, writeEarthworkView } from "./earthworkView";
 import { readFoundationLimit, writeFoundationLimit } from "./foundationLimit";
 import { readSiteChoices, writeSiteChoices } from "./siteChoices";
@@ -502,6 +503,9 @@ export function App() {
   const [routeLink, setRouteLink] = useState("");
   const [routeKind, setRouteKind] = useState("");
   const [routeProposedY, setRouteProposedY] = useState("");
+  const [storedBridgeClearance] = useState(() => readBridgeClearance(window.localStorage));
+  const [bridgeClearance, setBridgeClearance] = useState<number | null>(storedBridgeClearance);
+  const [bridgeClearanceDraft, setBridgeClearanceDraft] = useState(storedBridgeClearance === null ? "" : String(storedBridgeClearance));
   const [editingRouteId, setEditingRouteId] = useState<string | null>(null);
   const [layers, setLayers] = useState<LayerSettings>(() => readLayers(window.localStorage));
   const [hiddenGroups, setHiddenGroups] = useState<CatalogGroup[]>(() => readHiddenGroups(window.localStorage));
@@ -537,6 +541,14 @@ export function App() {
   const matches = useMemo(() => searchCatalog(catalog, dimension, query), [dimension, query]);
   const showingExamples = selection?.id === "village" && dimension === "Overworld";
   const example = showingExamples ? villageExamples[exampleIndex] : null;
+
+  useEffect(() => {
+    try {
+      writeBridgeClearance(window.localStorage, bridgeClearance);
+    } catch {
+      setNotice("This browser did not keep the proposed clearance.");
+    }
+  }, [bridgeClearance]);
 
   useEffect(() => {
     try {
@@ -1167,7 +1179,32 @@ export function App() {
               >
                 <small>Simulated span. Not a built route.</small>
                 <strong>From 0, 0 to the simulated view: {horizontalDistance(0, 0, view.x, view.z)}</strong>
-                <small>{bridgeSpanSentence()}</small>
+                <small>{bridgeSpanSentence(undefined, bridgeClearance === null ? undefined : bridgeClearance)}</small>
+                <label>
+                  Proposed clearance
+                  <input
+                    aria-label="Proposed clearance"
+                    inputMode="numeric"
+                    value={bridgeClearanceDraft}
+                    onChange={(event) => setBridgeClearanceDraft(event.target.value)}
+                  />
+                </label>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (bridgeClearanceDraft.trim() === "") {
+                      setBridgeClearance(null);
+                      return;
+                    }
+                    if (!/^\d+$/.test(bridgeClearanceDraft.trim())) {
+                      notify("Enter a whole proposed clearance or leave it blank.");
+                      return;
+                    }
+                    setBridgeClearance(Number(bridgeClearanceDraft.trim()));
+                  }}
+                >
+                  Apply clearance
+                </button>
                 <small>{bridgeGapSentence()}</small>
                 <small>{tunnelLengthSentence()}</small>
                 <small>{railFixtureSentence()}</small>
@@ -1797,6 +1834,7 @@ export function App() {
         <p>A hand-written placement height stays inside the current dimension.</p>
         <p>A quarter turn lists each hand-written cell at its placement. It is not a file transform.</p>
         <p>A saved route can name a proposed elevation. Ground elevation stays unknown.</p>
+        <p>A hand-written bridge can name a proposed clearance. It is not a measured clearance.</p>
         <p>A saved measurement can name a proposed elevation. Ground elevation stays unknown.</p>
         <p>A cut plus fill limit stays in this browser. Clearing it shows the recommendation again.</p>
         <p>A saved hand-written transform stays in this browser. The schematic file is missing, so that transform is not a preview.</p>

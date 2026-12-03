@@ -41,9 +41,13 @@ export const handWrittenBridge = { fromX: 0, fromZ: 0, toX: 16, toZ: 0 } as cons
 
 export function bridgeSpanSentence(
   bridge: { fromX: number; fromZ: number; toX: number; toZ: number } = handWrittenBridge,
+  proposedClearance?: number,
 ): string {
   const span = horizontalDistance(bridge.fromX, bridge.fromZ, bridge.toX, bridge.toZ);
-  return `Hand-written bridge from ${bridge.fromX}, ${bridge.fromZ} to ${bridge.toX}, ${bridge.toZ}. Span ${span}. Clearance is unknown. Not a built route.`;
+  const clearance = proposedClearance === undefined
+    ? "Clearance is unknown."
+    : `Proposed clearance ${proposedClearance}. Not a measured clearance.`;
+  return `Hand-written bridge from ${bridge.fromX}, ${bridge.fromZ} to ${bridge.toX}, ${bridge.toZ}. Span ${span}. ${clearance} Not a built route.`;
 }
 
 /** Horizontal length only. Excavation is not known and is not filled in. */

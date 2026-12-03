@@ -221,3 +221,4 @@ Coordination history only. Product acceptance results stay in the completion led
 - A collapsed tools sidebar and a collapsed search stay collapsed in this browser. PLN-10 stays not started.
 - A collapsed tools sidebar keeps each tool name. PLN-10 stays not started.
 - The open tool stays in this browser. An unknown stored tool opens Explore. PLN-10 stays not started.
+- A hand-written bridge can name a proposed clearance. The span stays 16, and the proposal is not a measured clearance. RTE-07 stays not started.

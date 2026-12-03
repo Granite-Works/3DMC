@@ -10,6 +10,9 @@ describe("simulated measure and markers", () => {
     expect(bridgeSpanSentence()).toBe(
       "Hand-written bridge from 0, 0 to 16, 0. Span 16. Clearance is unknown. Not a built route.",
     );
+    expect(bridgeSpanSentence(undefined, 4)).toBe(
+      "Hand-written bridge from 0, 0 to 16, 0. Span 16. Proposed clearance 4. Not a measured clearance. Not a built route.",
+    );
     expect(tunnelLengthSentence()).toBe(
       "Hand-written tunnel from 0, 0 to 8, 0. Length 8. Excavation is unknown. Not a built route.",
     );

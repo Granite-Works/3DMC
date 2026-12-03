@@ -226,3 +226,4 @@ Coordination history only. Product acceptance results stay in the completion led
 - A hand-written tunnel can name a proposed excavation. The length stays 8, and the proposal is not a measured excavation. RTE-08 stays not started.
 - Two saved routes of the same horizontal length say so. That is not a construction cost. RTE-09 stays not started.
 - A repeated route name is numbered on its edit, copy, and delete controls. The saved name stays. RTE-09 stays not started.
+- More than two saved routes name how many were compared. When every length matches, all of them are counted. RTE-09 stays not started.

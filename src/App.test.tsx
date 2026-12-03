@@ -117,6 +117,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("Two saved routes say which is longer by horizontal length. That difference is not a construction cost.")).toBeTruthy();
     expect(screen.getByText("Two saved routes of the same horizontal length say so. That is not a construction cost.")).toBeTruthy();
     expect(screen.getByText("A repeated route name is numbered on its controls. The saved name stays.")).toBeTruthy();
+    expect(screen.getByText("More than two saved routes name how many were compared. When every length matches, all of them are counted.")).toBeTruthy();
     expect(screen.getByText("Fewer than two saved routes still leave construction effort and scenic value unknown.")).toBeTruthy();
     expect(screen.getByText("A saved route can name a proposed elevation. Ground elevation stays unknown.")).toBeTruthy();
     expect(screen.getByText("A hand-written bridge can name a proposed clearance. It is not a measured clearance.")).toBeTruthy();
@@ -252,6 +253,21 @@ describe("exploration shell", () => {
     fireEvent.click(screen.getByRole("button", { name: "Delete Path 1" }));
     expect(screen.getByRole("button", { name: "Delete Path" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Delete Path 2" })).toBeNull();
+  });
+
+  it("counts every saved route when more than two lengths are compared", () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Infrastructure" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save route" }));
+    fireEvent.change(screen.getByLabelText("Route name"), { target: { value: "Also" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save route" }));
+    fireEvent.change(screen.getByLabelText("Route name"), { target: { value: "Third" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save route" }));
+    expect(screen.getByText("All 3 saved routes have the same horizontal length. Construction effort is unknown.")).toBeTruthy();
+    fireEvent.change(screen.getByLabelText("Route name"), { target: { value: "Far" } });
+    fireEvent.change(screen.getByLabelText("Route to X"), { target: { value: "12" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save route" }));
+    expect(screen.getByText("4 saved routes were compared. Far is 9 blocks longer than Also. That difference is horizontal length only. Construction effort is unknown.")).toBeTruthy();
   });
 
   it("updates a saved route in place", () => {

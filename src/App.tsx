@@ -1909,6 +1909,7 @@ export function App() {
         <p>Two saved routes say which is longer by horizontal length. That difference is not a construction cost.</p>
         <p>Two saved routes of the same horizontal length say so. That is not a construction cost.</p>
         <p>A repeated route name is numbered on its controls. The saved name stays.</p>
+        <p>More than two saved routes name how many were compared. When every length matches, all of them are counted.</p>
         <p>Fewer than two saved routes still leave construction effort and scenic value unknown.</p>
         <p>An account uses a fictional @example.com address. Its message stays in the local outbox.</p>
         <p>One labelled column can be water and vegetation together. Neither label becomes ground.</p>

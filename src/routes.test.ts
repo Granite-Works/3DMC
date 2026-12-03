@@ -83,13 +83,20 @@ describe("simulated routes", () => {
     expect(lengthTradeoff([direct, { ...direct, id: "c", name: "Also" }])).toBe(
       "Direct and Also have the same horizontal length. Construction effort is unknown.",
     );
+    expect(lengthTradeoff([
+      direct,
+      { ...direct, id: "c", name: "Also" },
+      { ...direct, id: "e", name: "Third" },
+    ])).toBe(
+      "All 3 saved routes have the same horizontal length. Construction effort is unknown.",
+    );
     expect(lengthTradeoff([direct])).toBeNull();
     expect(lengthTradeoff([
       direct,
       bent,
       { ...direct, id: "d", name: "Far", toX: 12 },
     ])).toBe(
-      "Far is 9 blocks longer than Direct. That difference is horizontal length only. Construction effort is unknown.",
+      "3 saved routes were compared. Far is 9 blocks longer than Direct. That difference is horizontal length only. Construction effort is unknown.",
     );
     const storage = memoryStorage();
     writeRoutes(storage, [direct]);

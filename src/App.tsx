@@ -59,9 +59,9 @@ import { themes, type ThemeId } from "./themes";
 import { MapCanvas, type MapCameraHandle } from "./map/MapCanvas";
 import { readMarkers, replaceMarker, viewMarkerSentence, writeMarkers, type SimulatedMarker } from "./markers";
 import { chunkLabel, chunkSpan, horizontalDistance, planLength } from "./measure";
-import { readRoutes, replaceRoute, linkedSiteNote, routeSummary, shortestHorizontal, writeRoutes, type SimulatedRoute } from "./routes";
+import { readRoutes, replaceRoute, linkedSiteMoveNote, linkedSiteNote, routeSummary, shortestHorizontal, writeRoutes, type SimulatedRoute } from "./routes";
 import { approximateScenicColumns, clearScenicColumns, obstructedScenicColumns, scenicView } from "./scenic";
-import { planningSites, rankSites, separateSites, linkedSiteChunk, visibleSiteIds } from "./sites";
+import { rankSites, separateSites, linkedSiteChunk, linkedSitePoint, placeSites, visibleSiteIds, type SitePoint } from "./sites";
 import { catalogGroups, readHiddenGroups, writeHiddenGroups } from "./catalogGroups";
 import type { CatalogGroup } from "./catalog";
 import { extendSearch, type SearchMode } from "./searchScope";
@@ -111,14 +111,18 @@ function Terraforming() {
 function BuildPlanning({
   siteLimit,
   setSiteLimit,
+  siteMoves,
   onShowSite,
+  onMoveSite,
 }: {
   siteLimit: number | null;
   setSiteLimit: (value: number | null) => void;
+  siteMoves: Readonly<Record<string, SitePoint>>;
   onShowSite: (x: number, z: number) => void;
+  onMoveSite: (id: string) => void;
 }) {
   const [siteLimitDraft, setSiteLimitDraft] = useState("");
-  const ranked = rankSites(planningSites(), siteLimit);
+  const ranked = rankSites(placeSites(siteMoves), siteLimit);
   const rankedSites = separateSites(ranked, 16);
   const removedNearby = ranked.length - rankedSites.length;
   const [cells, setCells] = useState([
@@ -160,6 +164,11 @@ function BuildPlanning({
           onClick={() => onShowSite(site.x ?? 0, site.z ?? 0)}
         >
           Show {site.id}
+        </button>
+      ))}
+      {rankedSites.filter((site) => site.x !== undefined && site.z !== undefined).map((site) => (
+        <button key={`move-${site.id}`} type="button" onClick={() => onMoveSite(site.id)}>
+          Move {site.id}
         </button>
       ))}
       {removedNearby > 0 ? <small>{removedNearby} nearby duplicate on this fixture was removed.</small> : null}
@@ -281,6 +290,7 @@ export function App() {
   const [layers, setLayers] = useState<LayerSettings>(() => readLayers(window.localStorage));
   const [hiddenGroups, setHiddenGroups] = useState<CatalogGroup[]>(() => readHiddenGroups(window.localStorage));
   const [siteLimit, setSiteLimit] = useState<number | null>(null);
+  const [siteMoves, setSiteMoves] = useState<Record<string, SitePoint>>({});
   const [account, setAccount] = useState<LocalAccount | null>(() => readAccount(window.localStorage));
   const [outbox, setOutbox] = useState<LocalMessage[]>(() => readOutbox(window.localStorage));
   const [accountName, setAccountName] = useState("Ada");
@@ -655,7 +665,13 @@ export function App() {
             {layers.markers && markers.length > 0 ? <small>Saved markers: {markers.map((marker) => marker.name).join(", ")}. Simulated.</small> : null}
             {layers.markers ? <small>{viewMarkerSentence(markers, view.x, view.z)}</small> : null}
             </div>
-            {tool === "build" ? <BuildPlanning siteLimit={siteLimit} setSiteLimit={setSiteLimit} onShowSite={(x, z) => {
+            {tool === "build" ? <BuildPlanning siteLimit={siteLimit} setSiteLimit={setSiteLimit} siteMoves={siteMoves} onMoveSite={(id) => {
+              setSiteMoves((current) => {
+                const currentPoint = linkedSitePoint(id, siteLimit, current);
+                if (!currentPoint) return current;
+                return { ...current, [id]: { x: currentPoint.x + 16, z: currentPoint.z } };
+              });
+            }} onShowSite={(x, z) => {
               setView((current) => ({ ...current, x, z }));
               notify("Simulated view moved to the planning site. Not a generated location.");
             }} /> : null}
@@ -718,6 +734,9 @@ export function App() {
                     notify("Enter both waypoint coordinates or leave both blank.");
                     return;
                   }
+                  const linkedPoint = routeLink === "ground-66" || routeLink === "ground-64"
+                    ? linkedSitePoint(routeLink, siteLimit, siteMoves)
+                    : null;
                   const draft: SimulatedRoute = {
                     id: editingRouteId ?? crypto.randomUUID(),
                     name: routeName.trim() || "Route",
@@ -726,7 +745,9 @@ export function App() {
                     toX: Number(routeToX.trim()),
                     toZ: Number(routeToZ.trim()),
                     ...(waySet ? { waypointX: Number(routeWayX.trim()), waypointZ: Number(routeWayZ.trim()) } : {}),
-                    ...(routeLink === "ground-66" || routeLink === "ground-64" ? { linkedSiteId: routeLink } : {}),
+                    ...(routeLink === "ground-66" || routeLink === "ground-64"
+                      ? { linkedSiteId: routeLink, ...(linkedPoint ? { linkedSiteX: linkedPoint.x, linkedSiteZ: linkedPoint.z } : {}) }
+                      : {}),
                     origin: "simulated",
                   };
                   const next = editingRouteId ? replaceRoute(routes, draft) : [...routes, draft];
@@ -760,13 +781,15 @@ export function App() {
                 </label>
                 <button type="submit">{editingRouteId ? "Update route" : "Save route"}</button>
                 {routes.map((route) => {
-                  const siteNote = linkedSiteNote(route.linkedSiteId, visibleSiteIds(siteLimit));
-                  const siteChunk = linkedSiteChunk(route.linkedSiteId, siteLimit);
+                  const siteNote = linkedSiteNote(route.linkedSiteId, visibleSiteIds(siteLimit, siteMoves));
+                  const siteChunk = linkedSiteChunk(route.linkedSiteId, siteLimit, siteMoves);
+                  const siteMove = linkedSiteMoveNote(route, linkedSitePoint(route.linkedSiteId, siteLimit, siteMoves));
                   return (
                   <div key={route.id}>
                     <p>{routeSummary(route)}</p>
                     <p>{chunkSpan(route.fromX, route.fromZ, route.toX, route.toZ, route.waypointX, route.waypointZ)}</p>
                     {siteNote ? <p>{siteNote}</p> : null}
+                    {siteMove ? <p>{siteMove}</p> : null}
                     {siteChunk ? <p>{siteChunk}</p> : null}
                     <button type="button" onClick={() => {
                       setEditingRouteId(route.id);
@@ -1241,6 +1264,7 @@ export function App() {
         <p>A measurement, a route, a marker, and a planning site name the chunk that contains those coordinates. Hiding view coordinates hides the view chunk.</p>
         <p>The view can move to a saved marker without moving the marker. A route names a linked site's chunk only while that site is listed.</p>
         <p>The view says when it is at a saved marker. Hiding marker names hides that sentence. A visible planning site can move the view, and that control goes away when the site leaves the list.</p>
+        <p>Moving a linked planning site flags the route and keeps the saved ends.</p>
         <p>An account uses a fictional @example.com address. Its message stays in the local outbox.</p>
         <p>Public sharing and outbound mail are not connected.</p>
         <button type="button" onClick={() => helpDialogRef.current?.close()}>Close</button>

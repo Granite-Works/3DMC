@@ -11,6 +11,8 @@ export type SimulatedRoute = {
   waypointX?: number;
   waypointZ?: number;
   linkedSiteId?: string;
+  linkedSiteX?: number;
+  linkedSiteZ?: number;
   origin: "simulated";
 };
 
@@ -50,6 +52,16 @@ export function linkedSiteNote(linkedSiteId: string | undefined, visibleIds: rea
     : `Linked site ${linkedSiteId} is not in the current list.`;
 }
 
+/** A moved site is flagged. The saved route ends stay as the user left them. */
+export function linkedSiteMoveNote(
+  route: Pick<SimulatedRoute, "linkedSiteX" | "linkedSiteZ">,
+  current: { x: number; z: number } | null,
+): string | null {
+  if (route.linkedSiteX === undefined || route.linkedSiteZ === undefined || !current) return null;
+  if (route.linkedSiteX === current.x && route.linkedSiteZ === current.z) return null;
+  return "Linked site moved. The saved ends were not changed.";
+}
+
 export function routeSummary(route: SimulatedRoute): string {
   const base = `${route.name}: length ${routeLength(route)}. Elevation unknown.`;
   return routeLink(route) === "infeasible" ? `${base} Infeasible link. The ends are the same point.` : base;
@@ -80,6 +92,12 @@ export function readRoutes(storage: Storage): SimulatedRoute[] {
       const waypointZ = integer(route.waypointZ);
       const hasWaypoint = route.waypointX !== undefined || route.waypointZ !== undefined;
       if (hasWaypoint && (waypointX === undefined || waypointZ === undefined)) return [];
+      const linkedSiteId = route.linkedSiteId === "ground-66" || route.linkedSiteId === "ground-64" ? route.linkedSiteId : undefined;
+      const linkedSiteX = integer(route.linkedSiteX);
+      const linkedSiteZ = integer(route.linkedSiteZ);
+      const linkedPoint = linkedSiteId !== undefined && linkedSiteX !== undefined && linkedSiteZ !== undefined
+        ? { linkedSiteX, linkedSiteZ }
+        : {};
       return [{
         id: route.id,
         name: route.name,
@@ -88,7 +106,8 @@ export function readRoutes(storage: Storage): SimulatedRoute[] {
         toX,
         toZ,
         ...(waypointX === undefined ? {} : { waypointX, waypointZ }),
-        ...(route.linkedSiteId === "ground-66" || route.linkedSiteId === "ground-64" ? { linkedSiteId: route.linkedSiteId } : {}),
+        ...(linkedSiteId === undefined ? {} : { linkedSiteId }),
+        ...linkedPoint,
         origin: "simulated" as const,
       }];
     });

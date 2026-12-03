@@ -39,6 +39,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("A measurement, a route, a marker, and a planning site name the chunk that contains those coordinates. Hiding view coordinates hides the view chunk.")).toBeTruthy();
     expect(screen.getByText("The view can move to a saved marker without moving the marker. A route names a linked site's chunk only while that site is listed.")).toBeTruthy();
     expect(screen.getByText("The view says when it is at a saved marker. Hiding marker names hides that sentence. A visible planning site can move the view, and that control goes away when the site leaves the list.")).toBeTruthy();
+    expect(screen.getByText("Moving a linked planning site flags the route and keeps the saved ends.")).toBeTruthy();
     expect(screen.getByText("Public sharing and outbound mail are not connected.")).toBeTruthy();
   });
 
@@ -106,6 +107,22 @@ describe("exploration shell", () => {
     expect(screen.getByText("Linked site ground-66 is not in the current list.")).toBeTruthy();
     expect(screen.queryByText("ground-66. Chunk 0, 0. Not a generated chunk.")).toBeNull();
     expect(screen.getByRole("button", { name: "Delete Path" })).toBeTruthy();
+  });
+
+  it("flags a route when its linked site moves and keeps the saved ends", () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Infrastructure" }));
+    fireEvent.change(screen.getByLabelText("Linked site"), { target: { value: "ground-66" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save route" }));
+    expect(screen.getByText("Path: length 3. Elevation unknown.")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Build planning" }));
+    fireEvent.click(screen.getByRole("button", { name: "Move ground-66" }));
+    expect(screen.getByText("ground-66. Chunk 1, 0. Not a generated chunk. ground-64. Chunk 5, 0. Not a generated chunk.")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Infrastructure" }));
+    expect(screen.getByText("Path: length 3. Elevation unknown.")).toBeTruthy();
+    expect(screen.getByText("Linked to ground-66.")).toBeTruthy();
+    expect(screen.getByText("Linked site moved. The saved ends were not changed.")).toBeTruthy();
+    expect(screen.getByText("ground-66. Chunk 1, 0. Not a generated chunk.")).toBeTruthy();
   });
 
   it("restores a synthetic placement saved with a local project", () => {

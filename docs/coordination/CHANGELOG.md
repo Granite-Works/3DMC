@@ -133,3 +133,4 @@ Coordination history only. Product acceptance results stay in the completion led
 - A synthetic foundation limit hides the recommendation when cut plus fill is too large. A manual elevation still applies. The same limit removes synthetic build-planning sites. PLN-05 and PLN-15 stay not started.
 - A hand-written placement counts terrain, vegetation, liquid, structure, intentional air, and unknown separately. SCH-08 stays not started. File parsing stays not started.
 - The foundation fixture states a width of 10 and a depth of 5. Slope is not classified. PLN-05 stays not started.
+- Moving a linked planning site flags the saved route and leaves its ends unchanged. Help says so. Sharing and mail stay unconnected.

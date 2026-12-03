@@ -48,14 +48,45 @@ export function planningSites(): SiteMeasure[] {
   ];
 }
 
-export function visibleSiteIds(maximumTotal: number | null): string[] {
-  return separateSites(rankSites(planningSites(), maximumTotal), 16).map((site) => site.id);
+export type SitePoint = { x: number; z: number };
+
+/** Session positions replace the fixture coordinates. The cut and fill stay. */
+export function placeSites(overrides: Readonly<Record<string, SitePoint>> = {}): SiteMeasure[] {
+  return planningSites().map((site) => {
+    const moved = overrides[site.id];
+    if (!moved || !Number.isInteger(moved.x) || !Number.isInteger(moved.z)) return site;
+    return { ...site, x: moved.x, z: moved.z };
+  });
+}
+
+function listedSites(maximumTotal: number | null, overrides: Readonly<Record<string, SitePoint>> = {}): RankedSite[] {
+  return separateSites(rankSites(placeSites(overrides), maximumTotal), 16);
+}
+
+export function visibleSiteIds(maximumTotal: number | null, overrides: Readonly<Record<string, SitePoint>> = {}): string[] {
+  return listedSites(maximumTotal, overrides).map((site) => site.id);
 }
 
 /** The chunk label for a site still in the separated list. A removed site has none. */
-export function linkedSiteChunk(id: string | undefined, maximumTotal: number | null): string | null {
+export function linkedSiteChunk(
+  id: string | undefined,
+  maximumTotal: number | null,
+  overrides: Readonly<Record<string, SitePoint>> = {},
+): string | null {
   if (!id) return null;
-  const site = separateSites(rankSites(planningSites(), maximumTotal), 16).find((item) => item.id === id);
+  const site = listedSites(maximumTotal, overrides).find((item) => item.id === id);
   if (!site || site.x === undefined || site.z === undefined) return null;
   return `${site.id}. ${chunkLabel(site.x, site.z)}`;
+}
+
+/** Current coordinates of a site that is still listed. */
+export function linkedSitePoint(
+  id: string | undefined,
+  maximumTotal: number | null,
+  overrides: Readonly<Record<string, SitePoint>> = {},
+): SitePoint | null {
+  if (!id) return null;
+  const site = listedSites(maximumTotal, overrides).find((item) => item.id === id);
+  if (!site || site.x === undefined || site.z === undefined) return null;
+  return { x: site.x, z: site.z };
 }

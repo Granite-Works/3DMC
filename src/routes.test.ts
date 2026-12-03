@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readRoutes, replaceRoute, routeLength, routeLink, routeSummary, linkedSiteNote, shortestHorizontal, writeRoutes, type SimulatedRoute } from "./routes";
+import { readRoutes, replaceRoute, routeLength, routeLink, routeSummary, linkedSiteMoveNote, linkedSiteNote, shortestHorizontal, writeRoutes, type SimulatedRoute } from "./routes";
 
 function memoryStorage(): Storage {
   const values = new Map<string, string>();
@@ -78,5 +78,19 @@ describe("simulated routes", () => {
     expect(readRoutes(storage).map((route) => route.linkedSiteId)).toEqual(["ground-66", undefined]);
     expect(linkedSiteNote("ground-66", ["ground-66"])).toBe("Linked to ground-66.");
     expect(linkedSiteNote("ground-66", [])).toBe("Linked site ground-66 is not in the current list.");
+  });
+
+  it("flags a moved linked site and keeps the stored ends", () => {
+    const linked: SimulatedRoute = {
+      id: "a", name: "Path", fromX: 0, fromZ: 0, toX: 3, toZ: 0, linkedSiteId: "ground-66", linkedSiteX: 0, linkedSiteZ: 0, origin: "simulated",
+    };
+    const storage = memoryStorage();
+    writeRoutes(storage, [linked, { ...linked, id: "b", linkedSiteX: 1.5 }]);
+    const stored = readRoutes(storage);
+    expect(stored[0]).toMatchObject({ fromX: 0, toX: 3, linkedSiteX: 0, linkedSiteZ: 0 });
+    expect(stored[1].linkedSiteX).toBeUndefined();
+    expect(linkedSiteMoveNote(linked, { x: 0, z: 0 })).toBeNull();
+    expect(linkedSiteMoveNote(linked, { x: 16, z: 0 })).toBe("Linked site moved. The saved ends were not changed.");
+    expect(linkedSiteMoveNote(linked, null)).toBeNull();
   });
 });

@@ -275,3 +275,4 @@ Coordination history only. Product acceptance results stay in the completion led
 - A saved project with no edition says so when another saved project has one. The project was not changed. SEC-09 stays not started.
 - A saved project with no version says so when another saved project has one. The project was not changed. SEC-09 stays not started.
 - A saved marker with no edition says so when another saved marker has one. The marker was not moved. SEC-09 stays not started.
+- A saved marker with no version says so when another saved marker has one. The marker was not moved. SEC-09 stays not started.

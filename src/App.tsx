@@ -79,7 +79,7 @@ import {
 } from "./foundation";
 import { themes, type ThemeId } from "./themes";
 import { MapCanvas, type MapCameraHandle } from "./map/MapCanvas";
-import { clearMarkers, markerDimensionDifference, markerDimensionNote, markerEditionDifference, markerEditionNote, markerMetadata, markerVersionNote, markerProjectNote, markerSeedDifference, markerSeedNote, markerVersionDifference, missingMarkerEditionNote, missingMarkerProjectNote, readMarkers, replaceMarker, viewMarkerSentence, writeMarkers, type SimulatedMarker } from "./markers";
+import { clearMarkers, markerDimensionDifference, markerDimensionNote, markerEditionDifference, markerEditionNote, markerMetadata, markerVersionNote, markerProjectNote, markerSeedDifference, markerSeedNote, markerVersionDifference, missingMarkerEditionNote, missingMarkerProjectNote, missingMarkerVersionNote, readMarkers, replaceMarker, viewMarkerSentence, writeMarkers, type SimulatedMarker } from "./markers";
 import { bridgeSpanSentence, chunkLabel, chunkSpan, clearMeasure, elevationDistinction, horizontalDistance, measureDimensionNote, measureDistanceSentence, measureElevationSentence, measureMetadata, measureProjectNote, measureProposedHeightNote, measureEditionNote, measureSamePoint, measureSeedNote, measureVersionNote, measuredLength, measuredSpan, planLength, railFixtureSentence, readMeasure, tunnelLengthSentence, writeMeasure, type SavedMeasure } from "./measure";
 import { readRoutes, replaceRoute, acceptedRouteKind, clearRoutes, lengthTradeoff, linkedProjectNote, linkedSiteMoveNote, linkedSiteNote, missingLinkedProjectNote, missingLinkedSiteNote, repeatedName, routeActionName, routeDimensionNote, routeKindSentence, routeMetadata, routeEditionNote, routeProposedHeightNote, routeSeedNote, routeSummary, routeVersionNote, shortestLengthSentence, writeRoutes, type SimulatedRoute } from "./routes";
 import { approximateScenicColumns, clearScenicColumns, obstructedScenicColumns, scenicView } from "./scenic";
@@ -1545,6 +1545,7 @@ export function App() {
                     {markerEditionNote(marker.edition, edition) ? <small>{markerEditionNote(marker.edition, edition)}</small> : null}
                     {markerSeedNote(marker.seed, signedSeed(seed.trim())) ? <small>{markerSeedNote(marker.seed, signedSeed(seed.trim()))}</small> : null}
                     {markerProjectNote(marker, projects) ? <small>{markerProjectNote(marker, projects)}</small> : null}
+                    {missingMarkerVersionNote(marker, markers) ? <small>{missingMarkerVersionNote(marker, markers)}</small> : null}
                     {missingMarkerEditionNote(marker, markers) ? <small>{missingMarkerEditionNote(marker, markers)}</small> : null}
                     {missingMarkerProjectNote(marker, markers) ? <small>{missingMarkerProjectNote(marker, markers)}</small> : null}
                     {linkedProjectDimensionNote(marker, projects, "marker") ? <small>{linkedProjectDimensionNote(marker, projects, "marker")}</small> : null}
@@ -2049,6 +2050,7 @@ export function App() {
         <p>A saved marker names when the seed differs. The coordinates are not moved.</p>
         <p>Copying a marker copies its name, coordinates, dimension, seed, edition, version, and a linked project when one is saved. It does not copy terrain.</p>
         <p>A saved marker can name a local project. A later placement change flags that marker and leaves its coordinates.</p>
+        <p>A saved marker with no version says so when another saved marker has one. The marker was not moved.</p>
         <p>A saved marker with no edition says so when another saved marker has one. The marker was not moved.</p>
         <p>A saved marker with no linked project says so when another saved marker has one. The marker was not moved.</p>
         <p>Saved markers that were not all saved for the same dimension say so. The markers were not moved.</p>

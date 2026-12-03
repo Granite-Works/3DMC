@@ -2107,6 +2107,7 @@ export function App() {
         <p>A repeated route name is numbered in the length comparison. The saved name stays.</p>
         <p>A saved route that includes one waypoint says so on its length summary. The length stays horizontal.</p>
         <p>A saved measurement that includes one waypoint says so beside its distance. The distance stays horizontal.</p>
+        <p>Saved routes with different saved site points say so. The lengths stay horizontal.</p>
         <p>Saved routes linked to different sites say so. The lengths stay horizontal.</p>
         <p>A saved route with a linked site and no saved point says so when another saved route has a point. The ends stay.</p>
         <p>A saved route with no linked site says so when another saved route has one. The ends stay.</p>

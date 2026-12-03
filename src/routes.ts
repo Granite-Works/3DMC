@@ -356,8 +356,13 @@ export function lengthTradeoff(routes: readonly SimulatedRoute[]): string | null
   const sitesDiffer = new Set(routes.map((route) => route.linkedSiteId ?? "")).size > 1;
   const projectsDiffer = new Set(routes.map((route) => route.linkedProjectId ?? "")).size > 1;
   const siteClause = sitesDiffer ? "The saved linked sites differ. " : "";
+  const sitePointKeys = routes.map((route) => route.linkedSiteX === undefined || route.linkedSiteZ === undefined ? null : `${route.linkedSiteX},${route.linkedSiteZ}`);
+  const presentSitePoints = sitePointKeys.filter((key) => key !== null);
+  const sitePointClause = presentSitePoints.length > 1 && new Set(presentSitePoints).size > 1
+    ? "The saved linked site points differ. "
+    : "";
   const projectClause = projectsDiffer ? "The saved linked projects differ. " : "";
-  const differenceClauses = `${seedClause}${dimensionClause}${editionClause}${versionClause}${kindClause}${waypointClause}${elevationClause}${siteClause}${projectClause}`;
+  const differenceClauses = `${seedClause}${dimensionClause}${editionClause}${versionClause}${kindClause}${waypointClause}${elevationClause}${siteClause}${sitePointClause}${projectClause}`;
   const longerName = repeatedName(routes, longer);
   const shorterName = repeatedName(routes, shorter);
   if (difference === 0) {

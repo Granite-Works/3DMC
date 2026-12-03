@@ -184,6 +184,18 @@ describe("simulated routes", () => {
       "Direct and Also have the same horizontal length. The saved linked sites differ. Construction effort is unknown.",
     );
     expect(lengthTradeoff([
+      { ...direct, linkedSiteId: "ground-66", linkedSiteX: 0, linkedSiteZ: 0 },
+      { ...direct, id: "c", name: "Also", linkedSiteId: "ground-66", linkedSiteX: 1, linkedSiteZ: 0 },
+    ])).toBe(
+      "Direct and Also have the same horizontal length. The saved linked site points differ. Construction effort is unknown.",
+    );
+    expect(lengthTradeoff([
+      { ...direct, linkedSiteId: "ground-66" },
+      { ...direct, id: "c", name: "Also", linkedSiteId: "ground-66", linkedSiteX: 0, linkedSiteZ: 0 },
+    ])).toBe(
+      "Direct and Also have the same horizontal length. Construction effort is unknown.",
+    );
+    expect(lengthTradeoff([
       { ...direct, linkedProjectId: "p1" },
       { ...direct, id: "c", name: "Also" },
     ])).toBe(

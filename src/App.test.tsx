@@ -152,6 +152,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("A repeated route name is numbered in the length comparison. The saved name stays.")).toBeTruthy();
     expect(screen.getByText("A saved route that includes one waypoint says so on its length summary. The length stays horizontal.")).toBeTruthy();
     expect(screen.getByText("A saved measurement that includes one waypoint says so beside its distance. The distance stays horizontal.")).toBeTruthy();
+    expect(screen.getByText("Saved routes with different saved site points say so. The lengths stay horizontal.")).toBeTruthy();
     expect(screen.getByText("Saved routes linked to different sites say so. The lengths stay horizontal.")).toBeTruthy();
     expect(screen.getByText("A saved route with a linked site and no saved point says so when another saved route has a point. The ends stay.")).toBeTruthy();
     expect(screen.getByText("A saved route with no linked site says so when another saved route has one. The ends stay.")).toBeTruthy();
@@ -643,6 +644,20 @@ describe("exploration shell", () => {
     expect(stored[0]?.toX).toBe(3);
     expect(stored[1]?.linkedSiteX).toBe(0);
     expect(stored[1]?.toX).toBe(3);
+  });
+
+  it("names different saved site points in a horizontal length comparison", () => {
+    localStorage.setItem("3dmc.routes.v1", JSON.stringify([
+      { id: "a", name: "Path", fromX: 0, fromZ: 0, toX: 3, toZ: 0, origin: "simulated", linkedSiteId: "ground-66", linkedSiteX: 0, linkedSiteZ: 0 },
+      { id: "b", name: "Also", fromX: 0, fromZ: 0, toX: 3, toZ: 0, origin: "simulated", linkedSiteId: "ground-66", linkedSiteX: 1, linkedSiteZ: 0 },
+    ]));
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Infrastructure" }));
+    expect(screen.getByText("Path and Also have the same horizontal length. The saved linked site points differ. Construction effort is unknown.")).toBeTruthy();
+    expect(JSON.parse(localStorage.getItem("3dmc.routes.v1") ?? "[]")).toEqual([
+      expect.objectContaining({ name: "Path", linkedSiteX: 0, toX: 3 }),
+      expect.objectContaining({ name: "Also", linkedSiteX: 1, toX: 3 }),
+    ]);
   });
 
   it("numbers a repeated route name on its controls", () => {

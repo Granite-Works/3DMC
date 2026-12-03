@@ -920,7 +920,7 @@ export function App() {
             {tools.map((item) => {
               const Icon = item.icon;
               return (
-                <button key={item.id} className={tool === item.id ? "active" : undefined} type="button" aria-label={item.label} onClick={() => {
+                <button key={item.id} className={tool === item.id ? "active" : undefined} type="button" aria-label={item.label} aria-pressed={tool === item.id} onClick={() => {
                   setTool(item.id);
                   if (!item.connected) notify(`${item.label} is not connected.`);
                 }}>
@@ -1817,6 +1817,7 @@ export function App() {
         <p>A collapsed tools sidebar and a collapsed search stay collapsed in this browser.</p>
         <p>A collapsed tools sidebar keeps each tool name.</p>
         <p>The open tool stays in this browser.</p>
+        <p>The open tool stays pressed.</p>
         <p>Generate asks the local adapter for approximate stored-cell biomes. Overworld ground is a separate approximate density sample. Water and vegetation stay unsupported.</p>
         <p>The density sample does not place snow or ice.</p>
         <p>The density sample does not place snowy trees.</p>

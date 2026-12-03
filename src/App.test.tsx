@@ -54,6 +54,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("A collapsed tools sidebar and a collapsed search stay collapsed in this browser.")).toBeTruthy();
     expect(screen.getByText("A collapsed tools sidebar keeps each tool name.")).toBeTruthy();
     expect(screen.getByText("The open tool stays in this browser.")).toBeTruthy();
+    expect(screen.getByText("The open tool stays pressed.")).toBeTruthy();
     expect(screen.getByText("A saved route and a measurement use horizontal length. Either can include one waypoint. Elevation is unknown. The chunk label follows the view and is not a generated chunk.")).toBeTruthy();
     expect(screen.getByText("A measurement, a route, a marker, and a planning site name the chunk that contains those coordinates. Hiding view coordinates hides the view chunk.")).toBeTruthy();
     expect(screen.getByText("The view can move to a saved marker without moving the marker. A route names a linked site's chunk only while that site is listed.")).toBeTruthy();
@@ -837,6 +838,14 @@ describe("exploration shell", () => {
     fireEvent.click(screen.getByRole("button", { name: "Markers" }));
     expect(screen.queryByLabelText("Maximum cut plus fill")).toBeNull();
     expect(JSON.parse(localStorage.getItem("3dmc.tool.v1") ?? "{}").tool).toBe("markers");
+  });
+
+  it("marks the open tool as pressed when the sidebar is collapsed", () => {
+    window.localStorage.setItem("3dmc.tool.v1", JSON.stringify({ tool: "foundation" }));
+    window.localStorage.setItem("3dmc.panels.v1", JSON.stringify({ toolsClosed: true, searchClosed: false }));
+    render(<App />);
+    expect(screen.getByRole("button", { name: "Foundation" }).getAttribute("aria-pressed")).toBe("true");
+    expect(screen.getAllByRole("button", { name: "Explore" })[1]?.getAttribute("aria-pressed")).toBe("false");
   });
 
   it("keeps each tool name when the sidebar is collapsed", () => {

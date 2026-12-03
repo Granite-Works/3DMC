@@ -19,6 +19,8 @@ import {
   unresolvedConstraints,
   groundSeparation,
   surfaceClassFixture,
+  surfaceInterference,
+  interferenceSentence,
   collisionFixture,
   collisionSentence,
   placementCollision,
@@ -52,6 +54,17 @@ describe("foundation elevation", () => {
     });
     expect(collisionSentence(placementCollision(collisionFixture))).toBe(
       "Terrain 1. Vegetation 1. Liquid 1. Structure 1. Intentional air 1. Unknown 1. Not a schematic file.",
+    );
+  });
+
+  it("counts water, vegetation, and structures apart from ground", () => {
+    expect(surfaceInterference(surfaceClassFixture)).toEqual({ water: 1, vegetation: 1, structure: 1 });
+    expect(surfaceInterference(Array.from({ length: 50 }, () => "ground" as const))).toEqual({ water: 0, vegetation: 0, structure: 0 });
+    expect(interferenceSentence({ water: 0, vegetation: 0, structure: 0 }, "The fifty columns are ground.")).toBe(
+      "Water interference 0. Tree removal 0. Existing structures 0. The fifty columns are ground.",
+    );
+    expect(interferenceSentence(surfaceInterference(surfaceClassFixture), "That labelled sample is not the footprint.")).toBe(
+      "Water interference 1. Tree removal 1. Existing structures 1. That labelled sample is not the footprint.",
     );
   });
 

@@ -255,6 +255,23 @@ export function groundSeparation(kind: SurfaceClass): { countsAsGround: boolean;
 
 export const surfaceClassFixture: readonly SurfaceClass[] = ["ground", "water", "vegetation", "structure", "unknown"];
 
+export type SurfaceInterference = { water: number; vegetation: number; structure: number };
+
+/** Water, vegetation, and structures are counted apart from ground. Unknown is not one of these. */
+export function surfaceInterference(kinds: readonly SurfaceClass[]): SurfaceInterference {
+  const counts: SurfaceInterference = { water: 0, vegetation: 0, structure: 0 };
+  for (const kind of kinds) {
+    if (kind === "water") counts.water += 1;
+    else if (kind === "vegetation") counts.vegetation += 1;
+    else if (kind === "structure") counts.structure += 1;
+  }
+  return counts;
+}
+
+export function interferenceSentence(counts: SurfaceInterference, note: string): string {
+  return `Water interference ${counts.water}. Tree removal ${counts.vegetation}. Existing structures ${counts.structure}. ${note}`;
+}
+
 export type CollisionCounts = {
   terrain: number;
   vegetation: number;

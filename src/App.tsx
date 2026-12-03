@@ -51,6 +51,8 @@ import {
   unresolvedConstraints,
   groundSeparation,
   surfaceClassFixture,
+  surfaceInterference,
+  interferenceSentence,
   collisionFixture,
   collisionSentence,
   placementCollision,
@@ -1010,6 +1012,8 @@ export function App() {
               >
                 <small>Synthetic fixture. Fifty solid columns. Not a generated Minecraft world.</small>
                 <small>{surfaceClassFixture.map((kind) => groundSeparation(kind).label).join(" ")} Not a world profile.</small>
+                <small>{interferenceSentence(surfaceInterference(Array.from({ length: footprint.length }, () => "ground" as const)), "The fifty columns are ground.")}</small>
+                <small>{interferenceSentence(surfaceInterference(surfaceClassFixture), "That labelled sample is not the footprint.")}</small>
                 <small>Hand-written collision. {collisionSentence(placementCollision(collisionFixture))}</small>
                 <small>Span minimum {terrainSpan(footprint).minimum}, maximum {terrainSpan(footprint).maximum}, variation {terrainSpan(footprint).variation}. Not a biome classification.</small>
                 <small>{footprintSentence(specificationFootprintSize)}</small>

@@ -26,7 +26,9 @@ import {
   placementCollision,
   basementClearance,
   basementSentence,
+  facingSentence,
   quarterTurnedLayer,
+  turnedFacing,
   turnedLayerSentence,
   defaultHandPlacement,
   placementSentence,
@@ -156,6 +158,14 @@ describe("foundation elevation", () => {
   it("uses the lowest solid layer rather than the empty bottom of the box", () => {
     const account = accountSchematic([["air", "air"], ["air", "solid"]]);
     expect(account.lowestOccupiedLayer).toBe(1);
+  });
+
+  it("turns a hand-written facing and flips east and west", () => {
+    expect(turnedFacing(0, false)).toBe("east");
+    expect(turnedFacing(1, false)).toBe("south");
+    expect(turnedFacing(0, true)).toBe("west");
+    expect(turnedFacing(1, true)).toBe("north");
+    expect(facingSentence(1, true)).toBe("Hand-written facing: north. Not a block state from a file.");
   });
 
   it("counts explicit basement air and leaves unknown air unknown", () => {

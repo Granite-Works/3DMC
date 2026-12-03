@@ -128,6 +128,28 @@ export function mirrorHorizontal(layer: readonly (readonly SchematicCell[])[]): 
   return layer.map((row) => [...row].reverse());
 }
 
+export type HandFacing = "north" | "east" | "south" | "west";
+
+const handFacings = ["north", "east", "south", "west"] as const;
+
+/** A horizontal mirror flips east and west. North and south stay. */
+export function mirrorFacing(facing: HandFacing): HandFacing {
+  if (facing === "east") return "west";
+  if (facing === "west") return "east";
+  return facing;
+}
+
+/** The written facing is east. Mirror is applied first, then clockwise quarter turns. */
+export function turnedFacing(turns: number, mirrored: boolean): HandFacing {
+  const start = mirrored ? mirrorFacing("east") : "east";
+  const count = ((turns % 4) + 4) % 4;
+  return handFacings[(handFacings.indexOf(start) + count) % 4];
+}
+
+export function facingSentence(turns: number, mirrored: boolean): string {
+  return `Hand-written facing: ${turnedFacing(turns, mirrored)}. Not a block state from a file.`;
+}
+
 /** Applies the requested number of quarter turns. Zero leaves the layer as written. */
 export function quarterTurnedLayer(layer: readonly (readonly SchematicCell[])[], turns: number): SchematicCell[][] {
   let current = layer.map((row) => [...row]);

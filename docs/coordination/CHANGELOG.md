@@ -146,3 +146,5 @@ Coordination history only. Product acceptance results stay in the completion led
 - Preferring ground-64 puts that site first and adds preferred to its reason. Clearing the preference restores the cut-and-fill order. PLN-03 stays not started.
 - An empty site list names the total limit, the avoided sites, or both. Those choices stay until the user changes them. PLN-15 stays not started.
 - A completed horizontal measurement stays in this browser and is restored on reload. A half-filled waypoint is not saved. RTE-04 stays not started.
+- A site limit, an avoid choice, and a preference stay in this browser. An unknown id is dropped. PLN-05 stays not started.
+- The hand-written facing starts east. A mirror flips east and west, and quarter turns then move that facing. Reset returns it to east. SCH-02 and SCH-05 stay not started.

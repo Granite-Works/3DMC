@@ -38,6 +38,7 @@ import {
   firstPlacementY,
   orientedFootprintCovered,
   recommendGroundY,
+  facingSentence,
   mirrorHorizontal,
   turnedLayerSentence,
   specificationFootprint,
@@ -69,6 +70,7 @@ import { readMarkers, replaceMarker, viewMarkerSentence, writeMarkers, type Simu
 import { chunkLabel, chunkSpan, elevationDistinction, horizontalDistance, measuredLength, measuredSpan, planLength, readMeasure, writeMeasure, type SavedMeasure } from "./measure";
 import { readRoutes, replaceRoute, linkedSiteMoveNote, linkedSiteNote, routeSummary, shortestHorizontal, writeRoutes, type SimulatedRoute } from "./routes";
 import { approximateScenicColumns, clearScenicColumns, obstructedScenicColumns, scenicView } from "./scenic";
+import { readSiteChoices, writeSiteChoices } from "./siteChoices";
 import { acceptedAvoid, emptySiteSentence, preferSite, rankSites, separateSites, linkedSiteChunk, linkedSitePoint, placeSites, visibleSiteIds, type SitePoint } from "./sites";
 import { catalogGroups, readHiddenGroups, writeHiddenGroups } from "./catalogGroups";
 import type { CatalogGroup } from "./catalog";
@@ -142,7 +144,7 @@ function BuildPlanning({
   preferredId: string | null;
   onPrefer: (id: string | null) => void;
 }) {
-  const [siteLimitDraft, setSiteLimitDraft] = useState("");
+  const [siteLimitDraft, setSiteLimitDraft] = useState(siteLimit === null ? "" : String(siteLimit));
   const placed = placeSites(siteMoves);
   const ranked = rankSites(placed, siteLimit);
   const withoutLimit = separateSites(rankSites(placed, null), 16);
@@ -217,6 +219,7 @@ function BuildPlanning({
       {removedNearby > 0 ? <small>{removedNearby} nearby duplicate on this fixture was removed.</small> : null}
       <small>An avoided site leaves this list. A linked route stays.</small>
       <small>A preference changes the order. It is not a suitability percentage.</small>
+      <small>These site choices stay in this browser. They are not a world search.</small>
       <label>
         <input
           type="checkbox"
@@ -291,6 +294,7 @@ function BuildPlanning({
         Clearance is {evidence}
       </button>
       <small>{turnedLayerSentence(turnedSource, turns)}</small>
+      <small>{facingSentence(turns, mirrorOn)}</small>
       <small>Mirrored layer: {mirrored.map((row) => row.join(" ")).join(" / ")}. Not a schematic file.</small>
       <small>{mirrorOn ? "Mirror is on. The layer is mirrored, then turned." : "Mirror is off."}</small>
       <label>
@@ -388,9 +392,10 @@ export function App() {
   const [editingRouteId, setEditingRouteId] = useState<string | null>(null);
   const [layers, setLayers] = useState<LayerSettings>(() => readLayers(window.localStorage));
   const [hiddenGroups, setHiddenGroups] = useState<CatalogGroup[]>(() => readHiddenGroups(window.localStorage));
-  const [siteLimit, setSiteLimit] = useState<number | null>(null);
-  const [avoided, setAvoided] = useState<string[]>([]);
-  const [preferredId, setPreferredId] = useState<string | null>(null);
+  const [storedSiteChoices] = useState(() => readSiteChoices(window.localStorage));
+  const [siteLimit, setSiteLimit] = useState<number | null>(storedSiteChoices.limit);
+  const [avoided, setAvoided] = useState<string[]>(storedSiteChoices.avoided);
+  const [preferredId, setPreferredId] = useState<string | null>(storedSiteChoices.preferredId);
   const [siteMoves, setSiteMoves] = useState<Record<string, SitePoint>>({});
   const [account, setAccount] = useState<LocalAccount | null>(() => readAccount(window.localStorage));
   const [outbox, setOutbox] = useState<LocalMessage[]>(() => readOutbox(window.localStorage));
@@ -428,6 +433,14 @@ export function App() {
     style.textContent = theme.css;
     document.documentElement.style.colorScheme = theme.scheme;
   }, [theme]);
+
+  useEffect(() => {
+    try {
+      writeSiteChoices(window.localStorage, { limit: siteLimit, avoided, preferredId });
+    } catch {
+      setNotice("This browser did not keep the site choices.");
+    }
+  }, [siteLimit, avoided, preferredId]);
 
   useEffect(() => {
     if (!searchOpen) return undefined;
@@ -1394,6 +1407,8 @@ export function App() {
         <p>Avoiding a planning site removes it from the list. A linked route stays and says the site is not listed.</p>
         <p>Preferring ground-64 puts that site first. The preference is not a suitability percentage.</p>
         <p>An empty site list says why. It does not clear the limit or an avoid choice.</p>
+        <p>A site limit, an avoid choice, and a preference stay in this browser.</p>
+        <p>The hand-written facing turns with the layer and flips east and west when mirrored. It is not a block state from a file.</p>
         <p>A completed measurement stays in this browser. It is not a Minecraft path.</p>
         <p>An account uses a fictional @example.com address. Its message stays in the local outbox.</p>
         <p>Public sharing and outbound mail are not connected.</p>

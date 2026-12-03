@@ -48,6 +48,8 @@ describe("exploration shell", () => {
     expect(screen.getByText("Avoiding a planning site removes it from the list. A linked route stays and says the site is not listed.")).toBeTruthy();
     expect(screen.getByText("Preferring ground-64 puts that site first. The preference is not a suitability percentage.")).toBeTruthy();
     expect(screen.getByText("An empty site list says why. It does not clear the limit or an avoid choice.")).toBeTruthy();
+    expect(screen.getByText("A site limit, an avoid choice, and a preference stay in this browser.")).toBeTruthy();
+    expect(screen.getByText("The hand-written facing turns with the layer and flips east and west when mirrored. It is not a block state from a file.")).toBeTruthy();
     expect(screen.getByText("A completed measurement stays in this browser. It is not a Minecraft path.")).toBeTruthy();
     expect(screen.getByText("Public sharing and outbound mail are not connected.")).toBeTruthy();
   });
@@ -550,8 +552,10 @@ describe("exploration shell", () => {
     expect(screen.getByText("Mirrored layer: air solid / air unknown. Not a schematic file.")).toBeTruthy();
     expect(screen.getByText("Explicit clearance 2. Unknown air 1. A quarter turn does not change that. The footprint was not flattened. Not a schematic file.")).toBeTruthy();
     expect(screen.getByText("Layer after 0 quarter turns: solid air / unknown air. Not a schematic file.")).toBeTruthy();
+    expect(screen.getByText("Hand-written facing: east. Not a block state from a file.")).toBeTruthy();
     fireEvent.change(screen.getByLabelText("Quarter turns"), { target: { value: "1" } });
     expect(screen.getByText("Layer after 1 quarter turn: unknown solid / air air. Not a schematic file.")).toBeTruthy();
+    expect(screen.getByText("Hand-written facing: south. Not a block state from a file.")).toBeTruthy();
     expect(screen.getByText("Explicit clearance 2. Unknown air 1. A quarter turn does not change that. The footprint was not flattened. Not a schematic file.")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Count unknown air as clearance" }));
     expect(screen.getByText("Explicit clearance 3. Unknown air 0. Counted by an explicit choice. The footprint was not flattened. Not a schematic file.")).toBeTruthy();
@@ -609,6 +613,7 @@ describe("exploration shell", () => {
     fireEvent.click(screen.getByLabelText("Mirror the layer"));
     expect(screen.getByText("Mirror is on. The layer is mirrored, then turned.")).toBeTruthy();
     expect(screen.getByText("Layer after 0 quarter turns: air solid / air unknown. Not a schematic file.")).toBeTruthy();
+    expect(screen.getByText("Hand-written facing: west. Not a block state from a file.")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Count unknown air as clearance" }));
     fireEvent.click(screen.getByRole("button", { name: "Foundation" }));
     fireEvent.click(screen.getByRole("button", { name: "Build planning" }));
@@ -616,6 +621,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("Explicit clearance 3. Unknown air 0. Counted by an explicit choice. The footprint was not flattened. Not a schematic file.")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Reset placement" }));
     expect(screen.getByText("Mirror is off.")).toBeTruthy();
+    expect(screen.getByText("Hand-written facing: east. Not a block state from a file.")).toBeTruthy();
     expect(screen.getByText("Layer after 0 quarter turns: solid air / unknown air. Not a schematic file.")).toBeTruthy();
     expect(screen.getByText("Explicit clearance 3. Unknown air 0. Counted by an explicit choice. The footprint was not flattened. Not a schematic file.")).toBeTruthy();
   });
@@ -651,6 +657,25 @@ describe("exploration shell", () => {
     expect(screen.getByText("ground-64: cut 100, fill 0, preferred. ground-66: cut 30, fill 30. No suitability percentage.")).toBeTruthy();
     fireEvent.click(screen.getByLabelText("Prefer ground-64"));
     expect(screen.getByText("ground-66: cut 30, fill 30. ground-64: cut 100, fill 0. No suitability percentage.")).toBeTruthy();
+  });
+
+  it("restores a site limit, an avoid choice, and a preference", () => {
+    const view = render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Build planning" }));
+    fireEvent.click(screen.getByLabelText("Prefer ground-64"));
+    fireEvent.click(screen.getByLabelText("Avoid ground-66"));
+    fireEvent.click(screen.getByLabelText("Avoid ground-64"));
+    fireEvent.change(screen.getByLabelText("Maximum site total"), { target: { value: "0" } });
+    fireEvent.click(screen.getByRole("button", { name: "Apply site limit" }));
+    expect(screen.getByText("These site choices stay in this browser. They are not a world search.")).toBeTruthy();
+    view.unmount();
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Build planning" }));
+    expect(screen.getByLabelText("Prefer ground-64")).toHaveProperty("checked", true);
+    expect(screen.getByLabelText("Avoid ground-66")).toHaveProperty("checked", true);
+    expect(screen.getByLabelText("Avoid ground-64")).toHaveProperty("checked", true);
+    expect(screen.getByLabelText("Maximum site total")).toHaveProperty("value", "0");
+    expect(screen.getByText("No valid match on this fixture. The avoided sites and the total limit removed every site. This list does not change those choices.")).toBeTruthy();
   });
 
   it("explains an empty site list and leaves the choices in place", () => {

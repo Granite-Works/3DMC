@@ -79,7 +79,7 @@ import {
 } from "./foundation";
 import { themes, type ThemeId } from "./themes";
 import { MapCanvas, type MapCameraHandle } from "./map/MapCanvas";
-import { clearMarkers, markerDimensionDifference, markerDimensionNote, markerEditionDifference, markerEditionNote, markerMetadata, markerVersionNote, markerProjectNote, markerSeedDifference, markerSeedNote, markerVersionDifference, missingMarkerDimensionNote, missingMarkerEditionNote, missingMarkerProjectNote, missingMarkerSeedNote, missingMarkerVersionNote, readMarkers, replaceMarker, viewMarkerSentence, writeMarkers, type SimulatedMarker } from "./markers";
+import { clearMarkers, markerDimensionDifference, markerDimensionNote, markerEditionDifference, markerEditionNote, markerMetadata, markerVersionNote, markerProjectNote, markerProjectPlacementDifference, markerSeedDifference, markerSeedNote, markerVersionDifference, missingMarkerDimensionNote, missingMarkerEditionNote, missingMarkerProjectNote, missingMarkerSeedNote, missingMarkerVersionNote, readMarkers, replaceMarker, viewMarkerSentence, writeMarkers, type SimulatedMarker } from "./markers";
 import { bridgeSpanSentence, chunkLabel, chunkSpan, clearMeasure, elevationDistinction, horizontalDistance, measureDimensionNote, measureDistanceSentence, measureElevationSentence, measureMetadata, measureProjectNote, measureProposedHeightNote, measureEditionNote, measureSamePoint, measureSeedNote, measureVersionNote, measuredLength, measuredSpan, planLength, railFixtureSentence, readMeasure, tunnelLengthSentence, writeMeasure, type SavedMeasure } from "./measure";
 import { readRoutes, replaceRoute, acceptedRouteKind, clearRoutes, lengthTradeoff, linkedProjectNote, linkedSiteMoveNote, linkedSiteNote, missingLinkedProjectNote, missingLinkedSiteNote, missingLinkedSitePointNote, missingRouteDimensionNote, missingRouteEditionNote, missingRouteElevationNote, missingRouteKindNote, missingRouteSeedNote, missingRouteVersionNote, missingRouteWaypointNote, repeatedName, routeActionName, routeDimensionNote, routeKindSentence, routeMetadata, routeEditionNote, routeProposedHeightNote, routeSeedNote, routeSummary, routeVersionNote, shortestLengthSentence, writeRoutes, type SimulatedRoute } from "./routes";
 import { approximateScenicColumns, clearScenicColumns, obstructedScenicColumns, scenicView } from "./scenic";
@@ -1532,6 +1532,7 @@ export function App() {
                 </label>
                 <button type="submit">{editingMarkerId ? "Update marker" : "Save marker here"}</button>
                 {markerDimensionDifference(markers) ? <small>{markerDimensionDifference(markers)}</small> : null}
+                {markerProjectPlacementDifference(markers) ? <small>{markerProjectPlacementDifference(markers)}</small> : null}
                 {markerVersionDifference(markers) ? <small>{markerVersionDifference(markers)}</small> : null}
                 {markerEditionDifference(markers) ? <small>{markerEditionDifference(markers)}</small> : null}
                 {markerSeedDifference(markers) ? <small>{markerSeedDifference(markers)}</small> : null}
@@ -2067,6 +2068,7 @@ export function App() {
         <p>A saved marker with no edition says so when another saved marker has one. The marker was not moved.</p>
         <p>A saved marker with no linked project says so when another saved marker has one. The marker was not moved.</p>
         <p>Saved markers that were not all saved for the same dimension say so. The markers were not moved.</p>
+        <p>Saved markers whose linked projects were saved with different placements say so. The markers were not moved.</p>
         <p>Saved markers that were not all saved for the same version say so. The markers were not moved.</p>
         <p>Saved markers that were not all saved for the same edition say so. The markers were not moved.</p>
         <p>Saved markers that were not all saved for the same seed say so. The markers were not moved.</p>

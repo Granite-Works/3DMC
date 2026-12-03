@@ -170,6 +170,18 @@ export function markerDimensionNote(saved: Dimension | undefined, current: Dimen
   return "This marker was saved for a different dimension. The coordinates were not moved.";
 }
 
+/** Saved markers whose linked projects were saved with different placements say so. The markers stay. */
+export function markerProjectPlacementDifference(
+  markers: readonly Pick<SimulatedMarker, "linkedProjectId" | "linkedProjectPlacementY">[],
+): string | null {
+  const keys = markers
+    .filter((marker) => marker.linkedProjectId)
+    .map((marker) => marker.linkedProjectPlacementY == null ? "none" : String(marker.linkedProjectPlacementY));
+  if (keys.length < 2) return null;
+  if (new Set(keys).size < 2) return null;
+  return "The saved markers were not all saved with the same project placement. The markers were not moved.";
+}
+
 /** Saved markers that were not all saved for the same version say so. The markers stay. */
 export function markerVersionDifference(markers: readonly Pick<SimulatedMarker, "versionLabel">[]): string | null {
   if (markers.length < 2) return null;

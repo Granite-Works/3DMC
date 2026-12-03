@@ -102,6 +102,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("A saved marker with no edition says so when another saved marker has one. The marker was not moved.")).toBeTruthy();
     expect(screen.getByText("A saved marker with no linked project says so when another saved marker has one. The marker was not moved.")).toBeTruthy();
     expect(screen.getByText("Saved markers that were not all saved for the same dimension say so. The markers were not moved.")).toBeTruthy();
+    expect(screen.getByText("Saved markers whose linked projects were saved with different placements say so. The markers were not moved.")).toBeTruthy();
     expect(screen.getByText("Saved markers that were not all saved for the same version say so. The markers were not moved.")).toBeTruthy();
     expect(screen.getByText("Saved markers that were not all saved for the same edition say so. The markers were not moved.")).toBeTruthy();
     expect(screen.getByText("Saved markers that were not all saved for the same seed say so. The markers were not moved.")).toBeTruthy();
@@ -1093,6 +1094,21 @@ describe("exploration shell", () => {
     expect(stored.map((marker) => marker.name)).toEqual(["Camp", "Camp"]);
     expect(stored[0]?.dimension).toBeUndefined();
     expect(stored[1]?.dimension).toBe("Overworld");
+    expect(stored.every((marker) => marker.x === 0 && marker.z === 0)).toBe(true);
+  });
+
+  it("names saved markers whose linked projects were saved with different placements", () => {
+    localStorage.setItem("3dmc.markers.v1", JSON.stringify([
+      { id: "a", name: "Camp", x: 0, z: 0, origin: "simulated", linkedProjectId: "p1", linkedProjectPlacementY: 70 },
+      { id: "b", name: "Also", x: 0, z: 0, origin: "simulated", linkedProjectId: "p1", linkedProjectPlacementY: null },
+    ]));
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Markers" }));
+    expect(screen.getByText("The saved markers were not all saved with the same project placement. The markers were not moved.")).toBeTruthy();
+    const stored = JSON.parse(localStorage.getItem("3dmc.markers.v1") ?? "[]") as { name: string; x: number; z: number; linkedProjectPlacementY: number | null }[];
+    expect(stored.map((marker) => marker.name)).toEqual(["Camp", "Also"]);
+    expect(stored[0]?.linkedProjectPlacementY).toBe(70);
+    expect(stored[1]?.linkedProjectPlacementY).toBeNull();
     expect(stored.every((marker) => marker.x === 0 && marker.z === 0)).toBe(true);
   });
 

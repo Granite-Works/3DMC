@@ -268,3 +268,4 @@ Coordination history only. Product acceptance results stay in the completion led
 - Java biomes are Xpple Cubiomes `c4d818d`. Map ground stays the approximate density sample. Java columns use Deepslate in prototypes only. ADR 0008. GEN-02 and GEN-04 stay failed.
 - A saved marker names when the edition differs. The coordinates are not moved. SEC-09 stays not started.
 - A saved marker names when the version differs. The coordinates are not moved. SEC-09 stays not started.
+- A saved route names when the edition differs. The length is not recalculated. RTE-04 stays not started.

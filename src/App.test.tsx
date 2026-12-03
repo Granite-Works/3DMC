@@ -132,6 +132,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("The density sample does not place snowy trees.")).toBeTruthy();
     expect(screen.getByText("A hand-written gap does not count air as required fill. Unknown stays unknown.")).toBeTruthy();
     expect(screen.getByText("The two listed sites say how far apart they are and whether cut and fill differ.")).toBeTruthy();
+    expect(screen.getByText("A saved route names when the edition differs. The length is not recalculated.")).toBeTruthy();
     expect(screen.getByText("A saved route names when the seed differs. The length is not recalculated.")).toBeTruthy();
     expect(screen.getByText("Two hand-written regions keep a fixed offset, including a negative coordinate. That offset is not read from a schematic file.")).toBeTruthy();
     expect(screen.getByText("A hand-written bridge names its horizontal span. Clearance stays unknown. It is not a built route.")).toBeTruthy();
@@ -260,6 +261,11 @@ describe("exploration shell", () => {
     expect(screen.getByText("Bent: length 9. Includes one waypoint. Elevation unknown.")).toBeTruthy();
     fireEvent.change(screen.getByLabelText("Seed"), { target: { value: "847291630" } });
     expect(screen.queryAllByText("This route was saved for a different seed. The length was not recalculated.")).toHaveLength(0);
+    fireEvent.change(screen.getByLabelText("Edition"), { target: { value: "Bedrock" } });
+    expect(screen.getAllByText("This route was saved for a different edition. The length was not recalculated.")).toHaveLength(2);
+    expect(screen.getByText("Path: length 3. Elevation unknown.")).toBeTruthy();
+    fireEvent.change(screen.getByLabelText("Edition"), { target: { value: "Java" } });
+    expect(screen.queryAllByText("This route was saved for a different edition. The length was not recalculated.")).toHaveLength(0);
     fireEvent.click(screen.getByRole("button", { name: "Delete Path" }));
     expect(screen.queryByText("Shortest horizontal length: Path. Construction effort and scenic value are unknown.")).toBeNull();
     expect(screen.queryByText("Bent is 6 blocks longer than Path. That difference is horizontal length only. The saved routes do not all include a waypoint. Construction effort is unknown.")).toBeNull();

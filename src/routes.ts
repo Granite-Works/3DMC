@@ -329,6 +329,17 @@ export function markerSitePointNote(
   return `${repeatedName(markers, marker)} is at a saved site point. The marker was not moved.`;
 }
 
+/** A saved site point at its route end is named. The site point stays. */
+export function routeSitePointEndNote(
+  route: Pick<SimulatedRoute, "fromX" | "fromZ" | "toX" | "toZ" | "linkedSiteX" | "linkedSiteZ">,
+): string | null {
+  if (route.linkedSiteX === undefined || route.linkedSiteZ === undefined) return null;
+  const hit = (route.linkedSiteX === route.fromX && route.linkedSiteZ === route.fromZ)
+    || (route.linkedSiteX === route.toX && route.linkedSiteZ === route.toZ);
+  if (!hit) return null;
+  return "The saved site point is at an end. The site point was not moved.";
+}
+
 /** A saved route that uses the measured ends is named. The distance stays. */
 export function measureRouteEndsNote(
   measure: { fromX: number; fromZ: number; toX: number; toZ: number } | null,

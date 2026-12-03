@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readRoutes, replaceRoute, acceptedRouteKind, clearRoutes, linkedProjectNote, repeatedName, routeActionName, routeDimensionNote, routeKindSentence, routeLength, routeLink, routeMetadata, routeEditionNote, routeProposedHeightNote, routeSeedNote, routeSummary, routeVersionNote, lengthTradeoff, linkedSiteMoveNote, markerRouteEndNote, markerSitePointNote, markerWaypointNote, measureMarkerNote, measureSitePointNote, measureWaypointMarkerNote, measureRouteEndsNote, linkedSiteNote, missingLinkedProjectNote, missingLinkedSiteNote, missingLinkedSitePointNote, missingRouteProjectPlacementNote, missingRouteDimensionNote, missingRouteEditionNote, missingRouteElevationNote, missingRouteKindNote, missingRouteSeedNote, missingRouteVersionNote, missingRouteWaypointNote, shortestHorizontal, shortestLengthSentence, writeRoutes, type SimulatedRoute } from "./routes";
+import { readRoutes, replaceRoute, acceptedRouteKind, clearRoutes, linkedProjectNote, repeatedName, routeActionName, routeDimensionNote, routeKindSentence, routeLength, routeLink, routeMetadata, routeEditionNote, routeProposedHeightNote, routeSeedNote, routeSummary, routeVersionNote, lengthTradeoff, linkedSiteMoveNote, markerRouteEndNote, markerSitePointNote, markerWaypointNote, routeSitePointEndNote, measureMarkerNote, measureSitePointNote, measureWaypointMarkerNote, measureRouteEndsNote, linkedSiteNote, missingLinkedProjectNote, missingLinkedSiteNote, missingLinkedSitePointNote, missingRouteProjectPlacementNote, missingRouteDimensionNote, missingRouteEditionNote, missingRouteElevationNote, missingRouteKindNote, missingRouteSeedNote, missingRouteVersionNote, missingRouteWaypointNote, shortestHorizontal, shortestLengthSentence, writeRoutes, type SimulatedRoute } from "./routes";
 
 function memoryStorage(): Storage {
   const values = new Map<string, string>();
@@ -142,6 +142,11 @@ describe("simulated routes", () => {
       "Camp is at a saved site point. The marker was not moved.",
     );
     expect(markerSitePointNote({ id: "m", name: "Camp", x: 0, z: 0 }, [{ id: "m", name: "Camp" }], [pointed])).toBeNull();
+    expect(routeSitePointEndNote(pointed)).toBeNull();
+    expect(routeSitePointEndNote({ ...pointed, linkedSiteX: 0, linkedSiteZ: 0 })).toBe(
+      "The saved site point is at an end. The site point was not moved.",
+    );
+    expect(routeSitePointEndNote({ ...direct, linkedSiteId: "ground-66" })).toBeNull();
     expect(routeSummary(direct, [direct, { ...direct, id: "c", name: "Direct" }])).toBe("Direct 1: length 3. Elevation unknown.");
     expect(routeSummary({ ...direct, id: "c", name: "Direct" }, [direct, { ...direct, id: "c", name: "Direct" }])).toBe("Direct 2: length 3. Elevation unknown.");
     expect(repeatedName([direct, { ...direct, id: "c", name: "Direct" }], { ...direct, id: "c", name: "Direct" })).toBe("Direct 2");

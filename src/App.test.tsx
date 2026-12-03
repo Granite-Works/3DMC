@@ -164,6 +164,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("A saved site point at a measured end is named. The site point is not moved.")).toBeTruthy();
     expect(screen.getByText("A saved measurement that includes one waypoint says so beside its distance. The distance stays horizontal.")).toBeTruthy();
     expect(screen.getByText("Saved routes with different saved site points say so. The lengths stay horizontal.")).toBeTruthy();
+    expect(screen.getByText("A saved site point at a route end is named. The site point is not moved.")).toBeTruthy();
     expect(screen.getByText("Saved routes linked to different sites say so. The lengths stay horizontal.")).toBeTruthy();
     expect(screen.getByText("A saved route with a linked site and no saved point says so when another saved route has a point. The ends stay.")).toBeTruthy();
     expect(screen.getByText("A saved route with no linked site says so when another saved route has one. The ends stay.")).toBeTruthy();
@@ -858,6 +859,27 @@ describe("exploration shell", () => {
     expect(storedMarkers[0]?.z).toBe(2);
     expect(storedRoutes[0]?.linkedSiteX).toBe(1);
     expect(storedRoutes[0]?.linkedSiteZ).toBe(2);
+  });
+
+  it("names a saved site point at a route end", () => {
+    localStorage.setItem("3dmc.routes.v1", JSON.stringify([{
+      id: "a",
+      name: "Path",
+      fromX: 0,
+      fromZ: 0,
+      toX: 3,
+      toZ: 0,
+      linkedSiteId: "ground-66",
+      linkedSiteX: 3,
+      linkedSiteZ: 0,
+      origin: "simulated",
+    }]));
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Infrastructure" }));
+    expect(screen.getByText("The saved site point is at an end. The site point was not moved.")).toBeTruthy();
+    const storedRoutes = JSON.parse(localStorage.getItem("3dmc.routes.v1") ?? "[]") as { linkedSiteX: number; toX: number }[];
+    expect(storedRoutes[0]?.linkedSiteX).toBe(3);
+    expect(storedRoutes[0]?.toX).toBe(3);
   });
 
   it("names a saved marker at a measured end", () => {

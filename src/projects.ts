@@ -35,6 +35,20 @@ function placementY(value: unknown, savedDimension: Dimension): number | undefin
   return value;
 }
 
+/** A linked project in another dimension is named. The saved record stays. */
+export function linkedProjectDimensionNote(
+  record: { linkedProjectId?: string; dimension?: Dimension },
+  projects: readonly { id: string; dimension: Dimension }[],
+  kept: "ends" | "distance" | "marker",
+): string | null {
+  if (!record.linkedProjectId || !record.dimension) return null;
+  const project = projects.find((item) => item.id === record.linkedProjectId);
+  if (!project || project.dimension === record.dimension) return null;
+  if (kept === "ends") return "Linked project dimension differs. The saved ends were not changed.";
+  if (kept === "distance") return "Linked project dimension differs. The saved distance was not recalculated.";
+  return "Linked project dimension differs. The marker was not moved.";
+}
+
 /** The saved dimension is named when it differs. The project record stays. */
 export function projectDimensionNote(saved: Dimension, current: Dimension): string | null {
   if (saved === current) return null;

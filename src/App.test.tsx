@@ -92,6 +92,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("A saved marker names when the seed differs. The coordinates are not moved.")).toBeTruthy();
     expect(screen.getByText("Copying a marker copies its name, coordinates, dimension, seed, and a linked project when one is saved. It does not copy terrain.")).toBeTruthy();
     expect(screen.getByText("A saved marker can name a local project. A later placement change flags that marker and leaves its coordinates.")).toBeTruthy();
+    expect(screen.getByText("A linked project in another dimension is named. The saved route, measurement, and marker stay.")).toBeTruthy();
     expect(screen.getByText("Deleting a local account leaves the outbox in this browser. Nothing is sent.")).toBeTruthy();
     expect(screen.getByText("A local outbox message can be removed from this browser. Nothing is sent.")).toBeTruthy();
     expect(screen.getByText("A repeated outbox subject is numbered on its remove control. The saved subject stays. Nothing is sent.")).toBeTruthy();
@@ -412,6 +413,38 @@ describe("exploration shell", () => {
     expect(JSON.parse(localStorage.getItem("3dmc.markers.v1") ?? "[]")).toEqual([
       expect.objectContaining({ name: "Camp", x: 0, z: 0, linkedProjectId: projectId, linkedProjectPlacementY: 70 }),
     ]);
+  });
+
+  it("names a linked project saved in another dimension", () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "My Worlds" }));
+    fireEvent.change(screen.getByLabelText("Project name"), { target: { value: "Lookout" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save local project" }));
+    const projectId = (JSON.parse(localStorage.getItem("3dmc.projects.v1") ?? "[]") as { id: string }[])[0]?.id ?? "";
+    fireEvent.click(screen.getByRole("button", { name: "Close" }));
+    fireEvent.change(screen.getByLabelText("Dimension"), { target: { value: "Nether" } });
+    fireEvent.click(screen.getByRole("button", { name: "Infrastructure" }));
+    fireEvent.change(screen.getByLabelText("Linked project"), { target: { value: projectId } });
+    fireEvent.click(screen.getByRole("button", { name: "Save route" }));
+    expect(screen.getByText("Linked project dimension differs. The saved ends were not changed.")).toBeTruthy();
+    expect(JSON.parse(localStorage.getItem("3dmc.routes.v1") ?? "[]")).toEqual([
+      expect.objectContaining({ fromX: 0, toX: 3, dimension: "Nether", linkedProjectId: projectId }),
+    ]);
+    fireEvent.click(screen.getByRole("button", { name: "Measure" }));
+    fireEvent.change(screen.getByLabelText("Measure linked project"), { target: { value: projectId } });
+    fireEvent.click(screen.getByRole("button", { name: "Measure distance" }));
+    expect(screen.getByText("Linked project dimension differs. The saved distance was not recalculated.")).toBeTruthy();
+    expect(JSON.parse(localStorage.getItem("3dmc.measure.v1") ?? "{}")).toMatchObject({
+      toX: 3, toZ: 4, dimension: "Nether", linkedProjectId: projectId,
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Markers" }));
+    fireEvent.change(screen.getByLabelText("Marker linked project"), { target: { value: projectId } });
+    fireEvent.click(screen.getByRole("button", { name: "Save marker here" }));
+    expect(screen.getByText("Linked project dimension differs. The marker was not moved.")).toBeTruthy();
+    expect(JSON.parse(localStorage.getItem("3dmc.markers.v1") ?? "[]")).toEqual([
+      expect.objectContaining({ x: 0, z: 0, dimension: "Nether", linkedProjectId: projectId }),
+    ]);
+    expect(JSON.parse(localStorage.getItem("3dmc.projects.v1") ?? "[]")[0].dimension).toBe("Overworld");
   });
 
   it("updates a saved route in place", () => {

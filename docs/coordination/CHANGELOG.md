@@ -234,3 +234,4 @@ Coordination history only. Product acceptance results stay in the completion led
 - A saved measurement can name a local project. A later placement change flags that measurement and leaves the saved distance. PLN-08 stays not started.
 - An applied elevation stays in this browser. Restoring the recommendation clears it. PLN-07 stays passed on the earlier fixture.
 - A saved marker can name a local project. A later placement change flags that marker and leaves its coordinates. SEC-09 stays not started.
+- A linked project in another dimension is named. The saved route, measurement, and marker stay. RTE-10 stays not started.

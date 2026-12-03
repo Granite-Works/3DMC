@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { deleteProject, projectDimensionNote, projectEditionNote, projectError, projectMetadata, projectVersionNote, readProjects, renameProject, replaceProjectPlacement, saveProject, storedNameError } from "./projects";
+import { deleteProject, linkedProjectDimensionNote, projectDimensionNote, projectEditionNote, projectError, projectMetadata, projectVersionNote, readProjects, renameProject, replaceProjectPlacement, saveProject, storedNameError } from "./projects";
 
 function memoryStorage(): Storage {
   const values = new Map<string, string>();
@@ -166,6 +166,18 @@ describe("local projects", () => {
     expect(replaceProjectPlacement(storage, "p1", null)[0]?.placementY).toBeUndefined();
     expect(readProjects(storage)[0]?.name).toBe("Lookout");
     saveProject(storage, { id: "p2", name: "Nether", seed: "1", dimension: "Nether" });
+    const lookout = { id: "p1", dimension: "Overworld" as const };
+    expect(linkedProjectDimensionNote({ linkedProjectId: "p1", dimension: "Nether" }, [lookout], "ends")).toBe(
+      "Linked project dimension differs. The saved ends were not changed.",
+    );
+    expect(linkedProjectDimensionNote({ linkedProjectId: "p1", dimension: "Nether" }, [lookout], "distance")).toBe(
+      "Linked project dimension differs. The saved distance was not recalculated.",
+    );
+    expect(linkedProjectDimensionNote({ linkedProjectId: "p1", dimension: "Nether" }, [lookout], "marker")).toBe(
+      "Linked project dimension differs. The marker was not moved.",
+    );
+    expect(linkedProjectDimensionNote({ linkedProjectId: "p1", dimension: "Overworld" }, [lookout], "ends")).toBeNull();
+    expect(linkedProjectDimensionNote({ dimension: "Nether" }, [lookout], "ends")).toBeNull();
     expect(() => replaceProjectPlacement(storage, "p2", 200)).toThrow(/vertical world/);
     expect(readProjects(storage)[1]?.placementY).toBeUndefined();
   });

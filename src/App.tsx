@@ -33,7 +33,7 @@ import { catalogIcon, productionCatalog, searchCatalog, villageExamples, type Ca
 import type { MapTile } from "./map/MapCanvas";
 import { createLocalAccount, deleteLocalAccount, readAccount, accountError, type LocalAccount } from "./account";
 import { readOutbox, removeLocalMessage, type LocalMessage } from "./mail";
-import { deleteProject, projectDimensionNote, projectEditionNote, projectError, projectMetadata, projectVersionNote, readProjects, renameProject, replaceProjectPlacement, saveProject, storedNameError, type LocalProject } from "./projects";
+import { deleteProject, linkedProjectDimensionNote, projectDimensionNote, projectEditionNote, projectError, projectMetadata, projectVersionNote, readProjects, renameProject, replaceProjectPlacement, saveProject, storedNameError, type LocalProject } from "./projects";
 import {
   firstPlacementY,
   orientedFootprintCovered,
@@ -1130,6 +1130,7 @@ export function App() {
                 {measureSeedNote(measureSeed, signedSeed(seed.trim())) ? <small>{measureSeedNote(measureSeed, signedSeed(seed.trim()))}</small> : null}
                 {measureDimensionNote(measureDimension, dimension) ? <small>{measureDimensionNote(measureDimension, dimension)}</small> : null}
                 {measureSavedLink && measureProjectNote(measureSavedLink, projects) ? <small>{measureProjectNote(measureSavedLink, projects)}</small> : null}
+                {measureSavedLink && linkedProjectDimensionNote({ ...measureSavedLink, dimension: measureDimension }, projects, "distance") ? <small>{linkedProjectDimensionNote({ ...measureSavedLink, dimension: measureDimension }, projects, "distance")}</small> : null}
                 {distance !== null ? <button type="button" onClick={() => {
                   const current = readMeasure(window.localStorage);
                   if (!current) return;
@@ -1349,6 +1350,7 @@ export function App() {
                     {siteMove ? <p>{siteMove}</p> : null}
                     {siteChunk ? <p>{siteChunk}</p> : null}
                     {projectNote ? <p>{projectNote}</p> : null}
+                    {linkedProjectDimensionNote(route, projects, "ends") ? <p>{linkedProjectDimensionNote(route, projects, "ends")}</p> : null}
                     <button type="button" onClick={() => {
                       setEditingRouteId(route.id);
                       setRouteName(route.name);
@@ -1508,6 +1510,7 @@ export function App() {
                     {markerDimensionNote(marker.dimension, dimension) ? <small>{markerDimensionNote(marker.dimension, dimension)}</small> : null}
                     {markerSeedNote(marker.seed, signedSeed(seed.trim())) ? <small>{markerSeedNote(marker.seed, signedSeed(seed.trim()))}</small> : null}
                     {markerProjectNote(marker, projects) ? <small>{markerProjectNote(marker, projects)}</small> : null}
+                    {linkedProjectDimensionNote(marker, projects, "marker") ? <small>{linkedProjectDimensionNote(marker, projects, "marker")}</small> : null}
                     <button
                       type="button"
                       onClick={() => {
@@ -1996,6 +1999,7 @@ export function App() {
         <p>A saved marker names when the seed differs. The coordinates are not moved.</p>
         <p>Copying a marker copies its name, coordinates, dimension, seed, and a linked project when one is saved. It does not copy terrain.</p>
         <p>A saved marker can name a local project. A later placement change flags that marker and leaves its coordinates.</p>
+        <p>A linked project in another dimension is named. The saved route, measurement, and marker stay.</p>
         <p>Deleting a local account leaves the outbox in this browser. Nothing is sent.</p>
         <p>A local outbox message can be removed from this browser. Nothing is sent.</p>
         <p>A repeated outbox subject is numbered on its remove control. The saved subject stays. Nothing is sent.</p>

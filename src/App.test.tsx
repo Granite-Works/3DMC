@@ -85,6 +85,21 @@ describe("exploration shell", () => {
     expect(screen.getByRole("button", { name: "Delete Path" })).toBeTruthy();
   });
 
+  it("keeps a route when its linked site leaves the list", () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Infrastructure" }));
+    fireEvent.change(screen.getByLabelText("Linked site"), { target: { value: "ground-66" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save route" }));
+    expect(screen.getByText("Linked to ground-66.")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Build planning" }));
+    fireEvent.change(screen.getByLabelText("Maximum site total"), { target: { value: "0" } });
+    fireEvent.click(screen.getByRole("button", { name: "Apply site limit" }));
+    fireEvent.click(screen.getByRole("button", { name: "Infrastructure" }));
+    expect(screen.getByText("Path: length 3. Elevation unknown.")).toBeTruthy();
+    expect(screen.getByText("Linked site ground-66 is not in the current list.")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Delete Path" })).toBeTruthy();
+  });
+
   it("restores a synthetic placement saved with a local project", () => {
     render(<App />);
     fireEvent.click(screen.getByRole("button", { name: "Foundation" }));

@@ -1,4 +1,6 @@
 /** Rank by cut plus fill, shown separately. No suitability percentage. */
+import { specificationFootprint, terrainCutFill } from "./foundation";
+
 export type SiteMeasure = {
   id: string;
   cut: number;
@@ -34,4 +36,17 @@ export function separateSites(sites: readonly RankedSite[], minimumDistance: num
     if (!near) kept.push(site);
   }
   return kept;
+}
+
+/** The hand-written planning fixture. The nearby duplicate is removed by separateSites. */
+export function planningSites(): SiteMeasure[] {
+  return [
+    { id: "ground-66", ...terrainCutFill(specificationFootprint(), 66), x: 0, z: 0 },
+    { id: "ground-64", ...terrainCutFill(specificationFootprint(), 64), x: 80, z: 0 },
+    { id: "ground-66-near", cut: 30, fill: 30, x: 4, z: 0 },
+  ];
+}
+
+export function visibleSiteIds(maximumTotal: number | null): string[] {
+  return separateSites(rankSites(planningSites(), maximumTotal), 16).map((site) => site.id);
 }

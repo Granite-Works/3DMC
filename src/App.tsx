@@ -54,9 +54,9 @@ import { themes, type ThemeId } from "./themes";
 import { MapCanvas, type MapCameraHandle } from "./map/MapCanvas";
 import { readMarkers, writeMarkers, type SimulatedMarker } from "./markers";
 import { horizontalDistance } from "./measure";
-import { readRoutes, replaceRoute, routeSummary, shortestHorizontal, writeRoutes, type SimulatedRoute } from "./routes";
+import { readRoutes, replaceRoute, linkedSiteNote, routeSummary, shortestHorizontal, writeRoutes, type SimulatedRoute } from "./routes";
 import { approximateScenicColumns, clearScenicColumns, obstructedScenicColumns, scenicView } from "./scenic";
-import { rankSites, separateSites } from "./sites";
+import { planningSites, rankSites, separateSites, visibleSiteIds } from "./sites";
 import { extendSearch, type SearchMode } from "./searchScope";
 import { readWorkspace, writeWorkspace } from "./workspace";
 import { readLayers, writeLayers, type LayerSettings } from "./layers";
@@ -102,17 +102,15 @@ function Terraforming() {
   );
 }
 
-function BuildPlanning() {
-  const [siteLimit, setSiteLimit] = useState<number | null>(null);
+function BuildPlanning({
+  siteLimit,
+  setSiteLimit,
+}: {
+  siteLimit: number | null;
+  setSiteLimit: (value: number | null) => void;
+}) {
   const [siteLimitDraft, setSiteLimitDraft] = useState("");
-  const ranked = rankSites(
-    [
-      { id: "ground-66", ...terrainCutFill(specificationFootprint(), 66), x: 0, z: 0 },
-      { id: "ground-64", ...terrainCutFill(specificationFootprint(), 64), x: 80, z: 0 },
-      { id: "ground-66-near", cut: 30, fill: 30, x: 4, z: 0 },
-    ],
-    siteLimit,
-  );
+  const ranked = rankSites(planningSites(), siteLimit);
   const rankedSites = separateSites(ranked, 16);
   const removedNearby = ranked.length - rankedSites.length;
   const [cells, setCells] = useState([
@@ -252,8 +250,10 @@ export function App() {
   const [routeWayZ, setRouteWayZ] = useState("");
   const [routeToX, setRouteToX] = useState("3");
   const [routeToZ, setRouteToZ] = useState("0");
+  const [routeLink, setRouteLink] = useState("");
   const [editingRouteId, setEditingRouteId] = useState<string | null>(null);
   const [layers, setLayers] = useState<LayerSettings>(() => readLayers(window.localStorage));
+  const [siteLimit, setSiteLimit] = useState<number | null>(null);
   const [account, setAccount] = useState<LocalAccount | null>(() => readAccount(window.localStorage));
   const [outbox, setOutbox] = useState<LocalMessage[]>(() => readOutbox(window.localStorage));
   const [accountName, setAccountName] = useState("Ada");
@@ -626,7 +626,7 @@ export function App() {
             )}
             {layers.markers && markers.length > 0 ? <small>Saved markers: {markers.map((marker) => marker.name).join(", ")}. Simulated.</small> : null}
             </div>
-            {tool === "build" ? <BuildPlanning /> : null}
+            {tool === "build" ? <BuildPlanning siteLimit={siteLimit} setSiteLimit={setSiteLimit} /> : null}
             {tool === "measure" ? (
               <form
                 className="foundation-panel"
@@ -678,6 +678,7 @@ export function App() {
                     toX: Number(routeToX.trim()),
                     toZ: Number(routeToZ.trim()),
                     ...(waySet ? { waypointX: Number(routeWayX.trim()), waypointZ: Number(routeWayZ.trim()) } : {}),
+                    ...(routeLink === "ground-66" || routeLink === "ground-64" ? { linkedSiteId: routeLink } : {}),
                     origin: "simulated",
                   };
                   const next = editingRouteId ? replaceRoute(routes, draft) : [...routes, draft];
@@ -701,10 +702,21 @@ export function App() {
                 <label>Waypoint Z<input aria-label="Route waypoint Z" value={routeWayZ} onChange={(event) => setRouteWayZ(event.target.value)} /></label>
                 <label>To X<input aria-label="Route to X" value={routeToX} onChange={(event) => setRouteToX(event.target.value)} /></label>
                 <label>To Z<input aria-label="Route to Z" value={routeToZ} onChange={(event) => setRouteToZ(event.target.value)} /></label>
+                <label>
+                  Linked site
+                  <select aria-label="Linked site" value={routeLink} onChange={(event) => setRouteLink(event.target.value)}>
+                    <option value="">None</option>
+                    <option value="ground-66">ground-66</option>
+                    <option value="ground-64">ground-64</option>
+                  </select>
+                </label>
                 <button type="submit">{editingRouteId ? "Update route" : "Save route"}</button>
-                {routes.map((route) => (
+                {routes.map((route) => {
+                  const siteNote = linkedSiteNote(route.linkedSiteId, visibleSiteIds(siteLimit));
+                  return (
                   <div key={route.id}>
                     <p>{routeSummary(route)}</p>
+                    {siteNote ? <p>{siteNote}</p> : null}
                     <button type="button" onClick={() => {
                       setEditingRouteId(route.id);
                       setRouteName(route.name);
@@ -714,15 +726,20 @@ export function App() {
                       setRouteToZ(String(route.toZ));
                       setRouteWayX(route.waypointX === undefined ? "" : String(route.waypointX));
                       setRouteWayZ(route.waypointZ === undefined ? "" : String(route.waypointZ));
+                      setRouteLink(route.linkedSiteId ?? "");
                     }}>Edit {route.name}</button>
                     <button type="button" onClick={() => {
                       const next = routes.filter((item) => item.id !== route.id);
-                      if (editingRouteId === route.id) setEditingRouteId(null);
+                      if (editingRouteId === route.id) {
+                        setEditingRouteId(null);
+                        setRouteLink("");
+                      }
                       setRoutes(next);
                       writeRoutes(window.localStorage, next);
                     }}>Delete {route.name}</button>
                   </div>
-                ))}
+                  );
+                })}
                 {routes.length >= 2 && shortestHorizontal(routes) ? (
                   <p>Shortest horizontal length: {shortestHorizontal(routes)?.name}. Construction effort and scenic value are unknown.</p>
                 ) : null}

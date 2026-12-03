@@ -10,6 +10,7 @@ export type SimulatedRoute = {
   toZ: number;
   waypointX?: number;
   waypointZ?: number;
+  linkedSiteId?: string;
   origin: "simulated";
 };
 
@@ -40,6 +41,13 @@ export function routeLink(route: Pick<SimulatedRoute, "fromX" | "fromZ" | "toX" 
   const leaves = route.waypointX !== undefined && route.waypointZ !== undefined
     && (route.waypointX !== route.fromX || route.waypointZ !== route.fromZ);
   return sameEnds && !leaves ? "infeasible" : "open";
+}
+
+export function linkedSiteNote(linkedSiteId: string | undefined, visibleIds: readonly string[]): string | null {
+  if (!linkedSiteId) return null;
+  return visibleIds.includes(linkedSiteId)
+    ? `Linked to ${linkedSiteId}.`
+    : `Linked site ${linkedSiteId} is not in the current list.`;
 }
 
 export function routeSummary(route: SimulatedRoute): string {
@@ -80,6 +88,7 @@ export function readRoutes(storage: Storage): SimulatedRoute[] {
         toX,
         toZ,
         ...(waypointX === undefined ? {} : { waypointX, waypointZ }),
+        ...(route.linkedSiteId === "ground-66" || route.linkedSiteId === "ground-64" ? { linkedSiteId: route.linkedSiteId } : {}),
         origin: "simulated" as const,
       }];
     });

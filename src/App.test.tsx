@@ -101,6 +101,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("A saved marker with no version says so when another saved marker has one. The marker was not moved.")).toBeTruthy();
     expect(screen.getByText("A saved marker with no edition says so when another saved marker has one. The marker was not moved.")).toBeTruthy();
     expect(screen.getByText("A saved marker linked to a project with no placement says so when another saved marker has one. The marker was not moved.")).toBeTruthy();
+    expect(screen.getByText("A saved marker at a saved route end is named. The marker is not moved.")).toBeTruthy();
     expect(screen.getByText("A saved marker with no linked project says so when another saved marker has one. The marker was not moved.")).toBeTruthy();
     expect(screen.getByText("Saved markers that are not all at the same coordinates say so. The markers were not moved.")).toBeTruthy();
     expect(screen.getByText("Saved markers that were not all saved for the same dimension say so. The markers were not moved.")).toBeTruthy();
@@ -719,6 +720,33 @@ describe("exploration shell", () => {
     expect(routes.map((route) => route.name)).toEqual(["Path"]);
     expect(routes[0]?.toX).toBe(3);
     expect(measure.toX).toBe(3);
+  });
+
+  it("names a saved marker at a saved route end", () => {
+    localStorage.setItem("3dmc.routes.v1", JSON.stringify([{
+      id: "a",
+      name: "Path",
+      fromX: 0,
+      fromZ: 0,
+      toX: 3,
+      toZ: 0,
+      origin: "simulated",
+    }]));
+    localStorage.setItem("3dmc.markers.v1", JSON.stringify([{
+      id: "m",
+      name: "Camp",
+      x: 0,
+      z: 0,
+      origin: "simulated",
+    }]));
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Markers" }));
+    expect(screen.getByText("Camp is at a saved route end. The marker was not moved.")).toBeTruthy();
+    const markers = JSON.parse(localStorage.getItem("3dmc.markers.v1") ?? "[]") as { x: number; z: number }[];
+    const routes = JSON.parse(localStorage.getItem("3dmc.routes.v1") ?? "[]") as { toX: number }[];
+    expect(markers[0]?.x).toBe(0);
+    expect(markers[0]?.z).toBe(0);
+    expect(routes[0]?.toX).toBe(3);
   });
 
   it("names a saved route with a project and no placement when another route has one", () => {

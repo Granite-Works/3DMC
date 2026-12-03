@@ -296,6 +296,18 @@ export function routeProposedHeightNote(proposedY: number | undefined, dimension
 }
 
 /** A repeated name gets its place in the list. A unique name stays as written. */
+/** A saved marker at a route end is named. The marker stays. */
+export function markerRouteEndNote(
+  marker: { id: string; name: string; x: number; z: number },
+  markers: readonly { id: string; name: string }[],
+  routes: readonly { fromX: number; fromZ: number; toX: number; toZ: number }[],
+): string | null {
+  const hit = routes.some((route) =>
+    (route.fromX === marker.x && route.fromZ === marker.z) || (route.toX === marker.x && route.toZ === marker.z));
+  if (!hit) return null;
+  return `${repeatedName(markers, marker)} is at a saved route end. The marker was not moved.`;
+}
+
 /** A saved route that uses the measured ends is named. The distance stays. */
 export function measureRouteEndsNote(
   measure: { fromX: number; fromZ: number; toX: number; toZ: number } | null,

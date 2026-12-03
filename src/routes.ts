@@ -134,6 +134,18 @@ export function routeLink(route: Pick<SimulatedRoute, "fromX" | "fromZ" | "toX" 
   return sameEnds && !leaves ? "infeasible" : "open";
 }
 
+/** A saved route with no waypoint says so when another saved route has one. The ends stay. */
+export function missingRouteWaypointNote(
+  route: Pick<SimulatedRoute, "waypointX" | "waypointZ">,
+  routes: readonly Pick<SimulatedRoute, "waypointX" | "waypointZ">[],
+): string | null {
+  const hasWaypoint = (item: Pick<SimulatedRoute, "waypointX" | "waypointZ">) =>
+    item.waypointX !== undefined && item.waypointZ !== undefined;
+  if (hasWaypoint(route)) return null;
+  if (!routes.some(hasWaypoint)) return null;
+  return "No waypoint is saved. The saved ends stay.";
+}
+
 /** A saved route with no kind says so when another saved route has one. The ends stay. */
 export function missingRouteKindNote(
   route: Pick<SimulatedRoute, "kind">,

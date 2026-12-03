@@ -42,7 +42,9 @@ Official Java 26.3. The seed in `world_gen_settings.dat` is `1386917316693739366
 
 The two dry misses are in the density field. The aquifer ground agrees with that density. Ocean water was one block high on 5 columns and absent on 2.
 
-A later pass with the same sampler names the surface pairs. Thirty-nine dry columns are snowy plains, official snow predicted as grass. The ocean surface misses are snowy-plains ice, frozen-ocean ice, beach or river sand, and one cold-ocean dirt/gravel pair. Ground and water counts did not change. The engine was not changed to fit them. Snow and ice placement stays unimplemented.
+A later pass with the same sampler names the surface pairs. Thirty-nine dry columns are snowy plains, official snow predicted as grass. The ocean surface misses are snowy-plains ice, frozen-ocean ice, beach or river sand, and one cold-ocean dirt/gravel pair. Ground and water counts did not change. The engine was not changed to fit them.
+
+The 26.3 biome surface list names frozen peaks, grove, ice spikes, and snowy slopes. It does not name snowy plains, so those columns use the default surface. Snow on snowy plains is not a block in that default rule. Snow and ice placement stays unimplemented.
 
 A 40-column fresh ocean batch reported `elapsed_ms=168`, `heap_used=19880696`, `rss=85643264`.
 

@@ -33,3 +33,9 @@ export function readMarkers(storage: Storage): SimulatedMarker[] {
 export function writeMarkers(storage: Storage, markers: readonly SimulatedMarker[]): void {
   storage.setItem(storageKey, JSON.stringify(markers));
 }
+
+/** Replaces the name of one marker. The stored coordinates stay. An unknown id is unchanged. */
+export function replaceMarker(markers: readonly SimulatedMarker[], next: SimulatedMarker): SimulatedMarker[] {
+  if (!markers.some((marker) => marker.id === next.id)) return [...markers];
+  return markers.map((marker) => (marker.id === next.id ? { ...marker, name: next.name } : marker));
+}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readMarkers, writeMarkers, type SimulatedMarker } from "./markers";
+import { readMarkers, replaceMarker, writeMarkers, type SimulatedMarker } from "./markers";
 import { horizontalDistance } from "./measure";
 import { rankSites, separateSites } from "./sites";
 
@@ -36,6 +36,13 @@ describe("simulated measure and markers", () => {
     expect(readMarkers(memory)).toEqual([marker]);
     memory.setItem("3dmc.markers.v1", JSON.stringify([{ id: "b", name: "Ore", x: 1.5, z: 2, origin: "actual" }]));
     expect(readMarkers(memory)).toEqual([]);
+  });
+
+  it("renames a marker and keeps its coordinates", () => {
+    const marker: SimulatedMarker = { id: "a", name: "Camp", x: 12, z: -4, origin: "simulated" };
+    const renamed = replaceMarker([marker], { ...marker, name: "Lookout", x: 0, z: 0 });
+    expect(renamed).toEqual([{ ...marker, name: "Lookout" }]);
+    expect(replaceMarker([marker], { ...marker, id: "missing", name: "Lookout" })).toEqual([marker]);
   });
 
   it("ranks sites by cut plus fill and does not invent a percentage", () => {

@@ -52,7 +52,7 @@ import {
 } from "./foundation";
 import { themes, type ThemeId } from "./themes";
 import { MapCanvas, type MapCameraHandle } from "./map/MapCanvas";
-import { readMarkers, writeMarkers, type SimulatedMarker } from "./markers";
+import { readMarkers, replaceMarker, writeMarkers, type SimulatedMarker } from "./markers";
 import { horizontalDistance } from "./measure";
 import { readRoutes, replaceRoute, linkedSiteNote, routeSummary, shortestHorizontal, writeRoutes, type SimulatedRoute } from "./routes";
 import { approximateScenicColumns, clearScenicColumns, obstructedScenicColumns, scenicView } from "./scenic";
@@ -237,6 +237,7 @@ export function App() {
   const [ground, setGround] = useState<GroundGrid | null>(null);
   const [markers, setMarkers] = useState<SimulatedMarker[]>(() => readMarkers(window.localStorage));
   const [markerName, setMarkerName] = useState("Camp");
+  const [editingMarkerId, setEditingMarkerId] = useState<string | null>(null);
   const [measureFromX, setMeasureFromX] = useState("0");
   const [measureFromZ, setMeasureFromZ] = useState("0");
   const [measureToX, setMeasureToX] = useState("3");
@@ -789,20 +790,18 @@ export function App() {
                 className="foundation-panel"
                 onSubmit={(event) => {
                   event.preventDefault();
-                  const next = [
-                    ...markers,
-                    {
-                      id: crypto.randomUUID(),
-                      name: markerName.trim() || "Marker",
-                      x: view.x,
-                      z: view.z,
-                      origin: "simulated" as const,
-                    },
-                  ];
+                  const name = markerName.trim() || "Marker";
+                  const next = editingMarkerId
+                    ? replaceMarker(markers, { id: editingMarkerId, name, x: view.x, z: view.z, origin: "simulated" })
+                    : [
+                      ...markers,
+                      { id: crypto.randomUUID(), name, x: view.x, z: view.z, origin: "simulated" as const },
+                    ];
                   setMarkers(next);
+                  setEditingMarkerId(null);
                   try {
                     writeMarkers(window.localStorage, next);
-                    notify("Saved a simulated marker in this browser.");
+                    notify(editingMarkerId ? "Updated the simulated marker." : "Saved a simulated marker in this browser.");
                   } catch {
                     notify("This browser did not keep the marker.");
                   }
@@ -810,19 +809,30 @@ export function App() {
               >
                 <small>Simulated marker. Not a generated location.</small>
                 <label>Name<input aria-label="Marker name" value={markerName} onChange={(event) => setMarkerName(event.target.value)} /></label>
-                <button type="submit">Save marker here</button>
+                <button type="submit">{editingMarkerId ? "Update marker" : "Save marker here"}</button>
                 {markers.map((marker) => (
-                  <button
-                    key={marker.id}
-                    type="button"
-                    onClick={() => {
-                      const next = markers.filter((item) => item.id !== marker.id);
-                      setMarkers(next);
-                      writeMarkers(window.localStorage, next);
-                    }}
-                  >
-                    {marker.name} {marker.x}, {marker.z}
-                  </button>
+                  <div key={marker.id}>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEditingMarkerId(marker.id);
+                        setMarkerName(marker.name);
+                      }}
+                    >
+                      {marker.name} {marker.x}, {marker.z}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const next = markers.filter((item) => item.id !== marker.id);
+                        if (editingMarkerId === marker.id) setEditingMarkerId(null);
+                        setMarkers(next);
+                        writeMarkers(window.localStorage, next);
+                      }}
+                    >
+                      Delete {marker.name}
+                    </button>
+                  </div>
                 ))}
               </form>
             ) : null}

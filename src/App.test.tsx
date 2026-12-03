@@ -385,6 +385,20 @@ describe("exploration shell", () => {
     ]);
   });
 
+  it("renames a marker without moving it", () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Markers" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save marker here" }));
+    fireEvent.click(screen.getByRole("button", { name: "Camp 0, 0" }));
+    fireEvent.change(screen.getByLabelText("Marker name"), { target: { value: "Lookout" } });
+    fireEvent.click(screen.getByRole("button", { name: "Update marker" }));
+    expect(screen.getByRole("button", { name: "Lookout 0, 0" })).toBeTruthy();
+    expect(screen.getByText("Saved markers: Lookout. Simulated.")).toBeTruthy();
+    expect(JSON.parse(localStorage.getItem("3dmc.markers.v1") ?? "[]")).toEqual([
+      expect.objectContaining({ name: "Lookout", x: 0, z: 0, origin: "simulated" }),
+    ]);
+  });
+
   it("keeps a saved marker when the site limit removes the fixture sites", () => {
     render(<App />);
     fireEvent.click(screen.getByRole("button", { name: "Markers" }));

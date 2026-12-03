@@ -112,4 +112,5 @@ Coordination history only. Product acceptance results stay in the completion led
 - A collapsed tools control says Expand sidebar, and a collapsed search control says Expand search. Accessibility acceptance stays not started.
 - A route whose ends are the same point stays saved and is labelled an infeasible link.
 - A route can name ground-66 or ground-64. When the site limit removes that site, the route stays and says the site is not in the current list.
+- Renaming a simulated marker keeps its coordinates.
 - A synthetic foundation limit hides the recommendation when cut plus fill is too large. A manual elevation still applies. The same limit removes synthetic build-planning sites. PLN-05 and PLN-15 stay not started.

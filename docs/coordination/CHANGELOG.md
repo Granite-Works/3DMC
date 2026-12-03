@@ -170,3 +170,5 @@ Coordination history only. Product acceptance results stay in the completion led
 - A display name uses the same 80-character limit. A longer name does not create an account. SEC-09 stays not started.
 - A saved route can name a road, a bridge, or a tunnel. That label does not change the length. RTE-06, RTE-07, and RTE-08 stay not started.
 - A fictional address can be at most 80 characters. A longer address does not create an account. SEC-09 stays not started.
+- A local project names when its dimension differs from the current dimension. The project is not changed. O-12 stays open.
+- A local outbox message can be at most 80 characters. A longer message is not kept. Nothing is sent. SEC-09 stays not started.

@@ -8,6 +8,13 @@ export type LocalMessage = {
 };
 
 const storageKey = "3dmc.outbox.v1";
+const maximumStoredMessageLength = 80;
+
+/** A longer subject or body is not kept. Nothing is sent. */
+export function messageTextError(value: string): string | null {
+  if (value.trim().length > maximumStoredMessageLength) return "A message can be at most 80 characters.";
+  return null;
+}
 
 export function readOutbox(storage: Storage): LocalMessage[] {
   try {
@@ -20,6 +27,7 @@ export function readOutbox(storage: Storage): LocalMessage[] {
       const message = item as Partial<LocalMessage>;
       if (typeof message.id !== "string" || typeof message.to !== "string") return [];
       if (typeof message.subject !== "string" || typeof message.body !== "string") return [];
+      if (messageTextError(message.subject) || messageTextError(message.body)) return [];
       return [{ id: message.id, to: message.to, subject: message.subject, body: message.body }];
     });
   } catch {
@@ -28,6 +36,7 @@ export function readOutbox(storage: Storage): LocalMessage[] {
 }
 
 export function queueLocalMail(storage: Storage, message: LocalMessage): void {
+  if (messageTextError(message.subject) || messageTextError(message.body)) return;
   const next = [...readOutbox(storage), message];
   storage.setItem(storageKey, JSON.stringify(next));
 }

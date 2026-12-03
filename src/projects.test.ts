@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { deleteProject, projectError, projectMetadata, readProjects, renameProject, saveProject, storedNameError } from "./projects";
+import { deleteProject, projectDimensionNote, projectError, projectMetadata, readProjects, renameProject, saveProject, storedNameError } from "./projects";
 
 function memoryStorage(): Storage {
   const values = new Map<string, string>();
@@ -89,6 +89,10 @@ describe("local projects", () => {
       placementY: 70,
     });
     expect(copied.terrain).toBeUndefined();
+    expect(projectDimensionNote("Overworld", "Overworld")).toBeNull();
+    expect(projectDimensionNote("Overworld", "Nether")).toBe(
+      "Saved dimension differs from the current dimension. The project was not changed.",
+    );
   });
 
   it("renames a project and keeps its seed and placement", () => {

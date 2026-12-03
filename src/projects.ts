@@ -21,6 +21,12 @@ function placementY(value: unknown): number | undefined {
   return typeof value === "number" && Number.isInteger(value) ? value : undefined;
 }
 
+/** The saved dimension is named when it differs. The project record stays. */
+export function projectDimensionNote(saved: Dimension, current: Dimension): string | null {
+  if (saved === current) return null;
+  return "Saved dimension differs from the current dimension. The project was not changed.";
+}
+
 /** Name, seed, dimension, origin, and an optional placement. Terrain is not included. */
 export function projectMetadata(project: LocalProject): string {
   const record: { name: string; seed: string; dimension: Dimension; origin: "simulated"; placementY?: number } = {

@@ -79,6 +79,8 @@ describe("exploration shell", () => {
     expect(screen.getByText("A display name uses that same 80-character limit. A longer name does not create an account.")).toBeTruthy();
     expect(screen.getByText("A saved route can name a road, a bridge, or a tunnel. That label does not change the length.")).toBeTruthy();
     expect(screen.getByText("A fictional address can be at most 80 characters. A longer address does not create an account.")).toBeTruthy();
+    expect(screen.getByText("A local project names when its dimension differs. The project is not changed.")).toBeTruthy();
+    expect(screen.getByText("A local outbox message can be at most 80 characters. A longer message is not kept.")).toBeTruthy();
     expect(screen.getByText("Public sharing and outbound mail are not connected.")).toBeTruthy();
   });
 
@@ -269,6 +271,32 @@ describe("exploration shell", () => {
     expect(screen.getByText("Overworld · seed 847291630 · simulated · saved seed differs from the current seed")).toBeTruthy();
     fireEvent.change(screen.getByLabelText("Seed"), { target: { value: "847291630" } });
     expect(screen.queryByText(/saved seed differs/)).toBeNull();
+  });
+
+  it("names a saved project when the current dimension differs", () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "My Worlds" }));
+    fireEvent.change(screen.getByLabelText("Project name"), { target: { value: "Camp" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save local project" }));
+    expect(screen.queryByText("Saved dimension differs from the current dimension. The project was not changed.")).toBeNull();
+    fireEvent.change(screen.getByLabelText("Dimension"), { target: { value: "Nether" } });
+    expect(screen.getByText("Saved dimension differs from the current dimension. The project was not changed.")).toBeTruthy();
+    expect(JSON.parse(localStorage.getItem("3dmc.projects.v1") ?? "[]")[0].dimension).toBe("Overworld");
+    fireEvent.change(screen.getByLabelText("Dimension"), { target: { value: "Overworld" } });
+    expect(screen.queryByText("Saved dimension differs from the current dimension. The project was not changed.")).toBeNull();
+  });
+
+  it("drops a stored outbox message that is too long", () => {
+    localStorage.setItem("3dmc.outbox.v1", JSON.stringify([{
+      id: "long",
+      to: "ada@example.com",
+      subject: "Local verification",
+      body: "a".repeat(81),
+    }]));
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Account" }));
+    expect(screen.queryByText(/a{81}/)).toBeNull();
+    expect(screen.getByText("Local test only. Public registration is not open. Guests can keep using the app.")).toBeTruthy();
   });
 
   it("renames a local project without changing its seed", () => {

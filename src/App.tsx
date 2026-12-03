@@ -33,7 +33,7 @@ import { catalogIcon, productionCatalog, searchCatalog, villageExamples, type Ca
 import type { MapTile } from "./map/MapCanvas";
 import { createLocalAccount, deleteLocalAccount, readAccount, accountError, type LocalAccount } from "./account";
 import { readOutbox, type LocalMessage } from "./mail";
-import { deleteProject, projectError, projectMetadata, readProjects, renameProject, saveProject, storedNameError, type LocalProject } from "./projects";
+import { deleteProject, projectDimensionNote, projectError, projectMetadata, readProjects, renameProject, saveProject, storedNameError, type LocalProject } from "./projects";
 import {
   firstPlacementY,
   orientedFootprintCovered,
@@ -1474,6 +1474,7 @@ export function App() {
                 : "Opened a local project. The saved placement is the synthetic fixture override.");
             }}>{project.name}</button>
             <p>{project.dimension} · seed {project.seed} · simulated{project.placementY == null ? "" : ` · placement Y ${project.placementY}`}{project.seed === seed.trim() ? "" : " · saved seed differs from the current seed"}</p>
+            {projectDimensionNote(project.dimension, dimension) ? <p>{projectDimensionNote(project.dimension, dimension)}</p> : null}
             <button type="button" onClick={() => {
               setEditingProjectId(project.id);
               setProjectName(project.name);
@@ -1534,6 +1535,8 @@ export function App() {
         <p>A display name uses that same 80-character limit. A longer name does not create an account.</p>
         <p>A saved route can name a road, a bridge, or a tunnel. That label does not change the length.</p>
         <p>A fictional address can be at most 80 characters. A longer address does not create an account.</p>
+        <p>A local project names when its dimension differs. The project is not changed.</p>
+        <p>A local outbox message can be at most 80 characters. A longer message is not kept.</p>
         <p>Public sharing and outbound mail are not connected.</p>
         <button type="button" onClick={() => helpDialogRef.current?.close()}>Close</button>
       </dialog>

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readMarkers, replaceMarker, viewMarkerSentence, writeMarkers, type SimulatedMarker } from "./markers";
 import { chunkIndex, chunkLabel, chunkSpan, elevationDistinction, horizontalDistance, planLength, readMeasure, writeMeasure } from "./measure";
-import { rankSites, separateSites } from "./sites";
+import { rankSites, readSiteMoves, separateSites, writeSiteMoves } from "./sites";
 
 describe("simulated measure and markers", () => {
   it("measures a horizontal 3-4-5 plan", () => {
@@ -91,6 +91,24 @@ describe("simulated measure and markers", () => {
       { id: "far", cut: 100, fill: 0, x: 80, z: 0 },
     ]);
     expect(separateSites(ranked, 16).map((site) => site.id)).toEqual(["low", "far"]);
+  });
+
+  it("keeps a moved fixture site and drops any other id", () => {
+    const values = new Map<string, string>();
+    const storage = {
+      get length() {
+        return values.size;
+      },
+      clear: () => values.clear(),
+      getItem: (key: string) => values.get(key) ?? null,
+      key: (index: number) => [...values.keys()][index] ?? null,
+      removeItem: (key: string) => values.delete(key),
+      setItem: (key: string, value: string) => values.set(key, value),
+    };
+    writeSiteMoves(storage, { "ground-66": { x: 16, z: 0 }, other: { x: 1, z: 1 } });
+    expect(readSiteMoves(storage)).toEqual({ "ground-66": { x: 16, z: 0 } });
+    storage.setItem("3dmc.site-moves.v1", "not json");
+    expect(readSiteMoves(storage)).toEqual({});
   });
 
   it("keeps a completed measurement and drops a malformed one", () => {

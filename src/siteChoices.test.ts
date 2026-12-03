@@ -19,7 +19,9 @@ describe("saved site choices", () => {
   it("restores a limit, an avoid choice, and a preference", () => {
     const storage = memoryStorage();
     writeSiteChoices(storage, { limit: 0, avoided: ["ground-66", "other"], preferredId: "ground-64" });
-    expect(readSiteChoices(storage)).toEqual({ limit: 0, avoided: ["ground-66"], preferredId: "ground-64" });
+    expect(readSiteChoices(storage)).toEqual({ limit: 0, avoided: ["ground-66"], preferredId: "ground-64", requireClassifiedSlope: false });
+    storage.setItem("3dmc.site-choices.v1", "{\"limit\":0,\"avoided\":[],\"preferredId\":null,\"requireClassifiedSlope\":true}");
+    expect(readSiteChoices(storage).requireClassifiedSlope).toBe(true);
     storage.setItem("3dmc.site-choices.v1", "not json");
     expect(readSiteChoices(storage)).toEqual(defaultSiteChoices());
   });

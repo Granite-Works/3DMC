@@ -148,3 +148,5 @@ Coordination history only. Product acceptance results stay in the completion led
 - A completed horizontal measurement stays in this browser and is restored on reload. A half-filled waypoint is not saved. RTE-04 stays not started.
 - A site limit, an avoid choice, and a preference stay in this browser. An unknown id is dropped. PLN-05 stays not started.
 - The hand-written facing starts east. A mirror flips east and west, and quarter turns then move that facing. Reset returns it to east. SCH-02 and SCH-05 stay not started.
+- Requiring a classified slope removes the fixture sites because the slope is unknown. The requirement stays until the user clears it. PLN-04 stays passed on the earlier footprint fixture.
+- A moved planning site stays in this browser. Restore returns the fixture positions and clears the moved-site flag. RTE-10 stays not started.

@@ -5,12 +5,13 @@ export type SiteChoices = {
   limit: number | null;
   avoided: string[];
   preferredId: string | null;
+  requireClassifiedSlope: boolean;
 };
 
 const storageKey = "3dmc.site-choices.v1";
 
 export function defaultSiteChoices(): SiteChoices {
-  return { limit: null, avoided: [], preferredId: null };
+  return { limit: null, avoided: [], preferredId: null, requireClassifiedSlope: false };
 }
 
 function preferred(value: unknown): string | null {
@@ -26,11 +27,21 @@ export function readSiteChoices(storage: Storage): SiteChoices {
   try {
     const raw = storage.getItem(storageKey);
     if (!raw) return defaultSiteChoices();
-    const parsed = JSON.parse(raw) as { limit?: unknown; avoided?: unknown; preferredId?: unknown };
+    const parsed = JSON.parse(raw) as {
+      limit?: unknown;
+      avoided?: unknown;
+      preferredId?: unknown;
+      requireClassifiedSlope?: unknown;
+    };
     const avoided = Array.isArray(parsed.avoided)
       ? acceptedAvoid(parsed.avoided.filter((id): id is string => typeof id === "string"))
       : [];
-    return { limit: limit(parsed.limit), avoided, preferredId: preferred(parsed.preferredId) };
+    return {
+      limit: limit(parsed.limit),
+      avoided,
+      preferredId: preferred(parsed.preferredId),
+      requireClassifiedSlope: parsed.requireClassifiedSlope === true,
+    };
   } catch {
     return defaultSiteChoices();
   }
@@ -41,5 +52,6 @@ export function writeSiteChoices(storage: Storage, choices: SiteChoices): void {
     limit: limit(choices.limit),
     avoided: acceptedAvoid(choices.avoided),
     preferredId: preferred(choices.preferredId),
+    requireClassifiedSlope: choices.requireClassifiedSlope === true,
   }));
 }

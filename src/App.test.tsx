@@ -49,6 +49,8 @@ describe("exploration shell", () => {
     expect(screen.getByText("Preferring ground-64 puts that site first. The preference is not a suitability percentage.")).toBeTruthy();
     expect(screen.getByText("An empty site list says why. It does not clear the limit or an avoid choice.")).toBeTruthy();
     expect(screen.getByText("A site limit, an avoid choice, and a preference stay in this browser.")).toBeTruthy();
+    expect(screen.getByText("Requiring a classified slope removes the fixture sites because the slope is unknown.")).toBeTruthy();
+    expect(screen.getByText("Moving a planning site stays in this browser until the fixture positions are restored.")).toBeTruthy();
     expect(screen.getByText("The hand-written facing turns with the layer and flips east and west when mirrored. It is not a block state from a file.")).toBeTruthy();
     expect(screen.getByText("A completed measurement stays in this browser. It is not a Minecraft path.")).toBeTruthy();
     expect(screen.getByText("Public sharing and outbound mail are not connected.")).toBeTruthy();
@@ -135,6 +137,48 @@ describe("exploration shell", () => {
     expect(screen.getByText("Linked to ground-66.")).toBeTruthy();
     expect(screen.getByText("Linked site moved. The saved ends were not changed.")).toBeTruthy();
     expect(screen.getByText("ground-66. Chunk 1, 0. Not a generated chunk.")).toBeTruthy();
+  });
+
+  it("keeps a moved site and restores the fixture position", () => {
+    const view = render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Infrastructure" }));
+    fireEvent.change(screen.getByLabelText("Linked site"), { target: { value: "ground-66" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save route" }));
+    fireEvent.click(screen.getByRole("button", { name: "Build planning" }));
+    fireEvent.click(screen.getByRole("button", { name: "Move ground-66" }));
+    view.unmount();
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Build planning" }));
+    expect(screen.getByText("ground-66. Chunk 1, 0. Not a generated chunk. ground-64. Chunk 5, 0. Not a generated chunk.")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Infrastructure" }));
+    expect(screen.getByText("Linked site moved. The saved ends were not changed.")).toBeTruthy();
+    expect(screen.getByText("Path: length 3. Elevation unknown.")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Build planning" }));
+    fireEvent.click(screen.getByRole("button", { name: "Restore fixture positions" }));
+    expect(screen.getByText("ground-66. Chunk 0, 0. Not a generated chunk. ground-64. Chunk 5, 0. Not a generated chunk.")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Infrastructure" }));
+    expect(screen.queryByText("Linked site moved. The saved ends were not changed.")).toBeNull();
+  });
+
+  it("removes every site when a classified slope is required", () => {
+    const view = render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Infrastructure" }));
+    fireEvent.change(screen.getByLabelText("Linked site"), { target: { value: "ground-66" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save route" }));
+    fireEvent.click(screen.getByRole("button", { name: "Build planning" }));
+    fireEvent.click(screen.getByLabelText("Require classified slope"));
+    expect(screen.getByText("No valid match on this fixture. Classified slope is required and the slope is unknown. This list does not drop that requirement.")).toBeTruthy();
+    expect(screen.getByLabelText("Require classified slope")).toHaveProperty("checked", true);
+    expect(screen.queryByRole("button", { name: "Show ground-66" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Infrastructure" }));
+    expect(screen.getByText("Path: length 3. Elevation unknown.")).toBeTruthy();
+    expect(screen.getByText("Linked site ground-66 is not in the current list.")).toBeTruthy();
+    view.unmount();
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Build planning" }));
+    expect(screen.getByLabelText("Require classified slope")).toHaveProperty("checked", true);
+    fireEvent.click(screen.getByLabelText("Require classified slope"));
+    expect(screen.getByText("ground-66: cut 30, fill 30. ground-64: cut 100, fill 0. No suitability percentage.")).toBeTruthy();
   });
 
   it("restores a synthetic placement saved with a local project", () => {

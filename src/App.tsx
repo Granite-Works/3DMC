@@ -71,7 +71,7 @@ import { chunkLabel, chunkSpan, elevationDistinction, horizontalDistance, measur
 import { readRoutes, replaceRoute, linkedSiteMoveNote, linkedSiteNote, routeSummary, shortestHorizontal, writeRoutes, type SimulatedRoute } from "./routes";
 import { approximateScenicColumns, clearScenicColumns, obstructedScenicColumns, scenicView } from "./scenic";
 import { readSiteChoices, writeSiteChoices } from "./siteChoices";
-import { acceptedAvoid, emptySiteSentence, preferSite, rankSites, separateSites, linkedSiteChunk, linkedSitePoint, placeSites, visibleSiteIds, type SitePoint } from "./sites";
+import { acceptedAvoid, emptySiteSentence, preferSite, rankSites, readSiteMoves, separateSites, linkedSiteChunk, linkedSitePoint, placeSites, visibleSiteIds, writeSiteMoves, type SitePoint } from "./sites";
 import { catalogGroups, readHiddenGroups, writeHiddenGroups } from "./catalogGroups";
 import type { CatalogGroup } from "./catalog";
 import { extendSearch, type SearchMode } from "./searchScope";
@@ -131,6 +131,9 @@ function BuildPlanning({
   onAvoid,
   preferredId,
   onPrefer,
+  requireSlope,
+  onRequireSlope,
+  onRestoreSites,
 }: {
   siteLimit: number | null;
   setSiteLimit: (value: number | null) => void;
@@ -143,6 +146,9 @@ function BuildPlanning({
   onAvoid: (id: string, avoid: boolean) => void;
   preferredId: string | null;
   onPrefer: (id: string | null) => void;
+  requireSlope: boolean;
+  onRequireSlope: (required: boolean) => void;
+  onRestoreSites: () => void;
 }) {
   const [siteLimitDraft, setSiteLimitDraft] = useState(siteLimit === null ? "" : String(siteLimit));
   const placed = placeSites(siteMoves);
@@ -152,7 +158,7 @@ function BuildPlanning({
   const bothAvoided = blocked.includes("ground-66") && blocked.includes("ground-64");
   const limitRemovedAll = siteLimit !== null && withoutLimit.length > 0 && withoutLimit.every((site) => site.total > siteLimit);
   const separated = separateSites(ranked, 16);
-  const rankedSites = preferSite(separated.filter((site) => !acceptedAvoid(avoided).includes(site.id)), preferredId);
+  const rankedSites = preferSite(separated.filter((site) => !requireSlope && !acceptedAvoid(avoided).includes(site.id)), preferredId);
   const removedNearby = ranked.length - separated.length;
   const [cells, setCells] = useState([
     [true, true, true],
@@ -195,7 +201,7 @@ function BuildPlanning({
         Search mode {searchMode}
       </button>
       <small>
-        {rankedSites.length === 0 ? emptySiteSentence(limitRemovedAll, bothAvoided) : `${rankedSites.map((site) => `${site.id}: ${site.reason}`).join(". ")}. No suitability percentage.`}
+        {rankedSites.length === 0 ? emptySiteSentence(limitRemovedAll, bothAvoided, requireSlope) : `${rankedSites.map((site) => `${site.id}: ${site.reason}`).join(". ")}. No suitability percentage.`}
       </small>
       {rankedSites.some((site) => site.x !== undefined && site.z !== undefined) ? (
         <small>
@@ -220,6 +226,18 @@ function BuildPlanning({
       <small>An avoided site leaves this list. A linked route stays.</small>
       <small>A preference changes the order. It is not a suitability percentage.</small>
       <small>These site choices stay in this browser. They are not a world search.</small>
+      <label>
+        <input
+          type="checkbox"
+          aria-label="Require classified slope"
+          checked={requireSlope}
+          onChange={(event) => onRequireSlope(event.target.checked)}
+        />
+        Require classified slope
+      </label>
+      <small>A classified slope is a must-have only when it is required. The fixture slope is unknown.</small>
+      <button type="button" onClick={onRestoreSites}>Restore fixture positions</button>
+      <small>A moved site stays in this browser. Restore returns the fixture positions.</small>
       <label>
         <input
           type="checkbox"
@@ -396,7 +414,8 @@ export function App() {
   const [siteLimit, setSiteLimit] = useState<number | null>(storedSiteChoices.limit);
   const [avoided, setAvoided] = useState<string[]>(storedSiteChoices.avoided);
   const [preferredId, setPreferredId] = useState<string | null>(storedSiteChoices.preferredId);
-  const [siteMoves, setSiteMoves] = useState<Record<string, SitePoint>>({});
+  const [requireSlope, setRequireSlope] = useState(storedSiteChoices.requireClassifiedSlope);
+  const [siteMoves, setSiteMoves] = useState<Record<string, SitePoint>>(() => readSiteMoves(window.localStorage));
   const [account, setAccount] = useState<LocalAccount | null>(() => readAccount(window.localStorage));
   const [outbox, setOutbox] = useState<LocalMessage[]>(() => readOutbox(window.localStorage));
   const [accountName, setAccountName] = useState("Ada");
@@ -436,11 +455,19 @@ export function App() {
 
   useEffect(() => {
     try {
-      writeSiteChoices(window.localStorage, { limit: siteLimit, avoided, preferredId });
+      writeSiteChoices(window.localStorage, { limit: siteLimit, avoided, preferredId, requireClassifiedSlope: requireSlope });
     } catch {
       setNotice("This browser did not keep the site choices.");
     }
-  }, [siteLimit, avoided, preferredId]);
+  }, [siteLimit, avoided, preferredId, requireSlope]);
+
+  useEffect(() => {
+    try {
+      writeSiteMoves(window.localStorage, siteMoves);
+    } catch {
+      setNotice("This browser did not keep the moved site.");
+    }
+  }, [siteMoves]);
 
   useEffect(() => {
     if (!searchOpen) return undefined;
@@ -781,7 +808,7 @@ export function App() {
             </div>
             {tool === "build" ? <BuildPlanning siteLimit={siteLimit} setSiteLimit={setSiteLimit} siteMoves={siteMoves} onMoveSite={(id) => {
               setSiteMoves((current) => {
-                const currentPoint = linkedSitePoint(id, siteLimit, current, avoided);
+                const currentPoint = linkedSitePoint(id, siteLimit, current, avoided, requireSlope);
                 if (!currentPoint) return current;
                 return { ...current, [id]: { x: currentPoint.x + 16, z: currentPoint.z } };
               });
@@ -793,7 +820,7 @@ export function App() {
               notify("Simulated view moved to the hand-written placement. Not a generated location.");
             }} onNotice={notify} avoided={avoided} onAvoid={(id, avoid) => {
               setAvoided((current) => acceptedAvoid(avoid ? [...current, id] : current.filter((item) => item !== id)));
-            }} preferredId={preferredId} onPrefer={setPreferredId} /> : null}
+            }} preferredId={preferredId} onPrefer={setPreferredId} requireSlope={requireSlope} onRequireSlope={setRequireSlope} onRestoreSites={() => setSiteMoves({})} /> : null}
             {tool === "measure" ? (
               <form
                 className="foundation-panel"
@@ -866,7 +893,7 @@ export function App() {
                     return;
                   }
                   const linkedPoint = routeLink === "ground-66" || routeLink === "ground-64"
-                    ? linkedSitePoint(routeLink, siteLimit, siteMoves, avoided)
+                    ? linkedSitePoint(routeLink, siteLimit, siteMoves, avoided, requireSlope)
                     : null;
                   const draft: SimulatedRoute = {
                     id: editingRouteId ?? crypto.randomUUID(),
@@ -913,9 +940,9 @@ export function App() {
                 </label>
                 <button type="submit">{editingRouteId ? "Update route" : "Save route"}</button>
                 {routes.map((route) => {
-                  const siteNote = linkedSiteNote(route.linkedSiteId, visibleSiteIds(siteLimit, siteMoves, avoided));
-                  const siteChunk = linkedSiteChunk(route.linkedSiteId, siteLimit, siteMoves, avoided);
-                  const siteMove = linkedSiteMoveNote(route, linkedSitePoint(route.linkedSiteId, siteLimit, siteMoves, avoided));
+                  const siteNote = linkedSiteNote(route.linkedSiteId, visibleSiteIds(siteLimit, siteMoves, avoided, requireSlope));
+                  const siteChunk = linkedSiteChunk(route.linkedSiteId, siteLimit, siteMoves, avoided, requireSlope);
+                  const siteMove = linkedSiteMoveNote(route, linkedSitePoint(route.linkedSiteId, siteLimit, siteMoves, avoided, requireSlope));
                   return (
                   <div key={route.id}>
                     <p>{routeSummary(route)}</p>
@@ -1408,6 +1435,8 @@ export function App() {
         <p>Preferring ground-64 puts that site first. The preference is not a suitability percentage.</p>
         <p>An empty site list says why. It does not clear the limit or an avoid choice.</p>
         <p>A site limit, an avoid choice, and a preference stay in this browser.</p>
+        <p>Requiring a classified slope removes the fixture sites because the slope is unknown.</p>
+        <p>Moving a planning site stays in this browser until the fixture positions are restored.</p>
         <p>The hand-written facing turns with the layer and flips east and west when mirrored. It is not a block state from a file.</p>
         <p>A completed measurement stays in this browser. It is not a Minecraft path.</p>
         <p>An account uses a fictional @example.com address. Its message stays in the local outbox.</p>

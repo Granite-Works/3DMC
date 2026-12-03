@@ -73,8 +73,18 @@ export function placeSites(overrides: Readonly<Record<string, SitePoint>> = {}):
 }
 
 /** Why the fixture list is empty. The sentence does not change the limit or an avoid choice. */
-export function emptySiteSentence(limitRemovedAll: boolean, bothAvoided: boolean): string {
+export function emptySiteSentence(limitRemovedAll: boolean, bothAvoided: boolean, slopeRequired = false): string {
   const base = "No valid match on this fixture.";
+  if (slopeRequired) {
+    const also = bothAvoided && limitRemovedAll
+      ? " The avoided sites and the total limit also removed every site."
+      : bothAvoided
+        ? " Both sites are also avoided."
+        : limitRemovedAll
+          ? " The total limit also removed every site."
+          : "";
+    return `${base} Classified slope is required and the slope is unknown.${also} This list does not drop that requirement.`;
+  }
   if (bothAvoided && limitRemovedAll) {
     return `${base} The avoided sites and the total limit removed every site. This list does not change those choices.`;
   }
@@ -92,17 +102,51 @@ function listedSites(
   maximumTotal: number | null,
   overrides: Readonly<Record<string, SitePoint>> = {},
   avoided: readonly string[] = [],
+  slopeRequired = false,
 ): RankedSite[] {
+  if (slopeRequired) return [];
   const skip = new Set(acceptedAvoid(avoided));
   return separateSites(rankSites(placeSites(overrides), maximumTotal), 16).filter((site) => !skip.has(site.id));
+}
+
+const moveKey = "3dmc.site-moves.v1";
+
+/** A moved fixture site stays at an integer position. Any other id is ignored. */
+export function readSiteMoves(storage: Storage): Record<string, SitePoint> {
+  try {
+    const raw = storage.getItem(moveKey);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw) as Record<string, { x?: unknown; z?: unknown }>;
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return {};
+    const moves: Record<string, SitePoint> = {};
+    for (const id of ["ground-66", "ground-64"] as const) {
+      const point = parsed[id];
+      if (typeof point?.x === "number" && Number.isInteger(point.x) && typeof point?.z === "number" && Number.isInteger(point.z)) {
+        moves[id] = { x: point.x, z: point.z };
+      }
+    }
+    return moves;
+  } catch {
+    return {};
+  }
+}
+
+export function writeSiteMoves(storage: Storage, moves: Readonly<Record<string, SitePoint>>): void {
+  const kept: Record<string, SitePoint> = {};
+  for (const id of ["ground-66", "ground-64"] as const) {
+    const point = moves[id];
+    if (point && Number.isInteger(point.x) && Number.isInteger(point.z)) kept[id] = { x: point.x, z: point.z };
+  }
+  storage.setItem(moveKey, JSON.stringify(kept));
 }
 
 export function visibleSiteIds(
   maximumTotal: number | null,
   overrides: Readonly<Record<string, SitePoint>> = {},
   avoided: readonly string[] = [],
+  slopeRequired = false,
 ): string[] {
-  return listedSites(maximumTotal, overrides, avoided).map((site) => site.id);
+  return listedSites(maximumTotal, overrides, avoided, slopeRequired).map((site) => site.id);
 }
 
 /** The chunk label for a site still in the separated list. A removed site has none. */
@@ -111,9 +155,10 @@ export function linkedSiteChunk(
   maximumTotal: number | null,
   overrides: Readonly<Record<string, SitePoint>> = {},
   avoided: readonly string[] = [],
+  slopeRequired = false,
 ): string | null {
   if (!id) return null;
-  const site = listedSites(maximumTotal, overrides, avoided).find((item) => item.id === id);
+  const site = listedSites(maximumTotal, overrides, avoided, slopeRequired).find((item) => item.id === id);
   if (!site || site.x === undefined || site.z === undefined) return null;
   return `${site.id}. ${chunkLabel(site.x, site.z)}`;
 }
@@ -124,9 +169,10 @@ export function linkedSitePoint(
   maximumTotal: number | null,
   overrides: Readonly<Record<string, SitePoint>> = {},
   avoided: readonly string[] = [],
+  slopeRequired = false,
 ): SitePoint | null {
   if (!id) return null;
-  const site = listedSites(maximumTotal, overrides, avoided).find((item) => item.id === id);
+  const site = listedSites(maximumTotal, overrides, avoided, slopeRequired).find((item) => item.id === id);
   if (!site || site.x === undefined || site.z === undefined) return null;
   return { x: site.x, z: site.z };
 }

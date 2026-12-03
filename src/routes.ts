@@ -350,6 +350,15 @@ export function routeSitePointWaypointNote(
   return "The saved site point is at the waypoint. The site point was not moved.";
 }
 
+/** A proposed elevation that differs from the linked placement is named. The route stays. */
+export function routePlacementElevationNote(
+  route: Pick<SimulatedRoute, "linkedProjectId" | "linkedProjectPlacementY" | "proposedY">,
+): string | null {
+  if (!route.linkedProjectId || route.proposedY === undefined || route.linkedProjectPlacementY == null) return null;
+  if (route.proposedY === route.linkedProjectPlacementY) return null;
+  return "The saved proposed elevation differs from the linked project placement. The route was not changed.";
+}
+
 /** A saved route that uses the measured ends is named. The distance stays. */
 export function measureRouteEndsNote(
   measure: { fromX: number; fromZ: number; toX: number; toZ: number } | null,

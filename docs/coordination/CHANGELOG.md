@@ -304,3 +304,4 @@ Coordination history only. Product acceptance results stay in the completion led
 - A saved site point at a measured end is named. The site point was not moved. RTE-10 stays not started.
 - A saved site point at a route end is named. The site point was not moved. RTE-10 stays not started.
 - A saved site point at a waypoint is named. The site point was not moved. RTE-10 stays not started.
+- A saved route whose proposed elevation differs from its linked project placement says so. The route was not changed. RTE-10 stays not started.

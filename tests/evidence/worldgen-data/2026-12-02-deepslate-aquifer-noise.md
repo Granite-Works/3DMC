@@ -40,7 +40,9 @@ Official Java 26.3. The seed in `world_gen_settings.dat` is `1386917316693739366
 | 40 ocean columns | 40 | 0 | 33 | 30 |
 | 40 dry columns | 38 | 5 | 40 | 1 |
 
-The two dry misses are in the density field. The aquifer ground agrees with that density. Ocean water was one block high on 5 columns and absent on 2. Placed features are still not executed. That is the surface gap, including the dry sample where 1 of 40 surface blocks matched.
+The two dry misses are in the density field. The aquifer ground agrees with that density. Ocean water was one block high on 5 columns and absent on 2.
+
+A later pass with the same sampler names the surface pairs. Thirty-nine dry columns are snowy plains, official snow predicted as grass. The ocean surface misses are snowy-plains ice, frozen-ocean ice, beach or river sand, and one cold-ocean dirt/gravel pair. Ground and water counts did not change. The engine was not changed to fit them. Snow and ice placement stays unimplemented.
 
 A 40-column fresh ocean batch reported `elapsed_ms=168`, `heap_used=19880696`, `rss=85643264`.
 

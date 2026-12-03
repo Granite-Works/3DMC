@@ -15,12 +15,14 @@ def main() -> None:
     cache = Path(sys.argv[2])
     mode = sys.argv[3]
     version = sys.argv[4]
+    region = Path(sys.argv[5]) if len(sys.argv) > 5 else world / "region"
+    seed_file = Path(sys.argv[6]) if len(sys.argv) > 6 else world / "level.dat"
     seed = subprocess.check_output(
-        [sys.executable, str(PROBE / "read_seed.py"), str(world / "level.dat")],
+        [sys.executable, str(PROBE / "read_seed.py"), str(seed_file)],
         text=True,
     ).strip()
     sample = subprocess.check_output(
-        [sys.executable, str(PROBE / "sample_columns.py"), str(world / "region"), "40", mode],
+        [sys.executable, str(PROBE / "sample_columns.py"), str(region), "40", mode],
         text=True,
     )
     compared = subprocess.run(

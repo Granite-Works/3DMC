@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readRoutes, replaceRoute, acceptedRouteKind, clearRoutes, linkedProjectNote, repeatedName, routeActionName, routeDimensionNote, routeKindSentence, routeLength, routeLink, routeMetadata, routeEditionNote, routeProposedHeightNote, routeSeedNote, routeSummary, routeVersionNote, lengthTradeoff, linkedSiteMoveNote, linkedSiteNote, missingLinkedProjectNote, missingLinkedSiteNote, missingRouteEditionNote, shortestHorizontal, shortestLengthSentence, writeRoutes, type SimulatedRoute } from "./routes";
+import { readRoutes, replaceRoute, acceptedRouteKind, clearRoutes, linkedProjectNote, repeatedName, routeActionName, routeDimensionNote, routeKindSentence, routeLength, routeLink, routeMetadata, routeEditionNote, routeProposedHeightNote, routeSeedNote, routeSummary, routeVersionNote, lengthTradeoff, linkedSiteMoveNote, linkedSiteNote, missingLinkedProjectNote, missingLinkedSiteNote, missingRouteEditionNote, missingRouteVersionNote, shortestHorizontal, shortestLengthSentence, writeRoutes, type SimulatedRoute } from "./routes";
 
 function memoryStorage(): Storage {
   const values = new Map<string, string>();
@@ -143,6 +143,10 @@ describe("simulated routes", () => {
       "No edition is saved. The saved ends stay.",
     );
     expect(missingRouteEditionNote(direct, [direct, { ...direct, id: "c", name: "Also" }])).toBeNull();
+    expect(missingRouteVersionNote(direct, [direct, { ...direct, versionLabel: "1.21.11" }])).toBe(
+      "No version is saved. The saved ends stay.",
+    );
+    expect(missingRouteVersionNote(direct, [direct, { ...direct, id: "c", name: "Also" }])).toBeNull();
     expect(missingLinkedSiteNote(direct, [direct, { ...direct, linkedSiteId: "ground-66" }])).toBe(
       "No linked site is saved. The saved ends stay.",
     );

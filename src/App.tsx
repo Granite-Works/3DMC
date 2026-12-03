@@ -81,7 +81,7 @@ import { themes, type ThemeId } from "./themes";
 import { MapCanvas, type MapCameraHandle } from "./map/MapCanvas";
 import { clearMarkers, markerDimensionDifference, markerDimensionNote, markerEditionDifference, markerEditionNote, markerMetadata, markerVersionNote, markerProjectNote, markerSeedDifference, markerSeedNote, markerVersionDifference, missingMarkerEditionNote, missingMarkerProjectNote, missingMarkerVersionNote, readMarkers, replaceMarker, viewMarkerSentence, writeMarkers, type SimulatedMarker } from "./markers";
 import { bridgeSpanSentence, chunkLabel, chunkSpan, clearMeasure, elevationDistinction, horizontalDistance, measureDimensionNote, measureDistanceSentence, measureElevationSentence, measureMetadata, measureProjectNote, measureProposedHeightNote, measureEditionNote, measureSamePoint, measureSeedNote, measureVersionNote, measuredLength, measuredSpan, planLength, railFixtureSentence, readMeasure, tunnelLengthSentence, writeMeasure, type SavedMeasure } from "./measure";
-import { readRoutes, replaceRoute, acceptedRouteKind, clearRoutes, lengthTradeoff, linkedProjectNote, linkedSiteMoveNote, linkedSiteNote, missingLinkedProjectNote, missingLinkedSiteNote, missingRouteEditionNote, repeatedName, routeActionName, routeDimensionNote, routeKindSentence, routeMetadata, routeEditionNote, routeProposedHeightNote, routeSeedNote, routeSummary, routeVersionNote, shortestLengthSentence, writeRoutes, type SimulatedRoute } from "./routes";
+import { readRoutes, replaceRoute, acceptedRouteKind, clearRoutes, lengthTradeoff, linkedProjectNote, linkedSiteMoveNote, linkedSiteNote, missingLinkedProjectNote, missingLinkedSiteNote, missingRouteEditionNote, missingRouteVersionNote, repeatedName, routeActionName, routeDimensionNote, routeKindSentence, routeMetadata, routeEditionNote, routeProposedHeightNote, routeSeedNote, routeSummary, routeVersionNote, shortestLengthSentence, writeRoutes, type SimulatedRoute } from "./routes";
 import { approximateScenicColumns, clearScenicColumns, obstructedScenicColumns, scenicView } from "./scenic";
 import { readBridgeClearance, writeBridgeClearance } from "./bridgeClearance";
 import { readTunnelExcavation, writeTunnelExcavation } from "./tunnelExcavation";
@@ -1370,6 +1370,7 @@ export function App() {
                     <p>{chunkSpan(route.fromX, route.fromZ, route.toX, route.toZ, route.waypointX, route.waypointZ)}</p>
                     {siteNote ? <p>{siteNote}</p> : null}
                     {missingLinkedSiteNote(route, routes) ? <p>{missingLinkedSiteNote(route, routes)}</p> : null}
+                    {missingRouteVersionNote(route, routes) ? <p>{missingRouteVersionNote(route, routes)}</p> : null}
                     {missingRouteEditionNote(route, routes) ? <p>{missingRouteEditionNote(route, routes)}</p> : null}
                     {missingLinkedProjectNote(route, routes) ? <p>{missingLinkedProjectNote(route, routes)}</p> : null}
                     {siteMove ? <p>{siteMove}</p> : null}
@@ -2096,6 +2097,7 @@ export function App() {
         <p>A saved measurement that includes one waypoint says so beside its distance. The distance stays horizontal.</p>
         <p>Saved routes linked to different sites say so. The lengths stay horizontal.</p>
         <p>A saved route with no linked site says so when another saved route has one. The ends stay.</p>
+        <p>A saved route with no version says so when another saved route has one. The ends stay.</p>
         <p>A saved route with no edition says so when another saved route has one. The ends stay.</p>
         <p>A saved route with no linked project says so when another saved route has one. The ends stay. The projects are not changed.</p>
         <p>Saved routes linked to different projects say so. The lengths stay horizontal. The projects are not changed.</p>

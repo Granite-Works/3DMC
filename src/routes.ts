@@ -134,6 +134,16 @@ export function routeLink(route: Pick<SimulatedRoute, "fromX" | "fromZ" | "toX" 
   return sameEnds && !leaves ? "infeasible" : "open";
 }
 
+/** A saved route with no version says so when another saved route has one. The ends stay. */
+export function missingRouteVersionNote(
+  route: Pick<SimulatedRoute, "versionLabel">,
+  routes: readonly Pick<SimulatedRoute, "versionLabel">[],
+): string | null {
+  if (route.versionLabel) return null;
+  if (!routes.some((item) => item.versionLabel)) return null;
+  return "No version is saved. The saved ends stay.";
+}
+
 /** A saved route with no edition says so when another saved route has one. The ends stay. */
 export function missingRouteEditionNote(
   route: Pick<SimulatedRoute, "edition">,

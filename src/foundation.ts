@@ -1,3 +1,5 @@
+import { chunkLabel } from "./measure";
+
 export type SchematicCell = "solid" | "air" | "unknown";
 
 export type CutFill = {
@@ -132,6 +134,15 @@ export function quarterTurnedLayer(layer: readonly (readonly SchematicCell[])[],
   const count = ((turns % 4) + 4) % 4;
   for (let step = 0; step < count; step += 1) current = rotateQuarterTurn(current);
   return current;
+}
+
+export type HandPlacement = { x: number; y: number; z: number };
+
+export const defaultHandPlacement: HandPlacement = { x: 0, y: 0, z: 0 };
+
+/** Integer placement of the hand-written layer. It is not a parsed schematic. */
+export function placementSentence(place: HandPlacement): string {
+  return `Hand-written placement X ${place.x}, Y ${place.y}, Z ${place.z}. ${chunkLabel(place.x, place.z)} Not a schematic file.`;
 }
 
 export function turnedLayerSentence(layer: readonly (readonly SchematicCell[])[], turns: number): string {

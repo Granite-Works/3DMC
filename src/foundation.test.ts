@@ -26,6 +26,8 @@ import {
   basementSentence,
   quarterTurnedLayer,
   turnedLayerSentence,
+  defaultHandPlacement,
+  placementSentence,
 } from "./foundation";
 
 describe("foundation elevation", () => {
@@ -125,6 +127,12 @@ describe("foundation elevation", () => {
     );
     expect(turnedLayerSentence(layer, 1)).toBe(
       "Layer after 1 quarter turn: unknown solid / air air. Not a schematic file.",
+    );
+    expect(placementSentence(defaultHandPlacement)).toBe(
+      "Hand-written placement X 0, Y 0, Z 0. Chunk 0, 0. Not a generated chunk. Not a schematic file.",
+    );
+    expect(placementSentence({ x: 16, y: 5, z: -1 })).toBe(
+      "Hand-written placement X 16, Y 5, Z -1. Chunk 1, -1. Not a generated chunk. Not a schematic file.",
     );
     expect(mirrorHorizontal(layer)).toEqual([
       ["air", "solid"],

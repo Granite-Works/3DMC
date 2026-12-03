@@ -137,3 +137,4 @@ Coordination history only. Product acceptance results stay in the completion led
 - Explicit air in the hand-written basement counts as clearance. Unknown air stays unknown until it is explicitly counted, and the footprint is not flattened. SCH-09 stays not started.
 - The hand-written layer shows its horizontal mirror. That mirror is not a schematic file. File parsing stays not started.
 - The quarter-turn control turns the hand-written layer. Zero leaves that layer as written. Clearance counts stay the same. SCH-09 stays not started.
+- The hand-written layer accepts an integer placement. Reset restores quarter turns and that placement and does not change the unknown-air choice. SCH-04 stays not started.

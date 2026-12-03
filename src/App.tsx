@@ -56,6 +56,9 @@ import {
   placementCollision,
   basementClearance,
   basementSentence,
+  defaultHandPlacement,
+  placementSentence,
+  type HandPlacement,
   type ConstraintEvidence,
 } from "./foundation";
 import { themes, type ThemeId } from "./themes";
@@ -117,12 +120,16 @@ function BuildPlanning({
   siteMoves,
   onShowSite,
   onMoveSite,
+  onShowPlacement,
+  onNotice,
 }: {
   siteLimit: number | null;
   setSiteLimit: (value: number | null) => void;
   siteMoves: Readonly<Record<string, SitePoint>>;
   onShowSite: (x: number, z: number) => void;
   onMoveSite: (id: string) => void;
+  onShowPlacement: (x: number, z: number) => void;
+  onNotice: (message: string) => void;
 }) {
   const [siteLimitDraft, setSiteLimitDraft] = useState("");
   const ranked = rankSites(placeSites(siteMoves), siteLimit);
@@ -137,6 +144,10 @@ function BuildPlanning({
   const [evidence, setEvidence] = useState<ConstraintEvidence>("unknown");
   const [searchMode, setSearchMode] = useState<SearchMode>("fixed");
   const [countUnknownAir, setCountUnknownAir] = useState(false);
+  const [placement, setPlacement] = useState<HandPlacement>(defaultHandPlacement);
+  const [placeX, setPlaceX] = useState("0");
+  const [placeY, setPlaceY] = useState("0");
+  const [placeZ, setPlaceZ] = useState("0");
   const searchStep = extendSearch(["saved"], ["saved", "cell-c"], searchMode);
   const covered = orientedFootprintCovered(cells, turns);
   const unresolved = unresolvedConstraints([
@@ -236,6 +247,27 @@ function BuildPlanning({
       <button type="button" onClick={() => setCountUnknownAir((current) => !current)}>
         {countUnknownAir ? "Leave unknown air unknown" : "Count unknown air as clearance"}
       </button>
+      <small>{placementSentence(placement)}</small>
+      <label>Placement X<input aria-label="Placement X" inputMode="numeric" value={placeX} onChange={(event) => setPlaceX(event.target.value)} /></label>
+      <label>Placement Y<input aria-label="Placement Y" inputMode="numeric" value={placeY} onChange={(event) => setPlaceY(event.target.value)} /></label>
+      <label>Placement Z<input aria-label="Placement Z" inputMode="numeric" value={placeZ} onChange={(event) => setPlaceZ(event.target.value)} /></label>
+      <button type="button" onClick={() => {
+        const drafts = [placeX, placeY, placeZ];
+        if (!drafts.every((value) => /^-?\d+$/.test(value.trim()))) {
+          onNotice("Enter integer placement coordinates.");
+          return;
+        }
+        setPlacement({ x: Number(placeX.trim()), y: Number(placeY.trim()), z: Number(placeZ.trim()) });
+      }}>Apply placement</button>
+      <button type="button" onClick={() => onShowPlacement(placement.x, placement.z)}>Show placement</button>
+      <button type="button" onClick={() => {
+        setTurns(0);
+        setPlacement(defaultHandPlacement);
+        setPlaceX("0");
+        setPlaceY("0");
+        setPlaceZ("0");
+      }}>Reset placement</button>
+      <small>Reset restores quarter turns and placement. It does not change the unknown-air choice.</small>
     </form>
   );
 }
@@ -684,7 +716,10 @@ export function App() {
             }} onShowSite={(x, z) => {
               setView((current) => ({ ...current, x, z }));
               notify("Simulated view moved to the planning site. Not a generated location.");
-            }} /> : null}
+            }} onShowPlacement={(x, z) => {
+              setView((current) => ({ ...current, x, z }));
+              notify("Simulated view moved to the hand-written placement. Not a generated location.");
+            }} onNotice={notify} /> : null}
             {tool === "measure" ? (
               <form
                 className="foundation-panel"
@@ -1278,6 +1313,7 @@ export function App() {
         <p>Unknown air in the hand-written basement stays unknown until it is explicitly counted. The footprint is not flattened.</p>
         <p>The hand-written layer shows its mirror. That mirror is not a schematic file.</p>
         <p>The quarter-turn control turns the hand-written layer. Zero leaves that layer as written.</p>
+        <p>The hand-written placement uses integer coordinates. Reset restores quarter turns and that placement. It does not change the unknown-air choice.</p>
         <p>An account uses a fictional @example.com address. Its message stays in the local outbox.</p>
         <p>Public sharing and outbound mail are not connected.</p>
         <button type="button" onClick={() => helpDialogRef.current?.close()}>Close</button>

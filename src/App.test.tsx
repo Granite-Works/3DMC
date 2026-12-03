@@ -135,6 +135,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("A saved measurement that includes one waypoint says so beside its distance. The distance stays horizontal.")).toBeTruthy();
     expect(screen.getByText("Saved routes linked to different sites say so. The lengths stay horizontal.")).toBeTruthy();
     expect(screen.getByText("A saved route with no linked site says so when another saved route has one. The ends stay.")).toBeTruthy();
+    expect(screen.getByText("A saved route with no linked project says so when another saved route has one. The ends stay. The projects are not changed.")).toBeTruthy();
     expect(screen.getByText("Saved routes linked to different projects say so. The lengths stay horizontal. The projects are not changed.")).toBeTruthy();
     expect(screen.getByText("A repeated marker name is numbered on its controls. The saved name stays.")).toBeTruthy();
     expect(screen.getByText("A repeated project name is numbered on its controls. The saved name stays.")).toBeTruthy();
@@ -378,6 +379,7 @@ describe("exploration shell", () => {
     const stored = JSON.parse(localStorage.getItem("3dmc.routes.v1") ?? "[]") as { name: string; linkedProjectId?: string }[];
     expect(stored.find((route) => route.name === "Path")?.linkedProjectId).toBe(projectId);
     expect(stored.find((route) => route.name === "Also")?.linkedProjectId).toBeUndefined();
+    expect(screen.getByText("No linked project is saved. The saved ends stay.")).toBeTruthy();
   });
 
   it("numbers a repeated route name on its controls", () => {

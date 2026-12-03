@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readRoutes, replaceRoute, acceptedRouteKind, clearRoutes, linkedProjectNote, repeatedName, routeActionName, routeDimensionNote, routeKindSentence, routeLength, routeLink, routeMetadata, routeProposedHeightNote, routeSeedNote, routeSummary, lengthTradeoff, linkedSiteMoveNote, linkedSiteNote, missingLinkedSiteNote, shortestHorizontal, shortestLengthSentence, writeRoutes, type SimulatedRoute } from "./routes";
+import { readRoutes, replaceRoute, acceptedRouteKind, clearRoutes, linkedProjectNote, repeatedName, routeActionName, routeDimensionNote, routeKindSentence, routeLength, routeLink, routeMetadata, routeProposedHeightNote, routeSeedNote, routeSummary, lengthTradeoff, linkedSiteMoveNote, linkedSiteNote, missingLinkedProjectNote, missingLinkedSiteNote, shortestHorizontal, shortestLengthSentence, writeRoutes, type SimulatedRoute } from "./routes";
 
 function memoryStorage(): Storage {
   const values = new Map<string, string>();
@@ -135,6 +135,10 @@ describe("simulated routes", () => {
     ])).toBe(
       "Direct and Also have the same horizontal length. The saved proposed elevations differ. Ground elevation stays unknown. Construction effort is unknown.",
     );
+    expect(missingLinkedProjectNote(direct, [direct, { ...direct, linkedProjectId: "p1" }])).toBe(
+      "No linked project is saved. The saved ends stay.",
+    );
+    expect(missingLinkedProjectNote(direct, [direct, { ...direct, id: "c", name: "Also" }])).toBeNull();
     expect(missingLinkedSiteNote(direct, [direct, { ...direct, linkedSiteId: "ground-66" }])).toBe(
       "No linked site is saved. The saved ends stay.",
     );

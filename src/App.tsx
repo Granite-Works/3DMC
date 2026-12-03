@@ -81,7 +81,7 @@ import { themes, type ThemeId } from "./themes";
 import { MapCanvas, type MapCameraHandle } from "./map/MapCanvas";
 import { clearMarkers, markerDimensionNote, markerMetadata, markerProjectNote, markerSeedNote, readMarkers, replaceMarker, viewMarkerSentence, writeMarkers, type SimulatedMarker } from "./markers";
 import { bridgeSpanSentence, chunkLabel, chunkSpan, clearMeasure, elevationDistinction, horizontalDistance, measureDimensionNote, measureDistanceSentence, measureElevationSentence, measureMetadata, measureProjectNote, measureProposedHeightNote, measureSamePoint, measureSeedNote, measuredLength, measuredSpan, planLength, railFixtureSentence, readMeasure, tunnelLengthSentence, writeMeasure, type SavedMeasure } from "./measure";
-import { readRoutes, replaceRoute, acceptedRouteKind, clearRoutes, lengthTradeoff, linkedProjectNote, linkedSiteMoveNote, linkedSiteNote, missingLinkedSiteNote, repeatedName, routeActionName, routeDimensionNote, routeKindSentence, routeMetadata, routeProposedHeightNote, routeSeedNote, routeSummary, shortestLengthSentence, writeRoutes, type SimulatedRoute } from "./routes";
+import { readRoutes, replaceRoute, acceptedRouteKind, clearRoutes, lengthTradeoff, linkedProjectNote, linkedSiteMoveNote, linkedSiteNote, missingLinkedProjectNote, missingLinkedSiteNote, repeatedName, routeActionName, routeDimensionNote, routeKindSentence, routeMetadata, routeProposedHeightNote, routeSeedNote, routeSummary, shortestLengthSentence, writeRoutes, type SimulatedRoute } from "./routes";
 import { approximateScenicColumns, clearScenicColumns, obstructedScenicColumns, scenicView } from "./scenic";
 import { readBridgeClearance, writeBridgeClearance } from "./bridgeClearance";
 import { readTunnelExcavation, writeTunnelExcavation } from "./tunnelExcavation";
@@ -1354,6 +1354,7 @@ export function App() {
                     <p>{chunkSpan(route.fromX, route.fromZ, route.toX, route.toZ, route.waypointX, route.waypointZ)}</p>
                     {siteNote ? <p>{siteNote}</p> : null}
                     {missingLinkedSiteNote(route, routes) ? <p>{missingLinkedSiteNote(route, routes)}</p> : null}
+                    {missingLinkedProjectNote(route, routes) ? <p>{missingLinkedProjectNote(route, routes)}</p> : null}
                     {siteMove ? <p>{siteMove}</p> : null}
                     {siteChunk ? <p>{siteChunk}</p> : null}
                     {projectNote ? <p>{projectNote}</p> : null}
@@ -2034,6 +2035,7 @@ export function App() {
         <p>A saved measurement that includes one waypoint says so beside its distance. The distance stays horizontal.</p>
         <p>Saved routes linked to different sites say so. The lengths stay horizontal.</p>
         <p>A saved route with no linked site says so when another saved route has one. The ends stay.</p>
+        <p>A saved route with no linked project says so when another saved route has one. The ends stay. The projects are not changed.</p>
         <p>Saved routes linked to different projects say so. The lengths stay horizontal. The projects are not changed.</p>
         <p>A repeated marker name is numbered on its controls. The saved name stays.</p>
         <p>A repeated project name is numbered on its controls. The saved name stays.</p>

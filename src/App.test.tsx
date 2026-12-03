@@ -268,6 +268,21 @@ describe("exploration shell", () => {
     ]);
   });
 
+  it("keeps a saved marker when the site limit removes the fixture sites", () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Markers" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save marker here" }));
+    fireEvent.click(screen.getByRole("button", { name: "Build planning" }));
+    fireEvent.change(screen.getByLabelText("Maximum site total"), { target: { value: "0" } });
+    fireEvent.click(screen.getByRole("button", { name: "Apply site limit" }));
+    expect(screen.getByText("No valid match on this fixture.")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Markers" }));
+    expect(screen.getByRole("button", { name: "Camp 0, 0" })).toBeTruthy();
+    expect(JSON.parse(localStorage.getItem("3dmc.markers.v1") ?? "[]")).toEqual([
+      expect.objectContaining({ name: "Camp", x: 0, z: 0, origin: "simulated" }),
+    ]);
+  });
+
   it("covers a hand-written footprint only when every cell is included", () => {
     render(<App />);
     fireEvent.click(screen.getByRole("button", { name: "Build planning" }));

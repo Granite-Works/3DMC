@@ -93,6 +93,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("Copying a marker copies its name, coordinates, dimension, seed, and a linked project when one is saved. It does not copy terrain.")).toBeTruthy();
     expect(screen.getByText("A saved marker can name a local project. A later placement change flags that marker and leaves its coordinates.")).toBeTruthy();
     expect(screen.getByText("A saved marker with no linked project says so when another saved marker has one. The marker was not moved.")).toBeTruthy();
+    expect(screen.getByText("Saved markers that were not all saved for the same dimension say so. The markers were not moved.")).toBeTruthy();
     expect(screen.getByText("A linked project in another dimension is named. The saved route, measurement, and marker stay.")).toBeTruthy();
     expect(screen.getByText("A linked project saved for another seed is named. The saved route, measurement, and marker stay.")).toBeTruthy();
     expect(screen.getByText("Saved routes with different seeds say so. The lengths stay horizontal.")).toBeTruthy();
@@ -569,6 +570,18 @@ describe("exploration shell", () => {
     expect(stored).toHaveLength(2);
     expect(stored[0]?.linkedProjectId).toBe(projectId);
     expect(stored[1]?.linkedProjectId).toBeUndefined();
+    expect(stored.every((marker) => marker.x === 0 && marker.z === 0)).toBe(true);
+  });
+
+  it("names saved markers that were not all saved for the same dimension", () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Markers" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save marker here" }));
+    fireEvent.change(screen.getByLabelText("Dimension"), { target: { value: "Nether" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save marker here" }));
+    expect(screen.getByText("The saved markers were not all saved for the same dimension. The markers were not moved.")).toBeTruthy();
+    const stored = JSON.parse(localStorage.getItem("3dmc.markers.v1") ?? "[]") as { dimension?: string; x: number; z: number }[];
+    expect(stored.map((marker) => marker.dimension)).toEqual(["Overworld", "Nether"]);
     expect(stored.every((marker) => marker.x === 0 && marker.z === 0)).toBe(true);
   });
 

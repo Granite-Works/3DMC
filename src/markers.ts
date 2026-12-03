@@ -110,6 +110,13 @@ export function markerProjectNote(
   return `Linked to ${label}. ${placement}. The marker was not moved.`;
 }
 
+/** Saved markers that were not all saved for the same dimension say so. The markers stay. */
+export function markerDimensionDifference(markers: readonly Pick<SimulatedMarker, "dimension">[]): string | null {
+  if (markers.length < 2) return null;
+  if (new Set(markers.map((marker) => marker.dimension ?? "")).size < 2) return null;
+  return "The saved markers were not all saved for the same dimension. The markers were not moved.";
+}
+
 /** A saved marker keeps its coordinates when the dimension changes. A missing dimension is not a difference. */
 export function markerDimensionNote(saved: Dimension | undefined, current: Dimension): string | null {
   if (!saved || saved === current) return null;

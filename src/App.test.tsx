@@ -86,6 +86,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("Zoom stops at 1× and 8×. It does not keep going.")).toBeTruthy();
     expect(screen.getByText("Go to spawn stays put when the view is already at 0, 0.")).toBeTruthy();
     expect(screen.getByText("Enter chooses the first catalog match. No match leaves the selection unchanged.")).toBeTruthy();
+    expect(screen.getByText("The density sample does not place snow or ice.")).toBeTruthy();
     expect(screen.getByText("A hand-written gap does not count air as required fill. Unknown stays unknown.")).toBeTruthy();
     expect(screen.getByText("The two listed sites say how far apart they are and whether cut and fill differ.")).toBeTruthy();
     expect(screen.getByText("A saved route names when the seed differs. The length is not recalculated.")).toBeTruthy();
@@ -520,6 +521,7 @@ describe("exploration shell", () => {
     fireEvent.click(screen.getByRole("button", { name: "Generate" }));
     expect(await screen.findByText("Predicted biomes")).toBeTruthy();
     expect(screen.getByText("Approximate ground from the density sample. Water and vegetation are unsupported. Not a validated surface.")).toBeTruthy();
+    expect(screen.getByText("Snow placement is not run.")).toBeTruthy();
     const urls = () => fetchMock.mock.calls.map((call) => String(call[0]));
     await waitFor(() => expect(urls().some((url) => url.includes("version=1.21.11") && url.includes("seed=847291630") && !url.includes("ground=1"))).toBe(true));
     fireEvent.change(screen.getByLabelText("Version"), { target: { value: "26.3" } });

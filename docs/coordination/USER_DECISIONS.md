@@ -28,7 +28,7 @@ The user resolved these policies on 2026-12-02. Earlier recommendations from the
 | O-08 | The synthetic fixture accepts a first-placement override, restores the recommendation, and stores that override on a local project. A real site is not implemented. |
 | O-09 | Measurable ranking is required and confidence percentages are forbidden. The metrics are not calibrated. |
 | O-11 | Java and Bedrock companions are unevaluated. No loader is selected. |
-| O-12 | Expiry, stale data, and invalidation are not implemented. Remote erasure is not promised. |
+| O-12 | A saved project says when its seed differs from the current seed. Expiry and remote erasure are not implemented. |
 | O-13 | No third-party format is approved. None is a dependency. |
 
 O-04, O-05, O-06, O-14, and O-16 also keep the public-release gates named in the release-blocker register. The Minecraft EULA was accepted by the user on 2026-12-02 for official Java server jars used in the disposable fixture directory.

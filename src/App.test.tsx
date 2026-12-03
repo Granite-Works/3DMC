@@ -81,6 +81,18 @@ describe("exploration shell", () => {
     expect(screen.getByText("70")).toBeTruthy();
   });
 
+  it("marks a saved project when the current seed differs", () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "My Worlds" }));
+    fireEvent.change(screen.getByLabelText("Project name"), { target: { value: "Camp" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save local project" }));
+    expect(screen.queryByText(/saved seed differs/)).toBeNull();
+    fireEvent.change(screen.getByLabelText("Seed"), { target: { value: "1" } });
+    expect(screen.getByText("Overworld · seed 847291630 · simulated · saved seed differs from the current seed")).toBeTruthy();
+    fireEvent.change(screen.getByLabelText("Seed"), { target: { value: "847291630" } });
+    expect(screen.queryByText(/saved seed differs/)).toBeNull();
+  });
+
   it("saves a local project without storing a world", () => {
     render(<App />);
     fireEvent.click(screen.getByRole("button", { name: "My Worlds" }));

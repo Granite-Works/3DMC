@@ -1019,7 +1019,7 @@ export function App() {
                 ? "Opened a local project. The map is still the synthetic fixture."
                 : "Opened a local project. The saved placement is the synthetic fixture override.");
             }}>{project.name}</button>
-            <p>{project.dimension} · seed {project.seed} · simulated{project.placementY == null ? "" : ` · placement Y ${project.placementY}`}</p>
+            <p>{project.dimension} · seed {project.seed} · simulated{project.placementY == null ? "" : ` · placement Y ${project.placementY}`}{project.seed === seed.trim() ? "" : " · saved seed differs from the current seed"}</p>
             <button type="button" onClick={() => setProjects(deleteProject(window.localStorage, project.id))}>Delete {project.name}</button>
           </div>
         ))}

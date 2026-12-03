@@ -237,3 +237,4 @@ Coordination history only. Product acceptance results stay in the completion led
 - A linked project in another dimension is named. The saved route, measurement, and marker stay. RTE-10 stays not started.
 - A linked project saved for another seed is named. The saved route, measurement, and marker stay. RTE-10 stays not started.
 - Saved routes with different seeds say so in the length comparison. The lengths stay horizontal. RTE-09 stays not started.
+- Saved routes with different dimensions say so in the length comparison. The lengths stay horizontal. RTE-09 stays not started.

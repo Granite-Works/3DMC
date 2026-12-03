@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { clearMarkers, markerDimensionDifference, markerDimensionNote, markerMetadata, markerProjectNote, markerSeedDifference, markerSeedNote, missingMarkerProjectNote, readMarkers, replaceMarker, viewMarkerSentence, writeMarkers, type SimulatedMarker } from "./markers";
+import { clearMarkers, markerDimensionDifference, markerDimensionNote, markerEditionDifference, markerMetadata, markerProjectNote, markerSeedDifference, markerSeedNote, missingMarkerProjectNote, readMarkers, replaceMarker, viewMarkerSentence, writeMarkers, type SimulatedMarker } from "./markers";
 import { bridgeSpanSentence, chunkIndex, chunkLabel, chunkSpan, clearMeasure, elevationDistinction, horizontalDistance, measureDimensionNote, measureDistanceSentence, measureElevationSentence, measureMetadata, measureProjectNote, measureProposedHeightNote, measureSamePoint, measureSeedNote, measuredLength, planLength, railFixtureSentence, railStepKind, readMeasure, tunnelLengthSentence, writeMeasure } from "./measure";
 import { rankSites, readSiteMoves, separateSites, writeSiteMoves } from "./sites";
 
@@ -115,6 +115,11 @@ describe("simulated measure and markers", () => {
       { ...marker, id: "b", seed: "2" },
     ])).toBe("The saved markers were not all saved for the same seed. The markers were not moved.");
     expect(markerSeedDifference([marker])).toBeNull();
+    expect(markerEditionDifference([
+      { ...marker, edition: "Java" },
+      { ...marker, id: "b", edition: "Bedrock" },
+    ])).toBe("The saved markers were not all saved for the same edition. The markers were not moved.");
+    expect(markerEditionDifference([marker])).toBeNull();
     const stored: SimulatedMarker = { ...marker, dimension: "Overworld" };
     expect(replaceMarker([stored], { ...stored, name: "Lookout", x: 9, z: 9 })[0]).toEqual({ ...stored, name: "Lookout" });
     const copied = JSON.parse(markerMetadata(stored)) as Record<string, unknown>;

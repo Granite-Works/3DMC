@@ -94,6 +94,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("A saved marker can name a local project. A later placement change flags that marker and leaves its coordinates.")).toBeTruthy();
     expect(screen.getByText("A saved marker with no linked project says so when another saved marker has one. The marker was not moved.")).toBeTruthy();
     expect(screen.getByText("Saved markers that were not all saved for the same dimension say so. The markers were not moved.")).toBeTruthy();
+    expect(screen.getByText("Saved markers that were not all saved for the same edition say so. The markers were not moved.")).toBeTruthy();
     expect(screen.getByText("Saved markers that were not all saved for the same seed say so. The markers were not moved.")).toBeTruthy();
     expect(screen.getByText("A linked project in another dimension is named. The saved route, measurement, and marker stay.")).toBeTruthy();
     expect(screen.getByText("A linked project saved for another seed is named. The saved route, measurement, and marker stay.")).toBeTruthy();
@@ -725,6 +726,18 @@ describe("exploration shell", () => {
     expect(screen.getByText("The saved markers were not all saved for the same seed. The markers were not moved.")).toBeTruthy();
     const stored = JSON.parse(localStorage.getItem("3dmc.markers.v1") ?? "[]") as { seed?: string; x: number; z: number }[];
     expect(stored.map((marker) => marker.seed)).toEqual(["847291630", "1"]);
+    expect(stored.every((marker) => marker.x === 0 && marker.z === 0)).toBe(true);
+  });
+
+  it("names saved markers that were not all saved for the same edition", () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Markers" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save marker here" }));
+    fireEvent.change(screen.getByLabelText("Edition"), { target: { value: "Bedrock" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save marker here" }));
+    expect(screen.getByText("The saved markers were not all saved for the same edition. The markers were not moved.")).toBeTruthy();
+    const stored = JSON.parse(localStorage.getItem("3dmc.markers.v1") ?? "[]") as { edition?: string; x: number; z: number }[];
+    expect(stored.map((marker) => marker.edition)).toEqual(["Java", "Bedrock"]);
     expect(stored.every((marker) => marker.x === 0 && marker.z === 0)).toBe(true);
   });
 

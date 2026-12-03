@@ -51,11 +51,13 @@ describe("exploration shell", () => {
     fireEvent.click(screen.getByRole("button", { name: "Infrastructure" }));
     fireEvent.click(screen.getByRole("button", { name: "Save route" }));
     expect(screen.getByText("Path: length 3. Elevation unknown.")).toBeTruthy();
+    expect(screen.getByText("From chunk 0, 0 to chunk 0, 0. Not a generated chunk.")).toBeTruthy();
     fireEvent.change(screen.getByLabelText("Route name"), { target: { value: "Bent" } });
     fireEvent.change(screen.getByLabelText("Route waypoint X"), { target: { value: "0" } });
     fireEvent.change(screen.getByLabelText("Route waypoint Z"), { target: { value: "4" } });
     fireEvent.click(screen.getByRole("button", { name: "Save route" }));
     expect(screen.getByText("Bent: length 9. Elevation unknown.")).toBeTruthy();
+    expect(screen.getByText("From chunk 0, 0 to chunk 0, 0. Through chunk 0, 0. Not a generated chunk.")).toBeTruthy();
     expect(screen.getByText("Shortest horizontal length: Path. Construction effort and scenic value are unknown.")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Delete Path" }));
     expect(screen.queryByText("Shortest horizontal length: Path. Construction effort and scenic value are unknown.")).toBeNull();

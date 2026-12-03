@@ -14,6 +14,21 @@ export function chunkLabel(x: number, z: number): string {
   return `Chunk ${chunkIndex(x)}, ${chunkIndex(z)}. Not a generated chunk.`;
 }
 
+export function chunkSpan(
+  fromX: number,
+  fromZ: number,
+  toX: number,
+  toZ: number,
+  waypointX?: number,
+  waypointZ?: number,
+): string {
+  const ends = `From chunk ${chunkIndex(fromX)}, ${chunkIndex(fromZ)} to chunk ${chunkIndex(toX)}, ${chunkIndex(toZ)}.`;
+  const through = waypointX === undefined || waypointZ === undefined
+    ? ""
+    : ` Through chunk ${chunkIndex(waypointX)}, ${chunkIndex(waypointZ)}.`;
+  return `${ends}${through} Not a generated chunk.`;
+}
+
 /** Sum of horizontal segments. Elevation is not included. */
 export function planLength(points: readonly { x: number; z: number }[]): number {
   let total = 0;

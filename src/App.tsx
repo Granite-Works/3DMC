@@ -53,7 +53,7 @@ import {
 import { themes, type ThemeId } from "./themes";
 import { MapCanvas, type MapCameraHandle } from "./map/MapCanvas";
 import { readMarkers, replaceMarker, writeMarkers, type SimulatedMarker } from "./markers";
-import { chunkLabel, horizontalDistance, planLength } from "./measure";
+import { chunkLabel, chunkSpan, horizontalDistance, planLength } from "./measure";
 import { readRoutes, replaceRoute, linkedSiteNote, routeSummary, shortestHorizontal, writeRoutes, type SimulatedRoute } from "./routes";
 import { approximateScenicColumns, clearScenicColumns, obstructedScenicColumns, scenicView } from "./scenic";
 import { planningSites, rankSites, separateSites, visibleSiteIds } from "./sites";
@@ -734,6 +734,7 @@ export function App() {
                   return (
                   <div key={route.id}>
                     <p>{routeSummary(route)}</p>
+                    <p>{chunkSpan(route.fromX, route.fromZ, route.toX, route.toZ, route.waypointX, route.waypointZ)}</p>
                     {siteNote ? <p>{siteNote}</p> : null}
                     <button type="button" onClick={() => {
                       setEditingRouteId(route.id);

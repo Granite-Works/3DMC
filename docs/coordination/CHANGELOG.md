@@ -199,3 +199,4 @@ Coordination history only. Product acceptance results stay in the completion led
 - Go to spawn stays put when the view is already at 0, 0. A move to the current view says so.
 - Enter with no catalog match leaves the selection unchanged.
 - A follow-up count is not a quota and is not product completion. The continuation safety stop is 100 for one conversation.
+- Snowy plains has no temperature modifier in the 1.21.11 or 26.3 biome files. Snow was not added, and no holdout was retuned. GEN-04 stays failed.

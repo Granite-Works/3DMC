@@ -81,7 +81,7 @@ import { themes, type ThemeId } from "./themes";
 import { MapCanvas, type MapCameraHandle } from "./map/MapCanvas";
 import { clearMarkers, markerCoordinateDifference, markerDimensionDifference, markerDimensionNote, markerEditionDifference, markerEditionNote, markerMetadata, markerVersionNote, markerProjectNote, markerProjectPlacementDifference, markerSeedDifference, markerSeedNote, markerVersionDifference, missingMarkerDimensionNote, missingMarkerEditionNote, missingMarkerPlacementNote, missingMarkerProjectNote, missingMarkerSeedNote, missingMarkerVersionNote, readMarkers, replaceMarker, viewMarkerSentence, writeMarkers, type SimulatedMarker } from "./markers";
 import { bridgeSpanSentence, chunkLabel, chunkSpan, clearMeasure, elevationDistinction, horizontalDistance, measureDimensionNote, measureDistanceSentence, measureElevationSentence, measureMetadata, measureProjectNote, measureProposedHeightNote, measureEditionNote, measureSamePoint, measureSeedNote, measureVersionNote, measuredLength, measuredSpan, planLength, railFixtureSentence, readMeasure, tunnelLengthSentence, writeMeasure, type SavedMeasure } from "./measure";
-import { readRoutes, replaceRoute, acceptedRouteKind, clearRoutes, lengthTradeoff, linkedProjectNote, linkedSiteMoveNote, linkedSiteNote, missingLinkedProjectNote, missingLinkedSiteNote, missingLinkedSitePointNote, missingRouteProjectPlacementNote, missingRouteDimensionNote, missingRouteEditionNote, missingRouteElevationNote, missingRouteKindNote, missingRouteSeedNote, markerRouteEndNote, markerSitePointNote, markerWaypointNote, measureMarkerNote, measureRouteEndsNote, missingRouteVersionNote, missingRouteWaypointNote, repeatedName, routeActionName, routeDimensionNote, routeKindSentence, routeMetadata, routeEditionNote, routeProposedHeightNote, routeSeedNote, routeSummary, routeVersionNote, shortestLengthSentence, writeRoutes, type SimulatedRoute } from "./routes";
+import { readRoutes, replaceRoute, acceptedRouteKind, clearRoutes, lengthTradeoff, linkedProjectNote, linkedSiteMoveNote, linkedSiteNote, missingLinkedProjectNote, missingLinkedSiteNote, missingLinkedSitePointNote, missingRouteProjectPlacementNote, missingRouteDimensionNote, missingRouteEditionNote, missingRouteElevationNote, missingRouteKindNote, missingRouteSeedNote, markerRouteEndNote, markerSitePointNote, markerWaypointNote, measureMarkerNote, measureWaypointMarkerNote, measureRouteEndsNote, missingRouteVersionNote, missingRouteWaypointNote, repeatedName, routeActionName, routeDimensionNote, routeKindSentence, routeMetadata, routeEditionNote, routeProposedHeightNote, routeSeedNote, routeSummary, routeVersionNote, shortestLengthSentence, writeRoutes, type SimulatedRoute } from "./routes";
 import { approximateScenicColumns, clearScenicColumns, obstructedScenicColumns, scenicView } from "./scenic";
 import { readBridgeClearance, writeBridgeClearance } from "./bridgeClearance";
 import { readTunnelExcavation, writeTunnelExcavation } from "./tunnelExcavation";
@@ -494,6 +494,11 @@ export function App() {
   );
   const [measureHasWaypoint, setMeasureHasWaypoint] = useState(
     savedMeasure?.waypointX !== undefined && savedMeasure.waypointZ !== undefined,
+  );
+  const [measureSavedWaypoint, setMeasureSavedWaypoint] = useState<{ x: number; z: number } | null>(
+    savedMeasure?.waypointX !== undefined && savedMeasure.waypointZ !== undefined
+      ? { x: savedMeasure.waypointX, z: savedMeasure.waypointZ }
+      : null,
   );
   const [measurePointNote, setMeasurePointNote] = useState<string | null>(savedMeasure ? measureSamePoint(savedMeasure) : null);
   const [measureSeed, setMeasureSeed] = useState<string | undefined>(savedMeasure?.seed);
@@ -1099,6 +1104,7 @@ export function App() {
                   setDistance(planLength(points));
                   setMeasureEnds({ fromX, fromZ, toX, toZ });
                   setMeasureHasWaypoint(waySet);
+                  setMeasureSavedWaypoint(waypointX !== undefined && waypointZ !== undefined ? { x: waypointX, z: waypointZ } : null);
                   setMeasurePointNote(measureSamePoint(saved));
                   setMeasureSpan(chunkSpan(fromX, fromZ, toX, toZ, waypointX, waypointZ));
                   setMeasureSeed(saved.seed);
@@ -1138,6 +1144,7 @@ export function App() {
                 <strong>{distance === null ? "Distance not measured" : measureDistanceSentence(distance, measureHasWaypoint)}</strong>
                 {measureRouteEndsNote(measureEnds, routes) ? <small>{measureRouteEndsNote(measureEnds, routes)}</small> : null}
                 {measureMarkerNote(measureEnds, markers) ? <small>{measureMarkerNote(measureEnds, markers)}</small> : null}
+                {measureWaypointMarkerNote(measureSavedWaypoint, markers) ? <small>{measureWaypointMarkerNote(measureSavedWaypoint, markers)}</small> : null}
                 {measurePointNote ? <small>{measurePointNote}</small> : null}
                 {measureSpan ? <p>{measureSpan}</p> : null}
                 <small>{measureElevationSentence(measureProposed)}</small>
@@ -1163,6 +1170,7 @@ export function App() {
                   setDistance(null);
                   setMeasureEnds(null);
                   setMeasureHasWaypoint(false);
+                  setMeasureSavedWaypoint(null);
                   setMeasurePointNote(null);
                   setMeasureSpan(null);
                   setMeasureSeed(undefined);
@@ -2131,6 +2139,7 @@ export function App() {
         <p>A saved route that includes one waypoint says so on its length summary. The length stays horizontal.</p>
         <p>A saved route that uses the measured ends is named. The distance is not recalculated.</p>
         <p>A saved marker at a measured end is named. The marker is not moved.</p>
+        <p>A saved marker at the measured waypoint is named. The marker is not moved.</p>
         <p>A saved measurement that includes one waypoint says so beside its distance. The distance stays horizontal.</p>
         <p>Saved routes with different saved site points say so. The lengths stay horizontal.</p>
         <p>Saved routes linked to different sites say so. The lengths stay horizontal.</p>

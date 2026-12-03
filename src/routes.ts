@@ -370,6 +370,25 @@ export function measureMarkerNote(
   return `${named} ${verb} at a measured end. The ${markerWord} not moved.`;
 }
 
+/** A saved marker at the measured waypoint is named. The marker stays. */
+export function measureWaypointMarkerNote(
+  waypoint: { x: number; z: number } | null,
+  markers: readonly { id: string; name: string; x: number; z: number }[],
+): string | null {
+  if (!waypoint) return null;
+  const matches = markers.filter((marker) => marker.x === waypoint.x && marker.z === waypoint.z);
+  if (matches.length === 0) return null;
+  const names = matches.map((marker) => repeatedName(markers, marker));
+  const named = names.length === 1
+    ? names[0]
+    : names.length === 2
+      ? `${names[0]} and ${names[1]}`
+      : `${names.slice(0, -1).join(", ")}, and ${names[names.length - 1]}`;
+  const verb = names.length === 1 ? "is" : "are";
+  const markerWord = names.length === 1 ? "marker was" : "markers were";
+  return `${named} ${verb} at the measured waypoint. The ${markerWord} not moved.`;
+}
+
 /** A repeated name gets its place in the list. A unique name stays as written. */
 export function repeatedName(items: readonly { id: string; name: string }[], item: { id: string; name: string }): string {
   const same = items.filter((entry) => entry.name === item.name);

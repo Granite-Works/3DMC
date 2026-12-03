@@ -218,10 +218,17 @@ export function lengthTradeoff(routes: readonly SimulatedRoute[]): string | null
     : presentWaypoints.length === routes.length && new Set(presentWaypoints).size > 1
       ? "The saved waypoints differ. "
       : "";
+  const elevationKeys = routes.map((route) => route.proposedY === undefined ? null : String(route.proposedY));
+  const presentElevations = elevationKeys.filter((key) => key !== null);
+  const elevationClause = presentElevations.length !== 0 && presentElevations.length !== routes.length
+    ? "The saved routes do not all name a proposed elevation. Ground elevation stays unknown. "
+    : presentElevations.length === routes.length && new Set(presentElevations).size > 1
+      ? "The saved proposed elevations differ. Ground elevation stays unknown. "
+      : "";
   const seedClause = seedsDiffer ? "The saved seeds differ. " : "";
   const dimensionClause = dimensionsDiffer ? "The saved dimensions differ. " : "";
   const kindClause = kindsDiffer ? "The saved kinds differ. " : "";
-  const differenceClauses = `${seedClause}${dimensionClause}${kindClause}${waypointClause}`;
+  const differenceClauses = `${seedClause}${dimensionClause}${kindClause}${waypointClause}${elevationClause}`;
   if (difference === 0) {
     if (routes.length > 2) {
       return `All ${routes.length} saved routes have the same horizontal length. ${differenceClauses}Construction effort is unknown.`;

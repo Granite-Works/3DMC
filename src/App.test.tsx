@@ -99,6 +99,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("Saved routes with different kinds say so. A kind is not a built route, and the length stays horizontal.")).toBeTruthy();
     expect(screen.getByText("When more than one saved route shares the shortest horizontal length, each of those routes is named. That tie is not a preference.")).toBeTruthy();
     expect(screen.getByText("Saved routes that do not all include a waypoint say so. Different waypoints say so. The lengths stay horizontal.")).toBeTruthy();
+    expect(screen.getByText("Saved routes that do not all name a proposed elevation say so. Different proposed elevations say so. Ground elevation stays unknown, and the lengths stay horizontal.")).toBeTruthy();
     expect(screen.getByText("Deleting a local account leaves the outbox in this browser. Nothing is sent.")).toBeTruthy();
     expect(screen.getByText("A local outbox message can be removed from this browser. Nothing is sent.")).toBeTruthy();
     expect(screen.getByText("A repeated outbox subject is numbered on its remove control. The saved subject stays. Nothing is sent.")).toBeTruthy();
@@ -294,6 +295,21 @@ describe("exploration shell", () => {
     expect(JSON.parse(localStorage.getItem("3dmc.routes.v1") ?? "[]")).toEqual([
       expect.objectContaining({ name: "Path", kind: "road", toX: 3 }),
       expect.objectContaining({ name: "Also", kind: "bridge", toX: 3 }),
+    ]);
+  });
+
+  it("names different proposed elevations in a horizontal length comparison", () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Infrastructure" }));
+    fireEvent.change(screen.getByLabelText("Route proposed Y"), { target: { value: "70" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save route" }));
+    fireEvent.change(screen.getByLabelText("Route name"), { target: { value: "Also" } });
+    fireEvent.change(screen.getByLabelText("Route proposed Y"), { target: { value: "80" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save route" }));
+    expect(screen.getByText("Path and Also have the same horizontal length. The saved proposed elevations differ. Ground elevation stays unknown. Construction effort is unknown.")).toBeTruthy();
+    expect(JSON.parse(localStorage.getItem("3dmc.routes.v1") ?? "[]")).toEqual([
+      expect.objectContaining({ name: "Path", proposedY: 70, toX: 3 }),
+      expect.objectContaining({ name: "Also", proposedY: 80, toX: 3 }),
     ]);
   });
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readRoutes, replaceRoute, acceptedRouteKind, clearRoutes, linkedProjectNote, repeatedName, routeActionName, routeDimensionNote, routeKindSentence, routeLength, routeLink, routeMetadata, routeEditionNote, routeProposedHeightNote, routeSeedNote, routeSummary, routeVersionNote, lengthTradeoff, linkedSiteMoveNote, linkedSiteNote, missingLinkedProjectNote, missingLinkedSiteNote, missingRouteDimensionNote, missingRouteEditionNote, missingRouteElevationNote, missingRouteKindNote, missingRouteSeedNote, missingRouteVersionNote, missingRouteWaypointNote, shortestHorizontal, shortestLengthSentence, writeRoutes, type SimulatedRoute } from "./routes";
+import { readRoutes, replaceRoute, acceptedRouteKind, clearRoutes, linkedProjectNote, repeatedName, routeActionName, routeDimensionNote, routeKindSentence, routeLength, routeLink, routeMetadata, routeEditionNote, routeProposedHeightNote, routeSeedNote, routeSummary, routeVersionNote, lengthTradeoff, linkedSiteMoveNote, linkedSiteNote, missingLinkedProjectNote, missingLinkedSiteNote, missingLinkedSitePointNote, missingRouteDimensionNote, missingRouteEditionNote, missingRouteElevationNote, missingRouteKindNote, missingRouteSeedNote, missingRouteVersionNote, missingRouteWaypointNote, shortestHorizontal, shortestLengthSentence, writeRoutes, type SimulatedRoute } from "./routes";
 
 function memoryStorage(): Storage {
   const values = new Map<string, string>();
@@ -172,6 +172,11 @@ describe("simulated routes", () => {
       "No linked site is saved. The saved ends stay.",
     );
     expect(missingLinkedSiteNote(direct, [direct, { ...direct, id: "c", name: "Also" }])).toBeNull();
+    expect(missingLinkedSitePointNote(
+      { ...direct, linkedSiteId: "ground-66" },
+      [{ ...direct, linkedSiteId: "ground-66" }, { ...direct, linkedSiteId: "ground-66", linkedSiteX: 0, linkedSiteZ: 0 }],
+    )).toBe("No linked site point is saved. The saved ends stay.");
+    expect(missingLinkedSitePointNote(direct, [direct, { ...direct, linkedSiteX: 0, linkedSiteZ: 0 }])).toBeNull();
     expect(lengthTradeoff([
       { ...direct, linkedSiteId: "ground-66" },
       { ...direct, id: "c", name: "Also" },

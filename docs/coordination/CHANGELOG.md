@@ -286,3 +286,4 @@ Coordination history only. Product acceptance results stay in the completion led
 - A saved route with no kind says so when another saved route has one. The ends stay. RTE-04 stays not started.
 - A saved route with no waypoint says so when another saved route has one. The ends stay. RTE-04 stays not started.
 - A saved route with no proposed elevation says so when another saved route has one. The ends stay. Ground elevation stays unknown. RTE-04 stays not started.
+- A saved route with a linked site and no saved point says so when another saved route has a point. The ends stay. RTE-10 stays not started.

@@ -216,6 +216,17 @@ export function missingLinkedProjectNote(
   return "No linked project is saved. The saved ends stay.";
 }
 
+/** A saved route with a linked site and no saved point says so when another saved route has a point. The ends stay. */
+export function missingLinkedSitePointNote(
+  route: Pick<SimulatedRoute, "linkedSiteId" | "linkedSiteX" | "linkedSiteZ">,
+  routes: readonly Pick<SimulatedRoute, "linkedSiteX" | "linkedSiteZ">[],
+): string | null {
+  if (!route.linkedSiteId) return null;
+  if (route.linkedSiteX !== undefined && route.linkedSiteZ !== undefined) return null;
+  if (!routes.some((item) => item.linkedSiteX !== undefined && item.linkedSiteZ !== undefined)) return null;
+  return "No linked site point is saved. The saved ends stay.";
+}
+
 /** A route with no site says so when another saved route has one. The ends stay. */
 export function missingLinkedSiteNote(
   route: Pick<SimulatedRoute, "linkedSiteId">,

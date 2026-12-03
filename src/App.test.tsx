@@ -153,6 +153,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("A saved route that includes one waypoint says so on its length summary. The length stays horizontal.")).toBeTruthy();
     expect(screen.getByText("A saved measurement that includes one waypoint says so beside its distance. The distance stays horizontal.")).toBeTruthy();
     expect(screen.getByText("Saved routes linked to different sites say so. The lengths stay horizontal.")).toBeTruthy();
+    expect(screen.getByText("A saved route with a linked site and no saved point says so when another saved route has a point. The ends stay.")).toBeTruthy();
     expect(screen.getByText("A saved route with no linked site says so when another saved route has one. The ends stay.")).toBeTruthy();
     expect(screen.getByText("A saved route with no proposed elevation says so when another saved route has one. The length stays horizontal.")).toBeTruthy();
     expect(screen.getByText("A saved route with no waypoint says so when another saved route has one. The ends stay.")).toBeTruthy();
@@ -615,6 +616,32 @@ describe("exploration shell", () => {
     expect(stored[0]?.proposedY).toBeUndefined();
     expect(stored[0]?.toX).toBe(3);
     expect(stored[1]?.proposedY).toBe(70);
+    expect(stored[1]?.toX).toBe(3);
+  });
+
+  it("names a saved route with a linked site and no saved point when another route has a point", () => {
+    localStorage.setItem("3dmc.routes.v1", JSON.stringify([{
+      id: "old",
+      name: "Path",
+      fromX: 0,
+      fromZ: 0,
+      toX: 3,
+      toZ: 0,
+      origin: "simulated",
+      linkedSiteId: "ground-66",
+    }]));
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Infrastructure" }));
+    fireEvent.change(screen.getByLabelText("Route name"), { target: { value: "Also" } });
+    fireEvent.change(screen.getByLabelText("Linked site"), { target: { value: "ground-66" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save route" }));
+    expect(screen.getByText("No linked site point is saved. The saved ends stay.")).toBeTruthy();
+    const stored = JSON.parse(localStorage.getItem("3dmc.routes.v1") ?? "[]") as { name: string; linkedSiteId?: string; linkedSiteX?: number; toX: number }[];
+    expect(stored.map((route) => route.name)).toEqual(["Path", "Also"]);
+    expect(stored[0]?.linkedSiteId).toBe("ground-66");
+    expect(stored[0]?.linkedSiteX).toBeUndefined();
+    expect(stored[0]?.toX).toBe(3);
+    expect(stored[1]?.linkedSiteX).toBe(0);
     expect(stored[1]?.toX).toBe(3);
   });
 

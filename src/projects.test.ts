@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { deleteProject, linkedProjectDimensionNote, linkedProjectSeedNote, projectDimensionDifference, projectDimensionNote, projectEditionNote, projectError, projectMetadata, projectSeedDifference, projectVersionNote, readProjects, renameProject, replaceProjectPlacement, saveProject, storedNameError } from "./projects";
+import { deleteProject, linkedProjectDimensionNote, linkedProjectSeedNote, projectDimensionDifference, projectDimensionNote, projectEditionDifference, projectEditionNote, projectError, projectMetadata, projectSeedDifference, projectVersionNote, readProjects, renameProject, replaceProjectPlacement, saveProject, storedNameError } from "./projects";
 
 function memoryStorage(): Storage {
   const values = new Map<string, string>();
@@ -107,6 +107,10 @@ describe("local projects", () => {
       "The saved projects were not all saved for the same dimension. The projects were not changed.",
     );
     expect(projectDimensionDifference([{ dimension: "Overworld" }])).toBeNull();
+    expect(projectEditionDifference([{ edition: "Java" }, { edition: "Bedrock" }])).toBe(
+      "The saved projects were not all saved for the same edition. The projects were not changed.",
+    );
+    expect(projectEditionDifference([{ edition: "Java" }])).toBeNull();
     expect(projectSeedDifference([{ seed: "1" }, { seed: "2" }])).toBe(
       "The saved projects were not all saved for the same seed. The projects were not changed.",
     );

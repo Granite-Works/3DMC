@@ -70,6 +70,13 @@ export function projectDimensionDifference(projects: readonly { dimension?: stri
   return "The saved projects were not all saved for the same dimension. The projects were not changed.";
 }
 
+/** Saved projects that were not all saved for the same edition say so. The projects stay. */
+export function projectEditionDifference(projects: readonly { edition?: string }[]): string | null {
+  if (projects.length < 2) return null;
+  if (new Set(projects.map((project) => project.edition ?? "")).size < 2) return null;
+  return "The saved projects were not all saved for the same edition. The projects were not changed.";
+}
+
 /** Saved projects that were not all saved for the same seed say so. The projects stay. */
 export function projectSeedDifference(projects: readonly { seed?: string }[]): string | null {
   if (projects.length < 2) return null;

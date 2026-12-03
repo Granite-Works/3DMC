@@ -143,6 +143,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("A repeated marker name is numbered on its controls. The saved name stays.")).toBeTruthy();
     expect(screen.getByText("A repeated project name is numbered on its controls. The saved name stays.")).toBeTruthy();
     expect(screen.getByText("Saved projects that were not all saved for the same dimension say so. The projects were not changed.")).toBeTruthy();
+    expect(screen.getByText("Saved projects that were not all saved for the same edition say so. The projects were not changed.")).toBeTruthy();
     expect(screen.getByText("Saved projects that were not all saved for the same seed say so. The projects were not changed.")).toBeTruthy();
     expect(screen.getByText("More than two saved routes name how many were compared. When every length matches, all of them are counted.")).toBeTruthy();
     expect(screen.getByText("Fewer than two saved routes still leave construction effort and scenic value unknown.")).toBeTruthy();
@@ -462,6 +463,20 @@ describe("exploration shell", () => {
     const stored = JSON.parse(localStorage.getItem("3dmc.projects.v1") ?? "[]") as { name: string; dimension: string }[];
     expect(stored.map((project) => project.name)).toEqual(["Lookout", "Also"]);
     expect(stored.map((project) => project.dimension)).toEqual(["Overworld", "Nether"]);
+  });
+
+  it("names saved projects that were not all saved for the same edition", () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "My Worlds" }));
+    fireEvent.change(screen.getByLabelText("Project name"), { target: { value: "Lookout" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save local project" }));
+    fireEvent.change(screen.getByLabelText("Edition"), { target: { value: "Bedrock" } });
+    fireEvent.change(screen.getByLabelText("Project name"), { target: { value: "Also" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save local project" }));
+    expect(screen.getByText("The saved projects were not all saved for the same edition. The projects were not changed.")).toBeTruthy();
+    const stored = JSON.parse(localStorage.getItem("3dmc.projects.v1") ?? "[]") as { name: string; edition?: string }[];
+    expect(stored.map((project) => project.name)).toEqual(["Lookout", "Also"]);
+    expect(stored.map((project) => project.edition)).toEqual(["Java", "Bedrock"]);
   });
 
   it("counts every saved route when more than two lengths are compared", () => {

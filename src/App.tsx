@@ -33,7 +33,7 @@ import { catalogIcon, productionCatalog, searchCatalog, villageExamples, type Ca
 import type { MapTile } from "./map/MapCanvas";
 import { createLocalAccount, deleteLocalAccount, readAccount, accountError, type LocalAccount } from "./account";
 import { readOutbox, removeLocalMessage, type LocalMessage } from "./mail";
-import { deleteProject, linkedProjectDimensionNote, linkedProjectSeedNote, projectDimensionDifference, projectDimensionNote, projectEditionNote, projectError, projectMetadata, projectSeedDifference, projectVersionNote, readProjects, renameProject, replaceProjectPlacement, saveProject, storedNameError, type LocalProject } from "./projects";
+import { deleteProject, linkedProjectDimensionNote, linkedProjectSeedNote, projectDimensionDifference, projectDimensionNote, projectEditionDifference, projectEditionNote, projectError, projectMetadata, projectSeedDifference, projectVersionNote, readProjects, renameProject, replaceProjectPlacement, saveProject, storedNameError, type LocalProject } from "./projects";
 import {
   firstPlacementY,
   orientedFootprintCovered,
@@ -1918,6 +1918,7 @@ export function App() {
           <label>Name<input aria-label="Project name" value={projectName} onChange={(event) => setProjectName(event.target.value)} /></label>
           <button type="submit">{editingProjectId ? "Update project" : "Save local project"}</button>
           {projectDimensionDifference(projects) ? <p>{projectDimensionDifference(projects)}</p> : null}
+          {projectEditionDifference(projects) ? <p>{projectEditionDifference(projects)}</p> : null}
           {projectSeedDifference(projects) ? <p>{projectSeedDifference(projects)}</p> : null}
         </form>
         {projects.length === 0 ? <p>No local project.</p> : projects.map((project) => (
@@ -2018,6 +2019,7 @@ export function App() {
         <p>Saved markers that were not all saved for the same dimension say so. The markers were not moved.</p>
         <p>Saved markers that were not all saved for the same seed say so. The markers were not moved.</p>
         <p>Saved projects that were not all saved for the same dimension say so. The projects were not changed.</p>
+        <p>Saved projects that were not all saved for the same edition say so. The projects were not changed.</p>
         <p>Saved projects that were not all saved for the same seed say so. The projects were not changed.</p>
         <p>A linked project in another dimension is named. The saved route, measurement, and marker stay.</p>
         <p>A linked project saved for another seed is named. The saved route, measurement, and marker stay.</p>

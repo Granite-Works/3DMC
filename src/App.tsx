@@ -39,6 +39,7 @@ import {
   orientedFootprintCovered,
   recommendGroundY,
   facingSentence,
+  hingeSentence,
   mirrorHorizontal,
   turnedLayerSentence,
   specificationFootprint,
@@ -331,6 +332,7 @@ function BuildPlanning({
       <small>{layerLimitSentence(handWrittenLayer.flat().length)}</small>
       <small>{layerLimitSentence(9)}</small>
       <small>{facingSentence(turns, mirrorOn)}</small>
+      <small>{hingeSentence(turns, mirrorOn)}</small>
       <small>Mirrored layer: {mirrored.map((row) => row.join(" ")).join(" / ")}. Not a schematic file.</small>
       <small>{mirrorOn ? "Mirror is on. The layer is mirrored, then turned." : "Mirror is off."}</small>
       <label>
@@ -1513,6 +1515,8 @@ export function App() {
         <p>Copying a local project copies its name, seed, dimension, and placement. It does not copy terrain.</p>
         <p>The hand-written layer states its cell count and a limit. A larger layer is not loaded. It is not a schematic file.</p>
         <p>A stored name can be at most 80 characters. A longer name is not saved.</p>
+        <p>The hand-written hinge starts on the left. A mirror flips it, and a quarter turn does not. It is not a block state from a file.</p>
+        <p>A display name uses that same 80-character limit. A longer name does not create an account.</p>
         <p>Public sharing and outbound mail are not connected.</p>
         <button type="button" onClick={() => helpDialogRef.current?.close()}>Close</button>
       </dialog>

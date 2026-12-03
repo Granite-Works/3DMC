@@ -29,6 +29,7 @@ import {
   basementClearance,
   basementSentence,
   facingSentence,
+  hingeSentence,
   quarterTurnedLayer,
   turnedFacing,
   turnedLayerSentence,
@@ -184,6 +185,13 @@ describe("foundation elevation", () => {
     expect(turnedFacing(0, true)).toBe("west");
     expect(turnedFacing(1, true)).toBe("north");
     expect(facingSentence(1, true)).toBe("Hand-written facing: north. Not a block state from a file.");
+    expect(hingeSentence(0, false)).toBe(
+      "Hand-written hinge: left. A quarter turn does not change it. Not a block state from a file.",
+    );
+    expect(hingeSentence(1, false)).toBe(hingeSentence(0, false));
+    expect(hingeSentence(1, true)).toBe(
+      "Hand-written hinge: right. A quarter turn does not change it. Not a block state from a file.",
+    );
   });
 
   it("keeps a negative region offset when the placement moves", () => {

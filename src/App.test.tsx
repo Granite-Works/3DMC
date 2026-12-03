@@ -75,6 +75,8 @@ describe("exploration shell", () => {
     expect(screen.getByText("Copying a local project copies its name, seed, dimension, and placement. It does not copy terrain.")).toBeTruthy();
     expect(screen.getByText("The hand-written layer states its cell count and a limit. A larger layer is not loaded. It is not a schematic file.")).toBeTruthy();
     expect(screen.getByText("A stored name can be at most 80 characters. A longer name is not saved.")).toBeTruthy();
+    expect(screen.getByText("The hand-written hinge starts on the left. A mirror flips it, and a quarter turn does not. It is not a block state from a file.")).toBeTruthy();
+    expect(screen.getByText("A display name uses that same 80-character limit. A longer name does not create an account.")).toBeTruthy();
     expect(screen.getByText("Public sharing and outbound mail are not connected.")).toBeTruthy();
   });
 
@@ -311,6 +313,27 @@ describe("exploration shell", () => {
     fireEvent.click(screen.getByRole("button", { name: "Create local account" }));
     expect(screen.getByText("Fictional local identity. Not a public account.")).toBeTruthy();
     expect(screen.getByText(/ada@example.com: Local verification/)).toBeTruthy();
+  });
+
+  it("does not create an account when the display name is too long", () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Account" }));
+    fireEvent.change(screen.getByLabelText("Display name"), { target: { value: "a".repeat(81) } });
+    fireEvent.change(screen.getByLabelText("Email"), { target: { value: "ada@example.com" } });
+    fireEvent.click(screen.getByRole("button", { name: "Create local account" }));
+    expect(screen.getByRole("status").textContent).toBe("A name can be at most 80 characters.");
+    expect(screen.queryByText("Fictional local identity. Not a public account.")).toBeNull();
+  });
+
+  it("keeps the hand-written hinge when the layer turns", () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Build planning" }));
+    expect(screen.getByText("Hand-written hinge: left. A quarter turn does not change it. Not a block state from a file.")).toBeTruthy();
+    fireEvent.change(screen.getByLabelText("Quarter turns"), { target: { value: "1" } });
+    expect(screen.getByText("Hand-written hinge: left. A quarter turn does not change it. Not a block state from a file.")).toBeTruthy();
+    expect(screen.getByText("Hand-written facing: south. Not a block state from a file.")).toBeTruthy();
+    fireEvent.click(screen.getByLabelText("Mirror the layer"));
+    expect(screen.getByText("Hand-written hinge: right. A quarter turn does not change it. Not a block state from a file.")).toBeTruthy();
   });
 
   it("requests approximate biomes for a Java seed and reloads when the view moves", async () => {

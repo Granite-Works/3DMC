@@ -150,6 +150,19 @@ export function facingSentence(turns: number, mirrored: boolean): string {
   return `Hand-written facing: ${turnedFacing(turns, mirrored)}. Not a block state from a file.`;
 }
 
+export type HandHinge = "left" | "right";
+
+/** The written hinge is left. A mirror flips it. Quarter turns do not. */
+export function hingeSide(turns: number, mirrored: boolean): HandHinge {
+  const quarter = ((turns % 4) + 4) % 4;
+  const side: HandHinge = mirrored ? "right" : "left";
+  return quarter >= 0 ? side : side;
+}
+
+export function hingeSentence(turns: number, mirrored: boolean): string {
+  return `Hand-written hinge: ${hingeSide(turns, mirrored)}. A quarter turn does not change it. Not a block state from a file.`;
+}
+
 /** Applies the requested number of quarter turns. Zero leaves the layer as written. */
 export function quarterTurnedLayer(layer: readonly (readonly SchematicCell[])[], turns: number): SchematicCell[][] {
   let current = layer.map((row) => [...row]);

@@ -1,4 +1,5 @@
 import { queueLocalMail } from "./mail";
+import { storedNameError } from "./projects";
 
 /** A fictional identity stored only in this browser. */
 export type LocalAccount = {
@@ -18,6 +19,8 @@ export function accountError(input: {
   parentalConsent: boolean;
 }): string | null {
   if (input.displayName.trim().length === 0) return "Enter a display name.";
+  const nameError = storedNameError(input.displayName);
+  if (nameError) return nameError;
   if (!input.email.endsWith("@example.com")) return "Use a fictional @example.com address.";
   if (!Number.isInteger(input.age) || input.age < 0 || input.age > 120) return "Enter an age from 0 to 120.";
   if (input.age < 16 && !input.parentalConsent) return "Under 16 requires recorded parental consent.";

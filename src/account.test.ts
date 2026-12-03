@@ -32,6 +32,8 @@ describe("local fictional account", () => {
       .toBe("Use a fictional @example.com address.");
     expect(accountError({ displayName: "Ada", email: "ada@example.com", age: 12, parentalConsent: false }))
       .toBe("Under 16 requires recorded parental consent.");
+    expect(accountError({ displayName: "a".repeat(81), email: "ada@example.com", age: 20, parentalConsent: false }))
+      .toBe("A name can be at most 80 characters.");
   });
 
   it("stores a fictional account and a local outbox message", () => {

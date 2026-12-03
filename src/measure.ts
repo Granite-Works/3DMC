@@ -29,6 +29,9 @@ export function chunkSpan(
   return `${ends}${through} Not a generated chunk.`;
 }
 
+/** Neither a proposed profile nor the ground under it is known on this fixture. */
+export const elevationDistinction = "Proposed elevation is unknown. Ground elevation is unknown.";
+
 /** Sum of horizontal segments. Elevation is not included. */
 export function planLength(points: readonly { x: number; z: number }[]): number {
   let total = 0;

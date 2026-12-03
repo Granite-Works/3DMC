@@ -52,6 +52,7 @@ describe("exploration shell", () => {
     render(<App />);
     fireEvent.click(screen.getByRole("button", { name: "Infrastructure" }));
     expect(screen.getByText("Simulated span. Not a built route.")).toBeTruthy();
+    expect(screen.getByText("Proposed elevation is unknown. Ground elevation is unknown.")).toBeTruthy();
     expect(screen.getByText("From 0, 0 to the simulated view: 0")).toBeTruthy();
   });
 
@@ -444,6 +445,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("Distance 5")).toBeTruthy();
     expect(screen.getByText("From chunk 0, 0 to chunk 0, 0. Not a generated chunk.")).toBeTruthy();
     expect(screen.getByText("Elevation is unknown.")).toBeTruthy();
+    expect(screen.getByText("Proposed elevation is unknown. Ground elevation is unknown.")).toBeTruthy();
     fireEvent.change(screen.getByLabelText("Measure waypoint X"), { target: { value: "0" } });
     fireEvent.change(screen.getByLabelText("Measure waypoint Z"), { target: { value: "4" } });
     fireEvent.click(screen.getByRole("button", { name: "Measure distance" }));

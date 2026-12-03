@@ -64,7 +64,7 @@ import {
 import { themes, type ThemeId } from "./themes";
 import { MapCanvas, type MapCameraHandle } from "./map/MapCanvas";
 import { readMarkers, replaceMarker, viewMarkerSentence, writeMarkers, type SimulatedMarker } from "./markers";
-import { chunkLabel, chunkSpan, horizontalDistance, planLength } from "./measure";
+import { chunkLabel, chunkSpan, elevationDistinction, horizontalDistance, planLength } from "./measure";
 import { readRoutes, replaceRoute, linkedSiteMoveNote, linkedSiteNote, routeSummary, shortestHorizontal, writeRoutes, type SimulatedRoute } from "./routes";
 import { approximateScenicColumns, clearScenicColumns, obstructedScenicColumns, scenicView } from "./scenic";
 import { rankSites, separateSites, linkedSiteChunk, linkedSitePoint, placeSites, visibleSiteIds, type SitePoint } from "./sites";
@@ -767,6 +767,7 @@ export function App() {
                 <strong>{distance === null ? "Distance not measured" : `Distance ${distance}`}</strong>
                 {measureSpan ? <p>{measureSpan}</p> : null}
                 <small>Elevation is unknown.</small>
+                <small>{elevationDistinction}</small>
                 <small>Synthetic scenic fixture. Not a world view.</small>
                 <strong>Flat ground: {scenicView(clearScenicColumns).state}. Obstacle {scenicView(clearScenicColumns).obstacle}.</strong>
                 <strong>Raised middle: {scenicView(obstructedScenicColumns).state}. Obstacle {scenicView(obstructedScenicColumns).obstacle}.</strong>
@@ -819,6 +820,7 @@ export function App() {
                 <small>Simulated span. Not a built route.</small>
                 <strong>From 0, 0 to the simulated view: {horizontalDistance(0, 0, view.x, view.z)}</strong>
                 <small>Manual route. Horizontal length only. Elevation is unknown.</small>
+                <small>{elevationDistinction}</small>
                 <label>Name<input aria-label="Route name" value={routeName} onChange={(event) => setRouteName(event.target.value)} /></label>
                 <label>From X<input aria-label="Route from X" value={routeFromX} onChange={(event) => setRouteFromX(event.target.value)} /></label>
                 <label>From Z<input aria-label="Route from Z" value={routeFromZ} onChange={(event) => setRouteFromZ(event.target.value)} /></label>

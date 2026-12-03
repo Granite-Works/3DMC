@@ -139,3 +139,4 @@ Coordination history only. Product acceptance results stay in the completion led
 - The quarter-turn control turns the hand-written layer. Zero leaves that layer as written. Clearance counts stay the same. SCH-09 stays not started.
 - The hand-written layer accepts an integer placement. Reset restores quarter turns and that placement and does not change the unknown-air choice. SCH-04 stays not started.
 - A hand-written transform stays in this browser and returns when the panel opens again. The schematic file is missing, so the transform is not a preview. SCH-15 stays not started.
+- A measurement and a route say that the proposed elevation and the ground elevation are both unknown. RTE-04 stays not started.

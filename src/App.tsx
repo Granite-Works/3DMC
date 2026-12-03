@@ -76,7 +76,7 @@ import { themes, type ThemeId } from "./themes";
 import { MapCanvas, type MapCameraHandle } from "./map/MapCanvas";
 import { markerDimensionNote, markerMetadata, markerSeedNote, readMarkers, replaceMarker, viewMarkerSentence, writeMarkers, type SimulatedMarker } from "./markers";
 import { bridgeSpanSentence, chunkLabel, chunkSpan, clearMeasure, elevationDistinction, horizontalDistance, measureDimensionNote, measureMetadata, measureSeedNote, measuredLength, measuredSpan, planLength, railFixtureSentence, readMeasure, tunnelLengthSentence, writeMeasure, type SavedMeasure } from "./measure";
-import { readRoutes, replaceRoute, acceptedRouteKind, lengthTradeoff, linkedSiteMoveNote, linkedSiteNote, routeDimensionNote, routeKindSentence, routeMetadata, routeSeedNote, routeSummary, shortestHorizontal, writeRoutes, type SimulatedRoute } from "./routes";
+import { readRoutes, replaceRoute, acceptedRouteKind, clearRoutes, lengthTradeoff, linkedSiteMoveNote, linkedSiteNote, routeDimensionNote, routeKindSentence, routeMetadata, routeSeedNote, routeSummary, shortestHorizontal, writeRoutes, type SimulatedRoute } from "./routes";
 import { approximateScenicColumns, clearScenicColumns, obstructedScenicColumns, scenicView } from "./scenic";
 import { readSiteChoices, writeSiteChoices } from "./siteChoices";
 import { acceptedAvoid, diversitySentence, emptySiteSentence, preferSite, rankSites, readSiteMoves, separateSites, linkedSiteChunk, linkedSitePoint, placeSites, visibleSiteIds, writeSiteMoves, type SitePoint } from "./sites";
@@ -688,10 +688,15 @@ export function App() {
   }
 
   function saveWorkspace() {
+    const savedSeed = signedSeed(seed.trim());
+    if (!savedSeed) {
+      notify("A seed is a decimal string.");
+      return;
+    }
     try {
       writeWorkspace(window.localStorage, {
         themeId,
-        seed,
+        seed: savedSeed,
         edition,
         versionLabel,
         dimension,
@@ -1062,6 +1067,12 @@ export function App() {
                   </div>
                   );
                 })}
+                {routes.length > 0 ? <button type="button" onClick={() => {
+                  clearRoutes(window.localStorage);
+                  setRoutes([]);
+                  setEditingRouteId(null);
+                  notify("Cleared the saved routes. They were not built routes.");
+                }}>Clear saved routes</button> : null}
                 {routes.length >= 2 && shortestHorizontal(routes) ? (
                   <p>Shortest horizontal length: {shortestHorizontal(routes)?.name}. Construction effort and scenic value are unknown.</p>
                 ) : null}
@@ -1610,6 +1621,8 @@ export function App() {
         <p>A local project names when its dimension differs. The project is not changed.</p>
         <p>A local outbox message can be at most 80 characters. A longer message is not kept.</p>
         <p>Saving the workspace keeps the edition and version choice. Bedrock still does not generate a world.</p>
+        <p>Saving the workspace keeps a decimal seed. Another seed is not saved.</p>
+        <p>Saved routes can be cleared from this browser. They are not built routes.</p>
         <p>Public sharing and outbound mail are not connected.</p>
         <button type="button" onClick={() => helpDialogRef.current?.close()}>Close</button>
       </dialog>

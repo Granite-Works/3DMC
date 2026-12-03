@@ -205,6 +205,11 @@ export function writeRoutes(storage: Storage, routes: readonly SimulatedRoute[])
   storage.setItem(storageKey, JSON.stringify(routes));
 }
 
+/** Removes every saved route from this browser. They were not built routes. */
+export function clearRoutes(storage: Storage): void {
+  storage.removeItem(storageKey);
+}
+
 /** Replaces one saved route. An unknown id leaves the list unchanged. */
 export function replaceRoute(routes: readonly SimulatedRoute[], next: SimulatedRoute): SimulatedRoute[] {
   if (!routes.some((route) => route.id === next.id)) return [...routes];

@@ -73,6 +73,8 @@ describe("exploration shell", () => {
     expect(screen.getByText("Deleting a local account leaves the outbox in this browser. Nothing is sent.")).toBeTruthy();
     expect(screen.getByText("A local outbox message can be removed from this browser. Nothing is sent.")).toBeTruthy();
     expect(screen.getByText("Saving the workspace keeps the edition and version choice. Bedrock still does not generate a world.")).toBeTruthy();
+    expect(screen.getByText("Saving the workspace keeps a decimal seed. Another seed is not saved.")).toBeTruthy();
+    expect(screen.getByText("Saved routes can be cleared from this browser. They are not built routes.")).toBeTruthy();
     expect(screen.getByText("The two listed sites say how far apart they are and whether cut and fill differ.")).toBeTruthy();
     expect(screen.getByText("A saved route names when the seed differs. The length is not recalculated.")).toBeTruthy();
     expect(screen.getByText("Two hand-written regions keep a fixed offset, including a negative coordinate. That offset is not read from a schematic file.")).toBeTruthy();
@@ -429,6 +431,11 @@ describe("exploration shell", () => {
     fireEvent.click(screen.getByRole("button", { name: "Save route" }));
     expect(screen.getByText("Path: length 3. Elevation unknown.")).toBeTruthy();
     expect(screen.getByText("Kind: bridge. The length stays horizontal. Not a built route.")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Clear saved routes" }));
+    expect(screen.getByRole("status").textContent).toBe("Cleared the saved routes. They were not built routes.");
+    expect(screen.queryByText("Path: length 3. Elevation unknown.")).toBeNull();
+    expect(screen.getByLabelText("Route name")).toHaveProperty("value", "Path");
+    expect(localStorage.getItem("3dmc.routes.v1")).toBeNull();
   });
 
   it("names a saved route when the dimension differs", () => {
@@ -678,6 +685,11 @@ describe("exploration shell", () => {
     const stored = JSON.parse(localStorage.getItem("3dmc.workspace.v1") ?? "{}") as { seed?: unknown };
     expect(stored.seed).toBe("847291630");
     expect(typeof stored.seed).toBe("string");
+    fireEvent.change(screen.getByLabelText("Seed"), { target: { value: "12.5" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    expect(screen.getByRole("status").textContent).toBe("A seed is a decimal string.");
+    expect(JSON.parse(localStorage.getItem("3dmc.workspace.v1") ?? "{}").seed).toBe("847291630");
+    fireEvent.change(screen.getByLabelText("Seed"), { target: { value: "847291630" } });
     fireEvent.change(screen.getByLabelText("Edition"), { target: { value: "Bedrock" } });
     fireEvent.change(screen.getByLabelText("Version"), { target: { value: "26.3" } });
     fireEvent.click(screen.getByRole("button", { name: "Save" }));

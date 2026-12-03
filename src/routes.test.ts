@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readRoutes, replaceRoute, acceptedRouteKind, routeDimensionNote, routeKindSentence, routeLength, routeLink, routeMetadata, routeSeedNote, routeSummary, lengthTradeoff, linkedSiteMoveNote, linkedSiteNote, shortestHorizontal, writeRoutes, type SimulatedRoute } from "./routes";
+import { readRoutes, replaceRoute, acceptedRouteKind, clearRoutes, routeDimensionNote, routeKindSentence, routeLength, routeLink, routeMetadata, routeSeedNote, routeSummary, lengthTradeoff, linkedSiteMoveNote, linkedSiteNote, shortestHorizontal, writeRoutes, type SimulatedRoute } from "./routes";
 
 function memoryStorage(): Storage {
   const values = new Map<string, string>();
@@ -95,6 +95,9 @@ describe("simulated routes", () => {
     expect(readRoutes(storage)[0]?.dimension).toBe("Overworld");
     storage.setItem("3dmc.routes.v1", JSON.stringify([{ ...direct, dimension: "other" }]));
     expect(readRoutes(storage)[0]?.dimension).toBeUndefined();
+    writeRoutes(storage, [direct]);
+    clearRoutes(storage);
+    expect(readRoutes(storage)).toEqual([]);
   });
 
   it("replaces one route and leaves an unknown id untouched", () => {

@@ -118,6 +118,13 @@ dialog[open] {
   min-width: 280px;
 }
 
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
 dialog button {
   width: 100%;
   min-height: 36px;

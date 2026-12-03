@@ -119,6 +119,8 @@ describe("exploration shell", () => {
     fireEvent.change(screen.getByLabelText("Z"), { target: { value: "4" } });
     fireEvent.click(screen.getByRole("button", { name: "Go" }));
     expect(screen.getByRole("status").textContent).toBe("Enter valid integer X and Z coordinates.");
+    fireEvent.click(screen.getByRole("button", { name: "Zoom in" }));
+    expect(screen.getByRole("status").textContent).toBe("Enter valid integer X and Z coordinates.");
     expect(screen.getByText("Simulated picture. This is not a generated Minecraft world.")).toBeTruthy();
   });
 

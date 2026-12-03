@@ -46,7 +46,7 @@ Release scope and milestone gates stay in the roadmap. This order prefers integr
 | Companion integration | Local design may proceed. The existing world is not modified. | Connection details only when an external test starts. |
 | Collaboration | Later than local projects. | Accounts. |
 | Performance | Thresholds are delegated. No benchmark row has passed. | A recorded measurement for each row. |
-| Accessibility and release validation | Not started as acceptance. | The surfaces they cover. |
+| Accessibility and release validation | The shell shows a keyboard focus ring and keeps a notice until the next message. Acceptance is not started. | The surfaces they cover. |
 
 ## Continuation
 

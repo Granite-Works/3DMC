@@ -188,7 +188,6 @@ export function App() {
   const searchRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<HTMLElement>(null);
   const mapCameraRef = useRef<MapCameraHandle>(null);
-  const noticeTimer = useRef<number | undefined>(undefined);
   const dragRef = useRef<{ id: number; x: number; y: number; originX: number; originZ: number } | null>(null);
   const searchFieldId = useId();
   const [themeId, setThemeId] = useState<ThemeId>(() => readWorkspace(window.localStorage).themeId);
@@ -276,8 +275,6 @@ export function App() {
 
   function notify(message: string) {
     setNotice(message);
-    window.clearTimeout(noticeTimer.current);
-    noticeTimer.current = window.setTimeout(() => setNotice(""), 3500);
   }
 
   function chooseTheme(id: ThemeId) {

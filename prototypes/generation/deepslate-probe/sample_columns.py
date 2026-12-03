@@ -15,6 +15,16 @@ from read_chunk import biome_at, block_at, iter_chunks
 
 HIDDEN = ("_ore", "ancient_debris", "chest", "barrel", "spawner", "treasure")
 COVER = {"ice", "packed_ice", "blue_ice", "frosted_ice", "snow", "snow_block", "powder_snow"}
+CORAL = {
+    "tube_coral", "brain_coral", "bubble_coral", "fire_coral", "horn_coral",
+    "tube_coral_fan", "brain_coral_fan", "bubble_coral_fan", "fire_coral_fan", "horn_coral_fan",
+    "tube_coral_wall_fan", "brain_coral_wall_fan", "bubble_coral_wall_fan", "fire_coral_wall_fan", "horn_coral_wall_fan",
+    "tube_coral_block", "brain_coral_block", "bubble_coral_block", "fire_coral_block", "horn_coral_block",
+    "dead_tube_coral", "dead_brain_coral", "dead_bubble_coral", "dead_fire_coral", "dead_horn_coral",
+    "dead_tube_coral_fan", "dead_brain_coral_fan", "dead_bubble_coral_fan", "dead_fire_coral_fan", "dead_horn_coral_fan",
+    "dead_tube_coral_wall_fan", "dead_brain_coral_wall_fan", "dead_bubble_coral_wall_fan", "dead_fire_coral_wall_fan", "dead_horn_coral_wall_fan",
+    "dead_tube_coral_block", "dead_brain_coral_block", "dead_bubble_coral_block", "dead_fire_coral_block", "dead_horn_coral_block",
+}
 PLANTS = {
     "poppy", "dandelion", "blue_orchid", "allium", "azure_bluet", "oxeye_daisy",
     "cornflower", "lily_of_the_valley", "wither_rose", "torchflower", "pitcher_plant",
@@ -68,7 +78,7 @@ def main() -> None:
                             continue
                         if surface_name == "missing":
                             surface_name = visible(name)
-                        if block in COVER:
+                        if block in COVER or block in CORAL:
                             continue
                         if kind == "ground":
                             ground = world_y

@@ -9,7 +9,7 @@ Versions claimed by upstream: Minecraft Java Edition 26.3 only. crates.io 0.2.1,
 Build system: Rust. Cargo.toml for crate version 0.2.1 sets rust-version 1.90 and edition 2024. The root contains Cargo.lock.
 Browser or native target: Native Rust library that writes vanilla region files. No WebAssembly target was identified in the retrieved README or crate docs.
 License or maintenance concern: The project was created on 2026-10-11 and has one recorded contributor. Its quick start downloads a Mojang server jar when allowed and writes generated chunks into a world folder. That behavior needs a separate authorization before any experiment, because this task forbids dependency installation, Minecraft downloads, and world access. The crate also describes ore and structure-mob generation, which must not be exposed under EX-01.
-Decision: not selected
+Decision: not selected. ADR 0008. It was not run, it writes region files, and it claims 26.3 only.
 Evidence path: tests/evidence/GEN-09/2026-12-02-priority-versions.md
 
 Retrieved 2026-12-02 from the GitHub API, the README, and the crates.io page https://crates.io/crates/chunker-worldgen. The repository was not cloned, Cargo was not installed, and no server jar was downloaded.

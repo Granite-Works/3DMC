@@ -22,7 +22,7 @@ The user resolved these policies on 2026-12-02. Earlier recommendations from the
 
 | Id | What remains |
 |---|---|
-| O-01 | No generation engine is selected. A combination is required for biomes, terrain, water, vegetation, and structures. Accuracy requirements stay as written. |
+| O-01 | Java biomes are Xpple Cubiomes `c4d818d`. Map ground stays the approximate Cubiomes density sample. Java columns use Deepslate in `prototypes/` only. ADR 0008. Water, vegetation, structures, and Bedrock stay unselected. Accuracy rows stay as written. |
 | O-03 | No secure rented-server transport has been validated. |
 | O-07 | Hardware, browsers, workloads, thresholds, and budgets are not measured. |
 | O-08 | The synthetic fixture accepts a first-placement override, restores the recommendation, and stores that override on a local project. A real site is not implemented. |

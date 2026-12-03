@@ -1,5 +1,5 @@
 Candidate: Xpple Cubiomes fork
-Status: COMPILED, NOT SELECTED
+Status: SELECTED for Java biomes and the approximate Overworld density ground. ADR 0008. GEN-02 and GEN-04 stay failed.
 Role under investigation: Java biome and structure mapping when upstream does not name the priority versions
 Source URL: https://github.com/xpple/cubiomes
 Retrieved revision: c4d818d3f29e0a3c920e27f6e64b6f159ecdc679 on master, committer date 2026-11-29
@@ -9,7 +9,7 @@ Versions claimed by upstream: biomes.h at this revision contains MC_1_21_11, MC_
 Build system: C sources and CMakeLists.txt, plus Python files. The README says MSVC is not supported and names MinGW, UCRT64, Clang, or GCC.
 Browser or native target: Native C library. No WebAssembly project was present in the repository root. A browser build would be a later experiment, not a property of this checkout.
 License or maintenance concern: This is a distinct active fork of Cubitect/cubiomes. Its README also claims ore generation, ore-vein generation, and structure loot, including buried treasure. Those capabilities conflict with EX-01 and EX-02 if called. The fork is maintained by one principal contributor beyond the upstream history.
-Decision: not selected
+Decision: selected for Java biomes and approximate Overworld density ground on 2026-12-03. ADR 0008. Not selected for structures, ore, loot, or buried treasure. GEN-02 and GEN-04 stay failed.
 Evidence path: tests/evidence/GEN-09/2026-12-02-priority-versions.md
 
 Retrieved 2026-12-02 through the GitHub API. Later the same day the revision was cloned into a gitignored directory, built with UCRT64 GCC, and exercised by a biome-only probe. See `tests/evidence/M0-05/2026-12-02-xpple-compile.md`. That run is not a reference-world comparison.

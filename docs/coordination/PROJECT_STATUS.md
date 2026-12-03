@@ -26,7 +26,7 @@ Blocker policies B-01 through B-09 are resolved as product policy. Public deploy
 
 Execution follows `.cursor/rules/agentic-execution.mdc` and the plan in `ACTIVE_TASKS.md`. The project stop hook remains installed. Its diagnostic record is in `docs/development/CONTINUATION.md`. Progression inside a turn does not depend on that hook.
 
-`CORE-001` research and the `FRONTEND-001` reconciliation outline are on `main`. Neither result selects an implementation or moves an acceptance row. Pinned Xpple Cubiomes `c4d818d` compiles with the `M0-03` compiler. Its biome probe is unverified library output. No generator is selected.
+`CORE-001` research and the `FRONTEND-001` reconciliation outline are on `main`. ADR 0008 selects Java biomes from Xpple Cubiomes `c4d818d`, keeps the approximate Cubiomes density ground, and keeps Deepslate in prototypes. GEN-02 and GEN-04 stay failed. Bedrock, water, vegetation, and structures have no selected provider.
 
 The unapproved interface scaffold remains at `F:\3DMCWorld-scaffold-recovery`. Generated `node_modules/` and `dist/` directories were removed from this workspace. Local design references remain under `3DMC-Cursor-Handover/`. The icon SVGs and `preview.html` stay on disk and are not pushed while publication-rights review is open.
 

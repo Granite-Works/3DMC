@@ -265,3 +265,4 @@ Coordination history only. Product acceptance results stay in the completion led
 - Saved routes with different versions say so. The lengths stay horizontal. RTE-04 stays not started.
 - Saved markers that were not all saved for the same edition say so. The markers were not moved. SEC-09 stays not started.
 - Saved markers that were not all saved for the same version say so. The markers were not moved. SEC-09 stays not started.
+- Java biomes are Xpple Cubiomes `c4d818d`. Map ground stays the approximate density sample. Java columns use Deepslate in prototypes only. ADR 0008. GEN-02 and GEN-04 stay failed.

@@ -58,11 +58,11 @@ Evidence path:
 
 | Candidate | Role to investigate | Status |
 |---|---|---|
-| Cubiomes | Java biome and structure mapping, possible WebAssembly build | INVESTIGATED, NOT SELECTED. See `dependency-evaluations/cubiomes.md`. |
-| Xpple Cubiomes fork, if it is a distinct current tree | Same, where upstream identity requires it | COMPILED, NOT SELECTED. Revision `c4d818d`, MIT. See `dependency-evaluations/xpple-cubiomes.md` and `tests/evidence/M0-05/2026-12-02-xpple-compile.md`. |
-| Chunker-worldgen | Detailed Java generation, identity and browser viability | INVESTIGATED, NOT SELECTED. See `dependency-evaluations/chunker-worldgen.md`. |
-| Deepslate | JavaScript generation or rendering fallback | INVESTIGATED, NOT SELECTED. See `dependency-evaluations/deepslate.md`. |
-| Helix | Bedrock generation, exact project and license | INVESTIGATED, NOT SELECTED. Identified as `helix-bedrock/worldgen`. See `dependency-evaluations/helix-worldgen.md`. |
+| Cubiomes | Java biome and structure mapping, possible WebAssembly build | NOT SELECTED. It cannot name 1.21.11 or 26.3. ADR 0008. See `dependency-evaluations/cubiomes.md`. |
+| Xpple Cubiomes fork, if it is a distinct current tree | Java biomes and approximate Overworld density ground | SELECTED for that role. Revision `c4d818d`, MIT. ADR 0008. GEN-02 and GEN-04 stay failed. See `dependency-evaluations/xpple-cubiomes.md`. |
+| Chunker-worldgen | Detailed Java generation, identity and browser viability | NOT SELECTED. ADR 0008. See `dependency-evaluations/chunker-worldgen.md`. |
+| Deepslate | Java column prototype | SELECTED for `prototypes/` only. MIT. Not imported by `src/`. ADR 0008. GEN-04 stays failed. See `dependency-evaluations/deepslate.md`. |
+| Helix | Bedrock generation, exact project and license | NOT SELECTED. PolyForm Noncommercial and Bedrock-only. ADR 0008. See `dependency-evaluations/helix-worldgen.md`. |
 | UCRT64 GCC | Local C compiler for a later Xpple compile | INSTALLED FOR M0-03. Not an engine. See `dependency-evaluations/ucrt64-gcc.md`. |
 | Three.js | Map presentation for the shell and the rendering prototype | MIT, npm `three` 0.187.0. ADR 0005. Not a generation engine. See `dependency-evaluations/three.md`. |
 | Better Auth | Proposed account library only, not an M0 generation dependency | NOT EVALUATED |

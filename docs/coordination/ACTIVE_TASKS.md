@@ -4,7 +4,7 @@ The assignment is the remaining approved application. The table below is history
 
 | Order | Task | State |
 |---|---|---|
-| — | `CORE-001` generation research | Complete. No engine selected. |
+| — | `CORE-001` generation research | Complete. Java roles are ADR 0008. GEN-02 and GEN-04 stay failed. |
 | — | `FRONTEND-001` design reconciliation | Complete. |
 | — | `M0-03` UCRT64 compiler preparation | Complete. |
 | 1 | Java 26.3 reference comparison | Recorded. 15 of 16 biomes matched. Surface is not block-accurate. |
@@ -28,7 +28,7 @@ Ore, chest contents, and buried treasure stay out of every comparison. Contract 
 
 ## Execution plan
 
-Release scope and milestone gates stay in the roadmap. This order prefers integrated function. Synthetic providers stay labelled until a validated generator replaces them. No engine is selected.
+Release scope and milestone gates stay in the roadmap. This order prefers integrated function. Synthetic providers stay labelled until a validated generator replaces them. Java roles are ADR 0008. That selection does not pass GEN-02 or GEN-04.
 
 | Deliverable | State | Depends on |
 |---|---|---|
@@ -53,6 +53,6 @@ Release scope and milestone gates stay in the roadmap. This order prefers integr
 The project stop hook reads only this section. It is not the progression mechanism for the current turn. `status: active` allows a follow-up when the hook runs. Release blockers stay in `RELEASE_BLOCKERS.md`.
 
 status: active
-next: Continue the execution plan above. Do not end the turn after a commit while eligible work remains. A blocked component does not stop the others. Do not select an engine. Do not retune generation against the used holdouts. A follow-up count is not completion.
+next: Continue the execution plan above. Do not end the turn after a commit while eligible work remains. A blocked component does not stop the others. The engine roles are ADR 0008. Do not present that selection as a GEN-02 or GEN-04 pass. Do not retune generation against the used holdouts. A follow-up count is not completion.
 
 Product policies and the gates that remain open are in [USER_DECISIONS.md](USER_DECISIONS.md). External release blockers are in [RELEASE_BLOCKERS.md](RELEASE_BLOCKERS.md). The user accepted the Minecraft EULA on 2026-12-02 for disposable official server jars.

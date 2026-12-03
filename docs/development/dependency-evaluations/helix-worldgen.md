@@ -9,7 +9,7 @@ Versions claimed by upstream: The README, in a status section dated 2026-10-27, 
 Build system: Go. go.mod and go.sum are present.
 Browser or native target: Native Go library. No browser or WebAssembly target was identified.
 License or maintenance concern: PolyForm Noncommercial is a product-license blocker until legal review. The README lists buried treasure and ores among generated content, which 3DMC must not expose. The generator reads vanilla data from the separate helix-bedrock/helix-data files. The parent server project is helix-bedrock/helix, which is a different repository and was not evaluated as the generation library.
-Decision: not selected
+Decision: not selected. ADR 0008. The license is PolyForm Noncommercial and the generator is Bedrock-only.
 Evidence path: tests/evidence/GEN-09/2026-12-02-priority-versions.md
 
 Retrieved 2026-12-02 through the GitHub API. The module was not downloaded and no Bedrock world was generated.

@@ -9,7 +9,7 @@ Versions claimed by upstream: The version enum in biomes.h at this revision ends
 Build system: C sources, CMakeLists.txt, and a makefile. The repository root has no WebAssembly or Emscripten project.
 Browser or native target: Native C library. A browser build is not part of this tree. Other projects claim to compile Cubiomes with Emscripten; those claims were not checked by building anything.
 License or maintenance concern: The default branch was last pushed on 2024-11-10. This revision cannot name the two priority versions as distinct generation targets.
-Decision: not selected
+Decision: not selected. ADR 0008 rejects this revision because it cannot name Java 1.21.11 or 26.3.
 Evidence path: tests/evidence/GEN-09/2026-12-02-priority-versions.md
 
 Retrieved 2026-12-02 through the GitHub API. The repository was not cloned and no compiler was installed.

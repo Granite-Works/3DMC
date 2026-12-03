@@ -1,5 +1,5 @@
 Candidate: Deepslate
-Status: INVESTIGATED, NOT SELECTED
+Status: SELECTED as the Java column prototype. It stays out of `src/`. ADR 0008. GEN-04 stays failed.
 Role under investigation: JavaScript generation or rendering fallback
 Source URL: https://github.com/misode/deepslate
 Retrieved revision: ee4a40f06bdaece8657cf8b77fe9a99362da6ac9 on main, committer date 2026-11-16
@@ -9,7 +9,7 @@ Versions claimed by upstream: package.json at this revision is version 0.27.3 an
 Build system: TypeScript. package.json scripts use tsc, Vite, and Vitest. Runtime dependencies named in the manifest are gl-matrix, md5, and pako.
 Browser or native target: JavaScript library intended for a browser or Node.js host. No native compiler is required to evaluate the published package later.
 License or maintenance concern: World generation in this library is an emulation layer that the caller supplies with noise settings and related data. It is not, on the evidence retrieved here, a version-pinned structure locator. Seed values in the published example use a JavaScript bigint, which matches the project's rule that seeds are decimal strings rather than JavaScript numbers.
-Decision: not selected
+Decision: selected for Java column prototypes on 2026-12-03. ADR 0008. Not imported by the map. GEN-04 stays failed.
 Evidence path: tests/evidence/GEN-09/2026-12-02-priority-versions.md
 
 Retrieved 2026-12-02 through the GitHub API. The package was not installed and no chunk was generated.

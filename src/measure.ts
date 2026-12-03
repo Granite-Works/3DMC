@@ -1,6 +1,6 @@
 import { signedSeed } from "./biomeGrid";
 import type { Dimension } from "./catalog";
-import type { WorkspaceEdition } from "./workspace";
+import type { WorkspaceEdition, WorkspaceVersion } from "./workspace";
 import { withinAnyVerticalWorld, withinHorizontalWorld, withinVerticalWorld } from "./worldBounds";
 
 /** Horizontal distance on a simulated plan. This is not a path through a world. */
@@ -115,6 +115,7 @@ export type SavedMeasure = {
   waypointZ?: number;
   seed?: string;
   edition?: WorkspaceEdition;
+  versionLabel?: WorkspaceVersion;
   dimension?: Dimension;
   proposedY?: number;
   linkedProjectId?: string;
@@ -145,6 +146,7 @@ export function readMeasure(storage: Storage): SavedMeasure | null {
     const waypoint = waypointX !== undefined && waypointZ !== undefined ? { waypointX, waypointZ } : {};
     const seed = typeof parsed.seed === "string" ? signedSeed(parsed.seed) ?? undefined : undefined;
     const edition = parsed.edition === "Java" || parsed.edition === "Bedrock" ? parsed.edition : undefined;
+    const versionLabel = parsed.versionLabel === "1.21.11" || parsed.versionLabel === "26.3" ? parsed.versionLabel : undefined;
     const dimension = parsed.dimension === "Overworld" || parsed.dimension === "Nether" || parsed.dimension === "End"
       ? parsed.dimension
       : undefined;
@@ -167,6 +169,7 @@ export function readMeasure(storage: Storage): SavedMeasure | null {
       ...waypoint,
       ...(seed ? { seed } : {}),
       ...(edition ? { edition } : {}),
+      ...(versionLabel ? { versionLabel } : {}),
       ...(dimension ? { dimension } : {}),
       ...(proposedFits ? { proposedY } : {}),
       ...projectLink,
@@ -237,6 +240,7 @@ export function measureMetadata(measure: SavedMeasure): string {
     waypointZ?: number;
     seed?: string;
     edition?: WorkspaceEdition;
+    versionLabel?: WorkspaceVersion;
     dimension?: Dimension;
     proposedY?: number;
     linkedProjectId?: string;
@@ -253,6 +257,7 @@ export function measureMetadata(measure: SavedMeasure): string {
   }
   if (measure.seed) record.seed = measure.seed;
   if (measure.edition) record.edition = measure.edition;
+  if (measure.versionLabel) record.versionLabel = measure.versionLabel;
   if (measure.dimension) record.dimension = measure.dimension;
   if (measure.proposedY !== undefined) record.proposedY = measure.proposedY;
   if (measure.linkedProjectId) {

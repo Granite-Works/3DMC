@@ -2,7 +2,7 @@ import { signedSeed } from "./biomeGrid";
 import type { Dimension } from "./catalog";
 import { horizontalDistance } from "./measure";
 import { storedNameError } from "./projects";
-import type { WorkspaceEdition } from "./workspace";
+import type { WorkspaceEdition, WorkspaceVersion } from "./workspace";
 import { withinAnyVerticalWorld, withinHorizontalWorld, withinVerticalWorld } from "./worldBounds";
 
 /** A guest route on integer plan coordinates. It is not a built Minecraft path. */
@@ -22,6 +22,7 @@ export type SimulatedRoute = {
   linkedProjectPlacementY?: number | null;
   seed?: string;
   edition?: WorkspaceEdition;
+  versionLabel?: WorkspaceVersion;
   kind?: RouteKind;
   dimension?: Dimension;
   proposedY?: number;
@@ -58,6 +59,7 @@ export function routeMetadata(route: SimulatedRoute): string {
     kind?: RouteKind;
     seed?: string;
     edition?: WorkspaceEdition;
+    versionLabel?: WorkspaceVersion;
     dimension?: Dimension;
     proposedY?: number;
     linkedProjectId?: string;
@@ -80,6 +82,7 @@ export function routeMetadata(route: SimulatedRoute): string {
   if (route.kind) record.kind = route.kind;
   if (route.seed) record.seed = route.seed;
   if (route.edition) record.edition = route.edition;
+  if (route.versionLabel) record.versionLabel = route.versionLabel;
   if (route.dimension) record.dimension = route.dimension;
   if (route.proposedY !== undefined) record.proposedY = route.proposedY;
   if (route.linkedProjectId) {
@@ -310,6 +313,7 @@ export function readRoutes(storage: Storage): SimulatedRoute[] {
         : {};
       const seed = typeof route.seed === "string" ? signedSeed(route.seed) ?? undefined : undefined;
       const edition = route.edition === "Java" || route.edition === "Bedrock" ? route.edition : undefined;
+      const versionLabel = route.versionLabel === "1.21.11" || route.versionLabel === "26.3" ? route.versionLabel : undefined;
       const kind = acceptedRouteKind(route.kind);
       const dimension = acceptedDimension(route.dimension);
       const proposedY = integer(route.proposedY);
@@ -335,6 +339,7 @@ export function readRoutes(storage: Storage): SimulatedRoute[] {
         ...linkedPoint,
         ...(seed ? { seed } : {}),
         ...(edition ? { edition } : {}),
+        ...(versionLabel ? { versionLabel } : {}),
         ...(kind ? { kind } : {}),
         ...(dimension ? { dimension } : {}),
         ...(proposedFits ? { proposedY } : {}),

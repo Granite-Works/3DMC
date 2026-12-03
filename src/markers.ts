@@ -1,7 +1,7 @@
 import { signedSeed } from "./biomeGrid";
 import type { Dimension } from "./catalog";
 import { storedNameError } from "./projects";
-import type { WorkspaceEdition } from "./workspace";
+import type { WorkspaceEdition, WorkspaceVersion } from "./workspace";
 import { withinAnyVerticalWorld, withinHorizontalWorld } from "./worldBounds";
 
 /** A guest marker on the simulated view. It has no generated world coordinate. */
@@ -13,6 +13,7 @@ export type SimulatedMarker = {
   dimension?: Dimension;
   seed?: string;
   edition?: WorkspaceEdition;
+  versionLabel?: WorkspaceVersion;
   linkedProjectId?: string;
   linkedProjectPlacementY?: number | null;
   origin: "simulated";
@@ -39,6 +40,7 @@ export function readMarkers(storage: Storage): SimulatedMarker[] {
         : undefined;
       const seed = typeof marker.seed === "string" ? signedSeed(marker.seed) ?? undefined : undefined;
       const edition = marker.edition === "Java" || marker.edition === "Bedrock" ? marker.edition : undefined;
+      const versionLabel = marker.versionLabel === "1.21.11" || marker.versionLabel === "26.3" ? marker.versionLabel : undefined;
       const linkedProjectId = typeof marker.linkedProjectId === "string" && marker.linkedProjectId.length > 0 ? marker.linkedProjectId : undefined;
       const storedPlacement = marker.linkedProjectPlacementY;
       const parsedPlacement = typeof storedPlacement === "number" && Number.isInteger(storedPlacement) ? storedPlacement : undefined;
@@ -56,6 +58,7 @@ export function readMarkers(storage: Storage): SimulatedMarker[] {
         ...(dimension ? { dimension } : {}),
         ...(seed ? { seed } : {}),
         ...(edition ? { edition } : {}),
+        ...(versionLabel ? { versionLabel } : {}),
         ...projectLink,
         origin: "simulated" as const,
       }];
@@ -150,6 +153,7 @@ export function markerMetadata(marker: SimulatedMarker): string {
     dimension?: Dimension;
     seed?: string;
     edition?: WorkspaceEdition;
+    versionLabel?: WorkspaceVersion;
     linkedProjectId?: string;
     linkedProjectPlacementY?: number | null;
   } = {
@@ -161,6 +165,7 @@ export function markerMetadata(marker: SimulatedMarker): string {
   if (marker.dimension) record.dimension = marker.dimension;
   if (marker.seed) record.seed = marker.seed;
   if (marker.edition) record.edition = marker.edition;
+  if (marker.versionLabel) record.versionLabel = marker.versionLabel;
   if (marker.linkedProjectId) {
     record.linkedProjectId = marker.linkedProjectId;
     record.linkedProjectPlacementY = marker.linkedProjectPlacementY ?? null;

@@ -232,3 +232,4 @@ Coordination history only. Product acceptance results stay in the completion led
 - A saved route can name a local project. A later placement change flags that route and leaves the saved ends. RTE-10 stays not started.
 - A repeated outbox subject is numbered on its remove control. The saved subject stays. Nothing is sent. Public registration stays closed.
 - A saved measurement can name a local project. A later placement change flags that measurement and leaves the saved distance. PLN-08 stays not started.
+- An applied elevation stays in this browser. Restoring the recommendation clears it. PLN-07 stays passed on the earlier fixture.

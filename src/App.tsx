@@ -87,6 +87,7 @@ import { readBridgeClearance, writeBridgeClearance } from "./bridgeClearance";
 import { readTunnelExcavation, writeTunnelExcavation } from "./tunnelExcavation";
 import { readEarthworkView, writeEarthworkView } from "./earthworkView";
 import { readFoundationLimit, writeFoundationLimit } from "./foundationLimit";
+import { readPlacementOverride, writePlacementOverride } from "./placementOverride";
 import { readSiteChoices, writeSiteChoices } from "./siteChoices";
 import { acceptedAvoid, diversitySentence, emptySiteSentence, preferSite, rankSites, readSiteMoves, separateSites, linkedSiteChunk, linkedSitePoint, placeSites, visibleSiteIds, writeSiteMoves, type SitePoint } from "./sites";
 import { catalogGroups, readHiddenGroups, writeHiddenGroups } from "./catalogGroups";
@@ -538,8 +539,9 @@ export function App() {
   const footprint = specificationFootprint();
   const recommendation = recommendGroundY(footprint);
   const recommendedPlacement = firstPlacementY(recommendation.groundY);
-  const [placementOverride, setPlacementOverride] = useState<number | null>(null);
-  const [placementDraft, setPlacementDraft] = useState(String(recommendedPlacement));
+  const [storedPlacementOverride] = useState(() => readPlacementOverride(window.localStorage));
+  const [placementOverride, setPlacementOverride] = useState<number | null>(storedPlacementOverride);
+  const [placementDraft, setPlacementDraft] = useState(String(storedPlacementOverride ?? recommendedPlacement));
   const [storedFoundationLimit] = useState(() => readFoundationLimit(window.localStorage));
   const [cutFillLimit, setCutFillLimit] = useState<number | null>(storedFoundationLimit);
   const [cutFillLimitDraft, setCutFillLimitDraft] = useState(storedFoundationLimit === null ? "" : String(storedFoundationLimit));
@@ -603,6 +605,14 @@ export function App() {
       setNotice("This browser did not keep the cut plus fill limit.");
     }
   }, [cutFillLimit]);
+
+  useEffect(() => {
+    try {
+      writePlacementOverride(window.localStorage, placementOverride);
+    } catch {
+      setNotice("This browser did not keep the applied elevation.");
+    }
+  }, [placementOverride]);
 
   useEffect(() => {
     try {
@@ -1960,6 +1970,7 @@ export function App() {
         <p>A saved measurement can be cleared from this browser. It is not a Minecraft path.</p>
         <p>Copying a measurement copies its ends, waypoint, seed, dimension, a proposed elevation when one is saved, and a linked project when one is saved. It does not copy terrain.</p>
         <p>A saved measurement can name a local project. A later placement change flags that measurement and leaves the saved distance.</p>
+        <p>An applied elevation stays in this browser. Restoring the recommendation clears it.</p>
         <p>A saved marker names when the dimension differs. The coordinates are not moved.</p>
         <p>A saved marker names when the seed differs. The coordinates are not moved.</p>
         <p>Copying a marker copies its name, coordinates, dimension, and seed. It does not copy terrain.</p>

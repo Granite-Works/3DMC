@@ -87,6 +87,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("A saved measurement can be cleared from this browser. It is not a Minecraft path.")).toBeTruthy();
     expect(screen.getByText("Copying a measurement copies its ends, waypoint, seed, dimension, a proposed elevation when one is saved, and a linked project when one is saved. It does not copy terrain.")).toBeTruthy();
     expect(screen.getByText("A saved measurement can name a local project. A later placement change flags that measurement and leaves the saved distance.")).toBeTruthy();
+    expect(screen.getByText("An applied elevation stays in this browser. Restoring the recommendation clears it.")).toBeTruthy();
     expect(screen.getByText("A saved marker names when the dimension differs. The coordinates are not moved.")).toBeTruthy();
     expect(screen.getByText("A saved marker names when the seed differs. The coordinates are not moved.")).toBeTruthy();
     expect(screen.getByText("Copying a marker copies its name, coordinates, dimension, and seed. It does not copy terrain.")).toBeTruthy();
@@ -369,6 +370,19 @@ describe("exploration shell", () => {
     expect(JSON.parse(localStorage.getItem("3dmc.measure.v1") ?? "{}")).toMatchObject({
       fromX: 0, toX: 3, toZ: 4, linkedProjectId: projectId, linkedProjectPlacementY: 70,
     });
+  });
+
+  it("keeps an applied elevation in this browser", () => {
+    localStorage.setItem("3dmc.placement-override.v1", JSON.stringify({ placementY: 70 }));
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Foundation" }));
+    expect(screen.getByText("Manual override.")).toBeTruthy();
+    fireEvent.change(screen.getByLabelText("First placement block Y"), { target: { value: "80" } });
+    fireEvent.click(screen.getByRole("button", { name: "Apply elevation" }));
+    expect(JSON.parse(localStorage.getItem("3dmc.placement-override.v1") ?? "{}")).toEqual({ placementY: 80 });
+    fireEvent.click(screen.getByRole("button", { name: "Restore recommendation" }));
+    expect(screen.getByText("Using the recommendation.")).toBeTruthy();
+    expect(JSON.parse(localStorage.getItem("3dmc.placement-override.v1") ?? "{}")).toEqual({ placementY: null });
   });
 
   it("updates a saved route in place", () => {

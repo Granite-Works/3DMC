@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readMarkers, writeMarkers, type SimulatedMarker } from "./markers";
 import { horizontalDistance } from "./measure";
-import { rankSites } from "./sites";
+import { rankSites, separateSites } from "./sites";
 
 describe("simulated measure and markers", () => {
   it("measures a horizontal 3-4-5 plan", () => {
@@ -48,5 +48,14 @@ describe("simulated measure and markers", () => {
     expect(JSON.stringify(ranked)).not.toMatch(/%/);
     expect(rankSites(ranked, 59).map((site) => site.id)).toEqual([]);
     expect(rankSites(ranked, 60).map((site) => site.id)).toEqual(["low"]);
+  });
+
+  it("drops a nearby duplicate and keeps a distant site", () => {
+    const ranked = rankSites([
+      { id: "near", cut: 30, fill: 30, x: 4, z: 0 },
+      { id: "low", cut: 30, fill: 30, x: 0, z: 0 },
+      { id: "far", cut: 100, fill: 0, x: 80, z: 0 },
+    ]);
+    expect(separateSites(ranked, 16).map((site) => site.id)).toEqual(["low", "far"]);
   });
 });

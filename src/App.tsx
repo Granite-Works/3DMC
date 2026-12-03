@@ -53,7 +53,7 @@ import { MapCanvas, type MapCameraHandle } from "./map/MapCanvas";
 import { readMarkers, writeMarkers, type SimulatedMarker } from "./markers";
 import { horizontalDistance } from "./measure";
 import { approximateScenicColumns, clearScenicColumns, obstructedScenicColumns, scenicView } from "./scenic";
-import { rankSites } from "./sites";
+import { rankSites, separateSites } from "./sites";
 import { readWorkspace, writeWorkspace } from "./workspace";
 import "./shell.css";
 
@@ -100,10 +100,16 @@ function Terraforming() {
 function BuildPlanning() {
   const [siteLimit, setSiteLimit] = useState<number | null>(null);
   const [siteLimitDraft, setSiteLimitDraft] = useState("");
-  const rankedSites = rankSites(
-    [64, 66].map((ground) => ({ id: `ground-${ground}`, ...terrainCutFill(specificationFootprint(), ground) })),
+  const ranked = rankSites(
+    [
+      { id: "ground-66", ...terrainCutFill(specificationFootprint(), 66), x: 0, z: 0 },
+      { id: "ground-64", ...terrainCutFill(specificationFootprint(), 64), x: 80, z: 0 },
+      { id: "ground-66-near", cut: 30, fill: 30, x: 4, z: 0 },
+    ],
     siteLimit,
   );
+  const rankedSites = separateSites(ranked, 16);
+  const removedNearby = ranked.length - rankedSites.length;
   const [cells, setCells] = useState([
     [true, true, true],
     [true, false, true],
@@ -124,6 +130,7 @@ function BuildPlanning() {
       <small>
         {rankedSites.length === 0 ? "No valid match on this fixture." : `${rankedSites.map((site) => `${site.id}: ${site.reason}`).join(". ")}. No suitability percentage.`}
       </small>
+      {removedNearby > 0 ? <small>{removedNearby} nearby duplicate on this fixture was removed.</small> : null}
       <label>
         Maximum site total
         <input

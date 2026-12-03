@@ -81,7 +81,7 @@ import { themes, type ThemeId } from "./themes";
 import { MapCanvas, type MapCameraHandle } from "./map/MapCanvas";
 import { clearMarkers, markerCoordinateDifference, markerDimensionDifference, markerDimensionNote, markerEditionDifference, markerEditionNote, markerMetadata, markerVersionNote, markerProjectNote, markerProjectPlacementDifference, markerSeedDifference, markerSeedNote, markerVersionDifference, missingMarkerDimensionNote, missingMarkerEditionNote, missingMarkerPlacementNote, missingMarkerProjectNote, missingMarkerSeedNote, missingMarkerVersionNote, readMarkers, replaceMarker, viewMarkerSentence, writeMarkers, type SimulatedMarker } from "./markers";
 import { bridgeSpanSentence, chunkLabel, chunkSpan, clearMeasure, elevationDistinction, horizontalDistance, measureDimensionNote, measureDistanceSentence, measureElevationSentence, measureMetadata, measureProjectNote, measureProposedHeightNote, measureEditionNote, measureSamePoint, measureSeedNote, measureVersionNote, measuredLength, measuredSpan, planLength, railFixtureSentence, readMeasure, tunnelLengthSentence, writeMeasure, type SavedMeasure } from "./measure";
-import { readRoutes, replaceRoute, acceptedRouteKind, clearRoutes, lengthTradeoff, linkedProjectNote, linkedSiteMoveNote, linkedSiteNote, missingLinkedProjectNote, missingLinkedSiteNote, missingLinkedSitePointNote, missingRouteProjectPlacementNote, missingRouteDimensionNote, missingRouteEditionNote, missingRouteElevationNote, missingRouteKindNote, missingRouteSeedNote, markerRouteEndNote, measureMarkerNote, measureRouteEndsNote, missingRouteVersionNote, missingRouteWaypointNote, repeatedName, routeActionName, routeDimensionNote, routeKindSentence, routeMetadata, routeEditionNote, routeProposedHeightNote, routeSeedNote, routeSummary, routeVersionNote, shortestLengthSentence, writeRoutes, type SimulatedRoute } from "./routes";
+import { readRoutes, replaceRoute, acceptedRouteKind, clearRoutes, lengthTradeoff, linkedProjectNote, linkedSiteMoveNote, linkedSiteNote, missingLinkedProjectNote, missingLinkedSiteNote, missingLinkedSitePointNote, missingRouteProjectPlacementNote, missingRouteDimensionNote, missingRouteEditionNote, missingRouteElevationNote, missingRouteKindNote, missingRouteSeedNote, markerRouteEndNote, markerWaypointNote, measureMarkerNote, measureRouteEndsNote, missingRouteVersionNote, missingRouteWaypointNote, repeatedName, routeActionName, routeDimensionNote, routeKindSentence, routeMetadata, routeEditionNote, routeProposedHeightNote, routeSeedNote, routeSummary, routeVersionNote, shortestLengthSentence, writeRoutes, type SimulatedRoute } from "./routes";
 import { approximateScenicColumns, clearScenicColumns, obstructedScenicColumns, scenicView } from "./scenic";
 import { readBridgeClearance, writeBridgeClearance } from "./bridgeClearance";
 import { readTunnelExcavation, writeTunnelExcavation } from "./tunnelExcavation";
@@ -1569,6 +1569,7 @@ export function App() {
                     {missingMarkerEditionNote(marker, markers) ? <small>{missingMarkerEditionNote(marker, markers)}</small> : null}
                     {missingMarkerPlacementNote(marker, markers) ? <small>{missingMarkerPlacementNote(marker, markers)}</small> : null}
                     {markerRouteEndNote(marker, markers, routes) ? <small>{markerRouteEndNote(marker, markers, routes)}</small> : null}
+                    {markerWaypointNote(marker, markers, routes) ? <small>{markerWaypointNote(marker, markers, routes)}</small> : null}
                     {missingMarkerProjectNote(marker, markers) ? <small>{missingMarkerProjectNote(marker, markers)}</small> : null}
                     {linkedProjectDimensionNote(marker, projects, "marker") ? <small>{linkedProjectDimensionNote(marker, projects, "marker")}</small> : null}
                     {linkedProjectSeedNote(marker, projects, "marker") ? <small>{linkedProjectSeedNote(marker, projects, "marker")}</small> : null}
@@ -2080,6 +2081,7 @@ export function App() {
         <p>A saved marker with no edition says so when another saved marker has one. The marker was not moved.</p>
         <p>A saved marker linked to a project with no placement says so when another saved marker has one. The marker was not moved.</p>
         <p>A saved marker at a saved route end is named. The marker is not moved.</p>
+        <p>A saved marker at a saved waypoint is named. The marker is not moved.</p>
         <p>A saved marker with no linked project says so when another saved marker has one. The marker was not moved.</p>
         <p>Saved markers that are not all at the same coordinates say so. The markers were not moved.</p>
         <p>Saved markers that were not all saved for the same dimension say so. The markers were not moved.</p>

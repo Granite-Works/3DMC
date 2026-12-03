@@ -307,6 +307,17 @@ export function markerRouteEndNote(
   return `${repeatedName(markers, marker)} is at a saved route end. The marker was not moved.`;
 }
 
+/** A saved marker at a route waypoint is named. The marker stays. */
+export function markerWaypointNote(
+  marker: { id: string; name: string; x: number; z: number },
+  markers: readonly { id: string; name: string }[],
+  routes: readonly { waypointX?: number; waypointZ?: number }[],
+): string | null {
+  const hit = routes.some((route) => route.waypointX === marker.x && route.waypointZ === marker.z);
+  if (!hit) return null;
+  return `${repeatedName(markers, marker)} is at a saved waypoint. The marker was not moved.`;
+}
+
 /** A saved route that uses the measured ends is named. The distance stays. */
 export function measureRouteEndsNote(
   measure: { fromX: number; fromZ: number; toX: number; toZ: number } | null,

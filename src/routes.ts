@@ -340,6 +340,16 @@ export function routeSitePointEndNote(
   return "The saved site point is at an end. The site point was not moved.";
 }
 
+/** A saved site point at its route waypoint is named. The site point stays. */
+export function routeSitePointWaypointNote(
+  route: Pick<SimulatedRoute, "waypointX" | "waypointZ" | "linkedSiteX" | "linkedSiteZ">,
+): string | null {
+  if (route.linkedSiteX === undefined || route.linkedSiteZ === undefined) return null;
+  if (route.waypointX === undefined || route.waypointZ === undefined) return null;
+  if (route.linkedSiteX !== route.waypointX || route.linkedSiteZ !== route.waypointZ) return null;
+  return "The saved site point is at the waypoint. The site point was not moved.";
+}
+
 /** A saved route that uses the measured ends is named. The distance stays. */
 export function measureRouteEndsNote(
   measure: { fromX: number; fromZ: number; toX: number; toZ: number } | null,

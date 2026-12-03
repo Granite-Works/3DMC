@@ -295,7 +295,6 @@ export function routeProposedHeightNote(proposedY: number | undefined, dimension
   return "The saved proposed elevation is outside this dimension. The length was not recalculated.";
 }
 
-/** A repeated name gets its place in the list. A unique name stays as written. */
 /** A saved marker at a route end is named. The marker stays. */
 export function markerRouteEndNote(
   marker: { id: string; name: string; x: number; z: number },
@@ -328,6 +327,28 @@ export function measureRouteEndsNote(
   return `${named} ${verb} these ends. The distance was not recalculated.`;
 }
 
+/** A saved marker at a measured end is named. The marker stays. */
+export function measureMarkerNote(
+  measure: { fromX: number; fromZ: number; toX: number; toZ: number } | null,
+  markers: readonly { id: string; name: string; x: number; z: number }[],
+): string | null {
+  if (!measure) return null;
+  const matches = markers.filter((marker) =>
+    (marker.x === measure.fromX && marker.z === measure.fromZ)
+    || (marker.x === measure.toX && marker.z === measure.toZ));
+  if (matches.length === 0) return null;
+  const names = matches.map((marker) => repeatedName(markers, marker));
+  const named = names.length === 1
+    ? names[0]
+    : names.length === 2
+      ? `${names[0]} and ${names[1]}`
+      : `${names.slice(0, -1).join(", ")}, and ${names[names.length - 1]}`;
+  const verb = names.length === 1 ? "is" : "are";
+  const markerWord = names.length === 1 ? "marker was" : "markers were";
+  return `${named} ${verb} at a measured end. The ${markerWord} not moved.`;
+}
+
+/** A repeated name gets its place in the list. A unique name stays as written. */
 export function repeatedName(items: readonly { id: string; name: string }[], item: { id: string; name: string }): string {
   const same = items.filter((entry) => entry.name === item.name);
   if (same.length < 2) return item.name;

@@ -91,6 +91,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("Copying a marker copies its name, coordinates, dimension, and seed. It does not copy terrain.")).toBeTruthy();
     expect(screen.getByText("Deleting a local account leaves the outbox in this browser. Nothing is sent.")).toBeTruthy();
     expect(screen.getByText("A local outbox message can be removed from this browser. Nothing is sent.")).toBeTruthy();
+    expect(screen.getByText("A repeated outbox subject is numbered on its remove control. The saved subject stays. Nothing is sent.")).toBeTruthy();
     expect(screen.getByText("Saving the workspace keeps the edition and version choice. Bedrock still does not generate a world.")).toBeTruthy();
     expect(screen.getByText("Saving the workspace keeps a decimal seed. Another seed is not saved.")).toBeTruthy();
     expect(screen.getByText("Saved routes can be cleared from this browser. They are not built routes.")).toBeTruthy();
@@ -617,6 +618,23 @@ describe("exploration shell", () => {
     expect(screen.queryByText(/ada@example.com: Local verification/)).toBeNull();
     expect(screen.getByText("Fictional local identity. Not a public account.")).toBeTruthy();
     expect(JSON.parse(localStorage.getItem("3dmc.outbox.v1") ?? "[]")).toEqual([]);
+  });
+
+  it("numbers a repeated outbox subject on its remove control", () => {
+    localStorage.setItem("3dmc.outbox.v1", JSON.stringify([
+      { id: "one", to: "ada@example.com", subject: "Local verification", body: "First" },
+      { id: "two", to: "ada@example.com", subject: "Local verification", body: "Second" },
+    ]));
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Account" }));
+    expect(screen.getByRole("button", { name: "Remove Local verification 1" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Remove Local verification 2" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Remove Local verification 1" }));
+    expect(screen.getByRole("button", { name: "Remove Local verification" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Remove Local verification 2" })).toBeNull();
+    expect(JSON.parse(localStorage.getItem("3dmc.outbox.v1") ?? "[]")).toEqual([
+      expect.objectContaining({ id: "two", subject: "Local verification" }),
+    ]);
   });
 
   it("does not create an account when the display name is too long", () => {

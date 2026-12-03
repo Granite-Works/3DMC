@@ -1791,15 +1791,18 @@ export function App() {
         )}
         <h3>Local outbox</h3>
         <p>The outbox stays in this browser after the account is deleted. Nothing is sent.</p>
-        {outbox.length === 0 ? <p>No local message.</p> : outbox.map((message) => (
+        {outbox.length === 0 ? <p>No local message.</p> : outbox.map((message) => {
+          const named = outbox.map((item) => ({ id: item.id, name: item.subject }));
+          return (
           <div key={message.id}>
             <p>{message.to}: {message.subject}. {message.body}</p>
             <button type="button" onClick={() => {
               setOutbox(removeLocalMessage(window.localStorage, message.id));
               notify("Removed a local message. Nothing was sent.");
-            }}>Remove {message.subject}</button>
+            }}>Remove {repeatedName(named, { id: message.id, name: message.subject })}</button>
           </div>
-        ))}
+          );
+        })}
         <button type="button" onClick={() => accountDialogRef.current?.close()}>Close</button>
       </dialog>
       <dialog ref={projectsDialogRef} className="panel" aria-labelledby="projects-title" onCancel={() => projectsDialogRef.current?.close()}>
@@ -1932,6 +1935,7 @@ export function App() {
         <p>Copying a marker copies its name, coordinates, dimension, and seed. It does not copy terrain.</p>
         <p>Deleting a local account leaves the outbox in this browser. Nothing is sent.</p>
         <p>A local outbox message can be removed from this browser. Nothing is sent.</p>
+        <p>A repeated outbox subject is numbered on its remove control. The saved subject stays. Nothing is sent.</p>
         <p>The two listed sites say how far apart they are and whether cut and fill differ.</p>
         <p>A saved route names when the seed differs. The length is not recalculated.</p>
         <p>Two hand-written regions keep a fixed offset, including a negative coordinate. That offset is not read from a schematic file.</p>

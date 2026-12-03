@@ -230,3 +230,4 @@ Coordination history only. Product acceptance results stay in the completion led
 - A repeated marker name is numbered on its show, copy, and delete controls. The saved name stays. SEC-09 stays not started.
 - A repeated project name is numbered on its open, rename, copy, and delete controls. The saved name stays. SEC-09 stays not started.
 - A saved route can name a local project. A later placement change flags that route and leaves the saved ends. RTE-10 stays not started.
+- A repeated outbox subject is numbered on its remove control. The saved subject stays. Nothing is sent. Public registration stays closed.

@@ -61,6 +61,10 @@ describe("simulated routes", () => {
       { id: "half", name: "Half", fromX: 0, fromZ: 0, toX: 1, toZ: 0, waypointX: 1, origin: "simulated" },
     ]));
     expect(readRoutes(storage)).toEqual([direct]);
+    storage.setItem("3dmc.routes.v1", JSON.stringify([
+      { ...direct, name: "a".repeat(81) },
+    ]));
+    expect(readRoutes(storage)).toEqual([]);
   });
 
   it("replaces one route and leaves an unknown id untouched", () => {

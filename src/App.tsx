@@ -33,7 +33,7 @@ import { catalogIcon, productionCatalog, searchCatalog, villageExamples, type Ca
 import type { MapTile } from "./map/MapCanvas";
 import { createLocalAccount, deleteLocalAccount, readAccount, accountError, type LocalAccount } from "./account";
 import { readOutbox, type LocalMessage } from "./mail";
-import { deleteProject, projectError, projectMetadata, readProjects, renameProject, saveProject, type LocalProject } from "./projects";
+import { deleteProject, projectError, projectMetadata, readProjects, renameProject, saveProject, storedNameError, type LocalProject } from "./projects";
 import {
   firstPlacementY,
   orientedFootprintCovered,
@@ -60,6 +60,7 @@ import {
   placementCollision,
   basementClearance,
   basementSentence,
+  layerLimitSentence,
   defaultHandPlacement,
   placementSentence,
   regionOffsetSentence,
@@ -327,6 +328,8 @@ function BuildPlanning({
         Clearance is {evidence}
       </button>
       <small>{turnedLayerSentence(turnedSource, turns)}</small>
+      <small>{layerLimitSentence(handWrittenLayer.flat().length)}</small>
+      <small>{layerLimitSentence(9)}</small>
       <small>{facingSentence(turns, mirrorOn)}</small>
       <small>Mirrored layer: {mirrored.map((row) => row.join(" ")).join(" / ")}. Not a schematic file.</small>
       <small>{mirrorOn ? "Mirror is on. The layer is mirrored, then turned." : "Mirror is off."}</small>
@@ -923,13 +926,19 @@ export function App() {
                     notify("Enter both waypoint coordinates or leave both blank.");
                     return;
                   }
+                  const routeLabel = routeName.trim() || "Route";
+                  const routeNameError = storedNameError(routeLabel);
+                  if (routeNameError) {
+                    notify(routeNameError);
+                    return;
+                  }
                   const linkedPoint = routeLink === "ground-66" || routeLink === "ground-64"
                     ? linkedSitePoint(routeLink, siteLimit, siteMoves, avoided, requireSlope)
                     : null;
                   const routeSeed = signedSeed(seed.trim());
                   const draft: SimulatedRoute = {
                     id: editingRouteId ?? crypto.randomUUID(),
-                    name: routeName.trim() || "Route",
+                    name: routeLabel,
                     fromX: Number(routeFromX.trim()),
                     fromZ: Number(routeFromZ.trim()),
                     toX: Number(routeToX.trim()),
@@ -1061,6 +1070,11 @@ export function App() {
                 onSubmit={(event) => {
                   event.preventDefault();
                   const name = markerName.trim() || "Marker";
+                  const markerNameError = storedNameError(name);
+                  if (markerNameError) {
+                    notify(markerNameError);
+                    return;
+                  }
                   const next = editingMarkerId
                     ? replaceMarker(markers, { id: editingMarkerId, name, x: view.x, z: view.z, origin: "simulated" })
                     : [
@@ -1497,6 +1511,8 @@ export function App() {
         <p>An account uses a fictional @example.com address. Its message stays in the local outbox.</p>
         <p>One labelled column can be water and vegetation together. Neither label becomes ground.</p>
         <p>Copying a local project copies its name, seed, dimension, and placement. It does not copy terrain.</p>
+        <p>The hand-written layer states its cell count and a limit. A larger layer is not loaded. It is not a schematic file.</p>
+        <p>A stored name can be at most 80 characters. A longer name is not saved.</p>
         <p>Public sharing and outbound mail are not connected.</p>
         <button type="button" onClick={() => helpDialogRef.current?.close()}>Close</button>
       </dialog>

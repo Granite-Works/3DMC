@@ -11,6 +11,7 @@ import {
   specificationFootprint,
   specificationFootprintSize,
   footprintSentence,
+  layerLimitSentence,
   terrainSpan,
   supportingGroundY,
   terrainCutFill,
@@ -161,6 +162,15 @@ describe("foundation elevation", () => {
       ["air", "solid"],
       ["air", "unknown"],
     ]);
+  });
+
+  it("keeps a four-cell layer and refuses a nine-cell layer", () => {
+    expect(layerLimitSentence(4)).toBe(
+      "Hand-written layer has 4 cells. The limit is 8. This layer is within the limit. Not a schematic file.",
+    );
+    expect(layerLimitSentence(9)).toBe(
+      "A 9-cell layer is over the limit of 8. It was not loaded. Not a schematic file.",
+    );
   });
 
   it("uses the lowest solid layer rather than the empty bottom of the box", () => {

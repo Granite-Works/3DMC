@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { deleteProject, projectError, projectMetadata, readProjects, renameProject, saveProject } from "./projects";
+import { deleteProject, projectError, projectMetadata, readProjects, renameProject, saveProject, storedNameError } from "./projects";
 
 function memoryStorage(): Storage {
   const values = new Map<string, string>();
@@ -28,6 +28,8 @@ function memoryStorage(): Storage {
 describe("local projects", () => {
   it("rejects a seed that is not a decimal string", () => {
     expect(projectError({ name: "Camp", seed: "12.5" })).toBe("A project seed is a decimal string.");
+    expect(storedNameError("a".repeat(80))).toBeNull();
+    expect(projectError({ name: "a".repeat(81), seed: "1" })).toBe("A name can be at most 80 characters.");
   });
 
   it("keeps simulated metadata and drops a numeric seed", () => {
@@ -49,6 +51,10 @@ describe("local projects", () => {
       origin: "simulated",
     }]);
     expect(readProjects(storage)).toEqual(saved);
+    storage.setItem("3dmc.projects.v1", JSON.stringify([
+      { id: "long", name: "a".repeat(81), seed: "1", dimension: "Overworld", origin: "simulated" },
+    ]));
+    expect(readProjects(storage)).toEqual([]);
     expect(deleteProject(storage, "p1")).toEqual([]);
   });
 

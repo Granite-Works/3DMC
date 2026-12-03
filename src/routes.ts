@@ -1,4 +1,5 @@
 import { horizontalDistance } from "./measure";
+import { storedNameError } from "./projects";
 
 /** A guest route on integer plan coordinates. It is not a built Minecraft path. */
 export type SimulatedRoute = {
@@ -97,7 +98,7 @@ export function readRoutes(storage: Storage): SimulatedRoute[] {
     return parsed.flatMap((item) => {
       if (!item || typeof item !== "object") return [];
       const route = item as Partial<SimulatedRoute>;
-      if (typeof route.id !== "string" || typeof route.name !== "string" || route.origin !== "simulated") return [];
+      if (typeof route.id !== "string" || typeof route.name !== "string" || storedNameError(route.name) || route.origin !== "simulated") return [];
       const fromX = integer(route.fromX);
       const fromZ = integer(route.fromZ);
       const toX = integer(route.toX);

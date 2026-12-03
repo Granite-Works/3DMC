@@ -1,3 +1,5 @@
+import { storedNameError } from "./projects";
+
 /** A guest marker on the simulated view. It has no generated world coordinate. */
 export type SimulatedMarker = {
   id: string;
@@ -18,7 +20,7 @@ export function readMarkers(storage: Storage): SimulatedMarker[] {
     return parsed.flatMap((item) => {
       if (!item || typeof item !== "object") return [];
       const marker = item as Partial<SimulatedMarker>;
-      if (typeof marker.id !== "string" || typeof marker.name !== "string") return [];
+      if (typeof marker.id !== "string" || typeof marker.name !== "string" || storedNameError(marker.name)) return [];
       if (marker.origin !== "simulated") return [];
       const x = marker.x;
       const z = marker.z;

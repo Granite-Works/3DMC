@@ -73,6 +73,8 @@ describe("exploration shell", () => {
     expect(screen.getByText("Two saved routes say which is longer by horizontal length. That difference is not a construction cost.")).toBeTruthy();
     expect(screen.getByText("One labelled column can be water and vegetation together. Neither label becomes ground.")).toBeTruthy();
     expect(screen.getByText("Copying a local project copies its name, seed, dimension, and placement. It does not copy terrain.")).toBeTruthy();
+    expect(screen.getByText("The hand-written layer states its cell count and a limit. A larger layer is not loaded. It is not a schematic file.")).toBeTruthy();
+    expect(screen.getByText("A stored name can be at most 80 characters. A longer name is not saved.")).toBeTruthy();
     expect(screen.getByText("Public sharing and outbound mail are not connected.")).toBeTruthy();
   });
 
@@ -283,6 +285,10 @@ describe("exploration shell", () => {
     fireEvent.change(screen.getByLabelText("Project name"), { target: { value: " " } });
     fireEvent.click(screen.getByRole("button", { name: "Update project" }));
     expect(screen.getByRole("status").textContent).toBe("Enter a project name.");
+    expect(screen.getByRole("button", { name: "Lookout" })).toBeTruthy();
+    fireEvent.change(screen.getByLabelText("Project name"), { target: { value: "a".repeat(81) } });
+    fireEvent.click(screen.getByRole("button", { name: "Update project" }));
+    expect(screen.getByRole("status").textContent).toBe("A name can be at most 80 characters.");
     expect(screen.getByRole("button", { name: "Lookout" })).toBeTruthy();
   });
 
@@ -661,6 +667,18 @@ describe("exploration shell", () => {
     expect(screen.getByText("Explicit clearance 3. Unknown air 0. Counted by an explicit choice. The footprint was not flattened. Not a schematic file.")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Leave unknown air unknown" }));
     expect(screen.getByText("Explicit clearance 2. Unknown air 1. A quarter turn does not change that. The footprint was not flattened. Not a schematic file.")).toBeTruthy();
+  });
+
+  it("states the hand-written cell limit and refuses a longer route name", () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Build planning" }));
+    expect(screen.getByText("Hand-written layer has 4 cells. The limit is 8. This layer is within the limit. Not a schematic file.")).toBeTruthy();
+    expect(screen.getByText("A 9-cell layer is over the limit of 8. It was not loaded. Not a schematic file.")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Infrastructure" }));
+    fireEvent.change(screen.getByLabelText("Route name"), { target: { value: "a".repeat(81) } });
+    fireEvent.click(screen.getByRole("button", { name: "Save route" }));
+    expect(screen.getByRole("status").textContent).toBe("A name can be at most 80 characters.");
+    expect(screen.queryByText(/length 3/)).toBeNull();
   });
 
   it("places the hand-written layer on integer coordinates and can reset it", () => {

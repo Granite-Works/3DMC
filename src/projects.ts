@@ -33,8 +33,18 @@ export function projectMetadata(project: LocalProject): string {
   return JSON.stringify(record);
 }
 
+export const maximumStoredNameLength = 80;
+
+/** A longer stored name is refused. The previous record stays. */
+export function storedNameError(name: string): string | null {
+  if (name.trim().length > maximumStoredNameLength) return "A name can be at most 80 characters.";
+  return null;
+}
+
 export function projectError(input: { name: string; seed: string }): string | null {
   if (input.name.trim().length === 0) return "Enter a project name.";
+  const nameError = storedNameError(input.name);
+  if (nameError) return nameError;
   if (!/^-?\d+$/.test(input.seed)) return "A project seed is a decimal string.";
   return null;
 }

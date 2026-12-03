@@ -226,6 +226,16 @@ export function regionPositionSentence(origin: HandPlacement, regions: readonly 
   return `Hand-written regions. ${placed}. Not a schematic file.`;
 }
 
+export const handWrittenCellLimit = 8;
+
+/** A layer over the limit is not loaded. This does not parse a file. */
+export function layerLimitSentence(cellCount: number, limit = handWrittenCellLimit): string {
+  if (cellCount > limit) {
+    return `A ${cellCount}-cell layer is over the limit of ${limit}. It was not loaded. Not a schematic file.`;
+  }
+  return `Hand-written layer has ${cellCount} cells. The limit is ${limit}. This layer is within the limit. Not a schematic file.`;
+}
+
 export function turnedLayerSentence(layer: readonly (readonly SchematicCell[])[], turns: number): string {
   const label = Math.abs(turns) === 1 ? "quarter turn" : "quarter turns";
   const shown = quarterTurnedLayer(layer, turns).map((row) => row.join(" ")).join(" / ");

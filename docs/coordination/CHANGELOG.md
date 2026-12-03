@@ -164,3 +164,5 @@ Coordination history only. Product acceptance results stay in the completion led
 - The terraforming readout can show the original fixture or a virtual change at ground Y 66. The map is not changed. SCH-14 stays not started.
 - One column can be water and vegetation together. Neither label becomes ground. PLN-01 stays not started.
 - Copying a local project copies its name, seed, dimension, and placement. It does not copy terrain. SEC-11 stays not started.
+- The hand-written layer has 4 cells and states a limit of 8. A 9-cell layer is not loaded. SCH-13 stays not started. No schematic file is parsed.
+- A stored name can be at most 80 characters. A longer project, route, or marker name is not saved. SEC-09 stays not started.

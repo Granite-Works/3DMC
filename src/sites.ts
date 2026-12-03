@@ -59,12 +59,26 @@ export function placeSites(overrides: Readonly<Record<string, SitePoint>> = {}):
   });
 }
 
-function listedSites(maximumTotal: number | null, overrides: Readonly<Record<string, SitePoint>> = {}): RankedSite[] {
-  return separateSites(rankSites(placeSites(overrides), maximumTotal), 16);
+/** Only the two fixture sites can be avoided. Any other id is ignored. */
+export function acceptedAvoid(ids: readonly string[]): string[] {
+  return ids.filter((id) => id === "ground-66" || id === "ground-64");
 }
 
-export function visibleSiteIds(maximumTotal: number | null, overrides: Readonly<Record<string, SitePoint>> = {}): string[] {
-  return listedSites(maximumTotal, overrides).map((site) => site.id);
+function listedSites(
+  maximumTotal: number | null,
+  overrides: Readonly<Record<string, SitePoint>> = {},
+  avoided: readonly string[] = [],
+): RankedSite[] {
+  const skip = new Set(acceptedAvoid(avoided));
+  return separateSites(rankSites(placeSites(overrides), maximumTotal), 16).filter((site) => !skip.has(site.id));
+}
+
+export function visibleSiteIds(
+  maximumTotal: number | null,
+  overrides: Readonly<Record<string, SitePoint>> = {},
+  avoided: readonly string[] = [],
+): string[] {
+  return listedSites(maximumTotal, overrides, avoided).map((site) => site.id);
 }
 
 /** The chunk label for a site still in the separated list. A removed site has none. */
@@ -72,9 +86,10 @@ export function linkedSiteChunk(
   id: string | undefined,
   maximumTotal: number | null,
   overrides: Readonly<Record<string, SitePoint>> = {},
+  avoided: readonly string[] = [],
 ): string | null {
   if (!id) return null;
-  const site = listedSites(maximumTotal, overrides).find((item) => item.id === id);
+  const site = listedSites(maximumTotal, overrides, avoided).find((item) => item.id === id);
   if (!site || site.x === undefined || site.z === undefined) return null;
   return `${site.id}. ${chunkLabel(site.x, site.z)}`;
 }
@@ -84,9 +99,10 @@ export function linkedSitePoint(
   id: string | undefined,
   maximumTotal: number | null,
   overrides: Readonly<Record<string, SitePoint>> = {},
+  avoided: readonly string[] = [],
 ): SitePoint | null {
   if (!id) return null;
-  const site = listedSites(maximumTotal, overrides).find((item) => item.id === id);
+  const site = listedSites(maximumTotal, overrides, avoided).find((item) => item.id === id);
   if (!site || site.x === undefined || site.z === undefined) return null;
   return { x: site.x, z: site.z };
 }

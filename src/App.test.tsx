@@ -45,6 +45,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("The quarter-turn control turns the hand-written layer. Zero leaves that layer as written.")).toBeTruthy();
     expect(screen.getByText("The hand-written placement uses integer coordinates. Reset restores quarter turns and that placement. It does not change the unknown-air choice.")).toBeTruthy();
     expect(screen.getByText("A saved hand-written transform stays in this browser. The schematic file is missing, so that transform is not a preview.")).toBeTruthy();
+    expect(screen.getByText("Avoiding a planning site removes it from the list. A linked route stays and says the site is not listed.")).toBeTruthy();
     expect(screen.getByText("Public sharing and outbound mail are not connected.")).toBeTruthy();
   });
 
@@ -586,6 +587,26 @@ describe("exploration shell", () => {
     expect(screen.getByText("Layer after 1 quarter turn: unknown solid / air air. Not a schematic file.")).toBeTruthy();
     expect(screen.getByText("Explicit clearance 3. Unknown air 0. Counted by an explicit choice. The footprint was not flattened. Not a schematic file.")).toBeTruthy();
     expect(screen.getByLabelText("Placement X")).toHaveProperty("value", "16");
+  });
+
+  it("leaves an avoided site out of the list and keeps a linked route", () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Infrastructure" }));
+    fireEvent.change(screen.getByLabelText("Linked site"), { target: { value: "ground-66" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save route" }));
+    fireEvent.click(screen.getByRole("button", { name: "Build planning" }));
+    expect(screen.getByText(/ground-66: cut 30, fill 30/)).toBeTruthy();
+    fireEvent.click(screen.getByLabelText("Avoid ground-66"));
+    expect(screen.queryByText(/ground-66: cut 30, fill 30/)).toBeNull();
+    expect(screen.queryByRole("button", { name: "Show ground-66" })).toBeNull();
+    expect(screen.getByText(/ground-64: cut 100, fill 0/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Infrastructure" }));
+    expect(screen.getByText("Path: length 3. Elevation unknown.")).toBeTruthy();
+    expect(screen.getByText("Linked site ground-66 is not in the current list.")).toBeTruthy();
+    expect(screen.queryByText("ground-66. Chunk 0, 0. Not a generated chunk.")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Build planning" }));
+    fireEvent.click(screen.getByLabelText("Avoid ground-66"));
+    expect(screen.getByText(/ground-66: cut 30, fill 30/)).toBeTruthy();
   });
 
   it("covers a hand-written footprint only when every cell is included", () => {

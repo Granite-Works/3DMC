@@ -140,3 +140,4 @@ Coordination history only. Product acceptance results stay in the completion led
 - The hand-written layer accepts an integer placement. Reset restores quarter turns and that placement and does not change the unknown-air choice. SCH-04 stays not started.
 - A hand-written transform stays in this browser and returns when the panel opens again. The schematic file is missing, so the transform is not a preview. SCH-15 stays not started.
 - A measurement and a route say that the proposed elevation and the ground elevation are both unknown. RTE-04 stays not started.
+- Avoiding ground-66 or ground-64 removes that site from the list. A linked route stays and says the site is not listed. PLN-05 stays not started.

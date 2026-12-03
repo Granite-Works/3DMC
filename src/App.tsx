@@ -67,7 +67,7 @@ import { readMarkers, replaceMarker, viewMarkerSentence, writeMarkers, type Simu
 import { chunkLabel, chunkSpan, elevationDistinction, horizontalDistance, planLength } from "./measure";
 import { readRoutes, replaceRoute, linkedSiteMoveNote, linkedSiteNote, routeSummary, shortestHorizontal, writeRoutes, type SimulatedRoute } from "./routes";
 import { approximateScenicColumns, clearScenicColumns, obstructedScenicColumns, scenicView } from "./scenic";
-import { rankSites, separateSites, linkedSiteChunk, linkedSitePoint, placeSites, visibleSiteIds, type SitePoint } from "./sites";
+import { acceptedAvoid, rankSites, separateSites, linkedSiteChunk, linkedSitePoint, placeSites, visibleSiteIds, type SitePoint } from "./sites";
 import { catalogGroups, readHiddenGroups, writeHiddenGroups } from "./catalogGroups";
 import type { CatalogGroup } from "./catalog";
 import { extendSearch, type SearchMode } from "./searchScope";
@@ -123,6 +123,8 @@ function BuildPlanning({
   onMoveSite,
   onShowPlacement,
   onNotice,
+  avoided,
+  onAvoid,
 }: {
   siteLimit: number | null;
   setSiteLimit: (value: number | null) => void;
@@ -131,11 +133,14 @@ function BuildPlanning({
   onMoveSite: (id: string) => void;
   onShowPlacement: (x: number, z: number) => void;
   onNotice: (message: string) => void;
+  avoided: readonly string[];
+  onAvoid: (id: string, avoid: boolean) => void;
 }) {
   const [siteLimitDraft, setSiteLimitDraft] = useState("");
   const ranked = rankSites(placeSites(siteMoves), siteLimit);
-  const rankedSites = separateSites(ranked, 16);
-  const removedNearby = ranked.length - rankedSites.length;
+  const separated = separateSites(ranked, 16);
+  const rankedSites = separated.filter((site) => !acceptedAvoid(avoided).includes(site.id));
+  const removedNearby = ranked.length - separated.length;
   const [cells, setCells] = useState([
     [true, true, true],
     [true, false, true],
@@ -197,6 +202,18 @@ function BuildPlanning({
         </button>
       ))}
       {removedNearby > 0 ? <small>{removedNearby} nearby duplicate on this fixture was removed.</small> : null}
+      <small>An avoided site leaves this list. A linked route stays.</small>
+      {(["ground-66", "ground-64"] as const).map((id) => (
+        <label key={id}>
+          <input
+            type="checkbox"
+            aria-label={`Avoid ${id}`}
+            checked={acceptedAvoid(avoided).includes(id)}
+            onChange={(event) => onAvoid(id, event.target.checked)}
+          />
+          Avoid {id}
+        </label>
+      ))}
       <label>
         Maximum site total
         <input
@@ -342,6 +359,7 @@ export function App() {
   const [layers, setLayers] = useState<LayerSettings>(() => readLayers(window.localStorage));
   const [hiddenGroups, setHiddenGroups] = useState<CatalogGroup[]>(() => readHiddenGroups(window.localStorage));
   const [siteLimit, setSiteLimit] = useState<number | null>(null);
+  const [avoided, setAvoided] = useState<string[]>([]);
   const [siteMoves, setSiteMoves] = useState<Record<string, SitePoint>>({});
   const [account, setAccount] = useState<LocalAccount | null>(() => readAccount(window.localStorage));
   const [outbox, setOutbox] = useState<LocalMessage[]>(() => readOutbox(window.localStorage));
@@ -719,7 +737,7 @@ export function App() {
             </div>
             {tool === "build" ? <BuildPlanning siteLimit={siteLimit} setSiteLimit={setSiteLimit} siteMoves={siteMoves} onMoveSite={(id) => {
               setSiteMoves((current) => {
-                const currentPoint = linkedSitePoint(id, siteLimit, current);
+                const currentPoint = linkedSitePoint(id, siteLimit, current, avoided);
                 if (!currentPoint) return current;
                 return { ...current, [id]: { x: currentPoint.x + 16, z: currentPoint.z } };
               });
@@ -729,7 +747,9 @@ export function App() {
             }} onShowPlacement={(x, z) => {
               setView((current) => ({ ...current, x, z }));
               notify("Simulated view moved to the hand-written placement. Not a generated location.");
-            }} onNotice={notify} /> : null}
+            }} onNotice={notify} avoided={avoided} onAvoid={(id, avoid) => {
+              setAvoided((current) => acceptedAvoid(avoid ? [...current, id] : current.filter((item) => item !== id)));
+            }} /> : null}
             {tool === "measure" ? (
               <form
                 className="foundation-panel"
@@ -791,7 +811,7 @@ export function App() {
                     return;
                   }
                   const linkedPoint = routeLink === "ground-66" || routeLink === "ground-64"
-                    ? linkedSitePoint(routeLink, siteLimit, siteMoves)
+                    ? linkedSitePoint(routeLink, siteLimit, siteMoves, avoided)
                     : null;
                   const draft: SimulatedRoute = {
                     id: editingRouteId ?? crypto.randomUUID(),
@@ -838,9 +858,9 @@ export function App() {
                 </label>
                 <button type="submit">{editingRouteId ? "Update route" : "Save route"}</button>
                 {routes.map((route) => {
-                  const siteNote = linkedSiteNote(route.linkedSiteId, visibleSiteIds(siteLimit, siteMoves));
-                  const siteChunk = linkedSiteChunk(route.linkedSiteId, siteLimit, siteMoves);
-                  const siteMove = linkedSiteMoveNote(route, linkedSitePoint(route.linkedSiteId, siteLimit, siteMoves));
+                  const siteNote = linkedSiteNote(route.linkedSiteId, visibleSiteIds(siteLimit, siteMoves, avoided));
+                  const siteChunk = linkedSiteChunk(route.linkedSiteId, siteLimit, siteMoves, avoided);
+                  const siteMove = linkedSiteMoveNote(route, linkedSitePoint(route.linkedSiteId, siteLimit, siteMoves, avoided));
                   return (
                   <div key={route.id}>
                     <p>{routeSummary(route)}</p>
@@ -1327,6 +1347,7 @@ export function App() {
         <p>The quarter-turn control turns the hand-written layer. Zero leaves that layer as written.</p>
         <p>The hand-written placement uses integer coordinates. Reset restores quarter turns and that placement. It does not change the unknown-air choice.</p>
         <p>A saved hand-written transform stays in this browser. The schematic file is missing, so that transform is not a preview.</p>
+        <p>Avoiding a planning site removes it from the list. A linked route stays and says the site is not listed.</p>
         <p>An account uses a fictional @example.com address. Its message stays in the local outbox.</p>
         <p>Public sharing and outbound mail are not connected.</p>
         <button type="button" onClick={() => helpDialogRef.current?.close()}>Close</button>

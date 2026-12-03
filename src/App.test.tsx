@@ -171,6 +171,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("A saved site point at a route end is named. The site point is not moved.")).toBeTruthy();
     expect(screen.getByText("A saved site point at a waypoint is named. The site point is not moved.")).toBeTruthy();
     expect(screen.getByText("A saved route whose proposed elevation differs from its linked project placement says so. The route is not changed.")).toBeTruthy();
+    expect(screen.getByText("A saved route whose proposed elevation matches its linked project placement says so. The route is not changed.")).toBeTruthy();
     expect(screen.getByText("Saved routes linked to different sites say so. The lengths stay horizontal.")).toBeTruthy();
     expect(screen.getByText("A saved route with a linked site and no saved point says so when another saved route has a point. The ends stay.")).toBeTruthy();
     expect(screen.getByText("A saved route with no linked site says so when another saved route has one. The ends stay.")).toBeTruthy();
@@ -1042,6 +1043,27 @@ describe("exploration shell", () => {
     expect(screen.getByText("The saved proposed elevation differs from the linked project placement. The route was not changed.")).toBeTruthy();
     const stored = JSON.parse(localStorage.getItem("3dmc.routes.v1") ?? "[]") as { proposedY: number; linkedProjectPlacementY: number }[];
     expect(stored[0]?.proposedY).toBe(80);
+    expect(stored[0]?.linkedProjectPlacementY).toBe(70);
+  });
+
+  it("names a proposed elevation that matches the linked project placement", () => {
+    localStorage.setItem("3dmc.routes.v1", JSON.stringify([{
+      id: "a",
+      name: "Path",
+      fromX: 0,
+      fromZ: 0,
+      toX: 3,
+      toZ: 0,
+      linkedProjectId: "p",
+      linkedProjectPlacementY: 70,
+      proposedY: 70,
+      origin: "simulated",
+    }]));
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Infrastructure" }));
+    expect(screen.getByText("The saved proposed elevation matches the linked project placement. The route was not changed.")).toBeTruthy();
+    const stored = JSON.parse(localStorage.getItem("3dmc.routes.v1") ?? "[]") as { proposedY: number; linkedProjectPlacementY: number }[];
+    expect(stored[0]?.proposedY).toBe(70);
     expect(stored[0]?.linkedProjectPlacementY).toBe(70);
   });
 

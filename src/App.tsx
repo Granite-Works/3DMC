@@ -80,7 +80,7 @@ import {
 import { themes, type ThemeId } from "./themes";
 import { MapCanvas, type MapCameraHandle } from "./map/MapCanvas";
 import { clearMarkers, markerCoordinateDifference, markerDimensionDifference, markerDimensionNote, markerEditionDifference, markerEditionNote, markerMetadata, markerVersionNote, markerProjectNote, markerProjectPlacementDifference, markerSeedDifference, markerSeedNote, markerVersionDifference, missingMarkerDimensionNote, missingMarkerEditionNote, missingMarkerPlacementNote, missingMarkerProjectNote, missingMarkerSeedNote, missingMarkerVersionNote, readMarkers, replaceMarker, viewMarkerSentence, writeMarkers, type SimulatedMarker } from "./markers";
-import { bridgeSpanSentence, chunkLabel, chunkSpan, clearMeasure, elevationDistinction, horizontalDistance, measureDimensionNote, measureDistanceSentence, measureElevationSentence, measureMetadata, measureProjectNote, measurePlacementElevationNote, measureProposedHeightNote, measureEditionNote, measureSamePoint, measureSeedNote, measureVersionNote, measuredLength, measuredSpan, planLength, railFixtureSentence, readMeasure, tunnelLengthSentence, writeMeasure, type SavedMeasure } from "./measure";
+import { bridgeSpanSentence, chunkLabel, chunkSpan, clearMeasure, elevationDistinction, horizontalDistance, measureDimensionNote, measureDistanceSentence, measureElevationSentence, measureMetadata, measureProjectNote, measurePlacementElevationMatchNote, measurePlacementElevationNote, measureProposedHeightNote, measureEditionNote, measureSamePoint, measureSeedNote, measureVersionNote, measuredLength, measuredSpan, planLength, railFixtureSentence, readMeasure, tunnelLengthSentence, writeMeasure, type SavedMeasure } from "./measure";
 import { readRoutes, replaceRoute, acceptedRouteKind, clearRoutes, lengthTradeoff, linkedProjectNote, linkedSiteMoveNote, linkedSiteNote, missingLinkedProjectNote, missingLinkedSiteNote, missingLinkedSitePointNote, missingRouteProjectPlacementNote, missingRouteDimensionNote, missingRouteEditionNote, missingRouteElevationNote, missingRouteKindNote, missingRouteSeedNote, markerRouteEndNote, markerSitePointNote, markerWaypointNote, routeSitePointEndNote, routeSitePointWaypointNote, routePlacementElevationMatchNote, routePlacementElevationNote, measureMarkerNote, measureSitePointNote, measureWaypointMarkerNote, measureRouteEndsNote, measureRouteEndWaypointNote, measureRouteWaypointEndNote, measureRouteWaypointNote, measureSitePointWaypointNote, missingRouteVersionNote, missingRouteWaypointNote, repeatedName, routeActionName, routeDimensionNote, routeKindSentence, routeMetadata, routeEditionNote, routeProposedHeightNote, routeSeedNote, routeSummary, routeVersionNote, shortestLengthSentence, writeRoutes, type SimulatedRoute } from "./routes";
 import { approximateScenicColumns, clearScenicColumns, obstructedScenicColumns, scenicView } from "./scenic";
 import { readBridgeClearance, writeBridgeClearance } from "./bridgeClearance";
@@ -1155,6 +1155,7 @@ export function App() {
                 <small>{measureElevationSentence(measureProposed)}</small>
                 {measureProposedHeightNote(measureProposed, dimension) ? <small>{measureProposedHeightNote(measureProposed, dimension)}</small> : null}
                 {measurePlacementElevationNote(measureProposed, measureSavedLink) ? <small>{measurePlacementElevationNote(measureProposed, measureSavedLink)}</small> : null}
+                {measurePlacementElevationMatchNote(measureProposed, measureSavedLink) ? <small>{measurePlacementElevationMatchNote(measureProposed, measureSavedLink)}</small> : null}
                 <small>This measurement stays in this browser. It is not a Minecraft path.</small>
                 {measureVersionNote(measureVersion, versionLabel) ? <small>{measureVersionNote(measureVersion, versionLabel)}</small> : null}
                 {measureEditionNote(measureEdition, edition) ? <small>{measureEditionNote(measureEdition, edition)}</small> : null}
@@ -2065,6 +2066,7 @@ export function App() {
         <p>A hand-written tunnel can name a proposed excavation. It is not a measured excavation.</p>
         <p>A saved measurement can name a proposed elevation. Ground elevation stays unknown.</p>
         <p>A saved measurement whose proposed elevation differs from its linked project placement says so. The distance is not recalculated.</p>
+        <p>A saved measurement whose proposed elevation matches its linked project placement says so. The distance is not recalculated.</p>
         <p>A cut plus fill limit stays in this browser. Clearing it shows the recommendation again.</p>
         <p>A saved hand-written transform stays in this browser. The schematic file is missing, so that transform is not a preview.</p>
         <p>A malformed hand-written transform is discarded. The schematic file is still missing.</p>

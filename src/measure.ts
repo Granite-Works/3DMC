@@ -239,6 +239,16 @@ export function measurePlacementElevationNote(
   return "The saved proposed elevation differs from the linked project placement. The distance was not recalculated.";
 }
 
+/** A proposed elevation that matches the linked placement is named. The distance stays. */
+export function measurePlacementElevationMatchNote(
+  proposedY: number | undefined,
+  link: { linkedProjectId?: string; linkedProjectPlacementY?: number | null } | null,
+): string | null {
+  if (!link?.linkedProjectId || proposedY === undefined || link.linkedProjectPlacementY == null) return null;
+  if (proposedY !== link.linkedProjectPlacementY) return null;
+  return "The saved proposed elevation matches the linked project placement. The distance was not recalculated.";
+}
+
 /** Ends, waypoint, seed, dimension, and an optional proposal. Terrain is not included. */
 export function measureMetadata(measure: SavedMeasure): string {
   const record: {

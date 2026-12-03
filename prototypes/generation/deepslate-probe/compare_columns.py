@@ -43,6 +43,7 @@ def main() -> None:
     preliminary_direct_shift: dict[int, int] = {}
     preliminary_upper_shift: dict[int, int] = {}
     surface_mismatches: dict[str, int] = {}
+    density_miss_biomes: dict[str, int] = {}
     water_delta_counts: dict[str, int] = {}
     water_rows = dry_rows = 0
     farthest = 0
@@ -60,6 +61,9 @@ def main() -> None:
             if density_y != "none":
                 density_gap = int(density_y) - int(ground)
                 density_shift[density_gap] = density_shift.get(density_gap, 0) + 1
+                if density_gap != 0:
+                    miss = f"{_biome} {density_gap}"
+                    density_miss_biomes[miss] = density_miss_biomes.get(miss, 0) + 1
             if density_y != "none" and got["ground_y"] != "none":
                 shift = int(got["ground_y"]) - int(density_y)
                 aquifer_shift[shift] = aquifer_shift.get(shift, 0) + 1
@@ -102,7 +106,7 @@ def main() -> None:
             bandlands += 1
     print(
         f"columns={len(rows)} ground_equal={ground_match} "
-        f"{f'density_ground_equal={density_match} density_minus_official={dict(sorted(density_shift.items()))} aquifer_shift={dict(sorted(aquifer_shift.items()))} preliminary_minus_official={dict(sorted(preliminary_shift.items()))} preliminary_direct_minus_official={dict(sorted(preliminary_direct_shift.items()))} preliminary_upper_minus_official={dict(sorted(preliminary_upper_shift.items()))} ' if density_rows else ''}"
+        f"{f'density_ground_equal={density_match} density_minus_official={dict(sorted(density_shift.items()))} density_miss_biomes={density_miss_biomes} aquifer_shift={dict(sorted(aquifer_shift.items()))} preliminary_minus_official={dict(sorted(preliminary_shift.items()))} preliminary_direct_minus_official={dict(sorted(preliminary_direct_shift.items()))} preliminary_upper_minus_official={dict(sorted(preliminary_upper_shift.items()))} ' if density_rows else ''}"
         f"ground_within_one={ground_within_one} farthest_ground_delta={farthest} "
         f"water_rows={water_rows} dry_rows={dry_rows} water_equal={water_match} "
         f"surface_equal={surface_match} surface_mismatches={surface_mismatches} water_deltas={water_delta_counts} bandlands_invoked_columns={bandlands} "

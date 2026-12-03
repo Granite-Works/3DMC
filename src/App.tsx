@@ -153,17 +153,18 @@ function BuildPlanning({
   const [evidence, setEvidence] = useState<ConstraintEvidence>("unknown");
   const [searchMode, setSearchMode] = useState<SearchMode>("fixed");
   const [countUnknownAir, setCountUnknownAir] = useState(storedTransform.countUnknownAir);
+  const [mirrorOn, setMirrorOn] = useState(storedTransform.mirrored);
   const [placement, setPlacement] = useState<HandPlacement>(storedTransform.placement);
   const [placeX, setPlaceX] = useState(String(storedTransform.placement.x));
   const [placeY, setPlaceY] = useState(String(storedTransform.placement.y));
   const [placeZ, setPlaceZ] = useState(String(storedTransform.placement.z));
   useEffect(() => {
     try {
-      writeSchematicTransform(window.localStorage, { turns, placement, countUnknownAir });
+      writeSchematicTransform(window.localStorage, { turns, placement, countUnknownAir, mirrored: mirrorOn });
     } catch {
       onNotice("This browser did not keep the hand-written transform.");
     }
-  }, [turns, placement, countUnknownAir]);
+  }, [turns, placement, countUnknownAir, mirrorOn]);
   const searchStep = extendSearch(["saved"], ["saved", "cell-c"], searchMode);
   const covered = orientedFootprintCovered(cells, turns);
   const unresolved = unresolvedConstraints([
@@ -171,6 +172,7 @@ function BuildPlanning({
     { id: "clearance", evidence },
   ]);
   const mirrored = mirrorHorizontal(handWrittenLayer);
+  const turnedSource = mirrorOn ? mirrored : handWrittenLayer;
   const basement = basementClearance(handWrittenLayer.flat(), countUnknownAir);
 
   return (
@@ -269,8 +271,13 @@ function BuildPlanning({
       <button type="button" onClick={() => setEvidence((current) => (current === "unknown" ? "match" : "unknown"))}>
         Clearance is {evidence}
       </button>
-      <small>{turnedLayerSentence(handWrittenLayer, turns)}</small>
+      <small>{turnedLayerSentence(turnedSource, turns)}</small>
       <small>Mirrored layer: {mirrored.map((row) => row.join(" ")).join(" / ")}. Not a schematic file.</small>
+      <small>{mirrorOn ? "Mirror is on. The layer is mirrored, then turned." : "Mirror is off."}</small>
+      <label>
+        <input type="checkbox" aria-label="Mirror the layer" checked={mirrorOn} onChange={(event) => setMirrorOn(event.target.checked)} />
+        Mirror the layer
+      </label>
       <small>{basementSentence(basement)}</small>
       <button type="button" onClick={() => setCountUnknownAir((current) => !current)}>
         {countUnknownAir ? "Leave unknown air unknown" : "Count unknown air as clearance"}
@@ -291,12 +298,13 @@ function BuildPlanning({
       <button type="button" onClick={() => onShowPlacement(placement.x, placement.z)}>Show placement</button>
       <button type="button" onClick={() => {
         setTurns(0);
+        setMirrorOn(false);
         setPlacement(defaultHandPlacement);
         setPlaceX("0");
         setPlaceY("0");
         setPlaceZ("0");
       }}>Reset placement</button>
-      <small>Reset restores quarter turns and placement. It does not change the unknown-air choice.</small>
+      <small>Reset restores quarter turns, the mirror, and placement. It does not change the unknown-air choice.</small>
     </form>
   );
 }
@@ -1349,7 +1357,7 @@ export function App() {
         <p>Unknown air in the hand-written basement stays unknown until it is explicitly counted. The footprint is not flattened.</p>
         <p>The hand-written layer shows its mirror. That mirror is not a schematic file.</p>
         <p>The quarter-turn control turns the hand-written layer. Zero leaves that layer as written.</p>
-        <p>The hand-written placement uses integer coordinates. Reset restores quarter turns and that placement. It does not change the unknown-air choice.</p>
+        <p>The hand-written placement uses integer coordinates. Reset restores quarter turns, the mirror, and that placement. It does not change the unknown-air choice.</p>
         <p>A saved hand-written transform stays in this browser. The schematic file is missing, so that transform is not a preview.</p>
         <p>Avoiding a planning site removes it from the list. A linked route stays and says the site is not listed.</p>
         <p>An account uses a fictional @example.com address. Its message stays in the local outbox.</p>

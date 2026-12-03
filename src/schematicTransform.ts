@@ -5,12 +5,13 @@ export type SchematicTransform = {
   turns: number;
   placement: HandPlacement;
   countUnknownAir: boolean;
+  mirrored: boolean;
 };
 
 const storageKey = "3dmc.schematic-transform.v1";
 
 export function defaultSchematicTransform(): SchematicTransform {
-  return { turns: 0, placement: { ...defaultHandPlacement }, countUnknownAir: false };
+  return { turns: 0, placement: { ...defaultHandPlacement }, countUnknownAir: false, mirrored: false };
 }
 
 function quarterTurns(value: unknown): number | null {
@@ -28,6 +29,7 @@ export function readSchematicTransform(storage: Storage): SchematicTransform {
     const parsed = JSON.parse(raw) as {
       turns?: unknown;
       countUnknownAir?: unknown;
+      mirrored?: unknown;
       placement?: { x?: unknown; y?: unknown; z?: unknown };
     };
     const turns = quarterTurns(parsed.turns);
@@ -35,7 +37,12 @@ export function readSchematicTransform(storage: Storage): SchematicTransform {
     const y = coordinate(parsed.placement?.y);
     const z = coordinate(parsed.placement?.z);
     if (turns === null || x === null || y === null || z === null) return defaultSchematicTransform();
-    return { turns, placement: { x, y, z }, countUnknownAir: parsed.countUnknownAir === true };
+    return {
+      turns,
+      placement: { x, y, z },
+      countUnknownAir: parsed.countUnknownAir === true,
+      mirrored: parsed.mirrored === true,
+    };
   } catch {
     return defaultSchematicTransform();
   }

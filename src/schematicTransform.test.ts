@@ -18,9 +18,11 @@ function memoryStorage(): Storage {
 describe("hand-written transform storage", () => {
   it("restores a valid transform and drops a malformed one", () => {
     const storage = memoryStorage();
-    const saved = { turns: 1, placement: { x: 16, y: 5, z: -1 }, countUnknownAir: true };
+    const saved = { turns: 1, placement: { x: 16, y: 5, z: -1 }, countUnknownAir: true, mirrored: true };
     writeSchematicTransform(storage, saved);
     expect(readSchematicTransform(storage)).toEqual(saved);
+    storage.setItem("3dmc.schematic-transform.v1", "{\"turns\":1,\"placement\":{\"x\":16,\"y\":5,\"z\":-1},\"countUnknownAir\":true}");
+    expect(readSchematicTransform(storage).mirrored).toBe(false);
     storage.setItem("3dmc.schematic-transform.v1", "{\"turns\":4}");
     expect(readSchematicTransform(storage)).toEqual(defaultSchematicTransform());
     storage.setItem("3dmc.schematic-transform.v1", "not json");

@@ -43,7 +43,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("Unknown air in the hand-written basement stays unknown until it is explicitly counted. The footprint is not flattened.")).toBeTruthy();
     expect(screen.getByText("The hand-written layer shows its mirror. That mirror is not a schematic file.")).toBeTruthy();
     expect(screen.getByText("The quarter-turn control turns the hand-written layer. Zero leaves that layer as written.")).toBeTruthy();
-    expect(screen.getByText("The hand-written placement uses integer coordinates. Reset restores quarter turns and that placement. It does not change the unknown-air choice.")).toBeTruthy();
+    expect(screen.getByText("The hand-written placement uses integer coordinates. Reset restores quarter turns, the mirror, and that placement. It does not change the unknown-air choice.")).toBeTruthy();
     expect(screen.getByText("A saved hand-written transform stays in this browser. The schematic file is missing, so that transform is not a preview.")).toBeTruthy();
     expect(screen.getByText("Avoiding a planning site removes it from the list. A linked route stays and says the site is not listed.")).toBeTruthy();
     expect(screen.getByText("Public sharing and outbound mail are not connected.")).toBeTruthy();
@@ -589,6 +589,24 @@ describe("exploration shell", () => {
     expect(screen.getByText("Layer after 1 quarter turn: unknown solid / air air. Not a schematic file.")).toBeTruthy();
     expect(screen.getByText("Explicit clearance 3. Unknown air 0. Counted by an explicit choice. The footprint was not flattened. Not a schematic file.")).toBeTruthy();
     expect(screen.getByLabelText("Placement X")).toHaveProperty("value", "16");
+  });
+
+  it("saves a mirror of the hand-written layer and reset turns it off", () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Build planning" }));
+    expect(screen.getByText("Mirror is off.")).toBeTruthy();
+    fireEvent.click(screen.getByLabelText("Mirror the layer"));
+    expect(screen.getByText("Mirror is on. The layer is mirrored, then turned.")).toBeTruthy();
+    expect(screen.getByText("Layer after 0 quarter turns: air solid / air unknown. Not a schematic file.")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Count unknown air as clearance" }));
+    fireEvent.click(screen.getByRole("button", { name: "Foundation" }));
+    fireEvent.click(screen.getByRole("button", { name: "Build planning" }));
+    expect(screen.getByText("Mirror is on. The layer is mirrored, then turned.")).toBeTruthy();
+    expect(screen.getByText("Explicit clearance 3. Unknown air 0. Counted by an explicit choice. The footprint was not flattened. Not a schematic file.")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Reset placement" }));
+    expect(screen.getByText("Mirror is off.")).toBeTruthy();
+    expect(screen.getByText("Layer after 0 quarter turns: solid air / unknown air. Not a schematic file.")).toBeTruthy();
+    expect(screen.getByText("Explicit clearance 3. Unknown air 0. Counted by an explicit choice. The footprint was not flattened. Not a schematic file.")).toBeTruthy();
   });
 
   it("leaves an avoided site out of the list and keeps a linked route", () => {

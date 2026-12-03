@@ -142,3 +142,4 @@ Coordination history only. Product acceptance results stay in the completion led
 - A measurement and a route say that the proposed elevation and the ground elevation are both unknown. RTE-04 stays not started.
 - Avoiding ground-66 or ground-64 removes that site from the list. A linked route stays and says the site is not listed. PLN-05 stays not started.
 - The fifty foundation columns report water interference, tree removal, and existing structures as 0. A labelled sample counts one of each and is not that footprint. PLN-14 stays not started.
+- A mirror of the hand-written layer is saved with its transform and applied before quarter turns. Reset turns the mirror off and leaves the unknown-air choice. SCH-06 stays not started.

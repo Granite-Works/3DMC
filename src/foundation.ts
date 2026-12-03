@@ -192,3 +192,73 @@ export function groundSeparation(kind: SurfaceClass): { countsAsGround: boolean;
 }
 
 export const surfaceClassFixture: readonly SurfaceClass[] = ["ground", "water", "vegetation", "structure", "unknown"];
+
+export type CollisionCounts = {
+  terrain: number;
+  vegetation: number;
+  liquid: number;
+  structure: number;
+  intentionalAir: number;
+  unknown: number;
+};
+
+export type PlacementCell = {
+  block: SchematicCell;
+  surface: SurfaceClass;
+};
+
+/**
+ * A solid cell meets the surface under it. Air is an intentional gap, not a collision.
+ * Unknown stays unknown and is not counted as terrain.
+ */
+export function placementCollision(cells: readonly PlacementCell[]): CollisionCounts {
+  const counts: CollisionCounts = {
+    terrain: 0,
+    vegetation: 0,
+    liquid: 0,
+    structure: 0,
+    intentionalAir: 0,
+    unknown: 0,
+  };
+  for (const cell of cells) {
+    if (cell.block === "air") {
+      counts.intentionalAir += 1;
+      continue;
+    }
+    if (cell.block === "unknown" || cell.surface === "unknown") {
+      counts.unknown += 1;
+      continue;
+    }
+    switch (cell.surface) {
+      case "ground":
+        counts.terrain += 1;
+        break;
+      case "vegetation":
+        counts.vegetation += 1;
+        break;
+      case "water":
+        counts.liquid += 1;
+        break;
+      case "structure":
+        counts.structure += 1;
+        break;
+      default:
+        break;
+    }
+  }
+  return counts;
+}
+
+/** One of each supported meeting. Not a parsed schematic. */
+export const collisionFixture: readonly PlacementCell[] = [
+  { block: "solid", surface: "ground" },
+  { block: "solid", surface: "vegetation" },
+  { block: "solid", surface: "water" },
+  { block: "solid", surface: "structure" },
+  { block: "air", surface: "ground" },
+  { block: "solid", surface: "unknown" },
+];
+
+export function collisionSentence(counts: CollisionCounts): string {
+  return `Terrain ${counts.terrain}. Vegetation ${counts.vegetation}. Liquid ${counts.liquid}. Structure ${counts.structure}. Intentional air ${counts.intentionalAir}. Unknown ${counts.unknown}. Not a schematic file.`;
+}

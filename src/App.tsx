@@ -48,6 +48,9 @@ import {
   unresolvedConstraints,
   groundSeparation,
   surfaceClassFixture,
+  collisionFixture,
+  collisionSentence,
+  placementCollision,
   type ConstraintEvidence,
 } from "./foundation";
 import { themes, type ThemeId } from "./themes";
@@ -905,6 +908,7 @@ export function App() {
               >
                 <small>Synthetic fixture. Fifty solid columns. Not a generated Minecraft world.</small>
                 <small>{surfaceClassFixture.map((kind) => groundSeparation(kind).label).join(" ")} Not a world profile.</small>
+                <small>Hand-written collision. {collisionSentence(placementCollision(collisionFixture))}</small>
                 <small>Span minimum {terrainSpan(footprint).minimum}, maximum {terrainSpan(footprint).maximum}, variation {terrainSpan(footprint).variation}. Not a biome classification.</small>
                 <small>Recommendation objective: smallest cut plus fill, reported separately. {recommendation.tie ? "Tied; the lower ground is used." : "No tie on this fixture."}</small>
                 {recommendationAllowed ? null : <p>No valid match on this fixture.</p>}

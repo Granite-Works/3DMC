@@ -17,10 +17,35 @@ import {
   unresolvedConstraints,
   groundSeparation,
   surfaceClassFixture,
+  collisionFixture,
+  collisionSentence,
+  placementCollision,
 } from "./foundation";
 
 describe("foundation elevation", () => {
   const footprint = specificationFootprint();
+
+  it("counts a solid meeting separately from air and unknown", () => {
+    expect(placementCollision(collisionFixture)).toEqual({
+      terrain: 1,
+      vegetation: 1,
+      liquid: 1,
+      structure: 1,
+      intentionalAir: 1,
+      unknown: 1,
+    });
+    expect(placementCollision([{ block: "unknown", surface: "ground" }])).toEqual({
+      terrain: 0,
+      vegetation: 0,
+      liquid: 0,
+      structure: 0,
+      intentionalAir: 0,
+      unknown: 1,
+    });
+    expect(collisionSentence(placementCollision(collisionFixture))).toBe(
+      "Terrain 1. Vegetation 1. Liquid 1. Structure 1. Intentional air 1. Unknown 1. Not a schematic file.",
+    );
+  });
 
   it("reports the fixture span without assigning a terrain class", () => {
     expect(terrainSpan(footprint)).toEqual({ minimum: 64, maximum: 68, variation: 4 });

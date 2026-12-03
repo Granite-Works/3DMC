@@ -1,11 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { clearMarkers, markerDimensionNote, markerMetadata, markerProjectNote, markerSeedNote, readMarkers, replaceMarker, viewMarkerSentence, writeMarkers, type SimulatedMarker } from "./markers";
-import { bridgeSpanSentence, chunkIndex, chunkLabel, chunkSpan, clearMeasure, elevationDistinction, horizontalDistance, measureDimensionNote, measureElevationSentence, measureMetadata, measureProjectNote, measureProposedHeightNote, measureSamePoint, measureSeedNote, measuredLength, planLength, railFixtureSentence, railStepKind, readMeasure, tunnelLengthSentence, writeMeasure } from "./measure";
+import { bridgeSpanSentence, chunkIndex, chunkLabel, chunkSpan, clearMeasure, elevationDistinction, horizontalDistance, measureDimensionNote, measureDistanceSentence, measureElevationSentence, measureMetadata, measureProjectNote, measureProposedHeightNote, measureSamePoint, measureSeedNote, measuredLength, planLength, railFixtureSentence, railStepKind, readMeasure, tunnelLengthSentence, writeMeasure } from "./measure";
 import { rankSites, readSiteMoves, separateSites, writeSiteMoves } from "./sites";
 
 describe("simulated measure and markers", () => {
   it("measures a horizontal 3-4-5 plan", () => {
     expect(horizontalDistance(0, 0, 3, 4)).toBe(5);
+    expect(measureDistanceSentence(5, false)).toBe("Distance 5");
+    expect(measureDistanceSentence(7, true)).toBe("Distance 7. Includes one waypoint.");
     expect(elevationDistinction).toBe("Proposed elevation is unknown. Ground elevation is unknown.");
     expect(bridgeSpanSentence()).toBe(
       "Hand-written bridge from 0, 0 to 16, 0. Span 16. Clearance is unknown. Not a built route.",

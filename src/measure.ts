@@ -190,6 +190,11 @@ export function measuredLength(measure: SavedMeasure): number {
   return planLength(points);
 }
 
+/** The saved horizontal distance. A waypoint is named and is not a path. */
+export function measureDistanceSentence(distance: number, hasWaypoint: boolean): string {
+  return hasWaypoint ? `Distance ${distance}. Includes one waypoint.` : `Distance ${distance}`;
+}
+
 /** Same ends with no distinct waypoint. The distance stays. This is not a path. */
 export function measureSamePoint(measure: Pick<SavedMeasure, "fromX" | "fromZ" | "toX" | "toZ" | "waypointX" | "waypointZ">): string | null {
   const sameEnds = measure.fromX === measure.toX && measure.fromZ === measure.toZ;

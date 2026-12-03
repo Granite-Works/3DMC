@@ -132,6 +132,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("A repeated route name is numbered on its length summary. The saved name stays.")).toBeTruthy();
     expect(screen.getByText("A repeated route name is numbered in the length comparison. The saved name stays.")).toBeTruthy();
     expect(screen.getByText("A saved route that includes one waypoint says so on its length summary. The length stays horizontal.")).toBeTruthy();
+    expect(screen.getByText("A saved measurement that includes one waypoint says so beside its distance. The distance stays horizontal.")).toBeTruthy();
     expect(screen.getByText("A repeated marker name is numbered on its controls. The saved name stays.")).toBeTruthy();
     expect(screen.getByText("A repeated project name is numbered on its controls. The saved name stays.")).toBeTruthy();
     expect(screen.getByText("More than two saved routes name how many were compared. When every length matches, all of them are counted.")).toBeTruthy();
@@ -1252,12 +1253,12 @@ describe("exploration shell", () => {
     fireEvent.change(screen.getByLabelText("Measure waypoint X"), { target: { value: "0" } });
     fireEvent.change(screen.getByLabelText("Measure waypoint Z"), { target: { value: "4" } });
     fireEvent.click(screen.getByRole("button", { name: "Measure distance" }));
-    expect(screen.getByText("Distance 7")).toBeTruthy();
+    expect(screen.getByText("Distance 7. Includes one waypoint.")).toBeTruthy();
     expect(screen.getByText("From chunk 0, 0 to chunk 0, 0. Through chunk 0, 0. Not a generated chunk.")).toBeTruthy();
     fireEvent.change(screen.getByLabelText("Measure waypoint Z"), { target: { value: "" } });
     fireEvent.click(screen.getByRole("button", { name: "Measure distance" }));
     expect(screen.getByRole("status").textContent).toBe("Enter both waypoint coordinates or leave both blank.");
-    expect(screen.getByText("Distance 7")).toBeTruthy();
+    expect(screen.getByText("Distance 7. Includes one waypoint.")).toBeTruthy();
     expect(screen.getByText("From chunk 0, 0 to chunk 0, 0. Through chunk 0, 0. Not a generated chunk.")).toBeTruthy();
     expect(screen.getByText("Synthetic scenic fixture. Not a world view.")).toBeTruthy();
     expect(screen.getByText("Flat ground: clear. Obstacle none.")).toBeTruthy();
@@ -1267,13 +1268,13 @@ describe("exploration shell", () => {
     cleanup();
     render(<App />);
     fireEvent.click(screen.getByRole("button", { name: "Measure" }));
-    expect(screen.getByText("Distance 7")).toBeTruthy();
+    expect(screen.getByText("Distance 7. Includes one waypoint.")).toBeTruthy();
     expect(screen.getByLabelText("Measure waypoint X")).toHaveProperty("value", "0");
     expect(screen.getByLabelText("Measure waypoint Z")).toHaveProperty("value", "4");
     expect(screen.getByText("From chunk 0, 0 to chunk 0, 0. Through chunk 0, 0. Not a generated chunk.")).toBeTruthy();
     fireEvent.change(screen.getByLabelText("Seed"), { target: { value: "1" } });
     expect(screen.getByText("This measurement was saved for a different seed. The distance was not recalculated.")).toBeTruthy();
-    expect(screen.getByText("Distance 7")).toBeTruthy();
+    expect(screen.getByText("Distance 7. Includes one waypoint.")).toBeTruthy();
     fireEvent.change(screen.getByLabelText("Seed"), { target: { value: "847291630" } });
     expect(screen.queryByText("This measurement was saved for a different seed. The distance was not recalculated.")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Markers" }));

@@ -130,6 +130,13 @@ export function markerDimensionNote(saved: Dimension | undefined, current: Dimen
   return "This marker was saved for a different dimension. The coordinates were not moved.";
 }
 
+/** Saved markers that were not all saved for the same version say so. The markers stay. */
+export function markerVersionDifference(markers: readonly Pick<SimulatedMarker, "versionLabel">[]): string | null {
+  if (markers.length < 2) return null;
+  if (new Set(markers.map((marker) => marker.versionLabel ?? "")).size < 2) return null;
+  return "The saved markers were not all saved for the same version. The markers were not moved.";
+}
+
 /** Saved markers that were not all saved for the same edition say so. The markers stay. */
 export function markerEditionDifference(markers: readonly Pick<SimulatedMarker, "edition">[]): string | null {
   if (markers.length < 2) return null;

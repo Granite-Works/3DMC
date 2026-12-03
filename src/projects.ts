@@ -105,6 +105,16 @@ export function projectVersionDifference(projects: readonly { versionLabel?: str
   return "The saved projects were not all saved for the same version. The projects were not changed.";
 }
 
+/** A saved project with no version says so when another saved project has one. The project stays. */
+export function missingProjectVersionNote(
+  project: { versionLabel?: string },
+  projects: readonly { versionLabel?: string }[],
+): string | null {
+  if (project.versionLabel) return null;
+  if (!projects.some((item) => item.versionLabel)) return null;
+  return "No version is saved. The project was not changed.";
+}
+
 /** A saved project with no edition says so when another saved project has one. The project stays. */
 export function missingProjectEditionNote(
   project: { edition?: string },

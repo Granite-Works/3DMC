@@ -126,6 +126,36 @@ export function mirrorHorizontal(layer: readonly (readonly SchematicCell[])[]): 
   return layer.map((row) => [...row].reverse());
 }
 
+export type BasementClearance = {
+  explicit: number;
+  unknown: number;
+  definedByChoice: boolean;
+};
+
+/**
+ * Explicit air is interior clearance. Unknown air stays unknown unless the user counts it.
+ * Neither choice flattens the footprint to the lowest cell.
+ */
+export function basementClearance(cells: readonly SchematicCell[], countUnknown: boolean): BasementClearance {
+  let explicit = 0;
+  let unknown = 0;
+  for (const cell of cells) {
+    if (cell === "air") explicit += 1;
+    else if (cell === "unknown") {
+      if (countUnknown) explicit += 1;
+      else unknown += 1;
+    }
+  }
+  return { explicit, unknown, definedByChoice: countUnknown };
+}
+
+export function basementSentence(account: BasementClearance): string {
+  const choice = account.definedByChoice
+    ? "Counted by an explicit choice."
+    : "A quarter turn does not change that.";
+  return `Explicit clearance ${account.explicit}. Unknown air ${account.unknown}. ${choice} The footprint was not flattened. Not a schematic file.`;
+}
+
 /** Air in a bridge or floating gap is not soil that must be filled. Unknown stays unknown. */
 export function bridgeGap(layer: readonly SchematicCell[]): { requiredFill: number; unknown: number } {
   let unknown = 0;

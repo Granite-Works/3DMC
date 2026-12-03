@@ -134,3 +134,4 @@ Coordination history only. Product acceptance results stay in the completion led
 - A hand-written placement counts terrain, vegetation, liquid, structure, intentional air, and unknown separately. SCH-08 stays not started. File parsing stays not started.
 - The foundation fixture states a width of 10 and a depth of 5. Slope is not classified. PLN-05 stays not started.
 - Moving a linked planning site flags the saved route and leaves its ends unchanged. Help says so. Sharing and mail stay unconnected.
+- Explicit air in the hand-written basement counts as clearance. Unknown air stays unknown until it is explicitly counted, and the footprint is not flattened. SCH-09 stays not started.

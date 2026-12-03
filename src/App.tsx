@@ -53,6 +53,8 @@ import {
   collisionFixture,
   collisionSentence,
   placementCollision,
+  basementClearance,
+  basementSentence,
   type ConstraintEvidence,
 } from "./foundation";
 import { themes, type ThemeId } from "./themes";
@@ -133,6 +135,7 @@ function BuildPlanning({
   const [turns, setTurns] = useState(0);
   const [evidence, setEvidence] = useState<ConstraintEvidence>("unknown");
   const [searchMode, setSearchMode] = useState<SearchMode>("fixed");
+  const [countUnknownAir, setCountUnknownAir] = useState(false);
   const searchStep = extendSearch(["saved"], ["saved", "cell-c"], searchMode);
   const covered = orientedFootprintCovered(cells, turns);
   const unresolved = unresolvedConstraints([
@@ -140,6 +143,7 @@ function BuildPlanning({
     { id: "clearance", evidence },
   ]);
   const turned = rotateQuarterTurn(handWrittenLayer);
+  const basement = basementClearance(handWrittenLayer.flat(), countUnknownAir);
 
   return (
     <form className="foundation-panel" onSubmit={(event) => event.preventDefault()}>
@@ -226,6 +230,10 @@ function BuildPlanning({
         Clearance is {evidence}
       </button>
       <small>Turned layer: {turned.map((row) => row.join(" ")).join(" / ")}</small>
+      <small>{basementSentence(basement)}</small>
+      <button type="button" onClick={() => setCountUnknownAir((current) => !current)}>
+        {countUnknownAir ? "Leave unknown air unknown" : "Count unknown air as clearance"}
+      </button>
     </form>
   );
 }
@@ -1265,6 +1273,7 @@ export function App() {
         <p>The view can move to a saved marker without moving the marker. A route names a linked site's chunk only while that site is listed.</p>
         <p>The view says when it is at a saved marker. Hiding marker names hides that sentence. A visible planning site can move the view, and that control goes away when the site leaves the list.</p>
         <p>Moving a linked planning site flags the route and keeps the saved ends.</p>
+        <p>Unknown air in the hand-written basement stays unknown until it is explicitly counted. The footprint is not flattened.</p>
         <p>An account uses a fictional @example.com address. Its message stays in the local outbox.</p>
         <p>Public sharing and outbound mail are not connected.</p>
         <button type="button" onClick={() => helpDialogRef.current?.close()}>Close</button>

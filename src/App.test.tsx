@@ -40,6 +40,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("The view can move to a saved marker without moving the marker. A route names a linked site's chunk only while that site is listed.")).toBeTruthy();
     expect(screen.getByText("The view says when it is at a saved marker. Hiding marker names hides that sentence. A visible planning site can move the view, and that control goes away when the site leaves the list.")).toBeTruthy();
     expect(screen.getByText("Moving a linked planning site flags the route and keeps the saved ends.")).toBeTruthy();
+    expect(screen.getByText("Unknown air in the hand-written basement stays unknown until it is explicitly counted. The footprint is not flattened.")).toBeTruthy();
     expect(screen.getByText("Public sharing and outbound mail are not connected.")).toBeTruthy();
   });
 
@@ -521,6 +522,18 @@ describe("exploration shell", () => {
     expect(JSON.parse(localStorage.getItem("3dmc.markers.v1") ?? "[]")).toEqual([
       expect.objectContaining({ name: "Camp", x: 0, z: 0, origin: "simulated" }),
     ]);
+  });
+
+  it("leaves unknown basement air unknown until it is explicitly counted", () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Build planning" }));
+    expect(screen.getByText("Explicit clearance 2. Unknown air 1. A quarter turn does not change that. The footprint was not flattened. Not a schematic file.")).toBeTruthy();
+    fireEvent.change(screen.getByLabelText("Quarter turns"), { target: { value: "1" } });
+    expect(screen.getByText("Explicit clearance 2. Unknown air 1. A quarter turn does not change that. The footprint was not flattened. Not a schematic file.")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Count unknown air as clearance" }));
+    expect(screen.getByText("Explicit clearance 3. Unknown air 0. Counted by an explicit choice. The footprint was not flattened. Not a schematic file.")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Leave unknown air unknown" }));
+    expect(screen.getByText("Explicit clearance 2. Unknown air 1. A quarter turn does not change that. The footprint was not flattened. Not a schematic file.")).toBeTruthy();
   });
 
   it("covers a hand-written footprint only when every cell is included", () => {

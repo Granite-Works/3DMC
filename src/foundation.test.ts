@@ -22,6 +22,8 @@ import {
   collisionFixture,
   collisionSentence,
   placementCollision,
+  basementClearance,
+  basementSentence,
 } from "./foundation";
 
 describe("foundation elevation", () => {
@@ -120,6 +122,20 @@ describe("foundation elevation", () => {
   it("uses the lowest solid layer rather than the empty bottom of the box", () => {
     const account = accountSchematic([["air", "air"], ["air", "solid"]]);
     expect(account.lowestOccupiedLayer).toBe(1);
+  });
+
+  it("counts explicit basement air and leaves unknown air unknown", () => {
+    const layer = [
+      ["solid", "air"],
+      ["unknown", "air"],
+    ] as const;
+    const cells = layer.flat();
+    expect(basementClearance(cells, false)).toEqual({ explicit: 2, unknown: 1, definedByChoice: false });
+    expect(basementClearance(rotateQuarterTurn(layer).flat(), false)).toEqual(basementClearance(cells, false));
+    expect(basementClearance(cells, true)).toEqual({ explicit: 3, unknown: 0, definedByChoice: true });
+    expect(basementSentence(basementClearance(cells, false))).toBe(
+      "Explicit clearance 2. Unknown air 1. A quarter turn does not change that. The footprint was not flattened. Not a schematic file.",
+    );
   });
 
   it("does not fill the air gap in a bridge", () => {

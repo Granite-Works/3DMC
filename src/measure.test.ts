@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { readMarkers, replaceMarker, viewMarkerSentence, writeMarkers, type SimulatedMarker } from "./markers";
-import { bridgeSpanSentence, chunkIndex, chunkLabel, chunkSpan, elevationDistinction, horizontalDistance, measureSeedNote, planLength, readMeasure, writeMeasure } from "./measure";
+import { bridgeSpanSentence, chunkIndex, chunkLabel, chunkSpan, elevationDistinction, horizontalDistance, measureSeedNote, planLength, readMeasure, tunnelLengthSentence, writeMeasure } from "./measure";
 import { rankSites, readSiteMoves, separateSites, writeSiteMoves } from "./sites";
 
 describe("simulated measure and markers", () => {
@@ -9,6 +9,9 @@ describe("simulated measure and markers", () => {
     expect(elevationDistinction).toBe("Proposed elevation is unknown. Ground elevation is unknown.");
     expect(bridgeSpanSentence()).toBe(
       "Hand-written bridge from 0, 0 to 16, 0. Span 16. Clearance is unknown. Not a built route.",
+    );
+    expect(tunnelLengthSentence()).toBe(
+      "Hand-written tunnel from 0, 0 to 8, 0. Length 8. Excavation is unknown. Not a built route.",
     );
     expect(horizontalDistance(3, 4, 0, 0)).toBe(5);
   });

@@ -156,3 +156,4 @@ Coordination history only. Product acceptance results stay in the completion led
 - A saved route keeps its length when the seed changes and says the route was saved for a different seed. A route with no saved seed does not invent a difference. RTE-04 stays not started.
 - Two hand-written regions keep a fixed offset, including a negative X. Moving the placement moves both regions and leaves that offset. SCH-03 stays not started. No schematic file is parsed.
 - A hand-written bridge reports a span of 16 and says clearance is unknown. RTE-07 stays not started.
+- A hand-written tunnel reports a length of 8 and says excavation is unknown. RTE-08 stays not started.

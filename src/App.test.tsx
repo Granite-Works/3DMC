@@ -59,6 +59,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("A saved route names when the seed differs. The length is not recalculated.")).toBeTruthy();
     expect(screen.getByText("Two hand-written regions keep a fixed offset, including a negative coordinate. That offset is not read from a schematic file.")).toBeTruthy();
     expect(screen.getByText("A hand-written bridge names its horizontal span. Clearance stays unknown. It is not a built route.")).toBeTruthy();
+    expect(screen.getByText("A hand-written tunnel names its horizontal length. Excavation stays unknown. It is not a built route.")).toBeTruthy();
     expect(screen.getByText("Public sharing and outbound mail are not connected.")).toBeTruthy();
   });
 
@@ -69,6 +70,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("Proposed elevation is unknown. Ground elevation is unknown.")).toBeTruthy();
     expect(screen.getByText("From 0, 0 to the simulated view: 0")).toBeTruthy();
     expect(screen.getByText("Hand-written bridge from 0, 0 to 16, 0. Span 16. Clearance is unknown. Not a built route.")).toBeTruthy();
+    expect(screen.getByText("Hand-written tunnel from 0, 0 to 8, 0. Length 8. Excavation is unknown. Not a built route.")).toBeTruthy();
   });
 
   it("saves a horizontal route and does not rank effort or scenery", () => {

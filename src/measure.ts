@@ -1,3 +1,5 @@
+import type { Dimension } from "./catalog";
+
 /** Horizontal distance on a simulated plan. This is not a path through a world. */
 export function horizontalDistance(fromX: number, fromZ: number, toX: number, toZ: number): number {
   return Math.hypot(toX - fromX, toZ - fromZ);
@@ -101,6 +103,7 @@ export type SavedMeasure = {
   waypointX?: number;
   waypointZ?: number;
   seed?: string;
+  dimension?: Dimension;
 };
 
 const measureKey = "3dmc.measure.v1";
@@ -124,7 +127,10 @@ export function readMeasure(storage: Storage): SavedMeasure | null {
     const waypointZ = storedInteger(parsed.waypointZ);
     const waypoint = waypointX !== undefined && waypointZ !== undefined ? { waypointX, waypointZ } : {};
     const seed = typeof parsed.seed === "string" && /^-?\d+$/.test(parsed.seed) ? parsed.seed : undefined;
-    return { fromX, fromZ, toX, toZ, ...waypoint, ...(seed ? { seed } : {}) };
+    const dimension = parsed.dimension === "Overworld" || parsed.dimension === "Nether" || parsed.dimension === "End"
+      ? parsed.dimension
+      : undefined;
+    return { fromX, fromZ, toX, toZ, ...waypoint, ...(seed ? { seed } : {}), ...(dimension ? { dimension } : {}) };
   } catch {
     return null;
   }
@@ -141,6 +147,38 @@ export function measuredLength(measure: SavedMeasure): number {
   }
   points.push({ x: measure.toX, z: measure.toZ });
   return planLength(points);
+}
+
+/** A saved measurement keeps its distance when the dimension changes. A missing dimension is not a difference. */
+export function measureDimensionNote(saved: Dimension | undefined, current: Dimension): string | null {
+  if (!saved || saved === current) return null;
+  return "This measurement was saved for a different dimension. The distance was not recalculated.";
+}
+
+/** Ends, waypoint, seed, and dimension. Terrain is not included. */
+export function measureMetadata(measure: SavedMeasure): string {
+  const record: {
+    fromX: number;
+    fromZ: number;
+    toX: number;
+    toZ: number;
+    waypointX?: number;
+    waypointZ?: number;
+    seed?: string;
+    dimension?: Dimension;
+  } = {
+    fromX: measure.fromX,
+    fromZ: measure.fromZ,
+    toX: measure.toX,
+    toZ: measure.toZ,
+  };
+  if (measure.waypointX !== undefined && measure.waypointZ !== undefined) {
+    record.waypointX = measure.waypointX;
+    record.waypointZ = measure.waypointZ;
+  }
+  if (measure.seed) record.seed = measure.seed;
+  if (measure.dimension) record.dimension = measure.dimension;
+  return JSON.stringify(record);
 }
 
 /** A saved measurement keeps its distance when the seed changes. */

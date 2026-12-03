@@ -174,3 +174,5 @@ Coordination history only. Product acceptance results stay in the completion led
 - A local outbox message can be at most 80 characters. A longer message is not kept. Nothing is sent. SEC-09 stays not started.
 - A saved route names when the dimension differs. The length is not recalculated. A route with no saved dimension does not invent a difference. RTE-04 stays not started.
 - Copying a route copies its name, ends, kind, seed, and dimension. It does not copy terrain. SEC-11 stays not started.
+- A saved measurement names when the dimension differs. The distance is not recalculated. A measurement with no saved dimension does not invent a difference. PLN-08 stays not started.
+- Copying a measurement copies its ends, waypoint, seed, and dimension. It does not copy terrain. SEC-11 stays not started.

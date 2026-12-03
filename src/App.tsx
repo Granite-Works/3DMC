@@ -75,7 +75,7 @@ import {
 import { themes, type ThemeId } from "./themes";
 import { MapCanvas, type MapCameraHandle } from "./map/MapCanvas";
 import { readMarkers, replaceMarker, viewMarkerSentence, writeMarkers, type SimulatedMarker } from "./markers";
-import { bridgeSpanSentence, chunkLabel, chunkSpan, elevationDistinction, horizontalDistance, measureSeedNote, measuredLength, measuredSpan, planLength, railFixtureSentence, readMeasure, tunnelLengthSentence, writeMeasure, type SavedMeasure } from "./measure";
+import { bridgeSpanSentence, chunkLabel, chunkSpan, elevationDistinction, horizontalDistance, measureDimensionNote, measureMetadata, measureSeedNote, measuredLength, measuredSpan, planLength, railFixtureSentence, readMeasure, tunnelLengthSentence, writeMeasure, type SavedMeasure } from "./measure";
 import { readRoutes, replaceRoute, acceptedRouteKind, lengthTradeoff, linkedSiteMoveNote, linkedSiteNote, routeDimensionNote, routeKindSentence, routeMetadata, routeSeedNote, routeSummary, shortestHorizontal, writeRoutes, type SimulatedRoute } from "./routes";
 import { approximateScenicColumns, clearScenicColumns, obstructedScenicColumns, scenicView } from "./scenic";
 import { readSiteChoices, writeSiteChoices } from "./siteChoices";
@@ -429,6 +429,7 @@ export function App() {
   const [measureWayZ, setMeasureWayZ] = useState(savedMeasure?.waypointZ === undefined ? "" : String(savedMeasure.waypointZ));
   const [distance, setDistance] = useState<number | null>(savedMeasure ? measuredLength(savedMeasure) : null);
   const [measureSeed, setMeasureSeed] = useState<string | undefined>(savedMeasure?.seed);
+  const [measureDimension, setMeasureDimension] = useState(savedMeasure?.dimension);
   const [measureSpan, setMeasureSpan] = useState<string | null>(savedMeasure ? measuredSpan(savedMeasure) : null);
   const [routes, setRoutes] = useState<SimulatedRoute[]>(() => readRoutes(window.localStorage));
   const [routeName, setRouteName] = useState("Path");
@@ -879,6 +880,7 @@ export function App() {
                   const saved: SavedMeasure = { fromX, fromZ, toX, toZ };
                   const savedSeed = signedSeed(seed.trim());
                   if (savedSeed) saved.seed = savedSeed;
+                  saved.dimension = dimension;
                   if (waypointX !== undefined && waypointZ !== undefined) {
                     saved.waypointX = waypointX;
                     saved.waypointZ = waypointZ;
@@ -886,6 +888,7 @@ export function App() {
                   setDistance(planLength(points));
                   setMeasureSpan(chunkSpan(fromX, fromZ, toX, toZ, waypointX, waypointZ));
                   setMeasureSeed(saved.seed);
+                  setMeasureDimension(saved.dimension);
                   try {
                     writeMeasure(window.localStorage, saved);
                   } catch {
@@ -906,6 +909,13 @@ export function App() {
                 <small>Elevation is unknown.</small>
                 <small>This measurement stays in this browser. It is not a Minecraft path.</small>
                 {measureSeedNote(measureSeed, signedSeed(seed.trim())) ? <small>{measureSeedNote(measureSeed, signedSeed(seed.trim()))}</small> : null}
+                {measureDimensionNote(measureDimension, dimension) ? <small>{measureDimensionNote(measureDimension, dimension)}</small> : null}
+                {distance !== null ? <button type="button" onClick={() => {
+                  const current = readMeasure(window.localStorage);
+                  if (!current) return;
+                  void navigator.clipboard?.writeText(measureMetadata(current));
+                  notify("Copied measurement metadata. It has no terrain.");
+                }}>Copy measurement metadata</button> : null}
                 <small>{elevationDistinction}</small>
                 <small>Synthetic scenic fixture. Not a world view.</small>
                 <strong>Flat ground: {scenicView(clearScenicColumns).state}. Obstacle {scenicView(clearScenicColumns).obstacle}.</strong>
@@ -1525,6 +1535,8 @@ export function App() {
         <p>A completed measurement stays in this browser. It is not a Minecraft path.</p>
         <p>The hand-written search says whether its defined area is covered. It is not a world search.</p>
         <p>A saved measurement names when the seed differs. The distance is not recalculated.</p>
+        <p>A saved measurement names when the dimension differs. The distance is not recalculated.</p>
+        <p>Copying a measurement copies its ends, waypoint, seed, and dimension. It does not copy terrain.</p>
         <p>The two listed sites say how far apart they are and whether cut and fill differ.</p>
         <p>A saved route names when the seed differs. The length is not recalculated.</p>
         <p>Two hand-written regions keep a fixed offset, including a negative coordinate. That offset is not read from a schematic file.</p>

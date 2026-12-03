@@ -64,6 +64,8 @@ describe("exploration shell", () => {
     expect(screen.getByText("A completed measurement stays in this browser. It is not a Minecraft path.")).toBeTruthy();
     expect(screen.getByText("The hand-written search says whether its defined area is covered. It is not a world search.")).toBeTruthy();
     expect(screen.getByText("A saved measurement names when the seed differs. The distance is not recalculated.")).toBeTruthy();
+    expect(screen.getByText("A saved measurement names when the dimension differs. The distance is not recalculated.")).toBeTruthy();
+    expect(screen.getByText("Copying a measurement copies its ends, waypoint, seed, and dimension. It does not copy terrain.")).toBeTruthy();
     expect(screen.getByText("The two listed sites say how far apart they are and whether cut and fill differ.")).toBeTruthy();
     expect(screen.getByText("A saved route names when the seed differs. The length is not recalculated.")).toBeTruthy();
     expect(screen.getByText("Two hand-written regions keep a fixed offset, including a negative coordinate. That offset is not read from a schematic file.")).toBeTruthy();
@@ -697,6 +699,33 @@ describe("exploration shell", () => {
     expect(JSON.parse(localStorage.getItem("3dmc.markers.v1") ?? "[]")).toEqual([
       expect.objectContaining({ name: "Camp", x: 0, z: 0, origin: "simulated" }),
     ]);
+  });
+
+  it("names a saved measurement when the dimension differs", () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Measure" }));
+    fireEvent.click(screen.getByRole("button", { name: "Measure distance" }));
+    expect(screen.getByText("Distance 5")).toBeTruthy();
+    expect(screen.queryByText("This measurement was saved for a different dimension. The distance was not recalculated.")).toBeNull();
+    fireEvent.change(screen.getByLabelText("Dimension"), { target: { value: "Nether" } });
+    expect(screen.getByText("Distance 5")).toBeTruthy();
+    expect(screen.getByText("This measurement was saved for a different dimension. The distance was not recalculated.")).toBeTruthy();
+    expect(JSON.parse(localStorage.getItem("3dmc.measure.v1") ?? "{}").dimension).toBe("Overworld");
+    fireEvent.change(screen.getByLabelText("Dimension"), { target: { value: "Overworld" } });
+    expect(screen.queryByText("This measurement was saved for a different dimension. The distance was not recalculated.")).toBeNull();
+  });
+
+  it("copies measurement metadata without terrain", () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText } });
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Measure" }));
+    fireEvent.click(screen.getByRole("button", { name: "Measure distance" }));
+    fireEvent.click(screen.getByRole("button", { name: "Copy measurement metadata" }));
+    expect(screen.getByRole("status").textContent).toBe("Copied measurement metadata. It has no terrain.");
+    const copied = JSON.parse(String(writeText.mock.calls[0]?.[0])) as Record<string, unknown>;
+    expect(copied).toEqual({ fromX: 0, fromZ: 0, toX: 3, toZ: 4, seed: "847291630", dimension: "Overworld" });
+    expect(copied.terrain).toBeUndefined();
   });
 
   it("renames a marker without moving it", () => {

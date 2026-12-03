@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { readMarkers, replaceMarker, viewMarkerSentence, writeMarkers, type SimulatedMarker } from "./markers";
-import { bridgeSpanSentence, chunkIndex, chunkLabel, chunkSpan, elevationDistinction, horizontalDistance, measureSeedNote, planLength, railFixtureSentence, railStepKind, readMeasure, tunnelLengthSentence, writeMeasure } from "./measure";
+import { bridgeSpanSentence, chunkIndex, chunkLabel, chunkSpan, elevationDistinction, horizontalDistance, measureDimensionNote, measureMetadata, measureSeedNote, planLength, railFixtureSentence, railStepKind, readMeasure, tunnelLengthSentence, writeMeasure } from "./measure";
 import { rankSites, readSiteMoves, separateSites, writeSiteMoves } from "./sites";
 
 describe("simulated measure and markers", () => {
@@ -142,6 +142,19 @@ describe("simulated measure and markers", () => {
     expect(measureSeedNote("847291630", "1")).toBe("This measurement was saved for a different seed. The distance was not recalculated.");
     expect(measureSeedNote("847291630", "847291630")).toBeNull();
     expect(measureSeedNote(undefined, "1")).toBeNull();
+    expect(measureDimensionNote(undefined, "Nether")).toBeNull();
+    expect(measureDimensionNote("Overworld", "Nether")).toBe(
+      "This measurement was saved for a different dimension. The distance was not recalculated.",
+    );
+    writeMeasure(storage, { fromX: 0, fromZ: 0, toX: 3, toZ: 4, dimension: "Overworld" });
+    expect(readMeasure(storage)?.dimension).toBe("Overworld");
+    storage.setItem("3dmc.measure.v1", JSON.stringify({ fromX: 0, fromZ: 0, toX: 3, toZ: 4, dimension: "other" }));
+    expect(readMeasure(storage)?.dimension).toBeUndefined();
+    const copied = JSON.parse(measureMetadata({
+      fromX: 0, fromZ: 0, toX: 3, toZ: 4, seed: "847291630", dimension: "Overworld",
+    })) as Record<string, unknown>;
+    expect(copied).toEqual({ fromX: 0, fromZ: 0, toX: 3, toZ: 4, seed: "847291630", dimension: "Overworld" });
+    expect(copied.terrain).toBeUndefined();
     storage.setItem("3dmc.measure.v1", "{\"fromX\":1}");
     expect(readMeasure(storage)).toBeNull();
     storage.setItem("3dmc.measure.v1", "not json");

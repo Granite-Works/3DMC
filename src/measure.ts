@@ -115,6 +115,8 @@ export type SavedMeasure = {
   seed?: string;
   dimension?: Dimension;
   proposedY?: number;
+  linkedProjectId?: string;
+  linkedProjectPlacementY?: number | null;
 };
 
 const measureKey = "3dmc.measure.v1";
@@ -145,6 +147,15 @@ export function readMeasure(storage: Storage): SavedMeasure | null {
       : undefined;
     const proposedY = storedInteger(parsed.proposedY);
     const proposedFits = proposedY !== undefined && (dimension ? withinVerticalWorld(proposedY, dimension) : withinAnyVerticalWorld(proposedY));
+    const linkedProjectId = typeof parsed.linkedProjectId === "string" && parsed.linkedProjectId.length > 0 ? parsed.linkedProjectId : undefined;
+    const storedPlacement = parsed.linkedProjectPlacementY;
+    const parsedPlacement = storedInteger(storedPlacement);
+    const linkedPlacement = storedPlacement === null || storedPlacement === undefined
+      ? null
+      : parsedPlacement !== undefined && withinAnyVerticalWorld(parsedPlacement) ? parsedPlacement : undefined;
+    const projectLink = linkedProjectId && linkedPlacement !== undefined
+      ? { linkedProjectId, linkedProjectPlacementY: linkedPlacement }
+      : {};
     return {
       fromX,
       fromZ,
@@ -154,6 +165,7 @@ export function readMeasure(storage: Storage): SavedMeasure | null {
       ...(seed ? { seed } : {}),
       ...(dimension ? { dimension } : {}),
       ...(proposedFits ? { proposedY } : {}),
+      ...projectLink,
     };
   } catch {
     return null;
@@ -217,6 +229,8 @@ export function measureMetadata(measure: SavedMeasure): string {
     seed?: string;
     dimension?: Dimension;
     proposedY?: number;
+    linkedProjectId?: string;
+    linkedProjectPlacementY?: number | null;
   } = {
     fromX: measure.fromX,
     fromZ: measure.fromZ,
@@ -230,7 +244,28 @@ export function measureMetadata(measure: SavedMeasure): string {
   if (measure.seed) record.seed = measure.seed;
   if (measure.dimension) record.dimension = measure.dimension;
   if (measure.proposedY !== undefined) record.proposedY = measure.proposedY;
+  if (measure.linkedProjectId) {
+    record.linkedProjectId = measure.linkedProjectId;
+    record.linkedProjectPlacementY = measure.linkedProjectPlacementY ?? null;
+  }
   return JSON.stringify(record);
+}
+
+/** A changed project placement is flagged. The saved distance stays. */
+export function measureProjectNote(
+  measure: Pick<SavedMeasure, "linkedProjectId" | "linkedProjectPlacementY">,
+  projects: readonly { id: string; name: string; placementY?: number }[],
+): string | null {
+  if (!measure.linkedProjectId) return null;
+  const project = projects.find((item) => item.id === measure.linkedProjectId);
+  if (!project) return "Linked project is not in the current list. The saved distance was not recalculated.";
+  const saved = measure.linkedProjectPlacementY ?? null;
+  const current = project.placementY ?? null;
+  if (saved !== current) return "Linked project placement changed. The saved distance was not recalculated.";
+  const same = projects.filter((item) => item.name === project.name);
+  const label = same.length < 2 ? project.name : `${project.name} ${same.findIndex((item) => item.id === project.id) + 1}`;
+  const placement = current === null ? "no placement override" : `placement Y ${current}`;
+  return `Linked to ${label}. ${placement}. The saved distance stays.`;
 }
 
 /** A saved measurement keeps its distance when the seed changes. */

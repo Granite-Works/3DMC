@@ -80,7 +80,7 @@ import {
 import { themes, type ThemeId } from "./themes";
 import { MapCanvas, type MapCameraHandle } from "./map/MapCanvas";
 import { clearMarkers, markerDimensionNote, markerMetadata, markerSeedNote, readMarkers, replaceMarker, viewMarkerSentence, writeMarkers, type SimulatedMarker } from "./markers";
-import { bridgeSpanSentence, chunkLabel, chunkSpan, clearMeasure, elevationDistinction, horizontalDistance, measureDimensionNote, measureElevationSentence, measureMetadata, measureProposedHeightNote, measureSamePoint, measureSeedNote, measuredLength, measuredSpan, planLength, railFixtureSentence, readMeasure, tunnelLengthSentence, writeMeasure, type SavedMeasure } from "./measure";
+import { bridgeSpanSentence, chunkLabel, chunkSpan, clearMeasure, elevationDistinction, horizontalDistance, measureDimensionNote, measureElevationSentence, measureMetadata, measureProjectNote, measureProposedHeightNote, measureSamePoint, measureSeedNote, measuredLength, measuredSpan, planLength, railFixtureSentence, readMeasure, tunnelLengthSentence, writeMeasure, type SavedMeasure } from "./measure";
 import { readRoutes, replaceRoute, acceptedRouteKind, clearRoutes, lengthTradeoff, linkedProjectNote, linkedSiteMoveNote, linkedSiteNote, repeatedName, routeActionName, routeDimensionNote, routeKindSentence, routeMetadata, routeProposedHeightNote, routeSeedNote, routeSummary, shortestHorizontal, writeRoutes, type SimulatedRoute } from "./routes";
 import { approximateScenicColumns, clearScenicColumns, obstructedScenicColumns, scenicView } from "./scenic";
 import { readBridgeClearance, writeBridgeClearance } from "./bridgeClearance";
@@ -493,6 +493,12 @@ export function App() {
   const [measureSpan, setMeasureSpan] = useState<string | null>(savedMeasure ? measuredSpan(savedMeasure) : null);
   const [measureProposedDraft, setMeasureProposedDraft] = useState(savedMeasure?.proposedY === undefined ? "" : String(savedMeasure.proposedY));
   const [measureProposed, setMeasureProposed] = useState<number | undefined>(savedMeasure?.proposedY);
+  const [measureProjectId, setMeasureProjectId] = useState(savedMeasure?.linkedProjectId ?? "");
+  const [measureSavedLink, setMeasureSavedLink] = useState<Pick<SavedMeasure, "linkedProjectId" | "linkedProjectPlacementY"> | null>(
+    savedMeasure?.linkedProjectId
+      ? { linkedProjectId: savedMeasure.linkedProjectId, linkedProjectPlacementY: savedMeasure.linkedProjectPlacementY ?? null }
+      : null,
+  );
   const [routes, setRoutes] = useState<SimulatedRoute[]>(() => readRoutes(window.localStorage));
   const [routeName, setRouteName] = useState("Path");
   const [routeFromX, setRouteFromX] = useState("0");
@@ -1062,12 +1068,22 @@ export function App() {
                     saved.waypointZ = waypointZ;
                   }
                   if (proposedY !== undefined) saved.proposedY = proposedY;
+                  const linkedProject = projects.find((project) => project.id === measureProjectId);
+                  if (measureProjectId !== "") {
+                    saved.linkedProjectId = measureProjectId;
+                    saved.linkedProjectPlacementY = linkedProject
+                      ? linkedProject.placementY ?? null
+                      : measureSavedLink?.linkedProjectPlacementY ?? null;
+                  }
                   setDistance(planLength(points));
                   setMeasurePointNote(measureSamePoint(saved));
                   setMeasureSpan(chunkSpan(fromX, fromZ, toX, toZ, waypointX, waypointZ));
                   setMeasureSeed(saved.seed);
                   setMeasureDimension(saved.dimension);
                   setMeasureProposed(proposedY);
+                  setMeasureSavedLink(saved.linkedProjectId
+                    ? { linkedProjectId: saved.linkedProjectId, linkedProjectPlacementY: saved.linkedProjectPlacementY ?? null }
+                    : null);
                   try {
                     writeMeasure(window.localStorage, saved);
                   } catch {
@@ -1083,6 +1099,16 @@ export function App() {
                 <label>To X<input aria-label="Measure to X" value={measureToX} onChange={(event) => setMeasureToX(event.target.value)} /></label>
                 <label>To Z<input aria-label="Measure to Z" value={measureToZ} onChange={(event) => setMeasureToZ(event.target.value)} /></label>
                 <label>Proposed Y<input aria-label="Measure proposed Y" value={measureProposedDraft} onChange={(event) => setMeasureProposedDraft(event.target.value)} /></label>
+                <label>
+                  Linked project
+                  <select aria-label="Measure linked project" value={measureProjectId} onChange={(event) => setMeasureProjectId(event.target.value)}>
+                    <option value="">None</option>
+                    {projects.map((project) => <option key={project.id} value={project.id}>{repeatedName(projects, project)}</option>)}
+                    {measureProjectId && !projects.some((project) => project.id === measureProjectId)
+                      ? <option value={measureProjectId}>Saved project is not in the current list</option>
+                      : null}
+                  </select>
+                </label>
                 <button type="submit">Measure distance</button>
                 <strong>{distance === null ? "Distance not measured" : `Distance ${distance}`}</strong>
                 {measurePointNote ? <small>{measurePointNote}</small> : null}
@@ -1092,6 +1118,7 @@ export function App() {
                 <small>This measurement stays in this browser. It is not a Minecraft path.</small>
                 {measureSeedNote(measureSeed, signedSeed(seed.trim())) ? <small>{measureSeedNote(measureSeed, signedSeed(seed.trim()))}</small> : null}
                 {measureDimensionNote(measureDimension, dimension) ? <small>{measureDimensionNote(measureDimension, dimension)}</small> : null}
+                {measureSavedLink && measureProjectNote(measureSavedLink, projects) ? <small>{measureProjectNote(measureSavedLink, projects)}</small> : null}
                 {distance !== null ? <button type="button" onClick={() => {
                   const current = readMeasure(window.localStorage);
                   if (!current) return;
@@ -1106,6 +1133,8 @@ export function App() {
                   setMeasureSeed(undefined);
                   setMeasureDimension(undefined);
                   setMeasureProposed(undefined);
+                  setMeasureProjectId("");
+                  setMeasureSavedLink(null);
                   notify("Cleared the saved measurement. It was not a Minecraft path.");
                 }}>Clear measurement</button> : null}
                 {measureProposed === undefined ? <small>{elevationDistinction}</small> : null}
@@ -1929,7 +1958,8 @@ export function App() {
         <p>A saved measurement names when the seed differs. The distance is not recalculated.</p>
         <p>A saved measurement names when the dimension differs. The distance is not recalculated.</p>
         <p>A saved measurement can be cleared from this browser. It is not a Minecraft path.</p>
-        <p>Copying a measurement copies its ends, waypoint, seed, dimension, and a proposed elevation when one is saved. It does not copy terrain.</p>
+        <p>Copying a measurement copies its ends, waypoint, seed, dimension, a proposed elevation when one is saved, and a linked project when one is saved. It does not copy terrain.</p>
+        <p>A saved measurement can name a local project. A later placement change flags that measurement and leaves the saved distance.</p>
         <p>A saved marker names when the dimension differs. The coordinates are not moved.</p>
         <p>A saved marker names when the seed differs. The coordinates are not moved.</p>
         <p>Copying a marker copies its name, coordinates, dimension, and seed. It does not copy terrain.</p>

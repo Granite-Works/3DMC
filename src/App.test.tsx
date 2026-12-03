@@ -85,7 +85,8 @@ describe("exploration shell", () => {
     expect(screen.getByText("A saved measurement names when the seed differs. The distance is not recalculated.")).toBeTruthy();
     expect(screen.getByText("A saved measurement names when the dimension differs. The distance is not recalculated.")).toBeTruthy();
     expect(screen.getByText("A saved measurement can be cleared from this browser. It is not a Minecraft path.")).toBeTruthy();
-    expect(screen.getByText("Copying a measurement copies its ends, waypoint, seed, dimension, and a proposed elevation when one is saved. It does not copy terrain.")).toBeTruthy();
+    expect(screen.getByText("Copying a measurement copies its ends, waypoint, seed, dimension, a proposed elevation when one is saved, and a linked project when one is saved. It does not copy terrain.")).toBeTruthy();
+    expect(screen.getByText("A saved measurement can name a local project. A later placement change flags that measurement and leaves the saved distance.")).toBeTruthy();
     expect(screen.getByText("A saved marker names when the dimension differs. The coordinates are not moved.")).toBeTruthy();
     expect(screen.getByText("A saved marker names when the seed differs. The coordinates are not moved.")).toBeTruthy();
     expect(screen.getByText("Copying a marker copies its name, coordinates, dimension, and seed. It does not copy terrain.")).toBeTruthy();
@@ -339,6 +340,35 @@ describe("exploration shell", () => {
     fireEvent.click(screen.getByRole("button", { name: "Infrastructure" }));
     expect(screen.getByText("Linked project is not in the current list. The saved ends were not changed.")).toBeTruthy();
     expect(screen.getByText("Path: length 3. Elevation unknown.")).toBeTruthy();
+  });
+
+  it("flags a measurement when its linked project placement changes", () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Foundation" }));
+    fireEvent.change(screen.getByLabelText("First placement block Y"), { target: { value: "70" } });
+    fireEvent.click(screen.getByRole("button", { name: "Apply elevation" }));
+    fireEvent.click(screen.getByRole("button", { name: "My Worlds" }));
+    fireEvent.change(screen.getByLabelText("Project name"), { target: { value: "Lookout" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save local project" }));
+    const projectId = (JSON.parse(localStorage.getItem("3dmc.projects.v1") ?? "[]") as { id: string }[])[0]?.id ?? "";
+    fireEvent.click(screen.getByRole("button", { name: "Close" }));
+    fireEvent.click(screen.getByRole("button", { name: "Measure" }));
+    fireEvent.change(screen.getByLabelText("Measure linked project"), { target: { value: projectId } });
+    fireEvent.click(screen.getByRole("button", { name: "Measure distance" }));
+    expect(screen.getByText("Linked to Lookout. placement Y 70. The saved distance stays.")).toBeTruthy();
+    expect(screen.getByText("Distance 5")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Foundation" }));
+    fireEvent.change(screen.getByLabelText("First placement block Y"), { target: { value: "80" } });
+    fireEvent.click(screen.getByRole("button", { name: "Apply elevation" }));
+    fireEvent.click(screen.getByRole("button", { name: "My Worlds" }));
+    fireEvent.click(screen.getByRole("button", { name: "Replace Lookout placement" }));
+    fireEvent.click(screen.getByRole("button", { name: "Close" }));
+    fireEvent.click(screen.getByRole("button", { name: "Measure" }));
+    expect(screen.getByText("Linked project placement changed. The saved distance was not recalculated.")).toBeTruthy();
+    expect(screen.getByText("Distance 5")).toBeTruthy();
+    expect(JSON.parse(localStorage.getItem("3dmc.measure.v1") ?? "{}")).toMatchObject({
+      fromX: 0, toX: 3, toZ: 4, linkedProjectId: projectId, linkedProjectPlacementY: 70,
+    });
   });
 
   it("updates a saved route in place", () => {

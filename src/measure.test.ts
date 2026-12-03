@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { clearMarkers, markerDimensionNote, markerMetadata, markerSeedNote, readMarkers, replaceMarker, viewMarkerSentence, writeMarkers, type SimulatedMarker } from "./markers";
-import { bridgeSpanSentence, chunkIndex, chunkLabel, chunkSpan, clearMeasure, elevationDistinction, horizontalDistance, measureDimensionNote, measureElevationSentence, measureMetadata, measureProposedHeightNote, measureSamePoint, measureSeedNote, measuredLength, planLength, railFixtureSentence, railStepKind, readMeasure, tunnelLengthSentence, writeMeasure } from "./measure";
+import { bridgeSpanSentence, chunkIndex, chunkLabel, chunkSpan, clearMeasure, elevationDistinction, horizontalDistance, measureDimensionNote, measureElevationSentence, measureMetadata, measureProjectNote, measureProposedHeightNote, measureSamePoint, measureSeedNote, measuredLength, planLength, railFixtureSentence, railStepKind, readMeasure, tunnelLengthSentence, writeMeasure } from "./measure";
 import { rankSites, readSiteMoves, separateSites, writeSiteMoves } from "./sites";
 
 describe("simulated measure and markers", () => {
@@ -215,5 +215,39 @@ describe("simulated measure and markers", () => {
     writeMeasure(storage, { fromX: 0, fromZ: 0, toX: 3, toZ: 4 });
     clearMeasure(storage);
     expect(readMeasure(storage)).toBeNull();
+  });
+
+  it("flags a measurement when its linked project placement changes", () => {
+    const values = new Map<string, string>();
+    const storage = {
+      get length() {
+        return values.size;
+      },
+      clear: () => values.clear(),
+      getItem: (key: string) => values.get(key) ?? null,
+      key: (index: number) => [...values.keys()][index] ?? null,
+      removeItem: (key: string) => values.delete(key),
+      setItem: (key: string, value: string) => values.set(key, value),
+    };
+    const lookout = { id: "p1", name: "Lookout", placementY: 70 };
+    writeMeasure(storage, {
+      fromX: 0, fromZ: 0, toX: 3, toZ: 4, linkedProjectId: "p1", linkedProjectPlacementY: 70,
+    });
+    const stored = readMeasure(storage);
+    expect(stored).toMatchObject({ fromX: 0, toX: 3, toZ: 4, linkedProjectId: "p1", linkedProjectPlacementY: 70 });
+    expect(measuredLength(stored!)).toBe(5);
+    expect(measureProjectNote(stored!, [lookout])).toBe("Linked to Lookout. placement Y 70. The saved distance stays.");
+    expect(measureProjectNote(stored!, [{ ...lookout, placementY: 80 }])).toBe(
+      "Linked project placement changed. The saved distance was not recalculated.",
+    );
+    expect(measureProjectNote(stored!, [])).toBe(
+      "Linked project is not in the current list. The saved distance was not recalculated.",
+    );
+    expect(measureProjectNote({ fromX: 0, fromZ: 0, toX: 3, toZ: 4 }, [lookout])).toBeNull();
+    storage.setItem("3dmc.measure.v1", JSON.stringify({
+      fromX: 0, fromZ: 0, toX: 3, toZ: 4, linkedProjectId: "p1", linkedProjectPlacementY: 1.5,
+    }));
+    expect(readMeasure(storage)?.linkedProjectId).toBeUndefined();
+    expect(readMeasure(storage)?.toX).toBe(3);
   });
 });

@@ -61,13 +61,15 @@ import {
   basementSentence,
   defaultHandPlacement,
   placementSentence,
+  regionOffsetSentence,
+  regionPositionSentence,
   type HandPlacement,
   type ConstraintEvidence,
 } from "./foundation";
 import { themes, type ThemeId } from "./themes";
 import { MapCanvas, type MapCameraHandle } from "./map/MapCanvas";
 import { readMarkers, replaceMarker, viewMarkerSentence, writeMarkers, type SimulatedMarker } from "./markers";
-import { chunkLabel, chunkSpan, elevationDistinction, horizontalDistance, measureSeedNote, measuredLength, measuredSpan, planLength, readMeasure, writeMeasure, type SavedMeasure } from "./measure";
+import { bridgeSpanSentence, chunkLabel, chunkSpan, elevationDistinction, horizontalDistance, measureSeedNote, measuredLength, measuredSpan, planLength, readMeasure, writeMeasure, type SavedMeasure } from "./measure";
 import { readRoutes, replaceRoute, linkedSiteMoveNote, linkedSiteNote, routeSeedNote, routeSummary, shortestHorizontal, writeRoutes, type SimulatedRoute } from "./routes";
 import { approximateScenicColumns, clearScenicColumns, obstructedScenicColumns, scenicView } from "./scenic";
 import { readSiteChoices, writeSiteChoices } from "./siteChoices";
@@ -327,6 +329,8 @@ function BuildPlanning({
         {countUnknownAir ? "Leave unknown air unknown" : "Count unknown air as clearance"}
       </button>
       <small>{missingSchematicFile}</small>
+      <small>{regionOffsetSentence()}</small>
+      <small>{regionPositionSentence(placement)}</small>
       <small>{placementSentence(placement)}</small>
       <label>Placement X<input aria-label="Placement X" inputMode="numeric" value={placeX} onChange={(event) => setPlaceX(event.target.value)} /></label>
       <label>Placement Y<input aria-label="Placement Y" inputMode="numeric" value={placeY} onChange={(event) => setPlaceY(event.target.value)} /></label>
@@ -931,6 +935,7 @@ export function App() {
               >
                 <small>Simulated span. Not a built route.</small>
                 <strong>From 0, 0 to the simulated view: {horizontalDistance(0, 0, view.x, view.z)}</strong>
+                <small>{bridgeSpanSentence()}</small>
                 <small>Manual route. Horizontal length only. Elevation is unknown.</small>
                 <small>{elevationDistinction}</small>
                 <label>Name<input aria-label="Route name" value={routeName} onChange={(event) => setRouteName(event.target.value)} /></label>
@@ -1454,6 +1459,8 @@ export function App() {
         <p>A saved measurement names when the seed differs. The distance is not recalculated.</p>
         <p>The two listed sites say how far apart they are and whether cut and fill differ.</p>
         <p>A saved route names when the seed differs. The length is not recalculated.</p>
+        <p>Two hand-written regions keep a fixed offset, including a negative coordinate. That offset is not read from a schematic file.</p>
+        <p>A hand-written bridge names its horizontal span. Clearance stays unknown. It is not a built route.</p>
         <p>An account uses a fictional @example.com address. Its message stays in the local outbox.</p>
         <p>Public sharing and outbound mail are not connected.</p>
         <button type="button" onClick={() => helpDialogRef.current?.close()}>Close</button>

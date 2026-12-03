@@ -32,6 +32,16 @@ export function chunkSpan(
 /** Neither a proposed profile nor the ground under it is known on this fixture. */
 export const elevationDistinction = "Proposed elevation is unknown. Ground elevation is unknown.";
 
+/** A labelled span. Clearance is not known, so it is not reported as a number. */
+export const handWrittenBridge = { fromX: 0, fromZ: 0, toX: 16, toZ: 0 } as const;
+
+export function bridgeSpanSentence(
+  bridge: { fromX: number; fromZ: number; toX: number; toZ: number } = handWrittenBridge,
+): string {
+  const span = horizontalDistance(bridge.fromX, bridge.fromZ, bridge.toX, bridge.toZ);
+  return `Hand-written bridge from ${bridge.fromX}, ${bridge.fromZ} to ${bridge.toX}, ${bridge.toZ}. Span ${span}. Clearance is unknown. Not a built route.`;
+}
+
 export type SavedMeasure = {
   fromX: number;
   fromZ: number;

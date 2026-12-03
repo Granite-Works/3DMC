@@ -31,7 +31,11 @@ import {
   turnedFacing,
   turnedLayerSentence,
   defaultHandPlacement,
+  handWrittenRegions,
+  placeRegions,
   placementSentence,
+  regionOffsetSentence,
+  regionPositionSentence,
 } from "./foundation";
 
 describe("foundation elevation", () => {
@@ -166,6 +170,20 @@ describe("foundation elevation", () => {
     expect(turnedFacing(0, true)).toBe("west");
     expect(turnedFacing(1, true)).toBe("north");
     expect(facingSentence(1, true)).toBe("Hand-written facing: north. Not a block state from a file.");
+  });
+
+  it("keeps a negative region offset when the placement moves", () => {
+    const offset = "Region wing is X -16, Y 0, Z 32 from region main. Placement does not change that offset. Not a schematic file.";
+    expect(regionOffsetSentence()).toBe(offset);
+    expect(regionOffsetSentence(placeRegions({ x: 16, y: 5, z: -1 }))).toBe(offset);
+    expect(regionPositionSentence(defaultHandPlacement)).toBe(
+      "Hand-written regions. Region main at X 0, Y 0, Z 0. Region wing at X -16, Y 0, Z 32. Not a schematic file.",
+    );
+    expect(regionPositionSentence({ x: 16, y: 5, z: -1 })).toBe(
+      "Hand-written regions. Region main at X 16, Y 5, Z -1. Region wing at X 0, Y 5, Z 31. Not a schematic file.",
+    );
+    expect(handWrittenRegions[1]?.x).toBe(-16);
+    expect(regionOffsetSentence([])).toBe("Region offset is unknown. Not a schematic file.");
   });
 
   it("counts explicit basement air and leaves unknown air unknown", () => {

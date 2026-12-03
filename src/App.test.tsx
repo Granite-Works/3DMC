@@ -57,6 +57,8 @@ describe("exploration shell", () => {
     expect(screen.getByText("A saved measurement names when the seed differs. The distance is not recalculated.")).toBeTruthy();
     expect(screen.getByText("The two listed sites say how far apart they are and whether cut and fill differ.")).toBeTruthy();
     expect(screen.getByText("A saved route names when the seed differs. The length is not recalculated.")).toBeTruthy();
+    expect(screen.getByText("Two hand-written regions keep a fixed offset, including a negative coordinate. That offset is not read from a schematic file.")).toBeTruthy();
+    expect(screen.getByText("A hand-written bridge names its horizontal span. Clearance stays unknown. It is not a built route.")).toBeTruthy();
     expect(screen.getByText("Public sharing and outbound mail are not connected.")).toBeTruthy();
   });
 
@@ -66,6 +68,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("Simulated span. Not a built route.")).toBeTruthy();
     expect(screen.getByText("Proposed elevation is unknown. Ground elevation is unknown.")).toBeTruthy();
     expect(screen.getByText("From 0, 0 to the simulated view: 0")).toBeTruthy();
+    expect(screen.getByText("Hand-written bridge from 0, 0 to 16, 0. Span 16. Clearance is unknown. Not a built route.")).toBeTruthy();
   });
 
   it("saves a horizontal route and does not rank effort or scenery", () => {
@@ -645,6 +648,22 @@ describe("exploration shell", () => {
     expect(screen.getByText("Hand-written placement X 0, Y 0, Z 0. Chunk 0, 0. Not a generated chunk. Not a schematic file.")).toBeTruthy();
     expect(screen.getByText("Explicit clearance 3. Unknown air 0. Counted by an explicit choice. The footprint was not flattened. Not a schematic file.")).toBeTruthy();
     expect(screen.getByText("Simulated view X: 16 Z: -1")).toBeTruthy();
+  });
+
+  it("keeps the hand-written region offset when placement changes", () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Build planning" }));
+    const offset = "Region wing is X -16, Y 0, Z 32 from region main. Placement does not change that offset. Not a schematic file.";
+    expect(screen.getByText(offset)).toBeTruthy();
+    expect(screen.getByText("Hand-written regions. Region main at X 0, Y 0, Z 0. Region wing at X -16, Y 0, Z 32. Not a schematic file.")).toBeTruthy();
+    fireEvent.change(screen.getByLabelText("Placement X"), { target: { value: "16" } });
+    fireEvent.change(screen.getByLabelText("Placement Y"), { target: { value: "5" } });
+    fireEvent.change(screen.getByLabelText("Placement Z"), { target: { value: "-1" } });
+    fireEvent.click(screen.getByRole("button", { name: "Apply placement" }));
+    expect(screen.getByText(offset)).toBeTruthy();
+    expect(screen.getByText("Hand-written regions. Region main at X 16, Y 5, Z -1. Region wing at X 0, Y 5, Z 31. Not a schematic file.")).toBeTruthy();
+    fireEvent.change(screen.getByLabelText("Quarter turns"), { target: { value: "1" } });
+    expect(screen.getByText(offset)).toBeTruthy();
   });
 
   it("restores a hand-written transform when the panel opens again", () => {

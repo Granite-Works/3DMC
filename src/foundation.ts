@@ -167,6 +167,38 @@ export function placementSentence(place: HandPlacement): string {
   return `Hand-written placement X ${place.x}, Y ${place.y}, Z ${place.z}. ${chunkLabel(place.x, place.z)} Not a schematic file.`;
 }
 
+export type HandRegion = { id: string; x: number; y: number; z: number };
+
+/** Region main is the origin. Region wing is 16 blocks west and 32 blocks along Z. */
+export const handWrittenRegions: readonly HandRegion[] = [
+  { id: "main", x: 0, y: 0, z: 0 },
+  { id: "wing", x: -16, y: 0, z: 32 },
+];
+
+/** Placement moves both regions. Their offset stays the one written above. */
+export function placeRegions(origin: HandPlacement, regions: readonly HandRegion[] = handWrittenRegions): HandRegion[] {
+  return regions.map((region) => ({
+    id: region.id,
+    x: origin.x + region.x,
+    y: origin.y + region.y,
+    z: origin.z + region.z,
+  }));
+}
+
+export function regionOffsetSentence(regions: readonly HandRegion[] = handWrittenRegions): string {
+  const main = regions.find((region) => region.id === "main");
+  const wing = regions.find((region) => region.id === "wing");
+  if (!main || !wing) return "Region offset is unknown. Not a schematic file.";
+  return `Region wing is X ${wing.x - main.x}, Y ${wing.y - main.y}, Z ${wing.z - main.z} from region main. Placement does not change that offset. Not a schematic file.`;
+}
+
+export function regionPositionSentence(origin: HandPlacement, regions: readonly HandRegion[] = handWrittenRegions): string {
+  const placed = placeRegions(origin, regions)
+    .map((region) => `Region ${region.id} at X ${region.x}, Y ${region.y}, Z ${region.z}`)
+    .join(". ");
+  return `Hand-written regions. ${placed}. Not a schematic file.`;
+}
+
 export function turnedLayerSentence(layer: readonly (readonly SchematicCell[])[], turns: number): string {
   const label = Math.abs(turns) === 1 ? "quarter turn" : "quarter turns";
   const shown = quarterTurnedLayer(layer, turns).map((row) => row.join(" ")).join(" / ");

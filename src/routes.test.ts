@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readRoutes, replaceRoute, acceptedRouteKind, routeKindSentence, routeLength, routeLink, routeSeedNote, routeSummary, lengthTradeoff, linkedSiteMoveNote, linkedSiteNote, shortestHorizontal, writeRoutes, type SimulatedRoute } from "./routes";
+import { readRoutes, replaceRoute, acceptedRouteKind, routeDimensionNote, routeKindSentence, routeLength, routeLink, routeMetadata, routeSeedNote, routeSummary, lengthTradeoff, linkedSiteMoveNote, linkedSiteNote, shortestHorizontal, writeRoutes, type SimulatedRoute } from "./routes";
 
 function memoryStorage(): Storage {
   const values = new Map<string, string>();
@@ -32,6 +32,25 @@ describe("simulated routes", () => {
     expect(routeKindSentence("bridge")).toBe("Kind: bridge. The length stays horizontal. Not a built route.");
     expect(routeKindSentence(undefined)).toBeNull();
     expect(acceptedRouteKind("canal")).toBeUndefined();
+    expect(routeDimensionNote(undefined, "Nether")).toBeNull();
+    expect(routeDimensionNote("Overworld", "Overworld")).toBeNull();
+    expect(routeDimensionNote("Overworld", "Nether")).toBe(
+      "This route was saved for a different dimension. The length was not recalculated.",
+    );
+    const copied = JSON.parse(routeMetadata({
+      id: "a", name: "Direct", fromX: 0, fromZ: 0, toX: 3, toZ: 0, origin: "simulated", kind: "bridge", dimension: "Overworld",
+    })) as Record<string, unknown>;
+    expect(copied).toEqual({
+      name: "Direct",
+      fromX: 0,
+      fromZ: 0,
+      toX: 3,
+      toZ: 0,
+      origin: "simulated",
+      kind: "bridge",
+      dimension: "Overworld",
+    });
+    expect(copied.terrain).toBeUndefined();
   });
 
   it("picks the shorter horizontal route and keeps stored integers", () => {
@@ -72,6 +91,10 @@ describe("simulated routes", () => {
     expect(readRoutes(storage)[0]?.kind).toBe("bridge");
     storage.setItem("3dmc.routes.v1", JSON.stringify([{ ...direct, kind: "canal" }]));
     expect(readRoutes(storage)[0]?.kind).toBeUndefined();
+    storage.setItem("3dmc.routes.v1", JSON.stringify([{ ...direct, dimension: "Overworld" }]));
+    expect(readRoutes(storage)[0]?.dimension).toBe("Overworld");
+    storage.setItem("3dmc.routes.v1", JSON.stringify([{ ...direct, dimension: "other" }]));
+    expect(readRoutes(storage)[0]?.dimension).toBeUndefined();
   });
 
   it("replaces one route and leaves an unknown id untouched", () => {

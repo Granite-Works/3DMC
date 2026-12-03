@@ -78,6 +78,8 @@ describe("exploration shell", () => {
     expect(screen.getByText("The hand-written hinge starts on the left. A mirror flips it, and a quarter turn does not. It is not a block state from a file.")).toBeTruthy();
     expect(screen.getByText("A display name uses that same 80-character limit. A longer name does not create an account.")).toBeTruthy();
     expect(screen.getByText("A saved route can name a road, a bridge, or a tunnel. That label does not change the length.")).toBeTruthy();
+    expect(screen.getByText("A saved route names when the dimension differs. The length is not recalculated.")).toBeTruthy();
+    expect(screen.getByText("Copying a route copies its name, ends, kind, seed, and dimension. It does not copy terrain.")).toBeTruthy();
     expect(screen.getByText("A fictional address can be at most 80 characters. A longer address does not create an account.")).toBeTruthy();
     expect(screen.getByText("A local project names when its dimension differs. The project is not changed.")).toBeTruthy();
     expect(screen.getByText("A local outbox message can be at most 80 characters. A longer message is not kept.")).toBeTruthy();
@@ -362,6 +364,41 @@ describe("exploration shell", () => {
     fireEvent.click(screen.getByRole("button", { name: "Save route" }));
     expect(screen.getByText("Path: length 3. Elevation unknown.")).toBeTruthy();
     expect(screen.getByText("Kind: bridge. The length stays horizontal. Not a built route.")).toBeTruthy();
+  });
+
+  it("names a saved route when the dimension differs", () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Infrastructure" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save route" }));
+    expect(screen.queryByText("This route was saved for a different dimension. The length was not recalculated.")).toBeNull();
+    fireEvent.change(screen.getByLabelText("Dimension"), { target: { value: "Nether" } });
+    expect(screen.getByText("Path: length 3. Elevation unknown.")).toBeTruthy();
+    expect(screen.getByText("This route was saved for a different dimension. The length was not recalculated.")).toBeTruthy();
+    expect(JSON.parse(localStorage.getItem("3dmc.routes.v1") ?? "[]")[0].dimension).toBe("Overworld");
+    fireEvent.change(screen.getByLabelText("Dimension"), { target: { value: "Overworld" } });
+    expect(screen.queryByText("This route was saved for a different dimension. The length was not recalculated.")).toBeNull();
+  });
+
+  it("copies route metadata without terrain", () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText } });
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Infrastructure" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save route" }));
+    fireEvent.click(screen.getByRole("button", { name: "Copy Path metadata" }));
+    expect(screen.getByRole("status").textContent).toBe("Copied route metadata. It has no terrain.");
+    const copied = JSON.parse(String(writeText.mock.calls[0]?.[0])) as Record<string, unknown>;
+    expect(copied).toEqual({
+      name: "Path",
+      fromX: 0,
+      fromZ: 0,
+      toX: 3,
+      toZ: 0,
+      origin: "simulated",
+      seed: "847291630",
+      dimension: "Overworld",
+    });
+    expect(copied.terrain).toBeUndefined();
   });
 
   it("does not create an account when the address is too long", () => {

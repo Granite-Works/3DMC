@@ -76,7 +76,7 @@ import { themes, type ThemeId } from "./themes";
 import { MapCanvas, type MapCameraHandle } from "./map/MapCanvas";
 import { readMarkers, replaceMarker, viewMarkerSentence, writeMarkers, type SimulatedMarker } from "./markers";
 import { bridgeSpanSentence, chunkLabel, chunkSpan, elevationDistinction, horizontalDistance, measureSeedNote, measuredLength, measuredSpan, planLength, railFixtureSentence, readMeasure, tunnelLengthSentence, writeMeasure, type SavedMeasure } from "./measure";
-import { readRoutes, replaceRoute, acceptedRouteKind, lengthTradeoff, linkedSiteMoveNote, linkedSiteNote, routeKindSentence, routeSeedNote, routeSummary, shortestHorizontal, writeRoutes, type SimulatedRoute } from "./routes";
+import { readRoutes, replaceRoute, acceptedRouteKind, lengthTradeoff, linkedSiteMoveNote, linkedSiteNote, routeDimensionNote, routeKindSentence, routeMetadata, routeSeedNote, routeSummary, shortestHorizontal, writeRoutes, type SimulatedRoute } from "./routes";
 import { approximateScenicColumns, clearScenicColumns, obstructedScenicColumns, scenicView } from "./scenic";
 import { readSiteChoices, writeSiteChoices } from "./siteChoices";
 import { acceptedAvoid, diversitySentence, emptySiteSentence, preferSite, rankSites, readSiteMoves, separateSites, linkedSiteChunk, linkedSitePoint, placeSites, visibleSiteIds, writeSiteMoves, type SitePoint } from "./sites";
@@ -953,6 +953,7 @@ export function App() {
                       : {}),
                     ...(routeSeed ? { seed: routeSeed } : {}),
                     ...(kind ? { kind } : {}),
+                    dimension,
                     origin: "simulated",
                   };
                   const next = editingRouteId ? replaceRoute(routes, draft) : [...routes, draft];
@@ -1007,6 +1008,7 @@ export function App() {
                     <p>{routeSummary(route)}</p>
                     {routeKindSentence(route.kind) ? <p>{routeKindSentence(route.kind)}</p> : null}
                     {routeSeedNote(route.seed, signedSeed(seed.trim())) ? <p>{routeSeedNote(route.seed, signedSeed(seed.trim()))}</p> : null}
+                    {routeDimensionNote(route.dimension, dimension) ? <p>{routeDimensionNote(route.dimension, dimension)}</p> : null}
                     <p>{chunkSpan(route.fromX, route.fromZ, route.toX, route.toZ, route.waypointX, route.waypointZ)}</p>
                     {siteNote ? <p>{siteNote}</p> : null}
                     {siteMove ? <p>{siteMove}</p> : null}
@@ -1023,6 +1025,10 @@ export function App() {
                       setRouteLink(route.linkedSiteId ?? "");
                       setRouteKind(route.kind ?? "");
                     }}>Edit {route.name}</button>
+                    <button type="button" onClick={() => {
+                      void navigator.clipboard?.writeText(routeMetadata(route));
+                      notify("Copied route metadata. It has no terrain.");
+                    }}>Copy {route.name} metadata</button>
                     <button type="button" onClick={() => {
                       const next = routes.filter((item) => item.id !== route.id);
                       if (editingRouteId === route.id) {
@@ -1534,6 +1540,8 @@ export function App() {
         <p>The hand-written hinge starts on the left. A mirror flips it, and a quarter turn does not. It is not a block state from a file.</p>
         <p>A display name uses that same 80-character limit. A longer name does not create an account.</p>
         <p>A saved route can name a road, a bridge, or a tunnel. That label does not change the length.</p>
+        <p>A saved route names when the dimension differs. The length is not recalculated.</p>
+        <p>Copying a route copies its name, ends, kind, seed, and dimension. It does not copy terrain.</p>
         <p>A fictional address can be at most 80 characters. A longer address does not create an account.</p>
         <p>A local project names when its dimension differs. The project is not changed.</p>
         <p>A local outbox message can be at most 80 characters. A longer message is not kept.</p>

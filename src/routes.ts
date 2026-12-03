@@ -1,3 +1,4 @@
+import type { Dimension } from "./catalog";
 import { horizontalDistance } from "./measure";
 import { storedNameError } from "./projects";
 
@@ -16,6 +17,7 @@ export type SimulatedRoute = {
   linkedSiteZ?: number;
   seed?: string;
   kind?: RouteKind;
+  dimension?: Dimension;
   origin: "simulated";
 };
 
@@ -23,6 +25,48 @@ export type RouteKind = "road" | "bridge" | "tunnel";
 
 export function acceptedRouteKind(value: unknown): RouteKind | undefined {
   return value === "road" || value === "bridge" || value === "tunnel" ? value : undefined;
+}
+
+function acceptedDimension(value: unknown): Dimension | undefined {
+  return value === "Overworld" || value === "Nether" || value === "End" ? value : undefined;
+}
+
+/** The saved dimension is named when it differs. A missing dimension is not a difference. */
+export function routeDimensionNote(saved: Dimension | undefined, current: Dimension): string | null {
+  if (!saved || saved === current) return null;
+  return "This route was saved for a different dimension. The length was not recalculated.";
+}
+
+/** Name, ends, kind, seed, and dimension. Terrain is not included. */
+export function routeMetadata(route: SimulatedRoute): string {
+  const record: {
+    name: string;
+    fromX: number;
+    fromZ: number;
+    toX: number;
+    toZ: number;
+    origin: "simulated";
+    waypointX?: number;
+    waypointZ?: number;
+    kind?: RouteKind;
+    seed?: string;
+    dimension?: Dimension;
+  } = {
+    name: route.name,
+    fromX: route.fromX,
+    fromZ: route.fromZ,
+    toX: route.toX,
+    toZ: route.toZ,
+    origin: "simulated",
+  };
+  if (route.waypointX !== undefined && route.waypointZ !== undefined) {
+    record.waypointX = route.waypointX;
+    record.waypointZ = route.waypointZ;
+  }
+  if (route.kind) record.kind = route.kind;
+  if (route.seed) record.seed = route.seed;
+  if (route.dimension) record.dimension = route.dimension;
+  return JSON.stringify(record);
 }
 
 /** The label does not change the horizontal length. */
@@ -129,6 +173,7 @@ export function readRoutes(storage: Storage): SimulatedRoute[] {
         : {};
       const seed = typeof route.seed === "string" && /^-?\d+$/.test(route.seed) ? route.seed : undefined;
       const kind = acceptedRouteKind(route.kind);
+      const dimension = acceptedDimension(route.dimension);
       return [{
         id: route.id,
         name: route.name,
@@ -141,6 +186,7 @@ export function readRoutes(storage: Storage): SimulatedRoute[] {
         ...linkedPoint,
         ...(seed ? { seed } : {}),
         ...(kind ? { kind } : {}),
+        ...(dimension ? { dimension } : {}),
         origin: "simulated" as const,
       }];
     });

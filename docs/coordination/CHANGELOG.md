@@ -172,3 +172,5 @@ Coordination history only. Product acceptance results stay in the completion led
 - A fictional address can be at most 80 characters. A longer address does not create an account. SEC-09 stays not started.
 - A local project names when its dimension differs from the current dimension. The project is not changed. O-12 stays open.
 - A local outbox message can be at most 80 characters. A longer message is not kept. Nothing is sent. SEC-09 stays not started.
+- A saved route names when the dimension differs. The length is not recalculated. A route with no saved dimension does not invent a difference. RTE-04 stays not started.
+- Copying a route copies its name, ends, kind, seed, and dimension. It does not copy terrain. SEC-11 stays not started.

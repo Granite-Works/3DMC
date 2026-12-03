@@ -90,6 +90,16 @@ export function replaceMarker(markers: readonly SimulatedMarker[], next: Simulat
   });
 }
 
+/** A saved marker with no dimension says so when another saved marker has one. The marker stays. */
+export function missingMarkerDimensionNote(
+  marker: Pick<SimulatedMarker, "dimension">,
+  markers: readonly Pick<SimulatedMarker, "dimension">[],
+): string | null {
+  if (marker.dimension) return null;
+  if (!markers.some((item) => item.dimension)) return null;
+  return "No dimension is saved. The marker was not moved.";
+}
+
 /** A saved marker with no seed says so when another saved marker has one. The marker stays. */
 export function missingMarkerSeedNote(
   marker: Pick<SimulatedMarker, "seed">,

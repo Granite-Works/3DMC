@@ -155,6 +155,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("A repeated route name is numbered on its length summary. The saved name stays.")).toBeTruthy();
     expect(screen.getByText("A repeated route name is numbered in the length comparison. The saved name stays.")).toBeTruthy();
     expect(screen.getByText("A saved route that includes one waypoint says so on its length summary. The length stays horizontal.")).toBeTruthy();
+    expect(screen.getByText("A saved route that uses the measured ends is named. The distance is not recalculated.")).toBeTruthy();
     expect(screen.getByText("A saved measurement that includes one waypoint says so beside its distance. The distance stays horizontal.")).toBeTruthy();
     expect(screen.getByText("Saved routes with different saved site points say so. The lengths stay horizontal.")).toBeTruthy();
     expect(screen.getByText("Saved routes linked to different sites say so. The lengths stay horizontal.")).toBeTruthy();
@@ -696,6 +697,28 @@ describe("exploration shell", () => {
     expect(stored[1]?.fromX).toBe(1);
     expect(stored[0]?.toX).toBe(3);
     expect(stored[1]?.toX).toBe(4);
+  });
+
+  it("names a saved route that uses the measured ends", () => {
+    localStorage.setItem("3dmc.routes.v1", JSON.stringify([{
+      id: "a",
+      name: "Path",
+      fromX: 0,
+      fromZ: 0,
+      toX: 3,
+      toZ: 0,
+      origin: "simulated",
+    }]));
+    localStorage.setItem("3dmc.measure.v1", JSON.stringify({ fromX: 0, fromZ: 0, toX: 3, toZ: 0 }));
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Measure" }));
+    expect(screen.getByText("Path uses these ends. The distance was not recalculated.")).toBeTruthy();
+    expect(screen.getByText("Distance 3")).toBeTruthy();
+    const routes = JSON.parse(localStorage.getItem("3dmc.routes.v1") ?? "[]") as { name: string; toX: number }[];
+    const measure = JSON.parse(localStorage.getItem("3dmc.measure.v1") ?? "{}") as { toX: number };
+    expect(routes.map((route) => route.name)).toEqual(["Path"]);
+    expect(routes[0]?.toX).toBe(3);
+    expect(measure.toX).toBe(3);
   });
 
   it("names a saved route with a project and no placement when another route has one", () => {

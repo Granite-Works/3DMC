@@ -296,6 +296,26 @@ export function routeProposedHeightNote(proposedY: number | undefined, dimension
 }
 
 /** A repeated name gets its place in the list. A unique name stays as written. */
+/** A saved route that uses the measured ends is named. The distance stays. */
+export function measureRouteEndsNote(
+  measure: { fromX: number; fromZ: number; toX: number; toZ: number } | null,
+  routes: readonly SimulatedRoute[],
+): string | null {
+  if (!measure) return null;
+  const matches = routes.filter((route) =>
+    route.fromX === measure.fromX && route.fromZ === measure.fromZ
+    && route.toX === measure.toX && route.toZ === measure.toZ);
+  if (matches.length === 0) return null;
+  const names = matches.map((route) => repeatedName(routes, route));
+  const named = names.length === 1
+    ? names[0]
+    : names.length === 2
+      ? `${names[0]} and ${names[1]}`
+      : `${names.slice(0, -1).join(", ")}, and ${names[names.length - 1]}`;
+  const verb = names.length === 1 ? "uses" : "use";
+  return `${named} ${verb} these ends. The distance was not recalculated.`;
+}
+
 export function repeatedName(items: readonly { id: string; name: string }[], item: { id: string; name: string }): string {
   const same = items.filter((entry) => entry.name === item.name);
   if (same.length < 2) return item.name;

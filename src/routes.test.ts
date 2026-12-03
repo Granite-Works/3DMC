@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readRoutes, replaceRoute, acceptedRouteKind, clearRoutes, linkedProjectNote, repeatedName, routeActionName, routeDimensionNote, routeKindSentence, routeLength, routeLink, routeMetadata, routeEditionNote, routeProposedHeightNote, routeSeedNote, routeSummary, routeVersionNote, lengthTradeoff, linkedSiteMoveNote, linkedSiteNote, missingLinkedProjectNote, missingLinkedSiteNote, missingLinkedSitePointNote, missingRouteProjectPlacementNote, missingRouteDimensionNote, missingRouteEditionNote, missingRouteElevationNote, missingRouteKindNote, missingRouteSeedNote, missingRouteVersionNote, missingRouteWaypointNote, shortestHorizontal, shortestLengthSentence, writeRoutes, type SimulatedRoute } from "./routes";
+import { readRoutes, replaceRoute, acceptedRouteKind, clearRoutes, linkedProjectNote, repeatedName, routeActionName, routeDimensionNote, routeKindSentence, routeLength, routeLink, routeMetadata, routeEditionNote, routeProposedHeightNote, routeSeedNote, routeSummary, routeVersionNote, lengthTradeoff, linkedSiteMoveNote, measureRouteEndsNote, linkedSiteNote, missingLinkedProjectNote, missingLinkedSiteNote, missingLinkedSitePointNote, missingRouteProjectPlacementNote, missingRouteDimensionNote, missingRouteEditionNote, missingRouteElevationNote, missingRouteKindNote, missingRouteSeedNote, missingRouteVersionNote, missingRouteWaypointNote, shortestHorizontal, shortestLengthSentence, writeRoutes, type SimulatedRoute } from "./routes";
 
 function memoryStorage(): Storage {
   const values = new Map<string, string>();
@@ -91,6 +91,17 @@ describe("simulated routes", () => {
       id: "b", name: "Bent", fromX: 0, fromZ: 0, toX: 3, toZ: 0, waypointX: 0, waypointZ: 4, origin: "simulated",
     };
     expect(repeatedName([direct], direct)).toBe("Direct");
+    expect(measureRouteEndsNote({ fromX: 0, fromZ: 0, toX: 3, toZ: 0 }, [direct])).toBe(
+      "Direct uses these ends. The distance was not recalculated.",
+    );
+    expect(measureRouteEndsNote({ fromX: 0, fromZ: 0, toX: 3, toZ: 0 }, [direct, { ...direct, id: "c", name: "Also" }])).toBe(
+      "Direct and Also use these ends. The distance was not recalculated.",
+    );
+    expect(measureRouteEndsNote({ fromX: 0, fromZ: 0, toX: 3, toZ: 0 }, [direct, { ...direct, id: "c", name: "Direct" }])).toBe(
+      "Direct 1 and Direct 2 use these ends. The distance was not recalculated.",
+    );
+    expect(measureRouteEndsNote({ fromX: 3, fromZ: 0, toX: 0, toZ: 0 }, [direct])).toBeNull();
+    expect(measureRouteEndsNote(null, [direct])).toBeNull();
     expect(routeSummary(direct, [direct, { ...direct, id: "c", name: "Direct" }])).toBe("Direct 1: length 3. Elevation unknown.");
     expect(routeSummary({ ...direct, id: "c", name: "Direct" }, [direct, { ...direct, id: "c", name: "Direct" }])).toBe("Direct 2: length 3. Elevation unknown.");
     expect(repeatedName([direct, { ...direct, id: "c", name: "Direct" }], { ...direct, id: "c", name: "Direct" })).toBe("Direct 2");

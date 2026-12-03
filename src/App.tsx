@@ -81,7 +81,7 @@ import { themes, type ThemeId } from "./themes";
 import { MapCanvas, type MapCameraHandle } from "./map/MapCanvas";
 import { clearMarkers, markerCoordinateDifference, markerDimensionDifference, markerDimensionNote, markerEditionDifference, markerEditionNote, markerMetadata, markerVersionNote, markerProjectNote, markerProjectPlacementDifference, markerSeedDifference, markerSeedNote, markerVersionDifference, missingMarkerDimensionNote, missingMarkerEditionNote, missingMarkerPlacementNote, missingMarkerProjectNote, missingMarkerSeedNote, missingMarkerVersionNote, readMarkers, replaceMarker, viewMarkerSentence, writeMarkers, type SimulatedMarker } from "./markers";
 import { bridgeSpanSentence, chunkLabel, chunkSpan, clearMeasure, elevationDistinction, horizontalDistance, measureDimensionNote, measureDistanceSentence, measureElevationSentence, measureMetadata, measureProjectNote, measureProposedHeightNote, measureEditionNote, measureSamePoint, measureSeedNote, measureVersionNote, measuredLength, measuredSpan, planLength, railFixtureSentence, readMeasure, tunnelLengthSentence, writeMeasure, type SavedMeasure } from "./measure";
-import { readRoutes, replaceRoute, acceptedRouteKind, clearRoutes, lengthTradeoff, linkedProjectNote, linkedSiteMoveNote, linkedSiteNote, missingLinkedProjectNote, missingLinkedSiteNote, missingLinkedSitePointNote, missingRouteProjectPlacementNote, missingRouteDimensionNote, missingRouteEditionNote, missingRouteElevationNote, missingRouteKindNote, missingRouteSeedNote, missingRouteVersionNote, missingRouteWaypointNote, repeatedName, routeActionName, routeDimensionNote, routeKindSentence, routeMetadata, routeEditionNote, routeProposedHeightNote, routeSeedNote, routeSummary, routeVersionNote, shortestLengthSentence, writeRoutes, type SimulatedRoute } from "./routes";
+import { readRoutes, replaceRoute, acceptedRouteKind, clearRoutes, lengthTradeoff, linkedProjectNote, linkedSiteMoveNote, linkedSiteNote, missingLinkedProjectNote, missingLinkedSiteNote, missingLinkedSitePointNote, missingRouteProjectPlacementNote, missingRouteDimensionNote, missingRouteEditionNote, missingRouteElevationNote, missingRouteKindNote, missingRouteSeedNote, measureRouteEndsNote, missingRouteVersionNote, missingRouteWaypointNote, repeatedName, routeActionName, routeDimensionNote, routeKindSentence, routeMetadata, routeEditionNote, routeProposedHeightNote, routeSeedNote, routeSummary, routeVersionNote, shortestLengthSentence, writeRoutes, type SimulatedRoute } from "./routes";
 import { approximateScenicColumns, clearScenicColumns, obstructedScenicColumns, scenicView } from "./scenic";
 import { readBridgeClearance, writeBridgeClearance } from "./bridgeClearance";
 import { readTunnelExcavation, writeTunnelExcavation } from "./tunnelExcavation";
@@ -489,6 +489,9 @@ export function App() {
   const [measureWayX, setMeasureWayX] = useState(savedMeasure?.waypointX === undefined ? "" : String(savedMeasure.waypointX));
   const [measureWayZ, setMeasureWayZ] = useState(savedMeasure?.waypointZ === undefined ? "" : String(savedMeasure.waypointZ));
   const [distance, setDistance] = useState<number | null>(savedMeasure ? measuredLength(savedMeasure) : null);
+  const [measureEnds, setMeasureEnds] = useState<Pick<SavedMeasure, "fromX" | "fromZ" | "toX" | "toZ"> | null>(
+    savedMeasure ? { fromX: savedMeasure.fromX, fromZ: savedMeasure.fromZ, toX: savedMeasure.toX, toZ: savedMeasure.toZ } : null,
+  );
   const [measureHasWaypoint, setMeasureHasWaypoint] = useState(
     savedMeasure?.waypointX !== undefined && savedMeasure.waypointZ !== undefined,
   );
@@ -1094,6 +1097,7 @@ export function App() {
                       : measureSavedLink?.linkedProjectPlacementY ?? null;
                   }
                   setDistance(planLength(points));
+                  setMeasureEnds({ fromX, fromZ, toX, toZ });
                   setMeasureHasWaypoint(waySet);
                   setMeasurePointNote(measureSamePoint(saved));
                   setMeasureSpan(chunkSpan(fromX, fromZ, toX, toZ, waypointX, waypointZ));
@@ -1132,6 +1136,7 @@ export function App() {
                 </label>
                 <button type="submit">Measure distance</button>
                 <strong>{distance === null ? "Distance not measured" : measureDistanceSentence(distance, measureHasWaypoint)}</strong>
+                {measureRouteEndsNote(measureEnds, routes) ? <small>{measureRouteEndsNote(measureEnds, routes)}</small> : null}
                 {measurePointNote ? <small>{measurePointNote}</small> : null}
                 {measureSpan ? <p>{measureSpan}</p> : null}
                 <small>{measureElevationSentence(measureProposed)}</small>
@@ -1155,6 +1160,7 @@ export function App() {
                 {distance !== null ? <button type="button" onClick={() => {
                   clearMeasure(window.localStorage);
                   setDistance(null);
+                  setMeasureEnds(null);
                   setMeasureHasWaypoint(false);
                   setMeasurePointNote(null);
                   setMeasureSpan(null);
@@ -2116,6 +2122,7 @@ export function App() {
         <p>A repeated route name is numbered on its length summary. The saved name stays.</p>
         <p>A repeated route name is numbered in the length comparison. The saved name stays.</p>
         <p>A saved route that includes one waypoint says so on its length summary. The length stays horizontal.</p>
+        <p>A saved route that uses the measured ends is named. The distance is not recalculated.</p>
         <p>A saved measurement that includes one waypoint says so beside its distance. The distance stays horizontal.</p>
         <p>Saved routes with different saved site points say so. The lengths stay horizontal.</p>
         <p>Saved routes linked to different sites say so. The lengths stay horizontal.</p>

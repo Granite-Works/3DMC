@@ -279,6 +279,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("No valid match on this fixture.")).toBeTruthy();
     expect(screen.queryByText(/ground-66: cut 30, fill 30/)).toBeNull();
     expect(screen.getByText("Boundary is not covered.")).toBeTruthy();
+    expect(screen.getByText("This check is the hand-written fixture only. It is not a world search.")).toBeTruthy();
     expect(screen.getByText("Unresolved: clearance")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Out" }));
     expect(screen.getByText("Full footprint is covered.")).toBeTruthy();

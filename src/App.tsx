@@ -147,6 +147,7 @@ function BuildPlanning() {
         Apply site limit
       </button>
       <small>{covered ? "Full footprint is covered." : "Boundary is not covered."}</small>
+      <small>This check is the hand-written fixture only. It is not a world search.</small>
       <label>
         Quarter turns
         <input

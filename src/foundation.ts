@@ -374,21 +374,22 @@ export function mixedColumnSentence(classes: readonly SurfaceClass[] = mixedColu
   return `One column is ${classes.join(" and ")}. Both stay labelled. ${groundNote} Not a world profile.`;
 }
 
-export type SurfaceInterference = { water: number; vegetation: number; structure: number };
+export type SurfaceInterference = { water: number; vegetation: number; structure: number; unknown: number };
 
-/** Water, vegetation, and structures are counted apart from ground. Unknown is not one of these. */
+/** Water, vegetation, structures, and unknown are counted apart from ground. */
 export function surfaceInterference(kinds: readonly SurfaceClass[]): SurfaceInterference {
-  const counts: SurfaceInterference = { water: 0, vegetation: 0, structure: 0 };
+  const counts: SurfaceInterference = { water: 0, vegetation: 0, structure: 0, unknown: 0 };
   for (const kind of kinds) {
     if (kind === "water") counts.water += 1;
     else if (kind === "vegetation") counts.vegetation += 1;
     else if (kind === "structure") counts.structure += 1;
+    else if (kind === "unknown") counts.unknown += 1;
   }
   return counts;
 }
 
 export function interferenceSentence(counts: SurfaceInterference, note: string): string {
-  return `Water interference ${counts.water}. Tree removal ${counts.vegetation}. Existing structures ${counts.structure}. ${note}`;
+  return `Water interference ${counts.water}. Tree removal ${counts.vegetation}. Existing structures ${counts.structure}. Unknown ${counts.unknown}. ${note}`;
 }
 
 export type CollisionCounts = {

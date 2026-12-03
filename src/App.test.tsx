@@ -97,6 +97,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("A hand-written rail accepts a straight step and one turn. A diagonal step is not a connection. It is not a placed rail.")).toBeTruthy();
     expect(screen.getByText("Two saved routes say which is longer by horizontal length. That difference is not a construction cost.")).toBeTruthy();
     expect(screen.getByText("One labelled column can be water and vegetation together. Neither label becomes ground.")).toBeTruthy();
+    expect(screen.getByText("Unknown surface is counted apart from water, trees, and structures.")).toBeTruthy();
     expect(screen.getByText("Copying a local project copies its name, seed, dimension, placement, edition, and version. It does not copy terrain.")).toBeTruthy();
     expect(screen.getByText("A local project names when its edition differs. Opening it does not generate a world.")).toBeTruthy();
     expect(screen.getByText("A local project names when its version differs. Opening it does not generate a world.")).toBeTruthy();
@@ -598,8 +599,8 @@ describe("exploration shell", () => {
     fireEvent.click(screen.getByRole("button", { name: "Foundation" }));
     expect(screen.getByText("Synthetic fixture. Fifty solid columns. Not a generated Minecraft world.")).toBeTruthy();
     expect(screen.getByText("Ground. Water. Not ground. Vegetation. Not ground. Structure. Not ground. Unknown. Not counted as ground. Not a world profile.")).toBeTruthy();
-    expect(screen.getByText("Water interference 0. Tree removal 0. Existing structures 0. The fifty columns are ground.")).toBeTruthy();
-    expect(screen.getByText("Water interference 1. Tree removal 1. Existing structures 1. That labelled sample is not the footprint.")).toBeTruthy();
+    expect(screen.getByText("Water interference 0. Tree removal 0. Existing structures 0. Unknown 0. The fifty columns are ground.")).toBeTruthy();
+    expect(screen.getByText("Water interference 1. Tree removal 1. Existing structures 1. Unknown 1. That labelled sample is not the footprint.")).toBeTruthy();
     expect(screen.getByText("Span minimum 64, maximum 68, variation 4. Not a biome classification.")).toBeTruthy();
     expect(screen.getByText("Footprint width 10, depth 5. 50 columns. Slope is not classified.")).toBeTruthy();
     expect(screen.getByText("Hand-written collision. Terrain 1. Vegetation 1. Liquid 1. Structure 1. Intentional air 1. Unknown 1. Not a schematic file.")).toBeTruthy();

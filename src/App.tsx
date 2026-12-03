@@ -1711,6 +1711,7 @@ export function App() {
         <p>Two saved routes say which is longer by horizontal length. That difference is not a construction cost.</p>
         <p>An account uses a fictional @example.com address. Its message stays in the local outbox.</p>
         <p>One labelled column can be water and vegetation together. Neither label becomes ground.</p>
+        <p>Unknown surface is counted apart from water, trees, and structures.</p>
         <p>Copying a local project copies its name, seed, dimension, placement, edition, and version. It does not copy terrain.</p>
         <p>A local project names when its edition differs. Opening it does not generate a world.</p>
         <p>A local project names when its version differs. Opening it does not generate a world.</p>

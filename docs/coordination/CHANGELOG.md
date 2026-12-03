@@ -204,3 +204,4 @@ Coordination history only. Product acceptance results stay in the completion led
 - Snowy plains declares trees_snowy, a random selector. That feature was not run. GEN-06 stays not started.
 - The trees_snowy choice is fallen_spruce_tree, type fallen_tree. Its default names the spruce feature, type tree. Neither was run. The density sample says tree placement is not run. GEN-06 stays not started.
 - The spruce feature names its trunk, foliage, placers, and minimum size. Those fields were not applied. GEN-06 stays not started.
+- The labelled surface sample counts unknown apart from water, trees, and structures. PLN-14 stays not started.

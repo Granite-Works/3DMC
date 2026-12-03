@@ -71,13 +71,13 @@ describe("foundation elevation", () => {
   });
 
   it("counts water, vegetation, and structures apart from ground", () => {
-    expect(surfaceInterference(surfaceClassFixture)).toEqual({ water: 1, vegetation: 1, structure: 1 });
-    expect(surfaceInterference(Array.from({ length: 50 }, () => "ground" as const))).toEqual({ water: 0, vegetation: 0, structure: 0 });
-    expect(interferenceSentence({ water: 0, vegetation: 0, structure: 0 }, "The fifty columns are ground.")).toBe(
-      "Water interference 0. Tree removal 0. Existing structures 0. The fifty columns are ground.",
+    expect(surfaceInterference(surfaceClassFixture)).toEqual({ water: 1, vegetation: 1, structure: 1, unknown: 1 });
+    expect(surfaceInterference(Array.from({ length: 50 }, () => "ground" as const))).toEqual({ water: 0, vegetation: 0, structure: 0, unknown: 0 });
+    expect(interferenceSentence({ water: 0, vegetation: 0, structure: 0, unknown: 0 }, "The fifty columns are ground.")).toBe(
+      "Water interference 0. Tree removal 0. Existing structures 0. Unknown 0. The fifty columns are ground.",
     );
     expect(interferenceSentence(surfaceInterference(surfaceClassFixture), "That labelled sample is not the footprint.")).toBe(
-      "Water interference 1. Tree removal 1. Existing structures 1. That labelled sample is not the footprint.",
+      "Water interference 1. Tree removal 1. Existing structures 1. Unknown 1. That labelled sample is not the footprint.",
     );
   });
 

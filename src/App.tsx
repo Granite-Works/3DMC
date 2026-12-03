@@ -79,7 +79,7 @@ import {
 } from "./foundation";
 import { themes, type ThemeId } from "./themes";
 import { MapCanvas, type MapCameraHandle } from "./map/MapCanvas";
-import { clearMarkers, markerDimensionNote, markerMetadata, markerSeedNote, readMarkers, replaceMarker, viewMarkerSentence, writeMarkers, type SimulatedMarker } from "./markers";
+import { clearMarkers, markerDimensionNote, markerMetadata, markerProjectNote, markerSeedNote, readMarkers, replaceMarker, viewMarkerSentence, writeMarkers, type SimulatedMarker } from "./markers";
 import { bridgeSpanSentence, chunkLabel, chunkSpan, clearMeasure, elevationDistinction, horizontalDistance, measureDimensionNote, measureElevationSentence, measureMetadata, measureProjectNote, measureProposedHeightNote, measureSamePoint, measureSeedNote, measuredLength, measuredSpan, planLength, railFixtureSentence, readMeasure, tunnelLengthSentence, writeMeasure, type SavedMeasure } from "./measure";
 import { readRoutes, replaceRoute, acceptedRouteKind, clearRoutes, lengthTradeoff, linkedProjectNote, linkedSiteMoveNote, linkedSiteNote, repeatedName, routeActionName, routeDimensionNote, routeKindSentence, routeMetadata, routeProposedHeightNote, routeSeedNote, routeSummary, shortestHorizontal, writeRoutes, type SimulatedRoute } from "./routes";
 import { approximateScenicColumns, clearScenicColumns, obstructedScenicColumns, scenicView } from "./scenic";
@@ -479,6 +479,7 @@ export function App() {
   const [ground, setGround] = useState<GroundGrid | null>(null);
   const [markers, setMarkers] = useState<SimulatedMarker[]>(() => readMarkers(window.localStorage));
   const [markerName, setMarkerName] = useState("Camp");
+  const [markerProjectId, setMarkerProjectId] = useState("");
   const [editingMarkerId, setEditingMarkerId] = useState<string | null>(null);
   const [savedMeasure] = useState(() => readMeasure(window.localStorage));
   const [measureFromX, setMeasureFromX] = useState(savedMeasure ? String(savedMeasure.fromX) : "0");
@@ -1446,8 +1447,15 @@ export function App() {
                     return;
                   }
                   const markerSeed = signedSeed(seed.trim());
+                  const linkedProject = projects.find((project) => project.id === markerProjectId);
+                  const existingMarker = editingMarkerId ? markers.find((marker) => marker.id === editingMarkerId) : undefined;
+                  const projectLink = markerProjectId === ""
+                    ? {}
+                    : linkedProject
+                      ? { linkedProjectId: linkedProject.id, linkedProjectPlacementY: linkedProject.placementY ?? null }
+                      : { linkedProjectId: markerProjectId, linkedProjectPlacementY: existingMarker?.linkedProjectPlacementY ?? null };
                   const next = editingMarkerId
-                    ? replaceMarker(markers, { id: editingMarkerId, name, x: view.x, z: view.z, origin: "simulated" })
+                    ? replaceMarker(markers, { id: editingMarkerId, name, x: view.x, z: view.z, ...projectLink, origin: "simulated" })
                     : [
                       ...markers,
                       {
@@ -1457,6 +1465,7 @@ export function App() {
                         z: view.z,
                         dimension,
                         ...(markerSeed ? { seed: markerSeed } : {}),
+                        ...projectLink,
                         origin: "simulated" as const,
                       },
                     ];
@@ -1472,6 +1481,16 @@ export function App() {
               >
                 <small>Simulated marker. Not a generated location.</small>
                 <label>Name<input aria-label="Marker name" value={markerName} onChange={(event) => setMarkerName(event.target.value)} /></label>
+                <label>
+                  Linked project
+                  <select aria-label="Marker linked project" value={markerProjectId} onChange={(event) => setMarkerProjectId(event.target.value)}>
+                    <option value="">None</option>
+                    {projects.map((project) => <option key={project.id} value={project.id}>{repeatedName(projects, project)}</option>)}
+                    {markerProjectId && !projects.some((project) => project.id === markerProjectId)
+                      ? <option value={markerProjectId}>Saved project is not in the current list</option>
+                      : null}
+                  </select>
+                </label>
                 <button type="submit">{editingMarkerId ? "Update marker" : "Save marker here"}</button>
                 {markers.map((marker) => (
                   <div key={marker.id}>
@@ -1480,6 +1499,7 @@ export function App() {
                       onClick={() => {
                         setEditingMarkerId(marker.id);
                         setMarkerName(marker.name);
+                        setMarkerProjectId(marker.linkedProjectId ?? "");
                       }}
                     >
                       {repeatedName(markers, marker)} {marker.x}, {marker.z}
@@ -1487,6 +1507,7 @@ export function App() {
                     <small>{chunkLabel(marker.x, marker.z)}</small>
                     {markerDimensionNote(marker.dimension, dimension) ? <small>{markerDimensionNote(marker.dimension, dimension)}</small> : null}
                     {markerSeedNote(marker.seed, signedSeed(seed.trim())) ? <small>{markerSeedNote(marker.seed, signedSeed(seed.trim()))}</small> : null}
+                    {markerProjectNote(marker, projects) ? <small>{markerProjectNote(marker, projects)}</small> : null}
                     <button
                       type="button"
                       onClick={() => {
@@ -1973,7 +1994,8 @@ export function App() {
         <p>An applied elevation stays in this browser. Restoring the recommendation clears it.</p>
         <p>A saved marker names when the dimension differs. The coordinates are not moved.</p>
         <p>A saved marker names when the seed differs. The coordinates are not moved.</p>
-        <p>Copying a marker copies its name, coordinates, dimension, and seed. It does not copy terrain.</p>
+        <p>Copying a marker copies its name, coordinates, dimension, seed, and a linked project when one is saved. It does not copy terrain.</p>
+        <p>A saved marker can name a local project. A later placement change flags that marker and leaves its coordinates.</p>
         <p>Deleting a local account leaves the outbox in this browser. Nothing is sent.</p>
         <p>A local outbox message can be removed from this browser. Nothing is sent.</p>
         <p>A repeated outbox subject is numbered on its remove control. The saved subject stays. Nothing is sent.</p>

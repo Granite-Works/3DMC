@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { clearMarkers, markerDimensionNote, markerMetadata, markerSeedNote, readMarkers, replaceMarker, viewMarkerSentence, writeMarkers, type SimulatedMarker } from "./markers";
+import { clearMarkers, markerDimensionNote, markerMetadata, markerProjectNote, markerSeedNote, readMarkers, replaceMarker, viewMarkerSentence, writeMarkers, type SimulatedMarker } from "./markers";
 import { bridgeSpanSentence, chunkIndex, chunkLabel, chunkSpan, clearMeasure, elevationDistinction, horizontalDistance, measureDimensionNote, measureElevationSentence, measureMetadata, measureProjectNote, measureProposedHeightNote, measureSamePoint, measureSeedNote, measuredLength, planLength, railFixtureSentence, railStepKind, readMeasure, tunnelLengthSentence, writeMeasure } from "./measure";
 import { rankSites, readSiteMoves, separateSites, writeSiteMoves } from "./sites";
 
@@ -105,6 +105,34 @@ describe("simulated measure and markers", () => {
     expect(copied).toEqual({ name: "Camp", x: 12, z: -4, origin: "simulated", dimension: "Overworld" });
     expect(copied.terrain).toBeUndefined();
     expect(replaceMarker([marker], { ...marker, id: "missing", name: "Lookout" })).toEqual([marker]);
+  });
+
+  it("flags a marker when its linked project placement changes", () => {
+    const marker: SimulatedMarker = {
+      id: "a", name: "Camp", x: 12, z: -4, origin: "simulated", linkedProjectId: "p1", linkedProjectPlacementY: 70,
+    };
+    const values = new Map<string, string>();
+    const storage = {
+      get length() {
+        return values.size;
+      },
+      clear: () => values.clear(),
+      getItem: (key: string) => values.get(key) ?? null,
+      key: (index: number) => [...values.keys()][index] ?? null,
+      removeItem: (key: string) => values.delete(key),
+      setItem: (key: string, value: string) => values.set(key, value),
+    };
+    writeMarkers(storage, [marker]);
+    expect(readMarkers(storage)[0]).toMatchObject({ x: 12, z: -4, linkedProjectId: "p1", linkedProjectPlacementY: 70 });
+    const lookout = { id: "p1", name: "Lookout", placementY: 70 };
+    expect(markerProjectNote(marker, [lookout])).toBe("Linked to Lookout. placement Y 70. The marker was not moved.");
+    expect(markerProjectNote(marker, [{ ...lookout, placementY: 80 }])).toBe("Linked project placement changed. The marker was not moved.");
+    expect(markerProjectNote(marker, [])).toBe("Linked project is not in the current list. The marker was not moved.");
+    expect(replaceMarker([marker], { ...marker, name: "Camp", linkedProjectId: undefined })[0]?.linkedProjectId).toBeUndefined();
+    expect(replaceMarker([marker], { ...marker, name: "Camp", linkedProjectId: undefined })[0]).toMatchObject({ x: 12, z: -4 });
+    storage.setItem("3dmc.markers.v1", JSON.stringify([{ ...marker, linkedProjectPlacementY: 1.5 }]));
+    expect(readMarkers(storage)[0]?.linkedProjectId).toBeUndefined();
+    expect(readMarkers(storage)[0]?.x).toBe(12);
   });
 
   it("names the markers at the view and no others", () => {

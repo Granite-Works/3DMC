@@ -90,7 +90,8 @@ describe("exploration shell", () => {
     expect(screen.getByText("An applied elevation stays in this browser. Restoring the recommendation clears it.")).toBeTruthy();
     expect(screen.getByText("A saved marker names when the dimension differs. The coordinates are not moved.")).toBeTruthy();
     expect(screen.getByText("A saved marker names when the seed differs. The coordinates are not moved.")).toBeTruthy();
-    expect(screen.getByText("Copying a marker copies its name, coordinates, dimension, and seed. It does not copy terrain.")).toBeTruthy();
+    expect(screen.getByText("Copying a marker copies its name, coordinates, dimension, seed, and a linked project when one is saved. It does not copy terrain.")).toBeTruthy();
+    expect(screen.getByText("A saved marker can name a local project. A later placement change flags that marker and leaves its coordinates.")).toBeTruthy();
     expect(screen.getByText("Deleting a local account leaves the outbox in this browser. Nothing is sent.")).toBeTruthy();
     expect(screen.getByText("A local outbox message can be removed from this browser. Nothing is sent.")).toBeTruthy();
     expect(screen.getByText("A repeated outbox subject is numbered on its remove control. The saved subject stays. Nothing is sent.")).toBeTruthy();
@@ -383,6 +384,34 @@ describe("exploration shell", () => {
     fireEvent.click(screen.getByRole("button", { name: "Restore recommendation" }));
     expect(screen.getByText("Using the recommendation.")).toBeTruthy();
     expect(JSON.parse(localStorage.getItem("3dmc.placement-override.v1") ?? "{}")).toEqual({ placementY: null });
+  });
+
+  it("flags a marker when its linked project placement changes", () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Foundation" }));
+    fireEvent.change(screen.getByLabelText("First placement block Y"), { target: { value: "70" } });
+    fireEvent.click(screen.getByRole("button", { name: "Apply elevation" }));
+    fireEvent.click(screen.getByRole("button", { name: "My Worlds" }));
+    fireEvent.change(screen.getByLabelText("Project name"), { target: { value: "Lookout" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save local project" }));
+    const projectId = (JSON.parse(localStorage.getItem("3dmc.projects.v1") ?? "[]") as { id: string }[])[0]?.id ?? "";
+    fireEvent.click(screen.getByRole("button", { name: "Close" }));
+    fireEvent.click(screen.getByRole("button", { name: "Markers" }));
+    fireEvent.change(screen.getByLabelText("Marker linked project"), { target: { value: projectId } });
+    fireEvent.click(screen.getByRole("button", { name: "Save marker here" }));
+    expect(screen.getByText("Linked to Lookout. placement Y 70. The marker was not moved.")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Camp 0, 0" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Foundation" }));
+    fireEvent.change(screen.getByLabelText("First placement block Y"), { target: { value: "80" } });
+    fireEvent.click(screen.getByRole("button", { name: "Apply elevation" }));
+    fireEvent.click(screen.getByRole("button", { name: "My Worlds" }));
+    fireEvent.click(screen.getByRole("button", { name: "Replace Lookout placement" }));
+    fireEvent.click(screen.getByRole("button", { name: "Close" }));
+    fireEvent.click(screen.getByRole("button", { name: "Markers" }));
+    expect(screen.getByText("Linked project placement changed. The marker was not moved.")).toBeTruthy();
+    expect(JSON.parse(localStorage.getItem("3dmc.markers.v1") ?? "[]")).toEqual([
+      expect.objectContaining({ name: "Camp", x: 0, z: 0, linkedProjectId: projectId, linkedProjectPlacementY: 70 }),
+    ]);
   });
 
   it("updates a saved route in place", () => {

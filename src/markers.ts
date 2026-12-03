@@ -1,7 +1,7 @@
 import { signedSeed } from "./biomeGrid";
 import type { Dimension } from "./catalog";
 import { storedNameError } from "./projects";
-import { withinHorizontalWorld } from "./worldBounds";
+import { withinAnyVerticalWorld, withinHorizontalWorld } from "./worldBounds";
 
 /** A guest marker on the simulated view. It has no generated world coordinate. */
 export type SimulatedMarker = {
@@ -11,6 +11,8 @@ export type SimulatedMarker = {
   z: number;
   dimension?: Dimension;
   seed?: string;
+  linkedProjectId?: string;
+  linkedProjectPlacementY?: number | null;
   origin: "simulated";
 };
 
@@ -34,6 +36,15 @@ export function readMarkers(storage: Storage): SimulatedMarker[] {
         ? marker.dimension
         : undefined;
       const seed = typeof marker.seed === "string" ? signedSeed(marker.seed) ?? undefined : undefined;
+      const linkedProjectId = typeof marker.linkedProjectId === "string" && marker.linkedProjectId.length > 0 ? marker.linkedProjectId : undefined;
+      const storedPlacement = marker.linkedProjectPlacementY;
+      const parsedPlacement = typeof storedPlacement === "number" && Number.isInteger(storedPlacement) ? storedPlacement : undefined;
+      const linkedPlacement = storedPlacement === null || storedPlacement === undefined
+        ? null
+        : parsedPlacement !== undefined && withinAnyVerticalWorld(parsedPlacement) ? parsedPlacement : undefined;
+      const projectLink = linkedProjectId && linkedPlacement !== undefined
+        ? { linkedProjectId, linkedProjectPlacementY: linkedPlacement }
+        : {};
       return [{
         id: marker.id,
         name: marker.name,
@@ -41,6 +52,7 @@ export function readMarkers(storage: Storage): SimulatedMarker[] {
         z,
         ...(dimension ? { dimension } : {}),
         ...(seed ? { seed } : {}),
+        ...projectLink,
         origin: "simulated" as const,
       }];
     });
@@ -58,10 +70,34 @@ export function clearMarkers(storage: Storage): void {
   storage.removeItem(storageKey);
 }
 
-/** Replaces the name of one marker. The stored coordinates stay. An unknown id is unchanged. */
+/** Replaces the name and linked project. The stored coordinates stay. An unknown id is unchanged. */
 export function replaceMarker(markers: readonly SimulatedMarker[], next: SimulatedMarker): SimulatedMarker[] {
   if (!markers.some((marker) => marker.id === next.id)) return [...markers];
-  return markers.map((marker) => (marker.id === next.id ? { ...marker, name: next.name } : marker));
+  return markers.map((marker) => {
+    if (marker.id !== next.id) return marker;
+    const kept = { ...marker, name: next.name };
+    delete kept.linkedProjectId;
+    delete kept.linkedProjectPlacementY;
+    if (!next.linkedProjectId) return kept;
+    return { ...kept, linkedProjectId: next.linkedProjectId, linkedProjectPlacementY: next.linkedProjectPlacementY ?? null };
+  });
+}
+
+/** A changed project placement is flagged. The marker stays where it was saved. */
+export function markerProjectNote(
+  marker: Pick<SimulatedMarker, "linkedProjectId" | "linkedProjectPlacementY">,
+  projects: readonly { id: string; name: string; placementY?: number }[],
+): string | null {
+  if (!marker.linkedProjectId) return null;
+  const project = projects.find((item) => item.id === marker.linkedProjectId);
+  if (!project) return "Linked project is not in the current list. The marker was not moved.";
+  const saved = marker.linkedProjectPlacementY ?? null;
+  const current = project.placementY ?? null;
+  if (saved !== current) return "Linked project placement changed. The marker was not moved.";
+  const same = projects.filter((item) => item.name === project.name);
+  const label = same.length < 2 ? project.name : `${project.name} ${same.findIndex((item) => item.id === project.id) + 1}`;
+  const placement = current === null ? "no placement override" : `placement Y ${current}`;
+  return `Linked to ${label}. ${placement}. The marker was not moved.`;
 }
 
 /** A saved marker keeps its coordinates when the dimension changes. A missing dimension is not a difference. */
@@ -78,7 +114,16 @@ export function markerSeedNote(savedSeed: string | undefined, currentSeed: strin
 
 /** Name, coordinates, dimension, and seed. Terrain is not included. */
 export function markerMetadata(marker: SimulatedMarker): string {
-  const record: { name: string; x: number; z: number; origin: "simulated"; dimension?: Dimension; seed?: string } = {
+  const record: {
+    name: string;
+    x: number;
+    z: number;
+    origin: "simulated";
+    dimension?: Dimension;
+    seed?: string;
+    linkedProjectId?: string;
+    linkedProjectPlacementY?: number | null;
+  } = {
     name: marker.name,
     x: marker.x,
     z: marker.z,
@@ -86,6 +131,10 @@ export function markerMetadata(marker: SimulatedMarker): string {
   };
   if (marker.dimension) record.dimension = marker.dimension;
   if (marker.seed) record.seed = marker.seed;
+  if (marker.linkedProjectId) {
+    record.linkedProjectId = marker.linkedProjectId;
+    record.linkedProjectPlacementY = marker.linkedProjectPlacementY ?? null;
+  }
   return JSON.stringify(record);
 }
 

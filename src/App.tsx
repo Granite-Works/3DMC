@@ -69,7 +69,7 @@ import { readMarkers, replaceMarker, viewMarkerSentence, writeMarkers, type Simu
 import { chunkLabel, chunkSpan, elevationDistinction, horizontalDistance, planLength } from "./measure";
 import { readRoutes, replaceRoute, linkedSiteMoveNote, linkedSiteNote, routeSummary, shortestHorizontal, writeRoutes, type SimulatedRoute } from "./routes";
 import { approximateScenicColumns, clearScenicColumns, obstructedScenicColumns, scenicView } from "./scenic";
-import { acceptedAvoid, rankSites, separateSites, linkedSiteChunk, linkedSitePoint, placeSites, visibleSiteIds, type SitePoint } from "./sites";
+import { acceptedAvoid, preferSite, rankSites, separateSites, linkedSiteChunk, linkedSitePoint, placeSites, visibleSiteIds, type SitePoint } from "./sites";
 import { catalogGroups, readHiddenGroups, writeHiddenGroups } from "./catalogGroups";
 import type { CatalogGroup } from "./catalog";
 import { extendSearch, type SearchMode } from "./searchScope";
@@ -127,6 +127,8 @@ function BuildPlanning({
   onNotice,
   avoided,
   onAvoid,
+  preferredId,
+  onPrefer,
 }: {
   siteLimit: number | null;
   setSiteLimit: (value: number | null) => void;
@@ -137,11 +139,13 @@ function BuildPlanning({
   onNotice: (message: string) => void;
   avoided: readonly string[];
   onAvoid: (id: string, avoid: boolean) => void;
+  preferredId: string | null;
+  onPrefer: (id: string | null) => void;
 }) {
   const [siteLimitDraft, setSiteLimitDraft] = useState("");
   const ranked = rankSites(placeSites(siteMoves), siteLimit);
   const separated = separateSites(ranked, 16);
-  const rankedSites = separated.filter((site) => !acceptedAvoid(avoided).includes(site.id));
+  const rankedSites = preferSite(separated.filter((site) => !acceptedAvoid(avoided).includes(site.id)), preferredId);
   const removedNearby = ranked.length - separated.length;
   const [cells, setCells] = useState([
     [true, true, true],
@@ -207,6 +211,16 @@ function BuildPlanning({
       ))}
       {removedNearby > 0 ? <small>{removedNearby} nearby duplicate on this fixture was removed.</small> : null}
       <small>An avoided site leaves this list. A linked route stays.</small>
+      <small>A preference changes the order. It is not a suitability percentage.</small>
+      <label>
+        <input
+          type="checkbox"
+          aria-label="Prefer ground-64"
+          checked={preferredId === "ground-64"}
+          onChange={(event) => onPrefer(event.target.checked ? "ground-64" : null)}
+        />
+        Prefer ground-64
+      </label>
       {(["ground-66", "ground-64"] as const).map((id) => (
         <label key={id}>
           <input
@@ -370,6 +384,7 @@ export function App() {
   const [hiddenGroups, setHiddenGroups] = useState<CatalogGroup[]>(() => readHiddenGroups(window.localStorage));
   const [siteLimit, setSiteLimit] = useState<number | null>(null);
   const [avoided, setAvoided] = useState<string[]>([]);
+  const [preferredId, setPreferredId] = useState<string | null>(null);
   const [siteMoves, setSiteMoves] = useState<Record<string, SitePoint>>({});
   const [account, setAccount] = useState<LocalAccount | null>(() => readAccount(window.localStorage));
   const [outbox, setOutbox] = useState<LocalMessage[]>(() => readOutbox(window.localStorage));
@@ -759,7 +774,7 @@ export function App() {
               notify("Simulated view moved to the hand-written placement. Not a generated location.");
             }} onNotice={notify} avoided={avoided} onAvoid={(id, avoid) => {
               setAvoided((current) => acceptedAvoid(avoid ? [...current, id] : current.filter((item) => item !== id)));
-            }} /> : null}
+            }} preferredId={preferredId} onPrefer={setPreferredId} /> : null}
             {tool === "measure" ? (
               <form
                 className="foundation-panel"
@@ -1360,6 +1375,7 @@ export function App() {
         <p>The hand-written placement uses integer coordinates. Reset restores quarter turns, the mirror, and that placement. It does not change the unknown-air choice.</p>
         <p>A saved hand-written transform stays in this browser. The schematic file is missing, so that transform is not a preview.</p>
         <p>Avoiding a planning site removes it from the list. A linked route stays and says the site is not listed.</p>
+        <p>Preferring ground-64 puts that site first. The preference is not a suitability percentage.</p>
         <p>An account uses a fictional @example.com address. Its message stays in the local outbox.</p>
         <p>Public sharing and outbound mail are not connected.</p>
         <button type="button" onClick={() => helpDialogRef.current?.close()}>Close</button>

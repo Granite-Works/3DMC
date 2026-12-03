@@ -143,3 +143,4 @@ Coordination history only. Product acceptance results stay in the completion led
 - Avoiding ground-66 or ground-64 removes that site from the list. A linked route stays and says the site is not listed. PLN-05 stays not started.
 - The fifty foundation columns report water interference, tree removal, and existing structures as 0. A labelled sample counts one of each and is not that footprint. PLN-14 stays not started.
 - A mirror of the hand-written layer is saved with its transform and applied before quarter turns. Reset turns the mirror off and leaves the unknown-air choice. SCH-06 stays not started.
+- Preferring ground-64 puts that site first and adds preferred to its reason. Clearing the preference restores the cut-and-fill order. PLN-03 stays not started.

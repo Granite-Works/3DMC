@@ -26,6 +26,19 @@ export function rankSites(sites: readonly SiteMeasure[], maximumTotal: number | 
     .sort((left, right) => left.total - right.total || left.id.localeCompare(right.id));
 }
 
+/** A preferred fixture site sorts first. The reason names the preference. There is no percentage. */
+export function preferSite(sites: readonly RankedSite[], preferredId: string | null): RankedSite[] {
+  const preferred = preferredId === "ground-66" || preferredId === "ground-64" ? preferredId : null;
+  if (!preferred) return sites.map((site) => ({ ...site }));
+  return [...sites]
+    .sort((left, right) => {
+      const leftRank = left.id === preferred ? 0 : 1;
+      const rightRank = right.id === preferred ? 0 : 1;
+      return leftRank - rightRank || left.total - right.total || left.id.localeCompare(right.id);
+    })
+    .map((site) => (site.id === preferred ? { ...site, reason: `${site.reason}, preferred` } : { ...site }));
+}
+
 /** Drops a later site that is closer than the minimum to one already kept. Sites without a position stay. */
 export function separateSites(sites: readonly RankedSite[], minimumDistance: number): RankedSite[] {
   const kept: RankedSite[] = [];

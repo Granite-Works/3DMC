@@ -46,6 +46,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("The hand-written placement uses integer coordinates. Reset restores quarter turns, the mirror, and that placement. It does not change the unknown-air choice.")).toBeTruthy();
     expect(screen.getByText("A saved hand-written transform stays in this browser. The schematic file is missing, so that transform is not a preview.")).toBeTruthy();
     expect(screen.getByText("Avoiding a planning site removes it from the list. A linked route stays and says the site is not listed.")).toBeTruthy();
+    expect(screen.getByText("Preferring ground-64 puts that site first. The preference is not a suitability percentage.")).toBeTruthy();
     expect(screen.getByText("Public sharing and outbound mail are not connected.")).toBeTruthy();
   });
 
@@ -627,6 +628,19 @@ describe("exploration shell", () => {
     fireEvent.click(screen.getByRole("button", { name: "Build planning" }));
     fireEvent.click(screen.getByLabelText("Avoid ground-66"));
     expect(screen.getByText(/ground-66: cut 30, fill 30/)).toBeTruthy();
+  });
+
+  it("puts a preferred site first without a suitability percentage", () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Build planning" }));
+    expect(screen.getByText("ground-66: cut 30, fill 30. ground-64: cut 100, fill 0. No suitability percentage.")).toBeTruthy();
+    fireEvent.click(screen.getByLabelText("Prefer ground-64"));
+    expect(screen.getByText("ground-64: cut 100, fill 0, preferred. ground-66: cut 30, fill 30. No suitability percentage.")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Foundation" }));
+    fireEvent.click(screen.getByRole("button", { name: "Build planning" }));
+    expect(screen.getByText("ground-64: cut 100, fill 0, preferred. ground-66: cut 30, fill 30. No suitability percentage.")).toBeTruthy();
+    fireEvent.click(screen.getByLabelText("Prefer ground-64"));
+    expect(screen.getByText("ground-66: cut 30, fill 30. ground-64: cut 100, fill 0. No suitability percentage.")).toBeTruthy();
   });
 
   it("covers a hand-written footprint only when every cell is included", () => {

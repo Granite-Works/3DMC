@@ -97,4 +97,5 @@ Coordination history only. Product acceptance results stay in the completion led
 - Cancel stops the local biome sample and leaves the previous sample in place. PLN-10 stays not started.
 - Help no longer says Generate is disconnected. Public sharing and outbound mail stay unconnected.
 - The 1.21.11 development density gaps are beach and river columns. The holdout density gap is one ocean column at +2. Neither seed was used to change a coefficient.
+- A synthetic scenic line reports clear ground, a raised obstruction, and an approximate obstacle. PLN-08 stays not started.
 - A synthetic foundation limit hides the recommendation when cut plus fill is too large. A manual elevation still applies. The same limit removes synthetic build-planning sites. PLN-05 and PLN-15 stay not started.

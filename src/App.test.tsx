@@ -255,6 +255,10 @@ describe("exploration shell", () => {
     expect(screen.getByText("Simulated distance. Not a measured Minecraft path.")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Measure distance" }));
     expect(screen.getByText("Distance 5")).toBeTruthy();
+    expect(screen.getByText("Synthetic scenic fixture. Not a world view.")).toBeTruthy();
+    expect(screen.getByText("Flat ground: clear. Obstacle none.")).toBeTruthy();
+    expect(screen.getByText("Raised middle: obstructed. Obstacle none.")).toBeTruthy();
+    expect(screen.getByText("Marked obstacle: clear. Obstacle approximate.")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Markers" }));
     fireEvent.click(screen.getByRole("button", { name: "Save marker here" }));
     expect(screen.getByText("Simulated marker. Not a generated location.")).toBeTruthy();

@@ -36,7 +36,7 @@ Release scope and milestone gates stay in the roadmap. This order prefers integr
 | Continuous map presentation | Generate draws predicted biomes and, in the Overworld, approximate ground height. ADR 0007. REN rows stay not started. | A validated surface provider. |
 | Exploration and navigation | Pan, zoom, and Go reload the biome sample after Generate. | The local adapter. |
 | Descriptive search | Catalog matches have reasons and no coordinates. | None. |
-| Geographical analysis | Horizontal distance works on simulated integers. Not a world path. | Validated terrain for a real profile. |
+| Geographical analysis | Horizontal distance works on simulated integers. A synthetic scenic line reports clear, obstructed, and an approximate obstacle. PLN-08 stays not started. Not a world path. | Validated terrain for a real profile. |
 | Construction-site identification | Two synthetic grounds rank by cut plus fill, with no percentage. A total limit can remove both. O-09 stays open. PLN-05 stays not started. | Calibration against real sites. |
 | Foundation and earthworks | PLN-06 and PLN-07 passed on the fixture. A cut-plus-fill limit can hide that recommendation. PLN-05 and PLN-15 stay not started. | None for the fixture. A real site stays blocked on generation. |
 | Schematic processing | SCH-07 and SCH-10 passed on hand-written cells. File parsing is not started. | No third-party format is approved. |

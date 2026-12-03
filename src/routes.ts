@@ -389,6 +389,28 @@ export function measureWaypointMarkerNote(
   return `${named} ${verb} at the measured waypoint. The ${markerWord} not moved.`;
 }
 
+/** A saved site point at a measured end is named. The site point stays. */
+export function measureSitePointNote(
+  measure: { fromX: number; fromZ: number; toX: number; toZ: number } | null,
+  routes: readonly SimulatedRoute[],
+): string | null {
+  if (!measure) return null;
+  const matches = routes.filter((route) =>
+    route.linkedSiteX !== undefined && route.linkedSiteZ !== undefined
+    && ((route.linkedSiteX === measure.fromX && route.linkedSiteZ === measure.fromZ)
+      || (route.linkedSiteX === measure.toX && route.linkedSiteZ === measure.toZ)));
+  if (matches.length === 0) return null;
+  const names = matches.map((route) => repeatedName(routes, route));
+  const named = names.length === 1
+    ? names[0]
+    : names.length === 2
+      ? `${names[0]} and ${names[1]}`
+      : `${names.slice(0, -1).join(", ")}, and ${names[names.length - 1]}`;
+  const verb = names.length === 1 ? "has" : "have";
+  const pointWord = names.length === 1 ? "site point was" : "site points were";
+  return `${named} ${verb} a saved site point at a measured end. The ${pointWord} not moved.`;
+}
+
 /** A repeated name gets its place in the list. A unique name stays as written. */
 export function repeatedName(items: readonly { id: string; name: string }[], item: { id: string; name: string }): string {
   const same = items.filter((entry) => entry.name === item.name);

@@ -301,3 +301,4 @@ Coordination history only. Product acceptance results stay in the completion led
 - A saved marker at a saved waypoint is named. The marker was not moved. SEC-09 stays not started.
 - A saved marker at a saved site point is named. The marker was not moved. SEC-09 stays not started.
 - A saved marker at the measured waypoint is named. The marker was not moved. SEC-09 stays not started.
+- A saved site point at a measured end is named. The site point was not moved. RTE-10 stays not started.

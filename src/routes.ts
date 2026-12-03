@@ -134,6 +134,16 @@ export function routeLink(route: Pick<SimulatedRoute, "fromX" | "fromZ" | "toX" 
   return sameEnds && !leaves ? "infeasible" : "open";
 }
 
+/** A saved route with no seed says so when another saved route has one. The ends stay. */
+export function missingRouteSeedNote(
+  route: Pick<SimulatedRoute, "seed">,
+  routes: readonly Pick<SimulatedRoute, "seed">[],
+): string | null {
+  if (route.seed) return null;
+  if (!routes.some((item) => item.seed)) return null;
+  return "No seed is saved. The saved ends stay.";
+}
+
 /** A saved route with no version says so when another saved route has one. The ends stay. */
 export function missingRouteVersionNote(
   route: Pick<SimulatedRoute, "versionLabel">,

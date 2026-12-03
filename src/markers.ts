@@ -181,6 +181,15 @@ export function missingMarkerPlacementNote(
   return "No project placement is saved. The marker was not moved.";
 }
 
+/** Saved markers that are not all at the same coordinates say so. The markers stay. */
+export function markerCoordinateDifference(
+  markers: readonly Pick<SimulatedMarker, "x" | "z">[],
+): string | null {
+  if (markers.length < 2) return null;
+  if (new Set(markers.map((marker) => `${marker.x},${marker.z}`)).size < 2) return null;
+  return "The saved markers are not all at the same coordinates. The markers were not moved.";
+}
+
 /** Saved markers whose linked projects were saved with different placements say so. The markers stay. */
 export function markerProjectPlacementDifference(
   markers: readonly Pick<SimulatedMarker, "linkedProjectId" | "linkedProjectPlacementY">[],

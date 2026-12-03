@@ -1,3 +1,4 @@
+import { signedSeed } from "./biomeGrid";
 import type { Dimension } from "./catalog";
 import { horizontalDistance } from "./measure";
 import { storedNameError } from "./projects";
@@ -174,7 +175,7 @@ export function readRoutes(storage: Storage): SimulatedRoute[] {
       const linkedPoint = linkedSiteId !== undefined && linkedSiteX !== undefined && linkedSiteZ !== undefined && withinHorizontalWorld(linkedSiteX, linkedSiteZ)
         ? { linkedSiteX, linkedSiteZ }
         : {};
-      const seed = typeof route.seed === "string" && /^-?\d+$/.test(route.seed) ? route.seed : undefined;
+      const seed = typeof route.seed === "string" ? signedSeed(route.seed) ?? undefined : undefined;
       const kind = acceptedRouteKind(route.kind);
       const dimension = acceptedDimension(route.dimension);
       return [{

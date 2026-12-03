@@ -1,3 +1,4 @@
+import { signedSeed } from "./biomeGrid";
 import type { Dimension } from "./catalog";
 import { storedNameError } from "./projects";
 import { withinHorizontalWorld } from "./worldBounds";
@@ -32,7 +33,7 @@ export function readMarkers(storage: Storage): SimulatedMarker[] {
       const dimension = marker.dimension === "Overworld" || marker.dimension === "Nether" || marker.dimension === "End"
         ? marker.dimension
         : undefined;
-      const seed = typeof marker.seed === "string" && /^-?\d+$/.test(marker.seed) ? marker.seed : undefined;
+      const seed = typeof marker.seed === "string" ? signedSeed(marker.seed) ?? undefined : undefined;
       return [{
         id: marker.id,
         name: marker.name,

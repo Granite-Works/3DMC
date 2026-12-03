@@ -1,3 +1,4 @@
+import { signedSeed } from "./biomeGrid";
 import type { Dimension } from "./catalog";
 import type { WorkspaceEdition, WorkspaceVersion } from "./workspace";
 
@@ -84,7 +85,7 @@ export function projectError(input: { name: string; seed: string }): string | nu
   if (input.name.trim().length === 0) return "Enter a project name.";
   const nameError = storedNameError(input.name);
   if (nameError) return nameError;
-  if (!/^-?\d+$/.test(input.seed)) return "A project seed is a decimal string.";
+  if (!signedSeed(input.seed.trim())) return "A project seed is a decimal string.";
   return null;
 }
 
@@ -100,14 +101,15 @@ export function readProjects(storage: Storage): LocalProject[] {
       const nextDimension = dimension(project.dimension);
       if (typeof project.id !== "string" || typeof project.name !== "string" || typeof project.seed !== "string") return [];
       if (project.origin !== "simulated" || !nextDimension) return [];
-      if (projectError({ name: project.name, seed: project.seed })) return [];
+      const seed = signedSeed(project.seed);
+      if (!seed || projectError({ name: project.name, seed })) return [];
       const savedPlacement = placementY(project.placementY);
       const savedEdition = edition(project.edition);
       const savedVersion = versionLabel(project.versionLabel);
       return [{
         id: project.id,
         name: project.name,
-        seed: project.seed,
+        seed,
         dimension: nextDimension,
         ...(savedEdition ? { edition: savedEdition } : {}),
         ...(savedVersion ? { versionLabel: savedVersion } : {}),
@@ -140,7 +142,7 @@ export function saveProject(
   const next = [...readProjects(storage), {
     id: input.id,
     name: input.name.trim(),
-    seed: input.seed,
+    seed: signedSeed(input.seed.trim()) ?? input.seed,
     dimension: input.dimension,
     ...(input.edition ? { edition: input.edition } : {}),
     ...(input.versionLabel ? { versionLabel: input.versionLabel } : {}),

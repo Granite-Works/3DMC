@@ -192,3 +192,5 @@ Coordination history only. Product acceptance results stay in the completion led
 - Copying the view copies its coordinates, seed, and dimension. It does not copy terrain. SEC-11 stays not started.
 - A saved marker, route, measurement, or moved site outside the horizontal world is not kept.
 - A saved seed that is not a decimal string is not used. The rest of the workspace stays.
+- A measurement whose ends are the same point says so. The distance stays. PLN-08 stays not started.
+- A project seed outside the decimal range is not saved. The current seed stays.

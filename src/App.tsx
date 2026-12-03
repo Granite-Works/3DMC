@@ -75,7 +75,7 @@ import {
 import { themes, type ThemeId } from "./themes";
 import { MapCanvas, type MapCameraHandle } from "./map/MapCanvas";
 import { clearMarkers, markerDimensionNote, markerMetadata, markerSeedNote, readMarkers, replaceMarker, viewMarkerSentence, writeMarkers, type SimulatedMarker } from "./markers";
-import { bridgeSpanSentence, chunkLabel, chunkSpan, clearMeasure, elevationDistinction, horizontalDistance, measureDimensionNote, measureMetadata, measureSeedNote, measuredLength, measuredSpan, planLength, railFixtureSentence, readMeasure, tunnelLengthSentence, writeMeasure, type SavedMeasure } from "./measure";
+import { bridgeSpanSentence, chunkLabel, chunkSpan, clearMeasure, elevationDistinction, horizontalDistance, measureDimensionNote, measureMetadata, measureSamePoint, measureSeedNote, measuredLength, measuredSpan, planLength, railFixtureSentence, readMeasure, tunnelLengthSentence, writeMeasure, type SavedMeasure } from "./measure";
 import { readRoutes, replaceRoute, acceptedRouteKind, clearRoutes, lengthTradeoff, linkedSiteMoveNote, linkedSiteNote, routeDimensionNote, routeKindSentence, routeMetadata, routeSeedNote, routeSummary, shortestHorizontal, writeRoutes, type SimulatedRoute } from "./routes";
 import { approximateScenicColumns, clearScenicColumns, obstructedScenicColumns, scenicView } from "./scenic";
 import { readSiteChoices, writeSiteChoices } from "./siteChoices";
@@ -440,6 +440,7 @@ export function App() {
   const [measureWayX, setMeasureWayX] = useState(savedMeasure?.waypointX === undefined ? "" : String(savedMeasure.waypointX));
   const [measureWayZ, setMeasureWayZ] = useState(savedMeasure?.waypointZ === undefined ? "" : String(savedMeasure.waypointZ));
   const [distance, setDistance] = useState<number | null>(savedMeasure ? measuredLength(savedMeasure) : null);
+  const [measurePointNote, setMeasurePointNote] = useState<string | null>(savedMeasure ? measureSamePoint(savedMeasure) : null);
   const [measureSeed, setMeasureSeed] = useState<string | undefined>(savedMeasure?.seed);
   const [measureDimension, setMeasureDimension] = useState(savedMeasure?.dimension);
   const [measureSpan, setMeasureSpan] = useState<string | null>(savedMeasure ? measuredSpan(savedMeasure) : null);
@@ -931,6 +932,7 @@ export function App() {
                     saved.waypointZ = waypointZ;
                   }
                   setDistance(planLength(points));
+                  setMeasurePointNote(measureSamePoint(saved));
                   setMeasureSpan(chunkSpan(fromX, fromZ, toX, toZ, waypointX, waypointZ));
                   setMeasureSeed(saved.seed);
                   setMeasureDimension(saved.dimension);
@@ -950,6 +952,7 @@ export function App() {
                 <label>To Z<input aria-label="Measure to Z" value={measureToZ} onChange={(event) => setMeasureToZ(event.target.value)} /></label>
                 <button type="submit">Measure distance</button>
                 <strong>{distance === null ? "Distance not measured" : `Distance ${distance}`}</strong>
+                {measurePointNote ? <small>{measurePointNote}</small> : null}
                 {measureSpan ? <p>{measureSpan}</p> : null}
                 <small>Elevation is unknown.</small>
                 <small>This measurement stays in this browser. It is not a Minecraft path.</small>
@@ -964,6 +967,7 @@ export function App() {
                 {distance !== null ? <button type="button" onClick={() => {
                   clearMeasure(window.localStorage);
                   setDistance(null);
+                  setMeasurePointNote(null);
                   setMeasureSpan(null);
                   setMeasureSeed(undefined);
                   setMeasureDimension(undefined);
@@ -1696,6 +1700,8 @@ export function App() {
         <p>Copying the view copies its coordinates, seed, and dimension. It does not copy terrain.</p>
         <p>A saved marker, route, measurement, or moved site outside the horizontal world is not kept.</p>
         <p>A saved seed that is not a decimal string is not used. The rest of the workspace stays.</p>
+        <p>A measurement with the same ends says so. The distance stays.</p>
+        <p>A project seed must be a decimal string inside the seed range. Another seed is not saved.</p>
         <p>Public sharing and outbound mail are not connected.</p>
         <button type="button" onClick={() => helpDialogRef.current?.close()}>Close</button>
       </dialog>

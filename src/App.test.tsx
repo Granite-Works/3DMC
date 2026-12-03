@@ -81,6 +81,8 @@ describe("exploration shell", () => {
     expect(screen.getByText("Copying the view copies its coordinates, seed, and dimension. It does not copy terrain.")).toBeTruthy();
     expect(screen.getByText("A saved marker, route, measurement, or moved site outside the horizontal world is not kept.")).toBeTruthy();
     expect(screen.getByText("A saved seed that is not a decimal string is not used. The rest of the workspace stays.")).toBeTruthy();
+    expect(screen.getByText("A measurement with the same ends says so. The distance stays.")).toBeTruthy();
+    expect(screen.getByText("A project seed must be a decimal string inside the seed range. Another seed is not saved.")).toBeTruthy();
     expect(screen.getByText("The two listed sites say how far apart they are and whether cut and fill differ.")).toBeTruthy();
     expect(screen.getByText("A saved route names when the seed differs. The length is not recalculated.")).toBeTruthy();
     expect(screen.getByText("Two hand-written regions keep a fixed offset, including a negative coordinate. That offset is not read from a schematic file.")).toBeTruthy();
@@ -914,6 +916,28 @@ describe("exploration shell", () => {
     expect(JSON.parse(localStorage.getItem("3dmc.markers.v1") ?? "[]")).toEqual([
       expect.objectContaining({ name: "Camp", x: 0, z: 0, origin: "simulated" }),
     ]);
+  });
+
+  it("names a measurement whose ends are the same point", () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Measure" }));
+    fireEvent.change(screen.getByLabelText("Measure to X"), { target: { value: "0" } });
+    fireEvent.change(screen.getByLabelText("Measure to Z"), { target: { value: "0" } });
+    fireEvent.click(screen.getByRole("button", { name: "Measure distance" }));
+    expect(screen.getByText("Distance 0")).toBeTruthy();
+    expect(screen.getByText("The ends are the same point. This is not a path.")).toBeTruthy();
+    expect(screen.getByLabelText("Measure from X")).toHaveProperty("value", "0");
+  });
+
+  it("refuses a project seed outside the decimal range", () => {
+    render(<App />);
+    fireEvent.change(screen.getByLabelText("Seed"), { target: { value: "9223372036854775808" } });
+    fireEvent.click(screen.getByRole("button", { name: "My Worlds" }));
+    fireEvent.change(screen.getByLabelText("Project name"), { target: { value: "Range check" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save local project" }));
+    expect(screen.getByRole("status").textContent).toBe("A project seed is a decimal string.");
+    expect(screen.queryByRole("button", { name: "Range check" })).toBeNull();
+    expect(localStorage.getItem("3dmc.projects.v1")).toBeNull();
   });
 
   it("leaves out a saved marker outside the horizontal world", () => {

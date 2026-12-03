@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { clearMarkers, markerDimensionNote, markerMetadata, markerSeedNote, readMarkers, replaceMarker, viewMarkerSentence, writeMarkers, type SimulatedMarker } from "./markers";
-import { bridgeSpanSentence, chunkIndex, chunkLabel, chunkSpan, clearMeasure, elevationDistinction, horizontalDistance, measureDimensionNote, measureMetadata, measureSeedNote, planLength, railFixtureSentence, railStepKind, readMeasure, tunnelLengthSentence, writeMeasure } from "./measure";
+import { bridgeSpanSentence, chunkIndex, chunkLabel, chunkSpan, clearMeasure, elevationDistinction, horizontalDistance, measureDimensionNote, measureMetadata, measureSamePoint, measureSeedNote, planLength, railFixtureSentence, railStepKind, readMeasure, tunnelLengthSentence, writeMeasure } from "./measure";
 import { rankSites, readSiteMoves, separateSites, writeSiteMoves } from "./sites";
 
 describe("simulated measure and markers", () => {
@@ -173,6 +173,9 @@ describe("simulated measure and markers", () => {
     expect(measureSeedNote("847291630", "847291630")).toBeNull();
     expect(measureSeedNote(undefined, "1")).toBeNull();
     expect(measureDimensionNote(undefined, "Nether")).toBeNull();
+    expect(measureSamePoint({ fromX: 0, fromZ: 0, toX: 0, toZ: 0 })).toBe("The ends are the same point. This is not a path.");
+    expect(measureSamePoint({ fromX: 0, fromZ: 0, toX: 0, toZ: 0, waypointX: 1, waypointZ: 0 })).toBeNull();
+    expect(measureSamePoint({ fromX: 0, fromZ: 0, toX: 3, toZ: 4 })).toBeNull();
     expect(measureDimensionNote("Overworld", "Nether")).toBe(
       "This measurement was saved for a different dimension. The distance was not recalculated.",
     );

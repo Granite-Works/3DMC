@@ -1,3 +1,4 @@
+import { signedSeed } from "./biomeGrid";
 import type { Dimension } from "./catalog";
 import { withinHorizontalWorld } from "./worldBounds";
 
@@ -129,7 +130,7 @@ export function readMeasure(storage: Storage): SavedMeasure | null {
     const waypointZ = storedInteger(parsed.waypointZ);
     if (waypointX !== undefined && waypointZ !== undefined && !withinHorizontalWorld(waypointX, waypointZ)) return null;
     const waypoint = waypointX !== undefined && waypointZ !== undefined ? { waypointX, waypointZ } : {};
-    const seed = typeof parsed.seed === "string" && /^-?\d+$/.test(parsed.seed) ? parsed.seed : undefined;
+    const seed = typeof parsed.seed === "string" ? signedSeed(parsed.seed) ?? undefined : undefined;
     const dimension = parsed.dimension === "Overworld" || parsed.dimension === "Nether" || parsed.dimension === "End"
       ? parsed.dimension
       : undefined;
@@ -155,6 +156,15 @@ export function measuredLength(measure: SavedMeasure): number {
   }
   points.push({ x: measure.toX, z: measure.toZ });
   return planLength(points);
+}
+
+/** Same ends with no distinct waypoint. The distance stays. This is not a path. */
+export function measureSamePoint(measure: Pick<SavedMeasure, "fromX" | "fromZ" | "toX" | "toZ" | "waypointX" | "waypointZ">): string | null {
+  const sameEnds = measure.fromX === measure.toX && measure.fromZ === measure.toZ;
+  const leaves = measure.waypointX !== undefined && measure.waypointZ !== undefined
+    && (measure.waypointX !== measure.fromX || measure.waypointZ !== measure.fromZ);
+  if (!sameEnds || leaves) return null;
+  return "The ends are the same point. This is not a path.";
 }
 
 /** A saved measurement keeps its distance when the dimension changes. A missing dimension is not a difference. */

@@ -28,6 +28,7 @@ function memoryStorage(): Storage {
 describe("local projects", () => {
   it("rejects a seed that is not a decimal string", () => {
     expect(projectError({ name: "Camp", seed: "12.5" })).toBe("A project seed is a decimal string.");
+    expect(projectError({ name: "Camp", seed: "9223372036854775808" })).toBe("A project seed is a decimal string.");
     expect(storedNameError("a".repeat(80))).toBeNull();
     expect(projectError({ name: "a".repeat(81), seed: "1" })).toBe("A name can be at most 80 characters.");
   });
@@ -53,6 +54,14 @@ describe("local projects", () => {
     expect(readProjects(storage)).toEqual(saved);
     storage.setItem("3dmc.projects.v1", JSON.stringify([
       { id: "long", name: "a".repeat(81), seed: "1", dimension: "Overworld", origin: "simulated" },
+    ]));
+    expect(readProjects(storage)).toEqual([]);
+    storage.setItem("3dmc.projects.v1", JSON.stringify([
+      { id: "pad", name: "Pad", seed: "01", dimension: "Overworld", origin: "simulated" },
+    ]));
+    expect(readProjects(storage)[0]?.seed).toBe("1");
+    storage.setItem("3dmc.projects.v1", JSON.stringify([
+      { id: "wide", name: "Wide", seed: "9223372036854775808", dimension: "Overworld", origin: "simulated" },
     ]));
     expect(readProjects(storage)).toEqual([]);
     expect(deleteProject(storage, "p1")).toEqual([]);

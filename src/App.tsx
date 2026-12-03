@@ -57,6 +57,7 @@ import { horizontalDistance } from "./measure";
 import { readRoutes, replaceRoute, routeLength, shortestHorizontal, writeRoutes, type SimulatedRoute } from "./routes";
 import { approximateScenicColumns, clearScenicColumns, obstructedScenicColumns, scenicView } from "./scenic";
 import { rankSites, separateSites } from "./sites";
+import { extendSearch, type SearchMode } from "./searchScope";
 import { readWorkspace, writeWorkspace } from "./workspace";
 import "./shell.css";
 
@@ -120,6 +121,8 @@ function BuildPlanning() {
   ]);
   const [turns, setTurns] = useState(0);
   const [evidence, setEvidence] = useState<ConstraintEvidence>("unknown");
+  const [searchMode, setSearchMode] = useState<SearchMode>("fixed");
+  const searchStep = extendSearch(["saved"], ["saved", "cell-c"], searchMode);
   const covered = orientedFootprintCovered(cells, turns);
   const unresolved = unresolvedConstraints([
     { id: "flat-ground", evidence: "match" },
@@ -130,6 +133,11 @@ function BuildPlanning() {
   return (
     <form className="foundation-panel" onSubmit={(event) => event.preventDefault()}>
       <small>Hand-written cells. Not a schematic file and not a generated Minecraft world.</small>
+      <small>Search fixture. Not a world search.</small>
+      <p>{searchMode === "fixed" ? "Fixed scope kept the saved cells." : "Viewport mode added the newly visible cell."} Added {searchStep.added.join(", ") || "none"}.</p>
+      <button type="button" onClick={() => setSearchMode((mode) => (mode === "fixed" ? "viewport" : "fixed"))}>
+        Search mode {searchMode}
+      </button>
       <small>
         {rankedSites.length === 0 ? "No valid match on this fixture." : `${rankedSites.map((site) => `${site.id}: ${site.reason}`).join(". ")}. No suitability percentage.`}
       </small>

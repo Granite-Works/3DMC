@@ -352,6 +352,9 @@ describe("exploration shell", () => {
     render(<App />);
     fireEvent.click(screen.getByRole("button", { name: "Build planning" }));
     expect(screen.getByText("Hand-written cells. Not a schematic file and not a generated Minecraft world.")).toBeTruthy();
+    expect(screen.getByText("Fixed scope kept the saved cells. Added none.")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Search mode fixed" }));
+    expect(screen.getByText("Viewport mode added the newly visible cell. Added cell-c.")).toBeTruthy();
     expect(screen.getByText(/ground-66: cut 30, fill 30/)).toBeTruthy();
     expect(screen.getByText("1 nearby duplicate on this fixture was removed.")).toBeTruthy();
     expect(screen.queryByText(/%/)).toBeNull();

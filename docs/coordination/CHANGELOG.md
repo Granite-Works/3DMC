@@ -107,4 +107,5 @@ Coordination history only. Product acceptance results stay in the completion led
 - A manual route stores horizontal length, including one waypoint. Elevation, construction effort, and scenic value stay unknown.
 - A saved project says when its seed differs from the current seed. Expiry and remote erasure stay unimplemented.
 - Editing a saved route updates its horizontal length. An invalid coordinate leaves the saved route in place.
+- A search fixture keeps a fixed scope and adds only a newly visible cell in viewport mode. PLN-09 stays not started.
 - A synthetic foundation limit hides the recommendation when cut plus fill is too large. A manual elevation still applies. The same limit removes synthetic build-planning sites. PLN-05 and PLN-15 stay not started.

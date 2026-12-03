@@ -38,6 +38,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("A saved route and a measurement use horizontal length. Either can include one waypoint. Elevation is unknown. The chunk label follows the view and is not a generated chunk.")).toBeTruthy();
     expect(screen.getByText("A measurement, a route, a marker, and a planning site name the chunk that contains those coordinates. Hiding view coordinates hides the view chunk.")).toBeTruthy();
     expect(screen.getByText("The view can move to a saved marker without moving the marker. A route names a linked site's chunk only while that site is listed.")).toBeTruthy();
+    expect(screen.getByText("The view says when it is at a saved marker. Hiding marker names hides that sentence. A visible planning site can move the view, and that control goes away when the site leaves the list.")).toBeTruthy();
     expect(screen.getByText("Public sharing and outbound mail are not connected.")).toBeTruthy();
   });
 

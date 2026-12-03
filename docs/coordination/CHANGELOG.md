@@ -129,4 +129,5 @@ Coordination history only. Product acceptance results stay in the completion led
 - Help says the view can move to a saved marker without moving it, and that a linked site's chunk is shown only while the site is listed. Sharing and mail stay unconnected.
 - The view says when it is at a saved marker. Hiding marker names hides that sentence. The marker stays where it is.
 - The view can move to a visible planning site. Removing the site removes that control and leaves the view where it is. PLN-12 stays not started.
+- Help says the view names a saved marker at the same coordinates, and that a visible planning site can move the view until the site leaves the list. Sharing and mail stay unconnected.
 - A synthetic foundation limit hides the recommendation when cut plus fill is too large. A manual elevation still applies. The same limit removes synthetic build-planning sites. PLN-05 and PLN-15 stay not started.

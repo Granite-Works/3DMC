@@ -59,6 +59,9 @@ export function routeMetadata(route: SimulatedRoute): string {
     proposedY?: number;
     linkedProjectId?: string;
     linkedProjectPlacementY?: number | null;
+    linkedSiteId?: string;
+    linkedSiteX?: number;
+    linkedSiteZ?: number;
   } = {
     name: route.name,
     fromX: route.fromX,
@@ -78,6 +81,13 @@ export function routeMetadata(route: SimulatedRoute): string {
   if (route.linkedProjectId) {
     record.linkedProjectId = route.linkedProjectId;
     record.linkedProjectPlacementY = route.linkedProjectPlacementY ?? null;
+  }
+  if (route.linkedSiteId) {
+    record.linkedSiteId = route.linkedSiteId;
+    if (route.linkedSiteX !== undefined && route.linkedSiteZ !== undefined) {
+      record.linkedSiteX = route.linkedSiteX;
+      record.linkedSiteZ = route.linkedSiteZ;
+    }
   }
   return JSON.stringify(record);
 }

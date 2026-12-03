@@ -247,3 +247,4 @@ Coordination history only. Product acceptance results stay in the completion led
 - A saved route that includes one waypoint says so on its length summary. The length stays horizontal. RTE-04 stays not started.
 - A saved measurement that includes one waypoint says so beside its distance. The distance stays horizontal. PLN-08 stays not started.
 - Copying a route includes a waypoint when one is saved. It does not copy terrain. RTE-04 stays not started.
+- Copying a route includes a linked site when one is saved, including the saved site point. It does not copy terrain. RTE-04 stays not started.

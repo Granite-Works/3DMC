@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { readMarkers, replaceMarker, viewMarkerSentence, writeMarkers, type SimulatedMarker } from "./markers";
-import { chunkIndex, chunkLabel, chunkSpan, elevationDistinction, horizontalDistance, planLength } from "./measure";
+import { chunkIndex, chunkLabel, chunkSpan, elevationDistinction, horizontalDistance, planLength, readMeasure, writeMeasure } from "./measure";
 import { rankSites, separateSites } from "./sites";
 
 describe("simulated measure and markers", () => {
@@ -91,5 +91,25 @@ describe("simulated measure and markers", () => {
       { id: "far", cut: 100, fill: 0, x: 80, z: 0 },
     ]);
     expect(separateSites(ranked, 16).map((site) => site.id)).toEqual(["low", "far"]);
+  });
+
+  it("keeps a completed measurement and drops a malformed one", () => {
+    const values = new Map<string, string>();
+    const storage = {
+      get length() {
+        return values.size;
+      },
+      clear: () => values.clear(),
+      getItem: (key: string) => values.get(key) ?? null,
+      key: (index: number) => [...values.keys()][index] ?? null,
+      removeItem: (key: string) => values.delete(key),
+      setItem: (key: string, value: string) => values.set(key, value),
+    };
+    writeMeasure(storage, { fromX: 0, fromZ: 0, toX: 3, toZ: 4, waypointX: 0, waypointZ: 4 });
+    expect(readMeasure(storage)).toEqual({ fromX: 0, fromZ: 0, toX: 3, toZ: 4, waypointX: 0, waypointZ: 4 });
+    storage.setItem("3dmc.measure.v1", "{\"fromX\":1}");
+    expect(readMeasure(storage)).toBeNull();
+    storage.setItem("3dmc.measure.v1", "not json");
+    expect(readMeasure(storage)).toBeNull();
   });
 });

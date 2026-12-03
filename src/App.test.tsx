@@ -47,6 +47,8 @@ describe("exploration shell", () => {
     expect(screen.getByText("A saved hand-written transform stays in this browser. The schematic file is missing, so that transform is not a preview.")).toBeTruthy();
     expect(screen.getByText("Avoiding a planning site removes it from the list. A linked route stays and says the site is not listed.")).toBeTruthy();
     expect(screen.getByText("Preferring ground-64 puts that site first. The preference is not a suitability percentage.")).toBeTruthy();
+    expect(screen.getByText("An empty site list says why. It does not clear the limit or an avoid choice.")).toBeTruthy();
+    expect(screen.getByText("A completed measurement stays in this browser. It is not a Minecraft path.")).toBeTruthy();
     expect(screen.getByText("Public sharing and outbound mail are not connected.")).toBeTruthy();
   });
 
@@ -464,6 +466,14 @@ describe("exploration shell", () => {
     expect(screen.getByText("Flat ground: clear. Obstacle none.")).toBeTruthy();
     expect(screen.getByText("Raised middle: obstructed. Obstacle none.")).toBeTruthy();
     expect(screen.getByText("Marked obstacle: clear. Obstacle approximate.")).toBeTruthy();
+    expect(screen.getByText("This measurement stays in this browser. It is not a Minecraft path.")).toBeTruthy();
+    cleanup();
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Measure" }));
+    expect(screen.getByText("Distance 7")).toBeTruthy();
+    expect(screen.getByLabelText("Measure waypoint X")).toHaveProperty("value", "0");
+    expect(screen.getByLabelText("Measure waypoint Z")).toHaveProperty("value", "4");
+    expect(screen.getByText("From chunk 0, 0 to chunk 0, 0. Through chunk 0, 0. Not a generated chunk.")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Markers" }));
     fireEvent.click(screen.getByRole("button", { name: "Save marker here" }));
     expect(screen.getByText("Simulated marker. Not a generated location.")).toBeTruthy();
@@ -526,7 +536,7 @@ describe("exploration shell", () => {
     fireEvent.click(screen.getByRole("button", { name: "Build planning" }));
     fireEvent.change(screen.getByLabelText("Maximum site total"), { target: { value: "0" } });
     fireEvent.click(screen.getByRole("button", { name: "Apply site limit" }));
-    expect(screen.getByText("No valid match on this fixture.")).toBeTruthy();
+    expect(screen.getByText("No valid match on this fixture. The total limit removed every site. This list does not raise that limit.")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Markers" }));
     expect(screen.getByRole("button", { name: "Camp 0, 0" })).toBeTruthy();
     expect(JSON.parse(localStorage.getItem("3dmc.markers.v1") ?? "[]")).toEqual([
@@ -643,6 +653,21 @@ describe("exploration shell", () => {
     expect(screen.getByText("ground-66: cut 30, fill 30. ground-64: cut 100, fill 0. No suitability percentage.")).toBeTruthy();
   });
 
+  it("explains an empty site list and leaves the choices in place", () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Build planning" }));
+    fireEvent.click(screen.getByLabelText("Avoid ground-66"));
+    fireEvent.click(screen.getByLabelText("Avoid ground-64"));
+    expect(screen.getByText("No valid match on this fixture. Both sites are avoided. This list does not clear that choice.")).toBeTruthy();
+    expect(screen.getByLabelText("Avoid ground-66")).toHaveProperty("checked", true);
+    expect(screen.getByLabelText("Avoid ground-64")).toHaveProperty("checked", true);
+    fireEvent.change(screen.getByLabelText("Maximum site total"), { target: { value: "0" } });
+    fireEvent.click(screen.getByRole("button", { name: "Apply site limit" }));
+    expect(screen.getByText("No valid match on this fixture. The avoided sites and the total limit removed every site. This list does not change those choices.")).toBeTruthy();
+    expect(screen.getByLabelText("Maximum site total")).toHaveProperty("value", "0");
+    expect(screen.getByLabelText("Avoid ground-66")).toHaveProperty("checked", true);
+  });
+
   it("covers a hand-written footprint only when every cell is included", () => {
     render(<App />);
     fireEvent.click(screen.getByRole("button", { name: "Build planning" }));
@@ -660,7 +685,8 @@ describe("exploration shell", () => {
     expect(screen.queryByText(/%/)).toBeNull();
     fireEvent.change(screen.getByLabelText("Maximum site total"), { target: { value: "0" } });
     fireEvent.click(screen.getByRole("button", { name: "Apply site limit" }));
-    expect(screen.getByText("No valid match on this fixture.")).toBeTruthy();
+    expect(screen.getByText("No valid match on this fixture. The total limit removed every site. This list does not raise that limit.")).toBeTruthy();
+    expect(screen.getByLabelText("Maximum site total")).toHaveProperty("value", "0");
     expect(screen.queryByText(/ground-66: cut 30, fill 30/)).toBeNull();
     expect(screen.queryByText("ground-66. Chunk 0, 0. Not a generated chunk. ground-64. Chunk 5, 0. Not a generated chunk.")).toBeNull();
     expect(screen.queryByRole("button", { name: "Show ground-64" })).toBeNull();

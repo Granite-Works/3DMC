@@ -32,6 +32,58 @@ export function chunkSpan(
 /** Neither a proposed profile nor the ground under it is known on this fixture. */
 export const elevationDistinction = "Proposed elevation is unknown. Ground elevation is unknown.";
 
+export type SavedMeasure = {
+  fromX: number;
+  fromZ: number;
+  toX: number;
+  toZ: number;
+  waypointX?: number;
+  waypointZ?: number;
+};
+
+const measureKey = "3dmc.measure.v1";
+
+function storedInteger(value: unknown): number | undefined {
+  return typeof value === "number" && Number.isInteger(value) ? value : undefined;
+}
+
+/** A completed horizontal measurement. A missing or malformed record is not a distance. */
+export function readMeasure(storage: Storage): SavedMeasure | null {
+  try {
+    const raw = storage.getItem(measureKey);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<SavedMeasure>;
+    const fromX = storedInteger(parsed.fromX);
+    const fromZ = storedInteger(parsed.fromZ);
+    const toX = storedInteger(parsed.toX);
+    const toZ = storedInteger(parsed.toZ);
+    if (fromX === undefined || fromZ === undefined || toX === undefined || toZ === undefined) return null;
+    const waypointX = storedInteger(parsed.waypointX);
+    const waypointZ = storedInteger(parsed.waypointZ);
+    const waypoint = waypointX !== undefined && waypointZ !== undefined ? { waypointX, waypointZ } : {};
+    return { fromX, fromZ, toX, toZ, ...waypoint };
+  } catch {
+    return null;
+  }
+}
+
+export function writeMeasure(storage: Storage, measure: SavedMeasure): void {
+  storage.setItem(measureKey, JSON.stringify(measure));
+}
+
+export function measuredLength(measure: SavedMeasure): number {
+  const points = [{ x: measure.fromX, z: measure.fromZ }];
+  if (measure.waypointX !== undefined && measure.waypointZ !== undefined) {
+    points.push({ x: measure.waypointX, z: measure.waypointZ });
+  }
+  points.push({ x: measure.toX, z: measure.toZ });
+  return planLength(points);
+}
+
+export function measuredSpan(measure: SavedMeasure): string {
+  return chunkSpan(measure.fromX, measure.fromZ, measure.toX, measure.toZ, measure.waypointX, measure.waypointZ);
+}
+
 /** Sum of horizontal segments. Elevation is not included. */
 export function planLength(points: readonly { x: number; z: number }[]): number {
   let total = 0;

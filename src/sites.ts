@@ -72,6 +72,17 @@ export function placeSites(overrides: Readonly<Record<string, SitePoint>> = {}):
   });
 }
 
+/** Why the fixture list is empty. The sentence does not change the limit or an avoid choice. */
+export function emptySiteSentence(limitRemovedAll: boolean, bothAvoided: boolean): string {
+  const base = "No valid match on this fixture.";
+  if (bothAvoided && limitRemovedAll) {
+    return `${base} The avoided sites and the total limit removed every site. This list does not change those choices.`;
+  }
+  if (bothAvoided) return `${base} Both sites are avoided. This list does not clear that choice.`;
+  if (limitRemovedAll) return `${base} The total limit removed every site. This list does not raise that limit.`;
+  return base;
+}
+
 /** Only the two fixture sites can be avoided. Any other id is ignored. */
 export function acceptedAvoid(ids: readonly string[]): string[] {
   return ids.filter((id) => id === "ground-66" || id === "ground-64");

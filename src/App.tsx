@@ -66,10 +66,10 @@ import {
 import { themes, type ThemeId } from "./themes";
 import { MapCanvas, type MapCameraHandle } from "./map/MapCanvas";
 import { readMarkers, replaceMarker, viewMarkerSentence, writeMarkers, type SimulatedMarker } from "./markers";
-import { chunkLabel, chunkSpan, elevationDistinction, horizontalDistance, planLength } from "./measure";
+import { chunkLabel, chunkSpan, elevationDistinction, horizontalDistance, measuredLength, measuredSpan, planLength, readMeasure, writeMeasure, type SavedMeasure } from "./measure";
 import { readRoutes, replaceRoute, linkedSiteMoveNote, linkedSiteNote, routeSummary, shortestHorizontal, writeRoutes, type SimulatedRoute } from "./routes";
 import { approximateScenicColumns, clearScenicColumns, obstructedScenicColumns, scenicView } from "./scenic";
-import { acceptedAvoid, preferSite, rankSites, separateSites, linkedSiteChunk, linkedSitePoint, placeSites, visibleSiteIds, type SitePoint } from "./sites";
+import { acceptedAvoid, emptySiteSentence, preferSite, rankSites, separateSites, linkedSiteChunk, linkedSitePoint, placeSites, visibleSiteIds, type SitePoint } from "./sites";
 import { catalogGroups, readHiddenGroups, writeHiddenGroups } from "./catalogGroups";
 import type { CatalogGroup } from "./catalog";
 import { extendSearch, type SearchMode } from "./searchScope";
@@ -143,7 +143,12 @@ function BuildPlanning({
   onPrefer: (id: string | null) => void;
 }) {
   const [siteLimitDraft, setSiteLimitDraft] = useState("");
-  const ranked = rankSites(placeSites(siteMoves), siteLimit);
+  const placed = placeSites(siteMoves);
+  const ranked = rankSites(placed, siteLimit);
+  const withoutLimit = separateSites(rankSites(placed, null), 16);
+  const blocked = acceptedAvoid(avoided);
+  const bothAvoided = blocked.includes("ground-66") && blocked.includes("ground-64");
+  const limitRemovedAll = siteLimit !== null && withoutLimit.length > 0 && withoutLimit.every((site) => site.total > siteLimit);
   const separated = separateSites(ranked, 16);
   const rankedSites = preferSite(separated.filter((site) => !acceptedAvoid(avoided).includes(site.id)), preferredId);
   const removedNearby = ranked.length - separated.length;
@@ -188,7 +193,7 @@ function BuildPlanning({
         Search mode {searchMode}
       </button>
       <small>
-        {rankedSites.length === 0 ? "No valid match on this fixture." : `${rankedSites.map((site) => `${site.id}: ${site.reason}`).join(". ")}. No suitability percentage.`}
+        {rankedSites.length === 0 ? emptySiteSentence(limitRemovedAll, bothAvoided) : `${rankedSites.map((site) => `${site.id}: ${site.reason}`).join(". ")}. No suitability percentage.`}
       </small>
       {rankedSites.some((site) => site.x !== undefined && site.z !== undefined) ? (
         <small>
@@ -362,14 +367,15 @@ export function App() {
   const [markers, setMarkers] = useState<SimulatedMarker[]>(() => readMarkers(window.localStorage));
   const [markerName, setMarkerName] = useState("Camp");
   const [editingMarkerId, setEditingMarkerId] = useState<string | null>(null);
-  const [measureFromX, setMeasureFromX] = useState("0");
-  const [measureFromZ, setMeasureFromZ] = useState("0");
-  const [measureToX, setMeasureToX] = useState("3");
-  const [measureToZ, setMeasureToZ] = useState("4");
-  const [measureWayX, setMeasureWayX] = useState("");
-  const [measureWayZ, setMeasureWayZ] = useState("");
-  const [distance, setDistance] = useState<number | null>(null);
-  const [measureSpan, setMeasureSpan] = useState<string | null>(null);
+  const [savedMeasure] = useState(() => readMeasure(window.localStorage));
+  const [measureFromX, setMeasureFromX] = useState(savedMeasure ? String(savedMeasure.fromX) : "0");
+  const [measureFromZ, setMeasureFromZ] = useState(savedMeasure ? String(savedMeasure.fromZ) : "0");
+  const [measureToX, setMeasureToX] = useState(savedMeasure ? String(savedMeasure.toX) : "3");
+  const [measureToZ, setMeasureToZ] = useState(savedMeasure ? String(savedMeasure.toZ) : "4");
+  const [measureWayX, setMeasureWayX] = useState(savedMeasure?.waypointX === undefined ? "" : String(savedMeasure.waypointX));
+  const [measureWayZ, setMeasureWayZ] = useState(savedMeasure?.waypointZ === undefined ? "" : String(savedMeasure.waypointZ));
+  const [distance, setDistance] = useState<number | null>(savedMeasure ? measuredLength(savedMeasure) : null);
+  const [measureSpan, setMeasureSpan] = useState<string | null>(savedMeasure ? measuredSpan(savedMeasure) : null);
   const [routes, setRoutes] = useState<SimulatedRoute[]>(() => readRoutes(window.localStorage));
   const [routeName, setRouteName] = useState("Path");
   const [routeFromX, setRouteFromX] = useState("0");
@@ -797,8 +803,18 @@ export function App() {
                   const points = [{ x: fromX, z: fromZ }];
                   if (waypointX !== undefined && waypointZ !== undefined) points.push({ x: waypointX, z: waypointZ });
                   points.push({ x: toX, z: toZ });
+                  const saved: SavedMeasure = { fromX, fromZ, toX, toZ };
+                  if (waypointX !== undefined && waypointZ !== undefined) {
+                    saved.waypointX = waypointX;
+                    saved.waypointZ = waypointZ;
+                  }
                   setDistance(planLength(points));
                   setMeasureSpan(chunkSpan(fromX, fromZ, toX, toZ, waypointX, waypointZ));
+                  try {
+                    writeMeasure(window.localStorage, saved);
+                  } catch {
+                    notify("This browser did not keep the measurement.");
+                  }
                 }}
               >
                 <small>Simulated distance. Not a measured Minecraft path.</small>
@@ -812,6 +828,7 @@ export function App() {
                 <strong>{distance === null ? "Distance not measured" : `Distance ${distance}`}</strong>
                 {measureSpan ? <p>{measureSpan}</p> : null}
                 <small>Elevation is unknown.</small>
+                <small>This measurement stays in this browser. It is not a Minecraft path.</small>
                 <small>{elevationDistinction}</small>
                 <small>Synthetic scenic fixture. Not a world view.</small>
                 <strong>Flat ground: {scenicView(clearScenicColumns).state}. Obstacle {scenicView(clearScenicColumns).obstacle}.</strong>
@@ -1376,6 +1393,8 @@ export function App() {
         <p>A saved hand-written transform stays in this browser. The schematic file is missing, so that transform is not a preview.</p>
         <p>Avoiding a planning site removes it from the list. A linked route stays and says the site is not listed.</p>
         <p>Preferring ground-64 puts that site first. The preference is not a suitability percentage.</p>
+        <p>An empty site list says why. It does not clear the limit or an avoid choice.</p>
+        <p>A completed measurement stays in this browser. It is not a Minecraft path.</p>
         <p>An account uses a fictional @example.com address. Its message stays in the local outbox.</p>
         <p>Public sharing and outbound mail are not connected.</p>
         <button type="button" onClick={() => helpDialogRef.current?.close()}>Close</button>

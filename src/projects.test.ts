@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { deleteProject, linkedProjectDimensionNote, linkedProjectSeedNote, projectDimensionNote, projectEditionNote, projectError, projectMetadata, projectVersionNote, readProjects, renameProject, replaceProjectPlacement, saveProject, storedNameError } from "./projects";
+import { deleteProject, linkedProjectDimensionNote, linkedProjectSeedNote, projectDimensionNote, projectEditionNote, projectError, projectMetadata, projectSeedDifference, projectVersionNote, readProjects, renameProject, replaceProjectPlacement, saveProject, storedNameError } from "./projects";
 
 function memoryStorage(): Storage {
   const values = new Map<string, string>();
@@ -103,6 +103,10 @@ describe("local projects", () => {
       placementY: 70,
     });
     expect(copied.terrain).toBeUndefined();
+    expect(projectSeedDifference([{ seed: "1" }, { seed: "2" }])).toBe(
+      "The saved projects were not all saved for the same seed. The projects were not changed.",
+    );
+    expect(projectSeedDifference([{ seed: "1" }])).toBeNull();
     expect(projectDimensionNote("Overworld", "Overworld")).toBeNull();
     expect(projectDimensionNote("Overworld", "Nether")).toBe(
       "Saved dimension differs from the current dimension. The project was not changed.",

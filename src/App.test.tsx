@@ -142,6 +142,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("Saved routes linked to different projects say so. The lengths stay horizontal. The projects are not changed.")).toBeTruthy();
     expect(screen.getByText("A repeated marker name is numbered on its controls. The saved name stays.")).toBeTruthy();
     expect(screen.getByText("A repeated project name is numbered on its controls. The saved name stays.")).toBeTruthy();
+    expect(screen.getByText("Saved projects that were not all saved for the same seed say so. The projects were not changed.")).toBeTruthy();
     expect(screen.getByText("More than two saved routes name how many were compared. When every length matches, all of them are counted.")).toBeTruthy();
     expect(screen.getByText("Fewer than two saved routes still leave construction effort and scenic value unknown.")).toBeTruthy();
     expect(screen.getByText("A saved route can name a proposed elevation. Ground elevation stays unknown.")).toBeTruthy();
@@ -432,6 +433,20 @@ describe("exploration shell", () => {
     expect(screen.getByRole("button", { name: "Local project" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Delete Local project" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Delete Local project 2" })).toBeNull();
+  });
+
+  it("names saved projects that were not all saved for the same seed", () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "My Worlds" }));
+    fireEvent.change(screen.getByLabelText("Project name"), { target: { value: "Lookout" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save local project" }));
+    fireEvent.change(screen.getByLabelText("Seed"), { target: { value: "1" } });
+    fireEvent.change(screen.getByLabelText("Project name"), { target: { value: "Also" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save local project" }));
+    expect(screen.getByText("The saved projects were not all saved for the same seed. The projects were not changed.")).toBeTruthy();
+    const stored = JSON.parse(localStorage.getItem("3dmc.projects.v1") ?? "[]") as { name: string; seed: string }[];
+    expect(stored.map((project) => project.name)).toEqual(["Lookout", "Also"]);
+    expect(stored.map((project) => project.seed)).toEqual(["847291630", "1"]);
   });
 
   it("counts every saved route when more than two lengths are compared", () => {

@@ -63,6 +63,13 @@ export function linkedProjectDimensionNote(
   return "Linked project dimension differs. The marker was not moved.";
 }
 
+/** Saved projects that were not all saved for the same seed say so. The projects stay. */
+export function projectSeedDifference(projects: readonly { seed?: string }[]): string | null {
+  if (projects.length < 2) return null;
+  if (new Set(projects.map((project) => project.seed ?? "")).size < 2) return null;
+  return "The saved projects were not all saved for the same seed. The projects were not changed.";
+}
+
 /** The saved dimension is named when it differs. The project record stays. */
 export function projectDimensionNote(saved: Dimension, current: Dimension): string | null {
   if (saved === current) return null;

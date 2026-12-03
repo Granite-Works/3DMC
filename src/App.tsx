@@ -53,7 +53,7 @@ import {
 import { themes, type ThemeId } from "./themes";
 import { MapCanvas, type MapCameraHandle } from "./map/MapCanvas";
 import { readMarkers, replaceMarker, writeMarkers, type SimulatedMarker } from "./markers";
-import { horizontalDistance } from "./measure";
+import { chunkLabel, horizontalDistance } from "./measure";
 import { readRoutes, replaceRoute, linkedSiteNote, routeSummary, shortestHorizontal, writeRoutes, type SimulatedRoute } from "./routes";
 import { approximateScenicColumns, clearScenicColumns, obstructedScenicColumns, scenicView } from "./scenic";
 import { planningSites, rankSites, separateSites, visibleSiteIds } from "./sites";
@@ -1053,6 +1053,7 @@ export function App() {
         <span>{example ? `X: ${example.x}　Y: ${formatExample(example.y)}　Z: ${example.z}` : "Coordinates not resolved"}</span>
         <span>{prediction ? `Predicted biome: ${centerBiome?.registryId ?? "outside the sample"} · approximate` : `Biome: ${example?.biome ?? "—"}`}</span>
         <span>{layers.coordinates ? (prediction ? `Predicted view X: ${view.x} Z: ${view.z}` : `Simulated view X: ${view.x} Z: ${view.z}`) : "View coordinates hidden."}</span>
+        {layers.coordinates ? <span>{chunkLabel(view.x, view.z)}</span> : null}
         <span>{prediction ? `Sample zoom: ${view.zoom}×` : `Simulated zoom: ${view.zoom}×`}</span>
         <span>Scale: illustrative</span>
         <span>{prediction ? "Predicted biomes · approximate" : "Demo terrain · no live seed"}</span>

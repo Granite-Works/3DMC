@@ -1,12 +1,22 @@
 import { describe, expect, it } from "vitest";
 import { readMarkers, replaceMarker, writeMarkers, type SimulatedMarker } from "./markers";
-import { horizontalDistance } from "./measure";
+import { chunkIndex, chunkLabel, horizontalDistance } from "./measure";
 import { rankSites, separateSites } from "./sites";
 
 describe("simulated measure and markers", () => {
   it("measures a horizontal 3-4-5 plan", () => {
     expect(horizontalDistance(0, 0, 3, 4)).toBe(5);
     expect(horizontalDistance(3, 4, 0, 0)).toBe(5);
+  });
+
+  it("uses the floor chunk of a 16-block block coordinate", () => {
+    expect(chunkIndex(0)).toBe(0);
+    expect(chunkIndex(15)).toBe(0);
+    expect(chunkIndex(16)).toBe(1);
+    expect(chunkIndex(-1)).toBe(-1);
+    expect(chunkIndex(-16)).toBe(-1);
+    expect(chunkIndex(-17)).toBe(-2);
+    expect(chunkLabel(12, -4)).toBe("Chunk 0, -1. Not a generated chunk.");
   });
 
   it("keeps only simulated integer markers", () => {

@@ -332,6 +332,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("Simulated zoom: 2×")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Go to spawn" }));
     expect(screen.getByText("Simulated view X: 0 Z: 0")).toBeTruthy();
+    expect(screen.getByText("Chunk 0, 0. Not a generated chunk.")).toBeTruthy();
   });
 
   it("saves guest workspace text in this browser", () => {
@@ -365,6 +366,7 @@ describe("exploration shell", () => {
     ]);
     fireEvent.click(screen.getByLabelText("Show view coordinates"));
     expect(screen.getAllByText("View coordinates hidden.").length).toBeGreaterThan(0);
+    expect(screen.queryByText("Chunk 0, 0. Not a generated chunk.")).toBeNull();
     fireEvent.change(screen.getByLabelText("Overlay opacity"), { target: { value: "50" } });
     expect(screen.getByText("Illustrative Minecraft terrain reference").parentElement?.style.opacity).toBe("0.5");
   });

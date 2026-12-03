@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readRoutes, replaceRoute, acceptedRouteKind, clearRoutes, repeatedName, routeActionName, routeDimensionNote, routeKindSentence, routeLength, routeLink, routeMetadata, routeProposedHeightNote, routeSeedNote, routeSummary, lengthTradeoff, linkedSiteMoveNote, linkedSiteNote, shortestHorizontal, writeRoutes, type SimulatedRoute } from "./routes";
+import { readRoutes, replaceRoute, acceptedRouteKind, clearRoutes, linkedProjectNote, repeatedName, routeActionName, routeDimensionNote, routeKindSentence, routeLength, routeLink, routeMetadata, routeProposedHeightNote, routeSeedNote, routeSummary, lengthTradeoff, linkedSiteMoveNote, linkedSiteNote, shortestHorizontal, writeRoutes, type SimulatedRoute } from "./routes";
 
 function memoryStorage(): Storage {
   const values = new Map<string, string>();
@@ -178,6 +178,14 @@ describe("simulated routes", () => {
     expect(stored[1].linkedSiteX).toBeUndefined();
     expect(linkedSiteMoveNote(linked, { x: 0, z: 0 })).toBeNull();
     expect(linkedSiteMoveNote(linked, { x: 16, z: 0 })).toBe("Linked site moved. The saved ends were not changed.");
+    const lookout = { id: "p1", name: "Lookout", placementY: 70 };
+    const linkedProject = { ...linked, linkedProjectId: "p1", linkedProjectPlacementY: 70 };
+    expect(linkedProjectNote(linkedProject, [lookout])).toBe("Linked to Lookout. placement Y 70. The saved ends stay.");
+    expect(linkedProjectNote(linkedProject, [{ ...lookout, placementY: 80 }])).toBe("Linked project placement changed. The saved ends were not changed.");
+    expect(linkedProjectNote(linkedProject, [])).toBe("Linked project is not in the current list. The saved ends were not changed.");
+    expect(linkedProjectNote(linked, [lookout])).toBeNull();
+    expect(linkedProject.fromX).toBe(0);
+    expect(linkedProject.toX).toBe(3);
     expect(linkedSiteMoveNote(linked, null)).toBeNull();
   });
 });

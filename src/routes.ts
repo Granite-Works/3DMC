@@ -17,6 +17,8 @@ export type SimulatedRoute = {
   linkedSiteId?: string;
   linkedSiteX?: number;
   linkedSiteZ?: number;
+  linkedProjectId?: string;
+  linkedProjectPlacementY?: number | null;
   seed?: string;
   kind?: RouteKind;
   dimension?: Dimension;
@@ -55,6 +57,8 @@ export function routeMetadata(route: SimulatedRoute): string {
     seed?: string;
     dimension?: Dimension;
     proposedY?: number;
+    linkedProjectId?: string;
+    linkedProjectPlacementY?: number | null;
   } = {
     name: route.name,
     fromX: route.fromX,
@@ -71,6 +75,10 @@ export function routeMetadata(route: SimulatedRoute): string {
   if (route.seed) record.seed = route.seed;
   if (route.dimension) record.dimension = route.dimension;
   if (route.proposedY !== undefined) record.proposedY = route.proposedY;
+  if (route.linkedProjectId) {
+    record.linkedProjectId = route.linkedProjectId;
+    record.linkedProjectPlacementY = route.linkedProjectPlacementY ?? null;
+  }
   return JSON.stringify(record);
 }
 
@@ -124,6 +132,21 @@ export function linkedSiteMoveNote(
   if (route.linkedSiteX === undefined || route.linkedSiteZ === undefined || !current) return null;
   if (route.linkedSiteX === current.x && route.linkedSiteZ === current.z) return null;
   return "Linked site moved. The saved ends were not changed.";
+}
+
+/** A changed project placement is flagged. The saved route ends stay. */
+export function linkedProjectNote(
+  route: Pick<SimulatedRoute, "linkedProjectId" | "linkedProjectPlacementY">,
+  projects: readonly { id: string; name: string; placementY?: number }[],
+): string | null {
+  if (!route.linkedProjectId) return null;
+  const project = projects.find((item) => item.id === route.linkedProjectId);
+  if (!project) return "Linked project is not in the current list. The saved ends were not changed.";
+  const saved = route.linkedProjectPlacementY ?? null;
+  const current = project.placementY ?? null;
+  if (saved !== current) return "Linked project placement changed. The saved ends were not changed.";
+  const placement = current === null ? "no placement override" : `placement Y ${current}`;
+  return `Linked to ${repeatedName(projects, project)}. ${placement}. The saved ends stay.`;
 }
 
 export function routeSummary(route: SimulatedRoute): string {
@@ -208,6 +231,15 @@ export function readRoutes(storage: Storage): SimulatedRoute[] {
       const dimension = acceptedDimension(route.dimension);
       const proposedY = integer(route.proposedY);
       const proposedFits = proposedY !== undefined && (dimension ? withinVerticalWorld(proposedY, dimension) : withinAnyVerticalWorld(proposedY));
+      const linkedProjectId = typeof route.linkedProjectId === "string" && route.linkedProjectId.length > 0 ? route.linkedProjectId : undefined;
+      const storedPlacement = route.linkedProjectPlacementY;
+      const parsedPlacement = integer(storedPlacement);
+      const linkedPlacement = storedPlacement === null || storedPlacement === undefined
+        ? null
+        : parsedPlacement !== undefined && withinAnyVerticalWorld(parsedPlacement) ? parsedPlacement : undefined;
+      const projectLink = linkedProjectId && linkedPlacement !== undefined
+        ? { linkedProjectId, linkedProjectPlacementY: linkedPlacement }
+        : {};
       return [{
         id: route.id,
         name: route.name,
@@ -222,6 +254,7 @@ export function readRoutes(storage: Storage): SimulatedRoute[] {
         ...(kind ? { kind } : {}),
         ...(dimension ? { dimension } : {}),
         ...(proposedFits ? { proposedY } : {}),
+        ...projectLink,
         origin: "simulated" as const,
       }];
     });

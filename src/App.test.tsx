@@ -137,7 +137,8 @@ describe("exploration shell", () => {
     expect(screen.getByText("A display name uses that same 80-character limit. A longer name does not create an account.")).toBeTruthy();
     expect(screen.getByText("A saved route can name a road, a bridge, or a tunnel. That label does not change the length.")).toBeTruthy();
     expect(screen.getByText("A saved route names when the dimension differs. The length is not recalculated.")).toBeTruthy();
-    expect(screen.getByText("Copying a route copies its name, ends, kind, seed, dimension, and a proposed elevation when one is saved. It does not copy terrain.")).toBeTruthy();
+    expect(screen.getByText("Copying a route copies its name, ends, kind, seed, dimension, a proposed elevation when one is saved, and a linked project when one is saved. It does not copy terrain.")).toBeTruthy();
+    expect(screen.getByText("A saved route can name a local project. A later placement change flags that route and leaves the saved ends.")).toBeTruthy();
     expect(screen.getByText("A fictional address can be at most 80 characters. A longer address does not create an account.")).toBeTruthy();
     expect(screen.getByText("A local project names when its dimension differs. The project is not changed.")).toBeTruthy();
     expect(screen.getByText("A local outbox message can be at most 80 characters. A longer message is not kept.")).toBeTruthy();
@@ -302,6 +303,41 @@ describe("exploration shell", () => {
     fireEvent.change(screen.getByLabelText("Route to X"), { target: { value: "12" } });
     fireEvent.click(screen.getByRole("button", { name: "Save route" }));
     expect(screen.getByText("4 saved routes were compared. Far is 9 blocks longer than Also. That difference is horizontal length only. Construction effort is unknown.")).toBeTruthy();
+  });
+
+  it("flags a route when its linked project placement changes", () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Foundation" }));
+    fireEvent.change(screen.getByLabelText("First placement block Y"), { target: { value: "70" } });
+    fireEvent.click(screen.getByRole("button", { name: "Apply elevation" }));
+    fireEvent.click(screen.getByRole("button", { name: "My Worlds" }));
+    fireEvent.change(screen.getByLabelText("Project name"), { target: { value: "Lookout" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save local project" }));
+    const projectId = (JSON.parse(localStorage.getItem("3dmc.projects.v1") ?? "[]") as { id: string }[])[0]?.id ?? "";
+    fireEvent.click(screen.getByRole("button", { name: "Close" }));
+    fireEvent.click(screen.getByRole("button", { name: "Infrastructure" }));
+    fireEvent.change(screen.getByLabelText("Linked project"), { target: { value: projectId } });
+    fireEvent.click(screen.getByRole("button", { name: "Save route" }));
+    expect(screen.getByText("Linked to Lookout. placement Y 70. The saved ends stay.")).toBeTruthy();
+    expect(screen.getByText("Path: length 3. Elevation unknown.")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Foundation" }));
+    fireEvent.change(screen.getByLabelText("First placement block Y"), { target: { value: "80" } });
+    fireEvent.click(screen.getByRole("button", { name: "Apply elevation" }));
+    fireEvent.click(screen.getByRole("button", { name: "My Worlds" }));
+    fireEvent.click(screen.getByRole("button", { name: "Replace Lookout placement" }));
+    fireEvent.click(screen.getByRole("button", { name: "Close" }));
+    fireEvent.click(screen.getByRole("button", { name: "Infrastructure" }));
+    expect(screen.getByText("Linked project placement changed. The saved ends were not changed.")).toBeTruthy();
+    expect(screen.getByText("Path: length 3. Elevation unknown.")).toBeTruthy();
+    expect(JSON.parse(localStorage.getItem("3dmc.routes.v1") ?? "[]")).toEqual([
+      expect.objectContaining({ name: "Path", fromX: 0, toX: 3, linkedProjectId: projectId, linkedProjectPlacementY: 70 }),
+    ]);
+    fireEvent.click(screen.getByRole("button", { name: "My Worlds" }));
+    fireEvent.click(screen.getByRole("button", { name: "Delete Lookout" }));
+    fireEvent.click(screen.getByRole("button", { name: "Close" }));
+    fireEvent.click(screen.getByRole("button", { name: "Infrastructure" }));
+    expect(screen.getByText("Linked project is not in the current list. The saved ends were not changed.")).toBeTruthy();
+    expect(screen.getByText("Path: length 3. Elevation unknown.")).toBeTruthy();
   });
 
   it("updates a saved route in place", () => {

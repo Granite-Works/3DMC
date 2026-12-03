@@ -33,7 +33,7 @@ import { catalogIcon, productionCatalog, searchCatalog, villageExamples, type Ca
 import type { MapTile } from "./map/MapCanvas";
 import { createLocalAccount, deleteLocalAccount, readAccount, accountError, type LocalAccount } from "./account";
 import { readOutbox, removeLocalMessage, type LocalMessage } from "./mail";
-import { deleteProject, projectDimensionNote, projectEditionNote, projectError, projectMetadata, projectVersionNote, readProjects, renameProject, saveProject, storedNameError, type LocalProject } from "./projects";
+import { deleteProject, projectDimensionNote, projectEditionNote, projectError, projectMetadata, projectVersionNote, readProjects, renameProject, replaceProjectPlacement, saveProject, storedNameError, type LocalProject } from "./projects";
 import {
   firstPlacementY,
   orientedFootprintCovered,
@@ -81,7 +81,7 @@ import { themes, type ThemeId } from "./themes";
 import { MapCanvas, type MapCameraHandle } from "./map/MapCanvas";
 import { clearMarkers, markerDimensionNote, markerMetadata, markerSeedNote, readMarkers, replaceMarker, viewMarkerSentence, writeMarkers, type SimulatedMarker } from "./markers";
 import { bridgeSpanSentence, chunkLabel, chunkSpan, clearMeasure, elevationDistinction, horizontalDistance, measureDimensionNote, measureElevationSentence, measureMetadata, measureProposedHeightNote, measureSamePoint, measureSeedNote, measuredLength, measuredSpan, planLength, railFixtureSentence, readMeasure, tunnelLengthSentence, writeMeasure, type SavedMeasure } from "./measure";
-import { readRoutes, replaceRoute, acceptedRouteKind, clearRoutes, lengthTradeoff, linkedSiteMoveNote, linkedSiteNote, repeatedName, routeActionName, routeDimensionNote, routeKindSentence, routeMetadata, routeProposedHeightNote, routeSeedNote, routeSummary, shortestHorizontal, writeRoutes, type SimulatedRoute } from "./routes";
+import { readRoutes, replaceRoute, acceptedRouteKind, clearRoutes, lengthTradeoff, linkedProjectNote, linkedSiteMoveNote, linkedSiteNote, repeatedName, routeActionName, routeDimensionNote, routeKindSentence, routeMetadata, routeProposedHeightNote, routeSeedNote, routeSummary, shortestHorizontal, writeRoutes, type SimulatedRoute } from "./routes";
 import { approximateScenicColumns, clearScenicColumns, obstructedScenicColumns, scenicView } from "./scenic";
 import { readBridgeClearance, writeBridgeClearance } from "./bridgeClearance";
 import { readTunnelExcavation, writeTunnelExcavation } from "./tunnelExcavation";
@@ -502,6 +502,7 @@ export function App() {
   const [routeToX, setRouteToX] = useState("3");
   const [routeToZ, setRouteToZ] = useState("0");
   const [routeLink, setRouteLink] = useState("");
+  const [routeProjectId, setRouteProjectId] = useState("");
   const [routeKind, setRouteKind] = useState("");
   const [routeProposedY, setRouteProposedY] = useState("");
   const [storedBridgeClearance] = useState(() => readBridgeClearance(window.localStorage));
@@ -1159,6 +1160,13 @@ export function App() {
                   const linkedPoint = routeLink === "ground-66" || routeLink === "ground-64"
                     ? linkedSitePoint(routeLink, siteLimit, siteMoves, avoided, requireSlope)
                     : null;
+                  const existingRoute = editingRouteId ? routes.find((item) => item.id === editingRouteId) : undefined;
+                  const linkedProject = projects.find((project) => project.id === routeProjectId);
+                  const projectLink = routeProjectId === ""
+                    ? {}
+                    : linkedProject
+                      ? { linkedProjectId: linkedProject.id, linkedProjectPlacementY: linkedProject.placementY ?? null }
+                      : { linkedProjectId: routeProjectId, linkedProjectPlacementY: existingRoute?.linkedProjectPlacementY ?? null };
                   const routeSeed = signedSeed(seed.trim());
                   const kind = acceptedRouteKind(routeKind);
                   const draft: SimulatedRoute = {
@@ -1172,6 +1180,7 @@ export function App() {
                     ...(routeLink === "ground-66" || routeLink === "ground-64"
                       ? { linkedSiteId: routeLink, ...(linkedPoint ? { linkedSiteX: linkedPoint.x, linkedSiteZ: linkedPoint.z } : {}) }
                       : {}),
+                    ...projectLink,
                     ...(routeSeed ? { seed: routeSeed } : {}),
                     ...(kind ? { kind } : {}),
                     ...(proposedY === undefined ? {} : { proposedY }),
@@ -1272,11 +1281,22 @@ export function App() {
                     <option value="ground-64">ground-64</option>
                   </select>
                 </label>
+                <label>
+                  Linked project
+                  <select aria-label="Linked project" value={routeProjectId} onChange={(event) => setRouteProjectId(event.target.value)}>
+                    <option value="">None</option>
+                    {projects.map((project) => <option key={project.id} value={project.id}>{repeatedName(projects, project)}</option>)}
+                    {routeProjectId && !projects.some((project) => project.id === routeProjectId)
+                      ? <option value={routeProjectId}>Saved project is not in the current list</option>
+                      : null}
+                  </select>
+                </label>
                 <button type="submit">{editingRouteId ? "Update route" : "Save route"}</button>
                 {routes.map((route) => {
                   const siteNote = linkedSiteNote(route.linkedSiteId, visibleSiteIds(siteLimit, siteMoves, avoided, requireSlope));
                   const siteChunk = linkedSiteChunk(route.linkedSiteId, siteLimit, siteMoves, avoided, requireSlope);
                   const siteMove = linkedSiteMoveNote(route, linkedSitePoint(route.linkedSiteId, siteLimit, siteMoves, avoided, requireSlope));
+                  const projectNote = linkedProjectNote(route, projects);
                   return (
                   <div key={route.id}>
                     <p>{routeSummary(route)}</p>
@@ -1288,6 +1308,7 @@ export function App() {
                     {siteNote ? <p>{siteNote}</p> : null}
                     {siteMove ? <p>{siteMove}</p> : null}
                     {siteChunk ? <p>{siteChunk}</p> : null}
+                    {projectNote ? <p>{projectNote}</p> : null}
                     <button type="button" onClick={() => {
                       setEditingRouteId(route.id);
                       setRouteName(route.name);
@@ -1298,6 +1319,7 @@ export function App() {
                       setRouteWayX(route.waypointX === undefined ? "" : String(route.waypointX));
                       setRouteWayZ(route.waypointZ === undefined ? "" : String(route.waypointZ));
                       setRouteLink(route.linkedSiteId ?? "");
+                      setRouteProjectId(route.linkedProjectId ?? "");
                       setRouteProposedY(route.proposedY === undefined ? "" : String(route.proposedY));
                       setRouteKind(route.kind ?? "");
                     }}>{routeActionName(routes, route, "Edit")}</button>
@@ -1310,6 +1332,7 @@ export function App() {
                       if (editingRouteId === route.id) {
                         setEditingRouteId(null);
                         setRouteLink("");
+                        setRouteProjectId("");
                         setRouteKind("");
                       }
                       setRoutes(next);
@@ -1322,6 +1345,7 @@ export function App() {
                   clearRoutes(window.localStorage);
                   setRoutes([]);
                   setEditingRouteId(null);
+                  setRouteProjectId("");
                   notify("Cleared the saved routes. They were not built routes.");
                 }}>Clear saved routes</button> : null}
                 {routes.length >= 2 && shortestHorizontal(routes) ? (
@@ -1844,6 +1868,14 @@ export function App() {
               if (editingProjectId === project.id) setEditingProjectId(null);
               setProjects(deleteProject(window.localStorage, project.id));
             }}>Delete {repeatedName(projects, project)}</button>
+            <button type="button" onClick={() => {
+              try {
+                setProjects(replaceProjectPlacement(window.localStorage, project.id, placementOverride));
+                notify("Replaced the project placement. A linked route was not edited.");
+              } catch (caught) {
+                notify(caught instanceof Error ? caught.message : "This browser did not keep the project.");
+              }
+            }}>Replace {repeatedName(projects, project)} placement</button>
           </div>
         ))}
         <button type="button" onClick={() => projectsDialogRef.current?.close()}>Close</button>
@@ -1925,7 +1957,8 @@ export function App() {
         <p>A display name uses that same 80-character limit. A longer name does not create an account.</p>
         <p>A saved route can name a road, a bridge, or a tunnel. That label does not change the length.</p>
         <p>A saved route names when the dimension differs. The length is not recalculated.</p>
-        <p>Copying a route copies its name, ends, kind, seed, dimension, and a proposed elevation when one is saved. It does not copy terrain.</p>
+        <p>Copying a route copies its name, ends, kind, seed, dimension, a proposed elevation when one is saved, and a linked project when one is saved. It does not copy terrain.</p>
+        <p>A saved route can name a local project. A later placement change flags that route and leaves the saved ends.</p>
         <p>A fictional address can be at most 80 characters. A longer address does not create an account.</p>
         <p>A local project names when its dimension differs. The project is not changed.</p>
         <p>A local outbox message can be at most 80 characters. A longer message is not kept.</p>

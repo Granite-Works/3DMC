@@ -161,6 +161,24 @@ export function deleteProject(storage: Storage, id: string): LocalProject[] {
   return next;
 }
 
+/** Replaces one project's placement. The name, seed, and dimension stay. An unknown id is unchanged. */
+export function replaceProjectPlacement(storage: Storage, id: string, placementY: number | null): LocalProject[] {
+  const current = readProjects(storage);
+  const existing = current.find((project) => project.id === id);
+  if (!existing) return current;
+  if (placementY != null && (!Number.isInteger(placementY) || !withinVerticalWorld(placementY, existing.dimension))) {
+    throw new Error("A saved placement Y is an integer inside the vertical world.");
+  }
+  const next = current.map((project) => {
+    if (project.id !== id) return project;
+    const rest = { ...project };
+    delete rest.placementY;
+    return placementY == null ? rest : { ...rest, placementY };
+  });
+  storage.setItem(storageKey, JSON.stringify(next));
+  return next;
+}
+
 /** Changes one project name. The seed, dimension, and placement stay. An unknown id is unchanged. */
 export function renameProject(storage: Storage, id: string, name: string): LocalProject[] {
   const current = readProjects(storage);

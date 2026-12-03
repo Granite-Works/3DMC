@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { deleteProject, projectDimensionNote, projectEditionNote, projectError, projectMetadata, projectVersionNote, readProjects, renameProject, saveProject, storedNameError } from "./projects";
+import { deleteProject, projectDimensionNote, projectEditionNote, projectError, projectMetadata, projectVersionNote, readProjects, renameProject, replaceProjectPlacement, saveProject, storedNameError } from "./projects";
 
 function memoryStorage(): Storage {
   const values = new Map<string, string>();
@@ -143,5 +143,30 @@ describe("local projects", () => {
     }]);
     expect(() => renameProject(storage, "p1", " ")).toThrow(/project name/);
     expect(readProjects(storage)[0]?.name).toBe("Lookout");
+  });
+
+  it("replaces a project placement and leaves the name", () => {
+    const storage = memoryStorage();
+    saveProject(storage, {
+      id: "p1",
+      name: "Lookout",
+      seed: "847291630",
+      dimension: "Overworld",
+      placementY: 70,
+    });
+    expect(replaceProjectPlacement(storage, "missing", 80)[0]?.placementY).toBe(70);
+    expect(replaceProjectPlacement(storage, "p1", 80)).toEqual([{
+      id: "p1",
+      name: "Lookout",
+      seed: "847291630",
+      dimension: "Overworld",
+      origin: "simulated",
+      placementY: 80,
+    }]);
+    expect(replaceProjectPlacement(storage, "p1", null)[0]?.placementY).toBeUndefined();
+    expect(readProjects(storage)[0]?.name).toBe("Lookout");
+    saveProject(storage, { id: "p2", name: "Nether", seed: "1", dimension: "Nether" });
+    expect(() => replaceProjectPlacement(storage, "p2", 200)).toThrow(/vertical world/);
+    expect(readProjects(storage)[1]?.placementY).toBeUndefined();
   });
 });

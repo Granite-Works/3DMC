@@ -246,6 +246,7 @@ export function App() {
   const [measureWayX, setMeasureWayX] = useState("");
   const [measureWayZ, setMeasureWayZ] = useState("");
   const [distance, setDistance] = useState<number | null>(null);
+  const [measureSpan, setMeasureSpan] = useState<string | null>(null);
   const [routes, setRoutes] = useState<SimulatedRoute[]>(() => readRoutes(window.localStorage));
   const [routeName, setRouteName] = useState("Path");
   const [routeFromX, setRouteFromX] = useState("0");
@@ -650,10 +651,13 @@ export function App() {
                     return;
                   }
                   const [fromX, fromZ, toX, toZ] = values.map((value) => Number(value.trim()));
+                  const waypointX = waySet ? Number(measureWayX.trim()) : undefined;
+                  const waypointZ = waySet ? Number(measureWayZ.trim()) : undefined;
                   const points = [{ x: fromX, z: fromZ }];
-                  if (waySet) points.push({ x: Number(measureWayX.trim()), z: Number(measureWayZ.trim()) });
+                  if (waypointX !== undefined && waypointZ !== undefined) points.push({ x: waypointX, z: waypointZ });
                   points.push({ x: toX, z: toZ });
                   setDistance(planLength(points));
+                  setMeasureSpan(chunkSpan(fromX, fromZ, toX, toZ, waypointX, waypointZ));
                 }}
               >
                 <small>Simulated distance. Not a measured Minecraft path.</small>
@@ -665,6 +669,7 @@ export function App() {
                 <label>To Z<input aria-label="Measure to Z" value={measureToZ} onChange={(event) => setMeasureToZ(event.target.value)} /></label>
                 <button type="submit">Measure distance</button>
                 <strong>{distance === null ? "Distance not measured" : `Distance ${distance}`}</strong>
+                {measureSpan ? <p>{measureSpan}</p> : null}
                 <small>Elevation is unknown.</small>
                 <small>Synthetic scenic fixture. Not a world view.</small>
                 <strong>Flat ground: {scenicView(clearScenicColumns).state}. Obstacle {scenicView(clearScenicColumns).obstacle}.</strong>

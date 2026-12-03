@@ -308,3 +308,4 @@ Coordination history only. Product acceptance results stay in the completion led
 - A saved measurement whose proposed elevation differs from its linked project placement says so. The distance was not recalculated. PLN-08 stays not started.
 - A saved route that uses the measured waypoint is named. The distance was not recalculated. PLN-08 stays not started.
 - A saved site point at the measured waypoint is named. The site point was not moved. RTE-10 stays not started.
+- A saved route with an end at the measured waypoint is named. The distance was not recalculated. PLN-08 stays not started.

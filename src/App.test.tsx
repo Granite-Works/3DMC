@@ -160,6 +160,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("A saved route that includes one waypoint says so on its length summary. The length stays horizontal.")).toBeTruthy();
     expect(screen.getByText("A saved route that uses the measured ends is named. The distance is not recalculated.")).toBeTruthy();
     expect(screen.getByText("A saved route that uses the measured waypoint is named. The distance is not recalculated.")).toBeTruthy();
+    expect(screen.getByText("A saved route with an end at the measured waypoint is named. The distance is not recalculated.")).toBeTruthy();
     expect(screen.getByText("A saved site point at the measured waypoint is named. The site point is not moved.")).toBeTruthy();
     expect(screen.getByText("A saved marker at a measured end is named. The marker is not moved.")).toBeTruthy();
     expect(screen.getByText("A saved marker at the measured waypoint is named. The marker is not moved.")).toBeTruthy();
@@ -803,6 +804,30 @@ describe("exploration shell", () => {
     const measure = JSON.parse(localStorage.getItem("3dmc.measure.v1") ?? "{}") as { waypointZ: number };
     expect(storedRoutes[0]?.linkedSiteZ).toBe(4);
     expect(measure.waypointZ).toBe(4);
+  });
+
+  it("names a saved route end at the measured waypoint", () => {
+    localStorage.setItem("3dmc.routes.v1", JSON.stringify([{
+      id: "a",
+      name: "Path",
+      fromX: 0,
+      fromZ: 0,
+      toX: 3,
+      toZ: 0,
+      origin: "simulated",
+    }]));
+    localStorage.setItem("3dmc.measure.v1", JSON.stringify({
+      fromX: 1, fromZ: 0, toX: 4, toZ: 0, waypointX: 0, waypointZ: 0,
+    }));
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Measure" }));
+    expect(screen.getByText("Path has an end at the measured waypoint. The distance was not recalculated.")).toBeTruthy();
+    expect(screen.getByText("Distance 5. Includes one waypoint.")).toBeTruthy();
+    const storedRoutes = JSON.parse(localStorage.getItem("3dmc.routes.v1") ?? "[]") as { fromX: number }[];
+    const measure = JSON.parse(localStorage.getItem("3dmc.measure.v1") ?? "{}") as { waypointX: number; toX: number };
+    expect(storedRoutes[0]?.fromX).toBe(0);
+    expect(measure.waypointX).toBe(0);
+    expect(measure.toX).toBe(4);
   });
 
   it("names a saved site point at a measured end", () => {

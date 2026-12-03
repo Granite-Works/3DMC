@@ -20,7 +20,7 @@ This is the only project status document. The task queue is [ACTIVE_TASKS.md](AC
 | Themes | All six approved themes are available without an account |
 | C compiler | MSYS2 UCRT64 GCC 16.2.0 at `C:\msys64\ucrt64\bin\gcc.exe` |
 | Synthetic scene | The shell and `prototypes/render` use Three.js 0.187.0 for the labelled fixture. ADR 0005. REN rows stay not started. |
-| Shell navigation | Simulated pan, zoom, catalog match reasons, and local save. A local project can restore a synthetic placement override. A manual route stores horizontal length only. Not a generated world. |
+| Shell navigation | Simulated pan, zoom, catalog match reasons, and local save. A catalog group can be hidden from search. A marker can be renamed in place. A local project can restore a synthetic placement override. A manual route stores horizontal length, flags a same-point link, and keeps a route when its linked site leaves the list. Measure reports horizontal distance and unknown elevation. Not a generated world. |
 
 Blocker policies B-01 through B-09 are resolved as product policy. Public deployment, a domain, a logo, paid services, and legal clearance for public registration remain activation requirements. The original SVG inventory is in the application except buried treasure. A fictional local account, a browser outbox, and named local projects can be tested on localhost.
 

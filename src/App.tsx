@@ -651,6 +651,7 @@ export function App() {
                 <label>To Z<input aria-label="Measure to Z" value={measureToZ} onChange={(event) => setMeasureToZ(event.target.value)} /></label>
                 <button type="submit">Measure distance</button>
                 <strong>{distance === null ? "Distance not measured" : `Distance ${distance}`}</strong>
+                <small>Elevation is unknown.</small>
                 <small>Synthetic scenic fixture. Not a world view.</small>
                 <strong>Flat ground: {scenicView(clearScenicColumns).state}. Obstacle {scenicView(clearScenicColumns).obstacle}.</strong>
                 <strong>Raised middle: {scenicView(obstructedScenicColumns).state}. Obstacle {scenicView(obstructedScenicColumns).obstacle}.</strong>

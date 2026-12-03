@@ -44,6 +44,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("The hand-written layer shows its mirror. That mirror is not a schematic file.")).toBeTruthy();
     expect(screen.getByText("The quarter-turn control turns the hand-written layer. Zero leaves that layer as written.")).toBeTruthy();
     expect(screen.getByText("The hand-written placement uses integer coordinates. Reset restores quarter turns and that placement. It does not change the unknown-air choice.")).toBeTruthy();
+    expect(screen.getByText("A saved hand-written transform stays in this browser. The schematic file is missing, so that transform is not a preview.")).toBeTruthy();
     expect(screen.getByText("Public sharing and outbound mail are not connected.")).toBeTruthy();
   });
 
@@ -565,6 +566,24 @@ describe("exploration shell", () => {
     expect(screen.getByText("Hand-written placement X 0, Y 0, Z 0. Chunk 0, 0. Not a generated chunk. Not a schematic file.")).toBeTruthy();
     expect(screen.getByText("Explicit clearance 3. Unknown air 0. Counted by an explicit choice. The footprint was not flattened. Not a schematic file.")).toBeTruthy();
     expect(screen.getByText("Simulated view X: 16 Z: -1")).toBeTruthy();
+  });
+
+  it("restores a hand-written transform when the panel opens again", () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Build planning" }));
+    expect(screen.getByText("Schematic file missing. The saved transform is not a preview.")).toBeTruthy();
+    fireEvent.change(screen.getByLabelText("Placement X"), { target: { value: "16" } });
+    fireEvent.change(screen.getByLabelText("Placement Y"), { target: { value: "5" } });
+    fireEvent.change(screen.getByLabelText("Placement Z"), { target: { value: "-1" } });
+    fireEvent.click(screen.getByRole("button", { name: "Apply placement" }));
+    fireEvent.change(screen.getByLabelText("Quarter turns"), { target: { value: "1" } });
+    fireEvent.click(screen.getByRole("button", { name: "Count unknown air as clearance" }));
+    fireEvent.click(screen.getByRole("button", { name: "Foundation" }));
+    fireEvent.click(screen.getByRole("button", { name: "Build planning" }));
+    expect(screen.getByText("Hand-written placement X 16, Y 5, Z -1. Chunk 1, -1. Not a generated chunk. Not a schematic file.")).toBeTruthy();
+    expect(screen.getByText("Layer after 1 quarter turn: unknown solid / air air. Not a schematic file.")).toBeTruthy();
+    expect(screen.getByText("Explicit clearance 3. Unknown air 0. Counted by an explicit choice. The footprint was not flattened. Not a schematic file.")).toBeTruthy();
+    expect(screen.getByLabelText("Placement X")).toHaveProperty("value", "16");
   });
 
   it("covers a hand-written footprint only when every cell is included", () => {

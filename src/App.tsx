@@ -71,6 +71,7 @@ import { rankSites, separateSites, linkedSiteChunk, linkedSitePoint, placeSites,
 import { catalogGroups, readHiddenGroups, writeHiddenGroups } from "./catalogGroups";
 import type { CatalogGroup } from "./catalog";
 import { extendSearch, type SearchMode } from "./searchScope";
+import { missingSchematicFile, readSchematicTransform, writeSchematicTransform } from "./schematicTransform";
 import { readWorkspace, writeWorkspace } from "./workspace";
 import { readLayers, writeLayers, type LayerSettings } from "./layers";
 import "./shell.css";
@@ -140,14 +141,22 @@ function BuildPlanning({
     [true, false, true],
     [true, true, true],
   ]);
-  const [turns, setTurns] = useState(0);
+  const [storedTransform] = useState(() => readSchematicTransform(window.localStorage));
+  const [turns, setTurns] = useState(storedTransform.turns);
   const [evidence, setEvidence] = useState<ConstraintEvidence>("unknown");
   const [searchMode, setSearchMode] = useState<SearchMode>("fixed");
-  const [countUnknownAir, setCountUnknownAir] = useState(false);
-  const [placement, setPlacement] = useState<HandPlacement>(defaultHandPlacement);
-  const [placeX, setPlaceX] = useState("0");
-  const [placeY, setPlaceY] = useState("0");
-  const [placeZ, setPlaceZ] = useState("0");
+  const [countUnknownAir, setCountUnknownAir] = useState(storedTransform.countUnknownAir);
+  const [placement, setPlacement] = useState<HandPlacement>(storedTransform.placement);
+  const [placeX, setPlaceX] = useState(String(storedTransform.placement.x));
+  const [placeY, setPlaceY] = useState(String(storedTransform.placement.y));
+  const [placeZ, setPlaceZ] = useState(String(storedTransform.placement.z));
+  useEffect(() => {
+    try {
+      writeSchematicTransform(window.localStorage, { turns, placement, countUnknownAir });
+    } catch {
+      onNotice("This browser did not keep the hand-written transform.");
+    }
+  }, [turns, placement, countUnknownAir]);
   const searchStep = extendSearch(["saved"], ["saved", "cell-c"], searchMode);
   const covered = orientedFootprintCovered(cells, turns);
   const unresolved = unresolvedConstraints([
@@ -247,6 +256,7 @@ function BuildPlanning({
       <button type="button" onClick={() => setCountUnknownAir((current) => !current)}>
         {countUnknownAir ? "Leave unknown air unknown" : "Count unknown air as clearance"}
       </button>
+      <small>{missingSchematicFile}</small>
       <small>{placementSentence(placement)}</small>
       <label>Placement X<input aria-label="Placement X" inputMode="numeric" value={placeX} onChange={(event) => setPlaceX(event.target.value)} /></label>
       <label>Placement Y<input aria-label="Placement Y" inputMode="numeric" value={placeY} onChange={(event) => setPlaceY(event.target.value)} /></label>
@@ -1314,6 +1324,7 @@ export function App() {
         <p>The hand-written layer shows its mirror. That mirror is not a schematic file.</p>
         <p>The quarter-turn control turns the hand-written layer. Zero leaves that layer as written.</p>
         <p>The hand-written placement uses integer coordinates. Reset restores quarter turns and that placement. It does not change the unknown-air choice.</p>
+        <p>A saved hand-written transform stays in this browser. The schematic file is missing, so that transform is not a preview.</p>
         <p>An account uses a fictional @example.com address. Its message stays in the local outbox.</p>
         <p>Public sharing and outbound mail are not connected.</p>
         <button type="button" onClick={() => helpDialogRef.current?.close()}>Close</button>

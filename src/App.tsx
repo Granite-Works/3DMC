@@ -918,7 +918,7 @@ export function App() {
       </dialog>
       <dialog ref={projectsDialogRef} className="panel" aria-labelledby="projects-title" onCancel={() => projectsDialogRef.current?.close()}>
         <h2 id="projects-title">Local projects</h2>
-        <p>Saved in this browser. A project is a name and a seed. It is not a Minecraft world.</p>
+        <p>Saved in this browser. A project is a name, a seed, and any synthetic placement override. It is not a Minecraft world.</p>
         <form onSubmit={(event) => {
           event.preventDefault();
           const error = projectError({ name: projectName, seed });
@@ -931,6 +931,7 @@ export function App() {
             name: projectName,
             seed,
             dimension,
+            placementY: placementOverride,
           });
           setProjects(next);
         }}>
@@ -942,9 +943,13 @@ export function App() {
             <button type="button" onClick={() => {
               setSeed(project.seed);
               changeDimension(project.dimension);
-              notify("Opened a local project. The map is still the synthetic fixture.");
+              setPlacementOverride(project.placementY ?? null);
+              setPlacementDraft(String(project.placementY ?? recommendedPlacement));
+              notify(project.placementY == null
+                ? "Opened a local project. The map is still the synthetic fixture."
+                : "Opened a local project. The saved placement is the synthetic fixture override.");
             }}>{project.name}</button>
-            <p>{project.dimension} · seed {project.seed} · simulated</p>
+            <p>{project.dimension} · seed {project.seed} · simulated{project.placementY == null ? "" : ` · placement Y ${project.placementY}`}</p>
             <button type="button" onClick={() => setProjects(deleteProject(window.localStorage, project.id))}>Delete {project.name}</button>
           </div>
         ))}

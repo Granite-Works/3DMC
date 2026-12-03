@@ -45,6 +45,27 @@ describe("exploration shell", () => {
     expect(screen.getByText("From 0, 0 to the simulated view: 0")).toBeTruthy();
   });
 
+  it("restores a synthetic placement saved with a local project", () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Foundation" }));
+    fireEvent.change(screen.getByLabelText("First placement block Y"), { target: { value: "70" } });
+    fireEvent.click(screen.getByRole("button", { name: "Apply elevation" }));
+    expect(screen.getByText("Manual override.")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "My Worlds" }));
+    fireEvent.change(screen.getByLabelText("Project name"), { target: { value: "Camp" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save local project" }));
+    expect(screen.getByText("Overworld · seed 847291630 · simulated · placement Y 70")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Close" }));
+    fireEvent.click(screen.getByRole("button", { name: "Restore recommendation" }));
+    expect(screen.getByText("Using the recommendation.")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "My Worlds" }));
+    fireEvent.click(screen.getByRole("button", { name: "Camp" }));
+    expect(screen.getByRole("status").textContent).toBe("Opened a local project. The saved placement is the synthetic fixture override.");
+    fireEvent.click(screen.getByRole("button", { name: "Close" }));
+    expect(screen.getByText("Manual override.")).toBeTruthy();
+    expect(screen.getByText("70")).toBeTruthy();
+  });
+
   it("saves a local project without storing a world", () => {
     render(<App />);
     fireEvent.click(screen.getByRole("button", { name: "My Worlds" }));

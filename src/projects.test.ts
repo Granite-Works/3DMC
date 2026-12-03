@@ -51,4 +51,28 @@ describe("local projects", () => {
     expect(readProjects(storage)).toEqual(saved);
     expect(deleteProject(storage, "p1")).toEqual([]);
   });
+
+  it("stores an integer placement override and drops a fractional one", () => {
+    const storage = memoryStorage();
+    const saved = saveProject(storage, {
+      id: "p1",
+      name: "Camp",
+      seed: "847291630",
+      dimension: "Overworld",
+      placementY: 70,
+    });
+    expect(saved[0]?.placementY).toBe(70);
+    expect(readProjects(storage)[0]?.placementY).toBe(70);
+    storage.setItem("3dmc.projects.v1", JSON.stringify([
+      { id: "p2", name: "Old", seed: "1", dimension: "Overworld", origin: "simulated", placementY: 1.5 },
+    ]));
+    expect(readProjects(storage)[0]?.placementY).toBeUndefined();
+    expect(() => saveProject(storage, {
+      id: "p3",
+      name: "Bad",
+      seed: "1",
+      dimension: "Overworld",
+      placementY: 1.5,
+    })).toThrow(/integer/);
+  });
 });

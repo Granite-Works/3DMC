@@ -7,12 +7,18 @@ export type LocalProject = {
   seed: string;
   dimension: Dimension;
   origin: "simulated";
+  /** Synthetic first-placement override. Absent means the fixture recommendation. */
+  placementY?: number;
 };
 
 const storageKey = "3dmc.projects.v1";
 
 function dimension(value: unknown): Dimension | null {
   return value === "Overworld" || value === "Nether" || value === "End" ? value : null;
+}
+
+function placementY(value: unknown): number | undefined {
+  return typeof value === "number" && Number.isInteger(value) ? value : undefined;
 }
 
 export function projectError(input: { name: string; seed: string }): string | null {
@@ -34,12 +40,14 @@ export function readProjects(storage: Storage): LocalProject[] {
       if (typeof project.id !== "string" || typeof project.name !== "string" || typeof project.seed !== "string") return [];
       if (project.origin !== "simulated" || !nextDimension) return [];
       if (projectError({ name: project.name, seed: project.seed })) return [];
+      const savedPlacement = placementY(project.placementY);
       return [{
         id: project.id,
         name: project.name,
         seed: project.seed,
         dimension: nextDimension,
         origin: "simulated" as const,
+        ...(savedPlacement === undefined ? {} : { placementY: savedPlacement }),
       }];
     });
   } catch {
@@ -49,16 +57,20 @@ export function readProjects(storage: Storage): LocalProject[] {
 
 export function saveProject(
   storage: Storage,
-  input: { id: string; name: string; seed: string; dimension: Dimension },
+  input: { id: string; name: string; seed: string; dimension: Dimension; placementY?: number | null },
 ): LocalProject[] {
   const error = projectError(input);
   if (error) throw new Error(error);
+  if (input.placementY != null && !Number.isInteger(input.placementY)) {
+    throw new Error("A saved placement Y is an integer.");
+  }
   const next = [...readProjects(storage), {
     id: input.id,
     name: input.name.trim(),
     seed: input.seed,
     dimension: input.dimension,
     origin: "simulated" as const,
+    ...(input.placementY == null ? {} : { placementY: input.placementY }),
   }];
   storage.setItem(storageKey, JSON.stringify(next));
   return next;

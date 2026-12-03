@@ -41,7 +41,7 @@ Release scope and milestone gates stay in the roadmap. This order prefers integr
 | Foundation and earthworks | PLN-06 and PLN-07 passed on the fixture. A cut-plus-fill limit can hide that recommendation. PLN-05 and PLN-15 stay not started. | None for the fixture. A real site stays blocked on generation. |
 | Schematic processing | SCH-07 and SCH-10 passed on hand-written cells. File parsing is not started. | No third-party format is approved. |
 | Infrastructure planning | Shows the horizontal span from 0, 0 to the simulated view. | A validated route still needs terrain. |
-| Local workspace | Seed, view, theme, simulated markers, and named local projects save locally. | Public sync stays closed. |
+| Local workspace | Seed, view, theme, simulated markers, and named local projects save locally. A project can store the synthetic placement override and restore it. A real site is not saved. | Public sync stays closed. |
 | Accounts and sync | A fictional local account and browser outbox exist. Public registration stays closed. | Legal review before a public sign-up. |
 | Companion integration | Local design may proceed. The existing world is not modified. | Connection details only when an external test starts. |
 | Collaboration | Later than local projects. | Accounts. |
@@ -53,6 +53,6 @@ Release scope and milestone gates stay in the roadmap. This order prefers integr
 The project stop hook reads only this section. It is not the progression mechanism for the current turn. `status: active` allows a follow-up when the hook runs. Release blockers stay in `RELEASE_BLOCKERS.md`.
 
 status: active
-next: Continue the execution plan above. Do not stop after one deliverable. A blocked component does not stop the others. Do not select an engine.
+next: Continue the execution plan above. Do not stop after one deliverable. A blocked component does not stop the others. Do not select an engine. Do not retune generation against the used holdouts.
 
 Product policies and the gates that remain open are in [USER_DECISIONS.md](USER_DECISIONS.md). External release blockers are in [RELEASE_BLOCKERS.md](RELEASE_BLOCKERS.md). The user accepted the Minecraft EULA on 2026-12-02 for disposable official server jars.

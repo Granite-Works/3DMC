@@ -102,4 +102,5 @@ Coordination history only. Product acceptance results stay in the completion led
 - The fresh 26.3 holdout dry surface misses are snow on snowy plains predicted as grass. Ocean surface misses include ice. Ground and water counts did not change, and the engine was not fitted to them. Snowy plains are not a named biome surface, so they use the default rule.
 - A synthetic site four blocks from a kept site is removed. A site eighty blocks away stays. PLN-12 stays not started.
 - Clearing the synthetic site list leaves a saved marker in place. PLN-13 stays not started.
+- A local project stores an integer synthetic placement override and restores it. A real site is still not saved.
 - A synthetic foundation limit hides the recommendation when cut plus fill is too large. A manual elevation still applies. The same limit removes synthetic build-planning sites. PLN-05 and PLN-15 stay not started.

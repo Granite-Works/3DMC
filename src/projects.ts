@@ -105,6 +105,18 @@ export function projectVersionDifference(projects: readonly { versionLabel?: str
   return "The saved projects were not all saved for the same version. The projects were not changed.";
 }
 
+/** Saved projects that were not all saved with the same placement say so. A missing placement is not a difference. */
+export function projectPlacementDifference(
+  projects: readonly { placementY?: number | null }[],
+): string | null {
+  const keys = projects
+    .filter((project) => project.placementY != null)
+    .map((project) => String(project.placementY));
+  if (keys.length < 2) return null;
+  if (new Set(keys).size < 2) return null;
+  return "The saved projects were not all saved with the same placement. The projects were not changed.";
+}
+
 /** A saved project with no placement says so when another saved project has one. The project stays. */
 export function missingProjectPlacementNote(
   project: { placementY?: number | null },

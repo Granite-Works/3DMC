@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { defaultSchematicTransform, readSchematicTransform, writeSchematicTransform } from "./schematicTransform";
+import { defaultSchematicTransform, readSchematicTransform, readSchematicTransformRecord, writeSchematicTransform } from "./schematicTransform";
 
 function memoryStorage(): Storage {
   const values = new Map<string, string>();
@@ -24,8 +24,11 @@ describe("hand-written transform storage", () => {
     storage.setItem("3dmc.schematic-transform.v1", "{\"turns\":1,\"placement\":{\"x\":16,\"y\":5,\"z\":-1},\"countUnknownAir\":true}");
     expect(readSchematicTransform(storage).mirrored).toBe(false);
     storage.setItem("3dmc.schematic-transform.v1", "{\"turns\":4}");
-    expect(readSchematicTransform(storage)).toEqual(defaultSchematicTransform());
+    expect(readSchematicTransformRecord(storage)).toEqual({ transform: defaultSchematicTransform(), discarded: true });
     storage.setItem("3dmc.schematic-transform.v1", "not json");
     expect(readSchematicTransform(storage)).toEqual(defaultSchematicTransform());
+    expect(readSchematicTransformRecord(storage).discarded).toBe(true);
+    storage.removeItem("3dmc.schematic-transform.v1");
+    expect(readSchematicTransformRecord(storage).discarded).toBe(false);
   });
 });

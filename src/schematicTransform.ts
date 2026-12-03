@@ -22,10 +22,14 @@ function coordinate(value: unknown): number | null {
   return typeof value === "number" && Number.isInteger(value) ? value : null;
 }
 
-export function readSchematicTransform(storage: Storage): SchematicTransform {
+export type TransformRead = { transform: SchematicTransform; discarded: boolean };
+
+/** A missing record is not malformed. Invalid JSON or coordinates are discarded. */
+export function readSchematicTransformRecord(storage: Storage): TransformRead {
+  const fallback = { transform: defaultSchematicTransform(), discarded: false };
   try {
     const raw = storage.getItem(storageKey);
-    if (!raw) return defaultSchematicTransform();
+    if (!raw) return fallback;
     const parsed = JSON.parse(raw) as {
       turns?: unknown;
       countUnknownAir?: unknown;
@@ -36,16 +40,25 @@ export function readSchematicTransform(storage: Storage): SchematicTransform {
     const x = coordinate(parsed.placement?.x);
     const y = coordinate(parsed.placement?.y);
     const z = coordinate(parsed.placement?.z);
-    if (turns === null || x === null || y === null || z === null) return defaultSchematicTransform();
+    if (turns === null || x === null || y === null || z === null) {
+      return { transform: defaultSchematicTransform(), discarded: true };
+    }
     return {
-      turns,
-      placement: { x, y, z },
-      countUnknownAir: parsed.countUnknownAir === true,
-      mirrored: parsed.mirrored === true,
+      transform: {
+        turns,
+        placement: { x, y, z },
+        countUnknownAir: parsed.countUnknownAir === true,
+        mirrored: parsed.mirrored === true,
+      },
+      discarded: false,
     };
   } catch {
-    return defaultSchematicTransform();
+    return { transform: defaultSchematicTransform(), discarded: true };
   }
+}
+
+export function readSchematicTransform(storage: Storage): SchematicTransform {
+  return readSchematicTransformRecord(storage).transform;
 }
 
 export function writeSchematicTransform(storage: Storage, transform: SchematicTransform): void {
@@ -53,3 +66,5 @@ export function writeSchematicTransform(storage: Storage, transform: SchematicTr
 }
 
 export const missingSchematicFile = "Schematic file missing. The saved transform is not a preview.";
+
+export const discardedTransform = "A malformed transform was discarded. The schematic file is still missing.";

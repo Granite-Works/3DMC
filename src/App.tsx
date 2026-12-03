@@ -77,7 +77,7 @@ import { acceptedAvoid, diversitySentence, emptySiteSentence, preferSite, rankSi
 import { catalogGroups, readHiddenGroups, writeHiddenGroups } from "./catalogGroups";
 import type { CatalogGroup } from "./catalog";
 import { coverageSentence, extendSearch, type SearchMode } from "./searchScope";
-import { missingSchematicFile, readSchematicTransform, writeSchematicTransform } from "./schematicTransform";
+import { discardedTransform, missingSchematicFile, readSchematicTransformRecord, writeSchematicTransform } from "./schematicTransform";
 import { readWorkspace, writeWorkspace } from "./workspace";
 import { readLayers, writeLayers, type LayerSettings } from "./layers";
 import "./shell.css";
@@ -167,7 +167,8 @@ function BuildPlanning({
     [true, false, true],
     [true, true, true],
   ]);
-  const [storedTransform] = useState(() => readSchematicTransform(window.localStorage));
+  const [storedRead] = useState(() => readSchematicTransformRecord(window.localStorage));
+  const storedTransform = storedRead.transform;
   const [turns, setTurns] = useState(storedTransform.turns);
   const [evidence, setEvidence] = useState<ConstraintEvidence>("unknown");
   const [searchMode, setSearchMode] = useState<SearchMode>("fixed");
@@ -329,6 +330,7 @@ function BuildPlanning({
         {countUnknownAir ? "Leave unknown air unknown" : "Count unknown air as clearance"}
       </button>
       <small>{missingSchematicFile}</small>
+      {storedRead.discarded ? <small>{discardedTransform}</small> : null}
       <small>{regionOffsetSentence()}</small>
       <small>{regionPositionSentence(placement)}</small>
       <small>{placementSentence(placement)}</small>
@@ -1450,6 +1452,7 @@ export function App() {
         <p>The quarter-turn control turns the hand-written layer. Zero leaves that layer as written.</p>
         <p>The hand-written placement uses integer coordinates. Reset restores quarter turns, the mirror, and that placement. It does not change the unknown-air choice.</p>
         <p>A saved hand-written transform stays in this browser. The schematic file is missing, so that transform is not a preview.</p>
+        <p>A malformed hand-written transform is discarded. The schematic file is still missing.</p>
         <p>Avoiding a planning site removes it from the list. A linked route stays and says the site is not listed.</p>
         <p>Preferring ground-64 puts that site first. The preference is not a suitability percentage.</p>
         <p>An empty site list says why. It does not clear the limit or an avoid choice.</p>

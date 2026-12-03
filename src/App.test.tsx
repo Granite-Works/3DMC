@@ -45,6 +45,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("The quarter-turn control turns the hand-written layer. Zero leaves that layer as written.")).toBeTruthy();
     expect(screen.getByText("The hand-written placement uses integer coordinates. Reset restores quarter turns, the mirror, and that placement. It does not change the unknown-air choice.")).toBeTruthy();
     expect(screen.getByText("A saved hand-written transform stays in this browser. The schematic file is missing, so that transform is not a preview.")).toBeTruthy();
+    expect(screen.getByText("A malformed hand-written transform is discarded. The schematic file is still missing.")).toBeTruthy();
     expect(screen.getByText("Avoiding a planning site removes it from the list. A linked route stays and says the site is not listed.")).toBeTruthy();
     expect(screen.getByText("Preferring ground-64 puts that site first. The preference is not a suitability percentage.")).toBeTruthy();
     expect(screen.getByText("An empty site list says why. It does not clear the limit or an avoid choice.")).toBeTruthy();
@@ -673,10 +674,20 @@ describe("exploration shell", () => {
     expect(screen.getByText(offset)).toBeTruthy();
   });
 
+  it("discards a malformed hand-written transform and keeps the default", () => {
+    localStorage.setItem("3dmc.schematic-transform.v1", "not json");
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Build planning" }));
+    expect(screen.getByText("A malformed transform was discarded. The schematic file is still missing.")).toBeTruthy();
+    expect(screen.getByText("Hand-written placement X 0, Y 0, Z 0. Chunk 0, 0. Not a generated chunk. Not a schematic file.")).toBeTruthy();
+    expect(JSON.parse(localStorage.getItem("3dmc.schematic-transform.v1") ?? "")).toMatchObject({ turns: 0, mirrored: false });
+  });
+
   it("restores a hand-written transform when the panel opens again", () => {
     render(<App />);
     fireEvent.click(screen.getByRole("button", { name: "Build planning" }));
     expect(screen.getByText("Schematic file missing. The saved transform is not a preview.")).toBeTruthy();
+    expect(screen.queryByText("A malformed transform was discarded. The schematic file is still missing.")).toBeNull();
     fireEvent.change(screen.getByLabelText("Placement X"), { target: { value: "16" } });
     fireEvent.change(screen.getByLabelText("Placement Y"), { target: { value: "5" } });
     fireEvent.change(screen.getByLabelText("Placement Z"), { target: { value: "-1" } });

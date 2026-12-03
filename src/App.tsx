@@ -1777,7 +1777,7 @@ export function App() {
         <p>A display name uses that same 80-character limit. A longer name does not create an account.</p>
         <p>A saved route can name a road, a bridge, or a tunnel. That label does not change the length.</p>
         <p>A saved route names when the dimension differs. The length is not recalculated.</p>
-        <p>Copying a route copies its name, ends, kind, seed, and dimension. It does not copy terrain.</p>
+        <p>Copying a route copies its name, ends, kind, seed, dimension, and a proposed elevation when one is saved. It does not copy terrain.</p>
         <p>A fictional address can be at most 80 characters. A longer address does not create an account.</p>
         <p>A local project names when its dimension differs. The project is not changed.</p>
         <p>A local outbox message can be at most 80 characters. A longer message is not kept.</p>

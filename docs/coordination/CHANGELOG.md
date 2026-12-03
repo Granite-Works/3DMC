@@ -212,3 +212,4 @@ Coordination history only. Product acceptance results stay in the completion led
 - A saved route can name a proposed elevation. Ground elevation stays unknown, and the length stays horizontal. RTE-04 stays not started.
 - The 1.21.11 beach surface condition is a biome check whose results are sand and sandstone. It was not applied. GEN-02 and GEN-04 stay failed.
 - A saved measurement can name a proposed elevation. Ground elevation stays unknown, and the distance stays horizontal. PLN-08 stays not started.
+- Copying a route includes a proposed elevation when one is saved. It does not copy terrain. RTE-04 stays not started.

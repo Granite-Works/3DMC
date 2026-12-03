@@ -59,6 +59,11 @@ describe("simulated routes", () => {
       dimension: "Overworld",
     });
     expect(copied.terrain).toBeUndefined();
+    const proposed = JSON.parse(routeMetadata({
+      id: "a", name: "Direct", fromX: 0, fromZ: 0, toX: 3, toZ: 0, origin: "simulated", proposedY: 70,
+    })) as Record<string, unknown>;
+    expect(proposed.proposedY).toBe(70);
+    expect(proposed.terrain).toBeUndefined();
   });
 
   it("picks the shorter horizontal route and keeps stored integers", () => {

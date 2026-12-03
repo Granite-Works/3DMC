@@ -1197,6 +1197,13 @@ describe("exploration shell", () => {
     expect(screen.getByText("Layer after 1 quarter turn: unknown solid / air air. Not a schematic file.")).toBeTruthy();
     expect(screen.getByText("Turned cells. unknown at X 0, Y 0, Z 0. solid at X 1, Y 0, Z 0. air at X 0, Y 0, Z 1. air at X 1, Y 0, Z 1. Not a schematic file.")).toBeTruthy();
     expect(screen.getByText("Hand-written facing: south. Not a block state from a file.")).toBeTruthy();
+    fireEvent.change(screen.getByLabelText("Quarter turns"), { target: { value: "2" } });
+    expect(screen.getByText("Turned cells. air at X 0, Y 0, Z 0. unknown at X 1, Y 0, Z 0. air at X 0, Y 0, Z 1. solid at X 1, Y 0, Z 1. Not a schematic file.")).toBeTruthy();
+    expect(screen.getByText("Hand-written facing: west. Not a block state from a file.")).toBeTruthy();
+    fireEvent.change(screen.getByLabelText("Quarter turns"), { target: { value: "3" } });
+    expect(screen.getByText("Turned cells. air at X 0, Y 0, Z 0. air at X 1, Y 0, Z 0. solid at X 0, Y 0, Z 1. unknown at X 1, Y 0, Z 1. Not a schematic file.")).toBeTruthy();
+    expect(screen.getByText("Hand-written facing: north. Not a block state from a file.")).toBeTruthy();
+    fireEvent.change(screen.getByLabelText("Quarter turns"), { target: { value: "0" } });
     expect(screen.getByText("Explicit clearance 2. Unknown air 1. A quarter turn does not change that. The footprint was not flattened. Not a schematic file.")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Count unknown air as clearance" }));
     expect(screen.getByText("Explicit clearance 3. Unknown air 0. Counted by an explicit choice. The footprint was not flattened. Not a schematic file.")).toBeTruthy();

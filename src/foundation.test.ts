@@ -164,6 +164,14 @@ describe("foundation elevation", () => {
     expect(turnedCellSentence(layer, 1, { x: 16, y: 5, z: -1 })).toBe(
       "Turned cells. unknown at X 16, Y 5, Z -1. solid at X 17, Y 5, Z -1. air at X 16, Y 5, Z 0. air at X 17, Y 5, Z 0. Not a schematic file.",
     );
+    expect(turnedCellSentence(layer, 2)).toBe(
+      "Turned cells. air at X 0, Y 0, Z 0. unknown at X 1, Y 0, Z 0. air at X 0, Y 0, Z 1. solid at X 1, Y 0, Z 1. Not a schematic file.",
+    );
+    expect(turnedCellSentence(layer, 3)).toBe(
+      "Turned cells. air at X 0, Y 0, Z 0. air at X 1, Y 0, Z 0. solid at X 0, Y 0, Z 1. unknown at X 1, Y 0, Z 1. Not a schematic file.",
+    );
+    expect(turnedFacing(2, false)).toBe("west");
+    expect(turnedFacing(3, false)).toBe("north");
     expect(placementSentence(defaultHandPlacement)).toBe(
       "Hand-written placement X 0, Y 0, Z 0. Chunk 0, 0. Not a generated chunk. Not a schematic file.",
     );

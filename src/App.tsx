@@ -2006,6 +2006,7 @@ export function App() {
         <p>A linked project saved for another seed is named. The saved route, measurement, and marker stay.</p>
         <p>Saved routes with different seeds say so. The lengths stay horizontal.</p>
         <p>Saved routes with different dimensions say so. The lengths stay horizontal.</p>
+        <p>Saved routes with different kinds say so. A kind is not a built route, and the length stays horizontal.</p>
         <p>Deleting a local account leaves the outbox in this browser. Nothing is sent.</p>
         <p>A local outbox message can be removed from this browser. Nothing is sent.</p>
         <p>A repeated outbox subject is numbered on its remove control. The saved subject stays. Nothing is sent.</p>

@@ -98,6 +98,12 @@ describe("simulated routes", () => {
       "Direct and Also have the same horizontal length. The saved dimensions differ. Construction effort is unknown.",
     );
     expect(lengthTradeoff([
+      { ...direct, kind: "road" },
+      { ...direct, id: "c", name: "Also", kind: "bridge" },
+    ])).toBe(
+      "Direct and Also have the same horizontal length. The saved kinds differ. Construction effort is unknown.",
+    );
+    expect(lengthTradeoff([
       direct,
       { ...direct, id: "c", name: "Also" },
       { ...direct, id: "e", name: "Third" },

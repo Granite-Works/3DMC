@@ -190,17 +190,20 @@ export function lengthTradeoff(routes: readonly SimulatedRoute[]): string | null
   const difference = routeLength(longer) - routeLength(shorter);
   const seedsDiffer = new Set(routes.map((route) => route.seed ?? "")).size > 1;
   const dimensionsDiffer = new Set(routes.map((route) => route.dimension ?? "")).size > 1;
+  const kindsDiffer = new Set(routes.map((route) => route.kind ?? "")).size > 1;
   const seedClause = seedsDiffer ? "The saved seeds differ. " : "";
   const dimensionClause = dimensionsDiffer ? "The saved dimensions differ. " : "";
+  const kindClause = kindsDiffer ? "The saved kinds differ. " : "";
+  const differenceClauses = `${seedClause}${dimensionClause}${kindClause}`;
   if (difference === 0) {
     if (routes.length > 2) {
-      return `All ${routes.length} saved routes have the same horizontal length. ${seedClause}${dimensionClause}Construction effort is unknown.`;
+      return `All ${routes.length} saved routes have the same horizontal length. ${differenceClauses}Construction effort is unknown.`;
     }
-    return `${longer.name} and ${shorter.name} have the same horizontal length. ${seedClause}${dimensionClause}Construction effort is unknown.`;
+    return `${longer.name} and ${shorter.name} have the same horizontal length. ${differenceClauses}Construction effort is unknown.`;
   }
   const unit = difference === 1 ? "block" : "blocks";
   const compared = routes.length > 2 ? `${routes.length} saved routes were compared. ` : "";
-  return `${compared}${longer.name} is ${difference} ${unit} longer than ${shorter.name}. That difference is horizontal length only. ${seedClause}${dimensionClause}Construction effort is unknown.`;
+  return `${compared}${longer.name} is ${difference} ${unit} longer than ${shorter.name}. That difference is horizontal length only. ${differenceClauses}Construction effort is unknown.`;
 }
 
 export function readRoutes(storage: Storage): SimulatedRoute[] {

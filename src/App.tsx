@@ -68,10 +68,10 @@ import { themes, type ThemeId } from "./themes";
 import { MapCanvas, type MapCameraHandle } from "./map/MapCanvas";
 import { readMarkers, replaceMarker, viewMarkerSentence, writeMarkers, type SimulatedMarker } from "./markers";
 import { chunkLabel, chunkSpan, elevationDistinction, horizontalDistance, measureSeedNote, measuredLength, measuredSpan, planLength, readMeasure, writeMeasure, type SavedMeasure } from "./measure";
-import { readRoutes, replaceRoute, linkedSiteMoveNote, linkedSiteNote, routeSummary, shortestHorizontal, writeRoutes, type SimulatedRoute } from "./routes";
+import { readRoutes, replaceRoute, linkedSiteMoveNote, linkedSiteNote, routeSeedNote, routeSummary, shortestHorizontal, writeRoutes, type SimulatedRoute } from "./routes";
 import { approximateScenicColumns, clearScenicColumns, obstructedScenicColumns, scenicView } from "./scenic";
 import { readSiteChoices, writeSiteChoices } from "./siteChoices";
-import { acceptedAvoid, emptySiteSentence, preferSite, rankSites, readSiteMoves, separateSites, linkedSiteChunk, linkedSitePoint, placeSites, visibleSiteIds, writeSiteMoves, type SitePoint } from "./sites";
+import { acceptedAvoid, diversitySentence, emptySiteSentence, preferSite, rankSites, readSiteMoves, separateSites, linkedSiteChunk, linkedSitePoint, placeSites, visibleSiteIds, writeSiteMoves, type SitePoint } from "./sites";
 import { catalogGroups, readHiddenGroups, writeHiddenGroups } from "./catalogGroups";
 import type { CatalogGroup } from "./catalog";
 import { coverageSentence, extendSearch, type SearchMode } from "./searchScope";
@@ -224,6 +224,7 @@ function BuildPlanning({
           Move {site.id}
         </button>
       ))}
+      {diversitySentence(rankedSites) ? <small>{diversitySentence(rankedSites)}</small> : null}
       {removedNearby > 0 ? <small>{removedNearby} nearby duplicate on this fixture was removed.</small> : null}
       <small>An avoided site leaves this list. A linked route stays.</small>
       <small>A preference changes the order. It is not a suitability percentage.</small>
@@ -902,6 +903,7 @@ export function App() {
                   const linkedPoint = routeLink === "ground-66" || routeLink === "ground-64"
                     ? linkedSitePoint(routeLink, siteLimit, siteMoves, avoided, requireSlope)
                     : null;
+                  const routeSeed = signedSeed(seed.trim());
                   const draft: SimulatedRoute = {
                     id: editingRouteId ?? crypto.randomUUID(),
                     name: routeName.trim() || "Route",
@@ -913,6 +915,7 @@ export function App() {
                     ...(routeLink === "ground-66" || routeLink === "ground-64"
                       ? { linkedSiteId: routeLink, ...(linkedPoint ? { linkedSiteX: linkedPoint.x, linkedSiteZ: linkedPoint.z } : {}) }
                       : {}),
+                    ...(routeSeed ? { seed: routeSeed } : {}),
                     origin: "simulated",
                   };
                   const next = editingRouteId ? replaceRoute(routes, draft) : [...routes, draft];
@@ -953,6 +956,7 @@ export function App() {
                   return (
                   <div key={route.id}>
                     <p>{routeSummary(route)}</p>
+                    {routeSeedNote(route.seed, signedSeed(seed.trim())) ? <p>{routeSeedNote(route.seed, signedSeed(seed.trim()))}</p> : null}
                     <p>{chunkSpan(route.fromX, route.fromZ, route.toX, route.toZ, route.waypointX, route.waypointZ)}</p>
                     {siteNote ? <p>{siteNote}</p> : null}
                     {siteMove ? <p>{siteMove}</p> : null}
@@ -1448,6 +1452,8 @@ export function App() {
         <p>A completed measurement stays in this browser. It is not a Minecraft path.</p>
         <p>The hand-written search says whether its defined area is covered. It is not a world search.</p>
         <p>A saved measurement names when the seed differs. The distance is not recalculated.</p>
+        <p>The two listed sites say how far apart they are and whether cut and fill differ.</p>
+        <p>A saved route names when the seed differs. The length is not recalculated.</p>
         <p>An account uses a fictional @example.com address. Its message stays in the local outbox.</p>
         <p>Public sharing and outbound mail are not connected.</p>
         <button type="button" onClick={() => helpDialogRef.current?.close()}>Close</button>

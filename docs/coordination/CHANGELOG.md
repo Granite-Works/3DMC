@@ -152,3 +152,5 @@ Coordination history only. Product acceptance results stay in the completion led
 - A moved planning site stays in this browser. Restore returns the fixture positions and clears the moved-site flag. RTE-10 stays not started.
 - The hand-written search says when its defined area is incomplete and when that area is covered. It does not claim a world search. PLN-11 stays not started.
 - A saved measurement keeps its distance when the seed changes and says the measurement was saved for a different seed. PLN-13 stays not started.
+- The two listed sites say they are 80 blocks apart and that cut and fill differ. There is no suitability percentage. PLN-12 stays not started.
+- A saved route keeps its length when the seed changes and says the route was saved for a different seed. A route with no saved seed does not invent a difference. RTE-04 stays not started.

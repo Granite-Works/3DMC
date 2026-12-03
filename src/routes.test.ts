@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readRoutes, replaceRoute, routeLength, routeLink, routeSummary, linkedSiteMoveNote, linkedSiteNote, shortestHorizontal, writeRoutes, type SimulatedRoute } from "./routes";
+import { readRoutes, replaceRoute, routeLength, routeLink, routeSeedNote, routeSummary, linkedSiteMoveNote, linkedSiteNote, shortestHorizontal, writeRoutes, type SimulatedRoute } from "./routes";
 
 function memoryStorage(): Storage {
   const values = new Map<string, string>();
@@ -76,6 +76,10 @@ describe("simulated routes", () => {
     const storage = memoryStorage();
     writeRoutes(storage, [linked, { ...linked, id: "b", linkedSiteId: "other" }]);
     expect(readRoutes(storage).map((route) => route.linkedSiteId)).toEqual(["ground-66", undefined]);
+    writeRoutes(storage, [{ ...linked, seed: "1" }]);
+    expect(readRoutes(storage)[0]?.seed).toBe("1");
+    expect(routeSeedNote("1", "2")).toBe("This route was saved for a different seed. The length was not recalculated.");
+    expect(routeSeedNote(undefined, "2")).toBeNull();
     expect(linkedSiteNote("ground-66", ["ground-66"])).toBe("Linked to ground-66.");
     expect(linkedSiteNote("ground-66", [])).toBe("Linked site ground-66 is not in the current list.");
   });

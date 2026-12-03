@@ -13,6 +13,7 @@ export type SimulatedRoute = {
   linkedSiteId?: string;
   linkedSiteX?: number;
   linkedSiteZ?: number;
+  seed?: string;
   origin: "simulated";
 };
 
@@ -98,6 +99,7 @@ export function readRoutes(storage: Storage): SimulatedRoute[] {
       const linkedPoint = linkedSiteId !== undefined && linkedSiteX !== undefined && linkedSiteZ !== undefined
         ? { linkedSiteX, linkedSiteZ }
         : {};
+      const seed = typeof route.seed === "string" && /^-?\d+$/.test(route.seed) ? route.seed : undefined;
       return [{
         id: route.id,
         name: route.name,
@@ -108,12 +110,19 @@ export function readRoutes(storage: Storage): SimulatedRoute[] {
         ...(waypointX === undefined ? {} : { waypointX, waypointZ }),
         ...(linkedSiteId === undefined ? {} : { linkedSiteId }),
         ...linkedPoint,
+        ...(seed ? { seed } : {}),
         origin: "simulated" as const,
       }];
     });
   } catch {
     return [];
   }
+}
+
+/** A saved route keeps its length when the seed changes. */
+export function routeSeedNote(savedSeed: string | undefined, currentSeed: string | null): string | null {
+  if (!savedSeed || !currentSeed || savedSeed === currentSeed) return null;
+  return "This route was saved for a different seed. The length was not recalculated.";
 }
 
 export function writeRoutes(storage: Storage, routes: readonly SimulatedRoute[]): void {

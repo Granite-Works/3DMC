@@ -55,6 +55,8 @@ describe("exploration shell", () => {
     expect(screen.getByText("A completed measurement stays in this browser. It is not a Minecraft path.")).toBeTruthy();
     expect(screen.getByText("The hand-written search says whether its defined area is covered. It is not a world search.")).toBeTruthy();
     expect(screen.getByText("A saved measurement names when the seed differs. The distance is not recalculated.")).toBeTruthy();
+    expect(screen.getByText("The two listed sites say how far apart they are and whether cut and fill differ.")).toBeTruthy();
+    expect(screen.getByText("A saved route names when the seed differs. The length is not recalculated.")).toBeTruthy();
     expect(screen.getByText("Public sharing and outbound mail are not connected.")).toBeTruthy();
   });
 
@@ -79,6 +81,12 @@ describe("exploration shell", () => {
     expect(screen.getByText("Bent: length 9. Elevation unknown.")).toBeTruthy();
     expect(screen.getByText("From chunk 0, 0 to chunk 0, 0. Through chunk 0, 0. Not a generated chunk.")).toBeTruthy();
     expect(screen.getByText("Shortest horizontal length: Path. Construction effort and scenic value are unknown.")).toBeTruthy();
+    fireEvent.change(screen.getByLabelText("Seed"), { target: { value: "1" } });
+    expect(screen.getAllByText("This route was saved for a different seed. The length was not recalculated.")).toHaveLength(2);
+    expect(screen.getByText("Path: length 3. Elevation unknown.")).toBeTruthy();
+    expect(screen.getByText("Bent: length 9. Elevation unknown.")).toBeTruthy();
+    fireEvent.change(screen.getByLabelText("Seed"), { target: { value: "847291630" } });
+    expect(screen.queryAllByText("This route was saved for a different seed. The length was not recalculated.")).toHaveLength(0);
     fireEvent.click(screen.getByRole("button", { name: "Delete Path" }));
     expect(screen.queryByText("Shortest horizontal length: Path. Construction effort and scenic value are unknown.")).toBeNull();
   });
@@ -754,6 +762,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("Viewport mode added the newly visible cell. Added cell-c.")).toBeTruthy();
     expect(screen.getByText("Checked saved, cell-c. The defined area is covered. This is not a world search.")).toBeTruthy();
     expect(screen.getByText(/ground-66: cut 30, fill 30/)).toBeTruthy();
+    expect(screen.getByText("ground-64 is 80 blocks from ground-66. Cut and fill differ. No suitability percentage.")).toBeTruthy();
     expect(screen.getByText("ground-66. Chunk 0, 0. Not a generated chunk. ground-64. Chunk 5, 0. Not a generated chunk.")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Show ground-64" }));
     expect(screen.getByRole("status").textContent).toBe("Simulated view moved to the planning site. Not a generated location.");

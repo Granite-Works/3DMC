@@ -1,6 +1,6 @@
 /** Rank by cut plus fill, shown separately. No suitability percentage. */
 import { specificationFootprint, terrainCutFill } from "./foundation";
-import { chunkLabel } from "./measure";
+import { chunkLabel, horizontalDistance } from "./measure";
 
 export type SiteMeasure = {
   id: string;
@@ -70,6 +70,18 @@ export function placeSites(overrides: Readonly<Record<string, SitePoint>> = {}):
     if (!moved || !Number.isInteger(moved.x) || !Number.isInteger(moved.z)) return site;
     return { ...site, x: moved.x, z: moved.z };
   });
+}
+
+/** The first two listed positions. Cut and fill are compared. There is no percentage. */
+export function diversitySentence(sites: readonly RankedSite[]): string | null {
+  const placed = sites.filter((site): site is RankedSite & { x: number; z: number } => (
+    site.x !== undefined && site.z !== undefined
+  ));
+  const [first, second] = placed;
+  if (!first || !second) return null;
+  const apart = horizontalDistance(first.x, first.z, second.x, second.z);
+  const work = first.cut === second.cut && first.fill === second.fill ? "Cut and fill match." : "Cut and fill differ.";
+  return `${second.id} is ${apart} blocks from ${first.id}. ${work} No suitability percentage.`;
 }
 
 /** Why the fixture list is empty. The sentence does not change the limit or an avoid choice. */

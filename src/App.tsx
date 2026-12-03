@@ -89,6 +89,7 @@ import { readSiteChoices, writeSiteChoices } from "./siteChoices";
 import { acceptedAvoid, diversitySentence, emptySiteSentence, preferSite, rankSites, readSiteMoves, separateSites, linkedSiteChunk, linkedSitePoint, placeSites, visibleSiteIds, writeSiteMoves, type SitePoint } from "./sites";
 import { catalogGroups, readHiddenGroups, writeHiddenGroups } from "./catalogGroups";
 import type { CatalogGroup } from "./catalog";
+import { readPanelLayout, writePanelLayout } from "./panelLayout";
 import { readPlanningFixture, writePlanningFixture } from "./planningFixture";
 import { coverageSentence, extendSearch, type SearchMode } from "./searchScope";
 import { discardedTransform, missingSchematicFile, outsidePlacement, readSchematicTransformRecord, writeSchematicTransform } from "./schematicTransform";
@@ -451,8 +452,9 @@ export function App() {
   const [seed, setSeed] = useState(() => readWorkspace(window.localStorage).seed);
   const [dimension, setDimension] = useState<Dimension>(() => readWorkspace(window.localStorage).dimension);
   const [tool, setTool] = useState<(typeof tools)[number]["id"]>("explore");
-  const [leftClosed, setLeftClosed] = useState(false);
-  const [rightClosed, setRightClosed] = useState(false);
+  const [storedPanels] = useState(() => readPanelLayout(window.localStorage));
+  const [leftClosed, setLeftClosed] = useState(storedPanels.toolsClosed);
+  const [rightClosed, setRightClosed] = useState(storedPanels.searchClosed);
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [selection, setSelection] = useState<CatalogEntry | null>(
@@ -534,6 +536,14 @@ export function App() {
   const matches = useMemo(() => searchCatalog(catalog, dimension, query), [dimension, query]);
   const showingExamples = selection?.id === "village" && dimension === "Overworld";
   const example = showingExamples ? villageExamples[exampleIndex] : null;
+
+  useEffect(() => {
+    try {
+      writePanelLayout(window.localStorage, { toolsClosed: leftClosed, searchClosed: rightClosed });
+    } catch {
+      setNotice("This browser did not keep the panel layout.");
+    }
+  }, [leftClosed, rightClosed]);
 
   useEffect(() => {
     let style = document.getElementById("theme-css");
@@ -1758,6 +1768,7 @@ export function App() {
       <dialog ref={helpDialogRef} className="panel" aria-labelledby="help-title" onCancel={() => helpDialogRef.current?.close()}>
         <h2 id="help-title">Local testing</h2>
         <p>The map picture is a synthetic height fixture. It is not a generated Minecraft world.</p>
+        <p>A collapsed tools sidebar and a collapsed search stay collapsed in this browser.</p>
         <p>Generate asks the local adapter for approximate stored-cell biomes. Overworld ground is a separate approximate density sample. Water and vegetation stay unsupported.</p>
         <p>The density sample does not place snow or ice.</p>
         <p>The density sample does not place snowy trees.</p>

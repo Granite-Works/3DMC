@@ -405,6 +405,16 @@ export function measureSeedNote(savedSeed: string | undefined, currentSeed: stri
   return "This measurement was saved for a different seed. The distance was not recalculated.";
 }
 
+/** A saved measurement with no seed says so when the workspace has a seed. The distance stays. */
+export function measureMissingSeedNote(
+  saved: string | undefined,
+  current: string | null,
+  savedMeasure: boolean,
+): string | null {
+  if (!savedMeasure || saved || !current) return null;
+  return "No seed is saved. The distance was not recalculated.";
+}
+
 export function measuredSpan(measure: SavedMeasure): string {
   return chunkSpan(measure.fromX, measure.fromZ, measure.toX, measure.toZ, measure.waypointX, measure.waypointZ);
 }

@@ -354,6 +354,7 @@ Coordination history only. Product acceptance results stay in the completion led
 - Saved markers with no edition say so when the workspace has an edition. The markers are not moved. SEC-09 stays not started.
 - A saved measurement with no version says so when the workspace has a version. The distance is not recalculated. PLN-08 stays not started.
 - A saved measurement with no edition says so when the workspace has an edition. The distance is not recalculated. PLN-08 stays not started.
+- A saved measurement with no seed says so when the workspace has a seed. The distance is not recalculated. PLN-08 stays not started.
 - A saved measurement whose linked project is also linked from a marker says so. The distance is not recalculated. PLN-08 stays not started.
 - A saved marker whose linked project is also linked from a route says so. The marker is not moved. SEC-09 stays not started.
 - A saved marker whose linked project is also linked from the measurement says so. The marker is not moved. SEC-09 stays not started.

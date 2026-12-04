@@ -100,6 +100,16 @@ export function missingMarkerDimensionNote(
   return "No dimension is saved. The marker was not moved.";
 }
 
+/** A saved marker with no dimension says so when the workspace has a dimension. The markers stay. */
+export function markerMissingWorkspaceDimensionNote(
+  markers: readonly { dimension?: string }[],
+  currentDimension: string | null,
+): string | null {
+  if (!currentDimension || markers.length < 1) return null;
+  if (!markers.some((marker) => !marker.dimension)) return null;
+  return "A saved marker has no dimension. The markers were not moved.";
+}
+
 /** A saved marker with no seed says so when another saved marker has one. The marker stays. */
 export function missingMarkerSeedNote(
   marker: Pick<SimulatedMarker, "seed">,

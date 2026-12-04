@@ -107,6 +107,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("Saved markers whose linked projects are not all the measurement project say so. The markers stay.")).toBeTruthy();
     expect(screen.getByText("Saved markers whose linked projects are not all linked from a route say so. The markers stay.")).toBeTruthy();
     expect(screen.getByText("A saved marker with no dimension says so when another saved marker has one. The marker was not moved.")).toBeTruthy();
+    expect(screen.getByText("Saved markers with no dimension say so when the workspace has a dimension. The markers are not moved.")).toBeTruthy();
     expect(screen.getByText("A saved marker with no seed says so when another saved marker has one. The marker was not moved.")).toBeTruthy();
     expect(screen.getByText("Saved markers with no seed say so when the workspace has a seed. The markers are not moved.")).toBeTruthy();
     expect(screen.getByText("A saved marker with no version says so when another saved marker has one. The marker was not moved.")).toBeTruthy();
@@ -2106,6 +2107,19 @@ describe("exploration shell", () => {
     expect(screen.getByText("A saved marker has no edition. The markers were not moved.")).toBeTruthy();
     const stored = JSON.parse(localStorage.getItem("3dmc.markers.v1") ?? "[]") as { edition?: string; x: number; z: number }[];
     expect(stored[0]?.edition).toBeUndefined();
+    expect(stored[0]?.x).toBe(12);
+    expect(stored[0]?.z).toBe(-4);
+  });
+
+  it("names a saved marker with no dimension when the workspace has a dimension", () => {
+    localStorage.setItem("3dmc.markers.v1", JSON.stringify([{
+      id: "m", name: "Camp", x: 12, z: -4, origin: "simulated",
+    }]));
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Markers" }));
+    expect(screen.getByText("A saved marker has no dimension. The markers were not moved.")).toBeTruthy();
+    const stored = JSON.parse(localStorage.getItem("3dmc.markers.v1") ?? "[]") as { dimension?: string; x: number; z: number }[];
+    expect(stored[0]?.dimension).toBeUndefined();
     expect(stored[0]?.x).toBe(12);
     expect(stored[0]?.z).toBe(-4);
   });

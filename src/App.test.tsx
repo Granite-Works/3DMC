@@ -259,6 +259,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("A saved measurement whose linked project is not linked from a saved route says so. The distance is not recalculated.")).toBeTruthy();
     expect(screen.getByText("A saved measurement whose linked project is not linked from a saved marker says so. The distance is not recalculated.")).toBeTruthy();
     expect(screen.getByText("A saved measurement with no linked project says so when a local project exists. The distance is not recalculated.")).toBeTruthy();
+    expect(screen.getByText("A saved measurement with no project placement says so when an elevation is applied. The distance is not recalculated.")).toBeTruthy();
     expect(screen.getByText("A cut plus fill limit stays in this browser. Clearing it shows the recommendation again.")).toBeTruthy();
     expect(screen.getByText("One labelled column can be water and vegetation together. Neither label becomes ground.")).toBeTruthy();
     expect(screen.getByText("Unknown surface is counted apart from water, trees, and structures.")).toBeTruthy();
@@ -1441,6 +1442,20 @@ describe("exploration shell", () => {
     const measure = JSON.parse(localStorage.getItem("3dmc.measure.v1") ?? "{}") as { linkedProjectId?: string; toX: number };
     expect(measure.linkedProjectId).toBeUndefined();
     expect(measure.toX).toBe(3);
+  });
+
+  it("names a measurement with no project placement when an elevation is applied", () => {
+    localStorage.setItem("3dmc.measure.v1", JSON.stringify({
+      fromX: 0, fromZ: 0, toX: 3, toZ: 0, linkedProjectId: "p", linkedProjectPlacementY: null,
+    }));
+    localStorage.setItem("3dmc.placement-override.v1", JSON.stringify({ placementY: 70 }));
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Measure" }));
+    expect(screen.getByText("No project placement is saved. The distance was not recalculated.")).toBeTruthy();
+    const measure = JSON.parse(localStorage.getItem("3dmc.measure.v1") ?? "{}") as { toX: number; linkedProjectId?: string; linkedProjectPlacementY?: number | null };
+    expect(measure.toX).toBe(3);
+    expect(measure.linkedProjectId).toBe("p");
+    expect(measure.linkedProjectPlacementY).toBeNull();
   });
 
   it("names a measurement with no version when the workspace has a version", () => {

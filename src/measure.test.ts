@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { clearMarkers, markerCoordinateDifference, markerRouteEndDifference, markerWaypointDifference, markerSitePointDifference, markerDimensionDifference, markerDimensionNote, markerEditionDifference, markerEditionNote, markerMetadata, markerVersionNote, markerProjectNote, markerRouteProjectNote, markerMissingRouteProjectNote, markerMeasureProjectNote, markerMissingMeasureProjectNote, markerMeasureProjectDifference, markerRouteProjectDifference, markerProjectPlacementDifference, markerSeedDifference, markerSeedNote, markerVersionDifference, missingMarkerDimensionNote, markerMissingWorkspaceDimensionNote, missingMarkerEditionNote, markerMissingWorkspaceEditionNote, missingMarkerPlacementNote, markerMissingWorkspacePlacementNote, missingMarkerProjectNote, markerMissingLocalProjectNote, missingMarkerSeedNote, markerMissingWorkspaceSeedNote, missingMarkerVersionNote, markerMissingWorkspaceVersionNote, readMarkers, replaceMarker, viewMarkerSentence, writeMarkers, type SimulatedMarker } from "./markers";
-import { bridgeSpanSentence, chunkIndex, chunkLabel, chunkSpan, clearMeasure, elevationDistinction, horizontalDistance, measureDimensionNote, measureMissingDimensionNote, measureDistanceSentence, measureElevationSentence, measureMetadata, measureProjectNote, measurePlacementElevationMatchNote, measureProjectMarkerNote, measureMissingRouteProjectNote, measureMissingMarkerProjectNote, measureMissingProjectNote, measurePlacementElevationNote, measureProposedHeightNote, measureEditionNote, measureMissingEditionNote, measureSamePoint, measureSameEndsLeaveNote, measureWaypointEndNote, measureSeedNote, measureMissingSeedNote, measureVersionNote, measureMissingVersionNote, measuredLength, planLength, railFixtureSentence, railStepKind, readMeasure, tunnelLengthSentence, writeMeasure } from "./measure";
+import { bridgeSpanSentence, chunkIndex, chunkLabel, chunkSpan, clearMeasure, elevationDistinction, horizontalDistance, measureDimensionNote, measureMissingDimensionNote, measureDistanceSentence, measureElevationSentence, measureMetadata, measureProjectNote, measurePlacementElevationMatchNote, measureProjectMarkerNote, measureMissingRouteProjectNote, measureMissingMarkerProjectNote, measureMissingProjectNote, measureMissingWorkspacePlacementNote, measurePlacementElevationNote, measureProposedHeightNote, measureEditionNote, measureMissingEditionNote, measureSamePoint, measureSameEndsLeaveNote, measureWaypointEndNote, measureSeedNote, measureMissingSeedNote, measureVersionNote, measureMissingVersionNote, measuredLength, planLength, railFixtureSentence, railStepKind, readMeasure, tunnelLengthSentence, writeMeasure } from "./measure";
 import { rankSites, readSiteMoves, separateSites, writeSiteMoves } from "./sites";
 
 describe("simulated measure and markers", () => {
@@ -475,6 +475,13 @@ describe("simulated measure and markers", () => {
     expect(measureMissingProjectNote({ linkedProjectId: "p" }, [{ id: "p" }])).toBeNull();
     expect(measureMissingProjectNote(null, [{ id: "p" }])).toBeNull();
     expect(measureMissingProjectNote({ linkedProjectId: undefined }, [])).toBeNull();
+    expect(measureMissingWorkspacePlacementNote({ linkedProjectId: "p", linkedProjectPlacementY: null }, 70)).toBe(
+      "No project placement is saved. The distance was not recalculated.",
+    );
+    expect(measureMissingWorkspacePlacementNote({ linkedProjectId: "p", linkedProjectPlacementY: 0 }, 70)).toBeNull();
+    expect(measureMissingWorkspacePlacementNote({ linkedProjectPlacementY: null }, 70)).toBeNull();
+    expect(measureMissingWorkspacePlacementNote({ linkedProjectId: "p", linkedProjectPlacementY: null }, null)).toBeNull();
+    expect(measureMissingWorkspacePlacementNote(null, 70)).toBeNull();
     expect(measurePlacementElevationNote(70, { linkedProjectId: "p", linkedProjectPlacementY: null })).toBeNull();
     writeMeasure(storage, { fromX: 0, fromZ: 0, toX: 3, toZ: 4, dimension: "Overworld", proposedY: 200 });
     expect(readMeasure(storage)?.proposedY).toBe(200);

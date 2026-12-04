@@ -322,6 +322,15 @@ export function measureMissingProjectNote(
   return "No linked project is saved. The distance was not recalculated.";
 }
 
+/** A linked measurement with no placement says so when an elevation is applied. The distance stays. */
+export function measureMissingWorkspacePlacementNote(
+  measure: { linkedProjectId?: string; linkedProjectPlacementY?: number | null } | null,
+  appliedPlacement: number | null,
+): string | null {
+  if (!measure?.linkedProjectId || measure.linkedProjectPlacementY != null || appliedPlacement == null) return null;
+  return "No project placement is saved. The distance was not recalculated.";
+}
+
 /** Ends, waypoint, seed, dimension, and an optional proposal. Terrain is not included. */
 export function measureMetadata(measure: SavedMeasure): string {
   const record: {

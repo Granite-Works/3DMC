@@ -257,6 +257,16 @@ export function missingRouteProjectPlacementNote(
   return "No project placement is saved. The saved ends stay.";
 }
 
+/** A linked route with no placement says so when an elevation is applied. The routes stay. */
+export function routeMissingWorkspacePlacementNote(
+  routes: readonly { linkedProjectId?: string; linkedProjectPlacementY?: number | null }[],
+  appliedPlacement: number | null,
+): string | null {
+  if (appliedPlacement == null || routes.length < 1) return null;
+  if (!routes.some((route) => route.linkedProjectId && route.linkedProjectPlacementY == null)) return null;
+  return "A saved route has no project placement. The routes were not changed.";
+}
+
 /** A route with no project says so when another saved route has one. The ends stay. */
 export function missingLinkedProjectNote(
   route: Pick<SimulatedRoute, "linkedProjectId">,

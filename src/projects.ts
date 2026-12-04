@@ -126,6 +126,16 @@ export function projectMarkerNote(
   return "This project is linked from a marker. The project was not changed.";
 }
 
+/** A project that no saved marker links is named. The project stays. */
+export function projectMissingMarkerNote(
+  project: { id: string },
+  markers: readonly { linkedProjectId?: string }[],
+): string | null {
+  if (markers.length < 1) return null;
+  if (markers.some((marker) => marker.linkedProjectId === project.id)) return null;
+  return "This project is not linked from a saved marker. The project was not changed.";
+}
+
 /** Saved projects that are not all linked from the measurement say so. The projects stay. */
 export function projectMeasureLinkDifference(
   projects: readonly { id: string }[],

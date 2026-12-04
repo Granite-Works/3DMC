@@ -343,6 +343,7 @@ Coordination history only. Product acceptance results stay in the completion led
 - A saved project that is linked from a marker says so. The project is not changed. SEC-09 stays not started.
 - A saved project that is not the measurement project says so. The project is not changed. SEC-09 stays not started.
 - A saved project that is not linked from a saved route says so. The project is not changed. SEC-09 stays not started.
+- A saved project that is not linked from a saved marker says so. The project is not changed. SEC-09 stays not started.
 - A saved measurement whose linked project is also linked from a marker says so. The distance is not recalculated. PLN-08 stays not started.
 - A saved marker whose linked project is also linked from a route says so. The marker is not moved. SEC-09 stays not started.
 - A saved marker whose linked project is also linked from the measurement says so. The marker is not moved. SEC-09 stays not started.

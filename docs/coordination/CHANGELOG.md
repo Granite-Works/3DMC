@@ -321,3 +321,4 @@ Coordination history only. Product acceptance results stay in the completion led
 - Saved routes whose proposed elevations are not all the same as their linked project placements say so. The lengths stay horizontal. RTE-10 stays not started.
 - Saved routes whose site points are not all at the waypoint say so. The lengths stay horizontal. RTE-10 stays not started.
 - Saved markers that are not all at a route end say so. The markers stay. SEC-09 stays not started.
+- Saved markers that are not all at a waypoint say so. The markers stay. A route end is not a waypoint. SEC-09 stays not started.

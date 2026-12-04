@@ -197,6 +197,21 @@ export function markerRouteEndDifference(
   return "The saved markers are not all at a route end. The markers were not moved.";
 }
 
+/** Saved markers that are not all at a waypoint say so. The markers stay. A route end is not a waypoint. */
+export function markerWaypointDifference(
+  markers: readonly Pick<SimulatedMarker, "x" | "z">[],
+  routes: readonly { waypointX?: number; waypointZ?: number }[],
+): string | null {
+  const waypoints = routes.filter((route) => route.waypointX !== undefined && route.waypointZ !== undefined);
+  if (markers.length < 2 || waypoints.length < 1) return null;
+  const keys = markers.map((marker) =>
+    waypoints.some((route) => marker.x === route.waypointX && marker.z === route.waypointZ)
+      ? "at"
+      : "off");
+  if (new Set(keys).size < 2) return null;
+  return "The saved markers are not all at a waypoint. The markers were not moved.";
+}
+
 /** Saved markers that are not all at the same coordinates say so. The markers stay. */
 export function markerCoordinateDifference(
   markers: readonly Pick<SimulatedMarker, "x" | "z">[],

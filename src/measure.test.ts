@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { clearMarkers, markerCoordinateDifference, markerRouteEndDifference, markerDimensionDifference, markerDimensionNote, markerEditionDifference, markerEditionNote, markerMetadata, markerVersionNote, markerProjectNote, markerProjectPlacementDifference, markerSeedDifference, markerSeedNote, markerVersionDifference, missingMarkerDimensionNote, missingMarkerEditionNote, missingMarkerPlacementNote, missingMarkerProjectNote, missingMarkerSeedNote, missingMarkerVersionNote, readMarkers, replaceMarker, viewMarkerSentence, writeMarkers, type SimulatedMarker } from "./markers";
+import { clearMarkers, markerCoordinateDifference, markerRouteEndDifference, markerWaypointDifference, markerDimensionDifference, markerDimensionNote, markerEditionDifference, markerEditionNote, markerMetadata, markerVersionNote, markerProjectNote, markerProjectPlacementDifference, markerSeedDifference, markerSeedNote, markerVersionDifference, missingMarkerDimensionNote, missingMarkerEditionNote, missingMarkerPlacementNote, missingMarkerProjectNote, missingMarkerSeedNote, missingMarkerVersionNote, readMarkers, replaceMarker, viewMarkerSentence, writeMarkers, type SimulatedMarker } from "./markers";
 import { bridgeSpanSentence, chunkIndex, chunkLabel, chunkSpan, clearMeasure, elevationDistinction, horizontalDistance, measureDimensionNote, measureDistanceSentence, measureElevationSentence, measureMetadata, measureProjectNote, measurePlacementElevationMatchNote, measurePlacementElevationNote, measureProposedHeightNote, measureEditionNote, measureSamePoint, measureSameEndsLeaveNote, measureWaypointEndNote, measureSeedNote, measureVersionNote, measuredLength, planLength, railFixtureSentence, railStepKind, readMeasure, tunnelLengthSentence, writeMeasure } from "./measure";
 import { rankSites, readSiteMoves, separateSites, writeSiteMoves } from "./sites";
 
@@ -180,6 +180,15 @@ describe("simulated measure and markers", () => {
       [{ fromX: 0, fromZ: 0, toX: 3, toZ: 0 }],
     )).toBeNull();
     expect(markerRouteEndDifference([marker], [{ fromX: 0, fromZ: 0, toX: 3, toZ: 0 }])).toBeNull();
+    expect(markerWaypointDifference(
+      [marker, { ...marker, id: "b", x: 1, z: 0 }],
+      [{ fromX: 0, fromZ: 0, toX: 3, toZ: 0, waypointX: 1, waypointZ: 0 }],
+    )).toBe("The saved markers are not all at a waypoint. The markers were not moved.");
+    expect(markerWaypointDifference(
+      [{ ...marker, x: 0, z: 0 }, { ...marker, id: "b", x: 3, z: 0 }],
+      [{ fromX: 0, fromZ: 0, toX: 3, toZ: 0, waypointX: 1, waypointZ: 0 }],
+    )).toBeNull();
+    expect(markerWaypointDifference([marker], [{ waypointX: 1, waypointZ: 0 }])).toBeNull();
     const stored: SimulatedMarker = { ...marker, dimension: "Overworld" };
     expect(replaceMarker([stored], { ...stored, name: "Lookout", x: 9, z: 9 })[0]).toEqual({ ...stored, name: "Lookout" });
     const copied = JSON.parse(markerMetadata(stored)) as Record<string, unknown>;

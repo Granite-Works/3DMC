@@ -107,6 +107,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("A saved marker with no linked project says so when another saved marker has one. The marker was not moved.")).toBeTruthy();
     expect(screen.getByText("Saved markers that are not all at the same coordinates say so. The markers were not moved.")).toBeTruthy();
     expect(screen.getByText("Saved markers that are not all at a route end say so. The markers stay.")).toBeTruthy();
+    expect(screen.getByText("Saved markers that are not all at a waypoint say so. The markers stay.")).toBeTruthy();
     expect(screen.getByText("Saved markers that were not all saved for the same dimension say so. The markers were not moved.")).toBeTruthy();
     expect(screen.getByText("Saved markers whose linked projects were saved with different placements say so. The markers were not moved.")).toBeTruthy();
     expect(screen.getByText("Saved markers that were not all saved for the same version say so. The markers were not moved.")).toBeTruthy();
@@ -1738,6 +1739,22 @@ describe("exploration shell", () => {
     expect(stored.map((marker) => marker.name)).toEqual(["Camp", "Also"]);
     expect(stored[0]?.x).toBe(12);
     expect(stored[1]?.x).toBe(0);
+  });
+
+  it("names saved markers that are not all at a waypoint", () => {
+    localStorage.setItem("3dmc.markers.v1", JSON.stringify([
+      { id: "a", name: "Camp", x: 12, z: -4, origin: "simulated" },
+      { id: "b", name: "Also", x: 1, z: 0, origin: "simulated" },
+    ]));
+    localStorage.setItem("3dmc.routes.v1", JSON.stringify([
+      { id: "r", name: "Path", fromX: 0, fromZ: 0, toX: 3, toZ: 0, waypointX: 1, waypointZ: 0, origin: "simulated" },
+    ]));
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Markers" }));
+    expect(screen.getByText("The saved markers are not all at a waypoint. The markers were not moved.")).toBeTruthy();
+    const stored = JSON.parse(localStorage.getItem("3dmc.markers.v1") ?? "[]") as { name: string; x: number }[];
+    expect(stored.map((marker) => marker.name)).toEqual(["Camp", "Also"]);
+    expect(stored.map((marker) => marker.x)).toEqual([12, 1]);
   });
 
   it("names saved markers that were not all saved for the same dimension", () => {

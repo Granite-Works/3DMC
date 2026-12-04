@@ -80,7 +80,7 @@ import {
 import { themes, type ThemeId } from "./themes";
 import { MapCanvas, type MapCameraHandle } from "./map/MapCanvas";
 import { clearMarkers, markerCoordinateDifference, markerDimensionDifference, markerDimensionNote, markerEditionDifference, markerEditionNote, markerMetadata, markerVersionNote, markerProjectNote, markerProjectPlacementDifference, markerSeedDifference, markerSeedNote, markerVersionDifference, missingMarkerDimensionNote, missingMarkerEditionNote, missingMarkerPlacementNote, missingMarkerProjectNote, missingMarkerSeedNote, missingMarkerVersionNote, readMarkers, replaceMarker, viewMarkerSentence, writeMarkers, type SimulatedMarker } from "./markers";
-import { bridgeSpanSentence, chunkLabel, chunkSpan, clearMeasure, elevationDistinction, horizontalDistance, measureDimensionNote, measureDistanceSentence, measureElevationSentence, measureMetadata, measureProjectNote, measurePlacementElevationMatchNote, measurePlacementElevationNote, measureProposedHeightNote, measureEditionNote, measureSamePoint, measureSeedNote, measureVersionNote, measuredLength, measuredSpan, planLength, railFixtureSentence, readMeasure, tunnelLengthSentence, writeMeasure, type SavedMeasure } from "./measure";
+import { bridgeSpanSentence, chunkLabel, chunkSpan, clearMeasure, elevationDistinction, horizontalDistance, measureDimensionNote, measureDistanceSentence, measureElevationSentence, measureMetadata, measureProjectNote, measurePlacementElevationMatchNote, measurePlacementElevationNote, measureProposedHeightNote, measureEditionNote, measureSamePoint, measureWaypointEndNote, measureSeedNote, measureVersionNote, measuredLength, measuredSpan, planLength, railFixtureSentence, readMeasure, tunnelLengthSentence, writeMeasure, type SavedMeasure } from "./measure";
 import { readRoutes, replaceRoute, acceptedRouteKind, clearRoutes, lengthTradeoff, linkedProjectNote, linkedSiteMoveNote, linkedSiteNote, missingLinkedProjectNote, missingLinkedSiteNote, missingLinkedSitePointNote, missingRouteProjectPlacementNote, missingRouteDimensionNote, missingRouteEditionNote, missingRouteElevationNote, missingRouteKindNote, missingRouteSeedNote, markerRouteEndNote, markerSitePointNote, markerWaypointNote, routeSitePointEndNote, routeSitePointWaypointNote, routeWaypointEndNote, routePlacementElevationMatchNote, routePlacementElevationNote, measureMarkerNote, measureSitePointNote, measureWaypointMarkerNote, measureRouteEndsNote, measureRouteEndWaypointNote, measureRouteWaypointEndNote, measureRouteWaypointNote, measureSitePointWaypointNote, missingRouteVersionNote, missingRouteWaypointNote, repeatedName, routeActionName, routeDimensionNote, routeKindSentence, routeMetadata, routeEditionNote, routeProposedHeightNote, routeSeedNote, routeSummary, routeVersionNote, shortestLengthSentence, writeRoutes, type SimulatedRoute } from "./routes";
 import { approximateScenicColumns, clearScenicColumns, obstructedScenicColumns, scenicView } from "./scenic";
 import { readBridgeClearance, writeBridgeClearance } from "./bridgeClearance";
@@ -1146,6 +1146,7 @@ export function App() {
                 {measureRouteWaypointNote(measureSavedWaypoint, routes) ? <small>{measureRouteWaypointNote(measureSavedWaypoint, routes)}</small> : null}
                 {measureRouteEndWaypointNote(measureSavedWaypoint, routes) ? <small>{measureRouteEndWaypointNote(measureSavedWaypoint, routes)}</small> : null}
                 {measureRouteWaypointEndNote(measureEnds, routes) ? <small>{measureRouteWaypointEndNote(measureEnds, routes)}</small> : null}
+                {measureWaypointEndNote(measureSavedWaypoint, measureEnds) ? <small>{measureWaypointEndNote(measureSavedWaypoint, measureEnds)}</small> : null}
                 {measureSitePointWaypointNote(measureSavedWaypoint, routes) ? <small>{measureSitePointWaypointNote(measureSavedWaypoint, routes)}</small> : null}
                 {measureMarkerNote(measureEnds, markers) ? <small>{measureMarkerNote(measureEnds, markers)}</small> : null}
                 {measureWaypointMarkerNote(measureSavedWaypoint, markers) ? <small>{measureWaypointMarkerNote(measureSavedWaypoint, markers)}</small> : null}
@@ -2160,6 +2161,7 @@ export function App() {
         <p>A saved marker at the measured waypoint is named. The marker is not moved.</p>
         <p>A saved site point at a measured end is named. The site point is not moved.</p>
         <p>A saved measurement that includes one waypoint says so beside its distance. The distance stays horizontal.</p>
+        <p>A saved waypoint at a measured end is named. The distance is not recalculated.</p>
         <p>Saved routes with different saved site points say so. The lengths stay horizontal.</p>
         <p>A saved site point at a route end is named. The site point is not moved.</p>
         <p>A saved site point at a waypoint is named. The site point is not moved.</p>

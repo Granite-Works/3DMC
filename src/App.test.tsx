@@ -117,6 +117,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("A saved marker linked to a project with no placement says so when another saved marker has one. The marker was not moved.")).toBeTruthy();
     expect(screen.getByText("Saved markers with no project placement say so when an elevation is applied. The markers are not moved.")).toBeTruthy();
     expect(screen.getByText("Saved markers that are not at a listed site say so when a site is listed. The markers are not moved.")).toBeTruthy();
+    expect(screen.getByText("Saved markers that are at a listed site say so when a site is listed. The markers are not moved.")).toBeTruthy();
     expect(screen.getByText("A saved marker at a saved route end is named. The marker is not moved.")).toBeTruthy();
     expect(screen.getByText("A saved marker at a saved waypoint is named. The marker is not moved.")).toBeTruthy();
     expect(screen.getByText("A saved marker at a saved site point is named. The marker is not moved.")).toBeTruthy();
@@ -2313,6 +2314,18 @@ describe("exploration shell", () => {
     const stored = JSON.parse(localStorage.getItem("3dmc.markers.v1") ?? "[]") as { x: number; z: number }[];
     expect(stored[0]?.x).toBe(12);
     expect(stored[0]?.z).toBe(-4);
+  });
+
+  it("names a saved marker that is at a listed site", () => {
+    localStorage.setItem("3dmc.markers.v1", JSON.stringify([{
+      id: "m", name: "Camp", x: 0, z: 0, origin: "simulated",
+    }]));
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Markers" }));
+    expect(screen.getByText("A saved marker is at a listed site. The markers were not moved.")).toBeTruthy();
+    const stored = JSON.parse(localStorage.getItem("3dmc.markers.v1") ?? "[]") as { x: number; z: number }[];
+    expect(stored[0]?.x).toBe(0);
+    expect(stored[0]?.z).toBe(0);
   });
 
   it("names a saved marker with no edition when another marker has one", () => {

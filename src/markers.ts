@@ -315,6 +315,16 @@ export function markerOffListedSiteNote(
   return "A saved marker is not at a listed site. The markers were not moved.";
 }
 
+/** A saved marker that is at a listed site says so. The markers stay. */
+export function markerOnListedSiteNote(
+  markers: readonly { x: number; z: number }[],
+  points: readonly { x: number; z: number }[],
+): string | null {
+  if (points.length < 1 || markers.length < 1) return null;
+  if (!markers.some((marker) => points.some((point) => marker.x === point.x && marker.z === point.z))) return null;
+  return "A saved marker is at a listed site. The markers were not moved.";
+}
+
 /** Saved markers that are not all at a route end say so. The markers stay. */
 export function markerRouteEndDifference(
   markers: readonly Pick<SimulatedMarker, "x" | "z">[],

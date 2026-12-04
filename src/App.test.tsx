@@ -172,6 +172,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("A saved site point at a route end is named. The site point is not moved.")).toBeTruthy();
     expect(screen.getByText("A saved site point at a waypoint is named. The site point is not moved.")).toBeTruthy();
     expect(screen.getByText("A saved waypoint at a route end is named. The length is not recalculated.")).toBeTruthy();
+    expect(screen.getByText("A saved route whose ends are the same point and whose waypoint leaves that point says so. The length is not recalculated.")).toBeTruthy();
     expect(screen.getByText("A saved route whose proposed elevation differs from its linked project placement says so. The route is not changed.")).toBeTruthy();
     expect(screen.getByText("A saved route whose proposed elevation matches its linked project placement says so. The route is not changed.")).toBeTruthy();
     expect(screen.getByText("Saved routes linked to different sites say so. The lengths stay horizontal.")).toBeTruthy();
@@ -1073,6 +1074,28 @@ describe("exploration shell", () => {
     const storedRoutes = JSON.parse(localStorage.getItem("3dmc.routes.v1") ?? "[]") as { waypointX: number; toX: number }[];
     expect(storedRoutes[0]?.waypointX).toBe(3);
     expect(storedRoutes[0]?.toX).toBe(3);
+  });
+
+  it("names a route whose ends match and whose waypoint leaves that point", () => {
+    localStorage.setItem("3dmc.routes.v1", JSON.stringify([{
+      id: "a",
+      name: "Path",
+      fromX: 0,
+      fromZ: 0,
+      toX: 0,
+      toZ: 0,
+      waypointX: 1,
+      waypointZ: 0,
+      origin: "simulated",
+    }]));
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Infrastructure" }));
+    expect(screen.getByText("The ends are the same point. The waypoint leaves that point. The length was not recalculated.")).toBeTruthy();
+    expect(screen.getByText("Path: length 2. Includes one waypoint. Elevation unknown.")).toBeTruthy();
+    expect(screen.queryByText(/Infeasible link/)).toBeNull();
+    const storedRoutes = JSON.parse(localStorage.getItem("3dmc.routes.v1") ?? "[]") as { toX: number; waypointX: number }[];
+    expect(storedRoutes[0]?.toX).toBe(0);
+    expect(storedRoutes[0]?.waypointX).toBe(1);
   });
 
   it("names a proposed elevation that differs from the linked project placement", () => {

@@ -361,6 +361,17 @@ export function routeWaypointEndNote(
   return "The saved waypoint is at an end. The length was not recalculated.";
 }
 
+/** Same ends with a waypoint that leaves that point stay saved. The length stays. */
+export function routeSameEndsLeaveNote(
+  route: Pick<SimulatedRoute, "fromX" | "fromZ" | "toX" | "toZ" | "waypointX" | "waypointZ">,
+): string | null {
+  const sameEnds = route.fromX === route.toX && route.fromZ === route.toZ;
+  const leaves = route.waypointX !== undefined && route.waypointZ !== undefined
+    && (route.waypointX !== route.fromX || route.waypointZ !== route.fromZ);
+  if (!sameEnds || !leaves) return null;
+  return "The ends are the same point. The waypoint leaves that point. The length was not recalculated.";
+}
+
 /** A proposed elevation that differs from the linked placement is named. The route stays. */
 export function routePlacementElevationNote(
   route: Pick<SimulatedRoute, "linkedProjectId" | "linkedProjectPlacementY" | "proposedY">,

@@ -283,6 +283,16 @@ export function measureProjectMarkerNote(
   return "The linked project is also linked from a marker. The distance was not recalculated.";
 }
 
+/** A linked project that no saved route names is named. The distance stays. */
+export function measureMissingRouteProjectNote(
+  link: { linkedProjectId?: string } | null,
+  routes: readonly { linkedProjectId?: string }[],
+): string | null {
+  if (!link?.linkedProjectId || routes.length < 1) return null;
+  if (routes.some((route) => route.linkedProjectId === link.linkedProjectId)) return null;
+  return "The linked project is not linked from a saved route. The distance was not recalculated.";
+}
+
 /** Ends, waypoint, seed, dimension, and an optional proposal. Terrain is not included. */
 export function measureMetadata(measure: SavedMeasure): string {
   const record: {

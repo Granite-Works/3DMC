@@ -211,6 +211,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("Saved routes with no linked site say so when a site is listed. The routes are not changed.")).toBeTruthy();
     expect(screen.getByText("Saved routes with no site point say so when a site is listed. The routes are not changed.")).toBeTruthy();
     expect(screen.getByText("Saved routes that name an unlisted site say so when a site is listed. The routes are not changed.")).toBeTruthy();
+    expect(screen.getByText("Saved routes whose site point differs from the listed site say so when a site is listed. The routes are not changed.")).toBeTruthy();
     expect(screen.getByText("A saved route with no proposed elevation says so when another saved route has one. The length stays horizontal.")).toBeTruthy();
     expect(screen.getByText("A saved route with no waypoint says so when another saved route has one. The ends stay.")).toBeTruthy();
     expect(screen.getByText("A saved route with no kind says so when another saved route has one. The ends stay.")).toBeTruthy();
@@ -658,6 +659,20 @@ describe("exploration shell", () => {
     const stored = JSON.parse(localStorage.getItem("3dmc.routes.v1") ?? "[]") as { toX: number; linkedSiteId?: string }[];
     expect(stored[0]?.toX).toBe(3);
     expect(stored[0]?.linkedSiteId).toBe("ground-66");
+  });
+
+  it("names a saved route whose site point differs from the listed site", () => {
+    localStorage.setItem("3dmc.routes.v1", JSON.stringify([{
+      id: "a", name: "Path", fromX: 0, fromZ: 0, toX: 3, toZ: 0, origin: "simulated",
+      linkedSiteId: "ground-66", linkedSiteX: 4, linkedSiteZ: 0,
+    }]));
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Infrastructure" }));
+    expect(screen.getByText("A saved route has a moved site. The routes were not changed.")).toBeTruthy();
+    const stored = JSON.parse(localStorage.getItem("3dmc.routes.v1") ?? "[]") as { toX: number; linkedSiteX?: number; linkedSiteZ?: number }[];
+    expect(stored[0]?.toX).toBe(3);
+    expect(stored[0]?.linkedSiteX).toBe(4);
+    expect(stored[0]?.linkedSiteZ).toBe(0);
   });
 
   it("names a saved route with no edition when another route has one", () => {

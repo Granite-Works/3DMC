@@ -212,6 +212,21 @@ export function markerWaypointDifference(
   return "The saved markers are not all at a waypoint. The markers were not moved.";
 }
 
+/** Saved markers that are not all at a site point say so. The markers stay. A site without both coordinates is not a point. */
+export function markerSitePointDifference(
+  markers: readonly Pick<SimulatedMarker, "x" | "z">[],
+  routes: readonly { linkedSiteX?: number; linkedSiteZ?: number }[],
+): string | null {
+  const points = routes.filter((route) => route.linkedSiteX !== undefined && route.linkedSiteZ !== undefined);
+  if (markers.length < 2 || points.length < 1) return null;
+  const keys = markers.map((marker) =>
+    points.some((route) => marker.x === route.linkedSiteX && marker.z === route.linkedSiteZ)
+      ? "at"
+      : "off");
+  if (new Set(keys).size < 2) return null;
+  return "The saved markers are not all at a site point. The markers were not moved.";
+}
+
 /** Saved markers that are not all at the same coordinates say so. The markers stay. */
 export function markerCoordinateDifference(
   markers: readonly Pick<SimulatedMarker, "x" | "z">[],

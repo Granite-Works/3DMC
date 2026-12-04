@@ -106,6 +106,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("A saved marker with no seed says so when another saved marker has one. The marker was not moved.")).toBeTruthy();
     expect(screen.getByText("Saved markers with no seed say so when the workspace has a seed. The markers are not moved.")).toBeTruthy();
     expect(screen.getByText("A saved marker with no version says so when another saved marker has one. The marker was not moved.")).toBeTruthy();
+    expect(screen.getByText("Saved markers with no version say so when the workspace has a version. The markers are not moved.")).toBeTruthy();
     expect(screen.getByText("A saved marker with no edition says so when another saved marker has one. The marker was not moved.")).toBeTruthy();
     expect(screen.getByText("A saved marker linked to a project with no placement says so when another saved marker has one. The marker was not moved.")).toBeTruthy();
     expect(screen.getByText("A saved marker at a saved route end is named. The marker is not moved.")).toBeTruthy();
@@ -2012,6 +2013,19 @@ describe("exploration shell", () => {
     expect(screen.getByText("A saved marker has no seed. The markers were not moved.")).toBeTruthy();
     const stored = JSON.parse(localStorage.getItem("3dmc.markers.v1") ?? "[]") as { seed?: string; x: number; z: number }[];
     expect(stored[0]?.seed).toBeUndefined();
+    expect(stored[0]?.x).toBe(12);
+    expect(stored[0]?.z).toBe(-4);
+  });
+
+  it("names a saved marker with no version when the workspace has a version", () => {
+    localStorage.setItem("3dmc.markers.v1", JSON.stringify([{
+      id: "m", name: "Camp", x: 12, z: -4, origin: "simulated",
+    }]));
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Markers" }));
+    expect(screen.getByText("A saved marker has no version. The markers were not moved.")).toBeTruthy();
+    const stored = JSON.parse(localStorage.getItem("3dmc.markers.v1") ?? "[]") as { versionLabel?: string; x: number; z: number }[];
+    expect(stored[0]?.versionLabel).toBeUndefined();
     expect(stored[0]?.x).toBe(12);
     expect(stored[0]?.z).toBe(-4);
   });

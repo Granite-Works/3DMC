@@ -130,6 +130,16 @@ export function missingMarkerVersionNote(
   return "No version is saved. The marker was not moved.";
 }
 
+/** A saved marker with no version says so when the workspace has a version. The markers stay. */
+export function markerMissingWorkspaceVersionNote(
+  markers: readonly { versionLabel?: string }[],
+  currentVersion: string | null,
+): string | null {
+  if (!currentVersion || markers.length < 1) return null;
+  if (!markers.some((marker) => !marker.versionLabel)) return null;
+  return "A saved marker has no version. The markers were not moved.";
+}
+
 /** A saved marker with no edition says so when another saved marker has one. The marker stays. */
 export function missingMarkerEditionNote(
   marker: Pick<SimulatedMarker, "edition">,

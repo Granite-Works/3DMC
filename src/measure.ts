@@ -303,6 +303,15 @@ export function measureMissingMarkerProjectNote(
   return "The linked project is not linked from a saved marker. The distance was not recalculated.";
 }
 
+/** A saved measurement with no project says so when a local project exists. The distance stays. */
+export function measureMissingProjectNote(
+  measure: { linkedProjectId?: string } | null,
+  projects: readonly { id: string }[],
+): string | null {
+  if (!measure || measure.linkedProjectId || projects.length < 1) return null;
+  return "No linked project is saved. The distance was not recalculated.";
+}
+
 /** Ends, waypoint, seed, dimension, and an optional proposal. Terrain is not included. */
 export function measureMetadata(measure: SavedMeasure): string {
   const record: {

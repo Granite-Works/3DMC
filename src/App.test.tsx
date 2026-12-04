@@ -239,6 +239,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("A saved measurement whose linked project is also linked from a marker says so. The distance is not recalculated.")).toBeTruthy();
     expect(screen.getByText("A saved measurement whose linked project is not linked from a saved route says so. The distance is not recalculated.")).toBeTruthy();
     expect(screen.getByText("A saved measurement whose linked project is not linked from a saved marker says so. The distance is not recalculated.")).toBeTruthy();
+    expect(screen.getByText("A saved measurement with no linked project says so when a local project exists. The distance is not recalculated.")).toBeTruthy();
     expect(screen.getByText("A cut plus fill limit stays in this browser. Clearing it shows the recommendation again.")).toBeTruthy();
     expect(screen.getByText("One labelled column can be water and vegetation together. Neither label becomes ground.")).toBeTruthy();
     expect(screen.getByText("Unknown surface is counted apart from water, trees, and structures.")).toBeTruthy();
@@ -1325,6 +1326,21 @@ describe("exploration shell", () => {
     expect(screen.getByText("The linked project is not linked from a saved marker. The distance was not recalculated.")).toBeTruthy();
     const measure = JSON.parse(localStorage.getItem("3dmc.measure.v1") ?? "{}") as { linkedProjectId?: string; toX: number };
     expect(measure.linkedProjectId).toBe("p");
+    expect(measure.toX).toBe(3);
+  });
+
+  it("names a measurement with no linked project when a local project exists", () => {
+    localStorage.setItem("3dmc.measure.v1", JSON.stringify({
+      fromX: 0, fromZ: 0, toX: 3, toZ: 0,
+    }));
+    localStorage.setItem("3dmc.projects.v1", JSON.stringify([
+      { id: "p", name: "Lookout", seed: "847291630", dimension: "Overworld", origin: "simulated" },
+    ]));
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Measure" }));
+    expect(screen.getByText("No linked project is saved. The distance was not recalculated.")).toBeTruthy();
+    const measure = JSON.parse(localStorage.getItem("3dmc.measure.v1") ?? "{}") as { linkedProjectId?: string; toX: number };
+    expect(measure.linkedProjectId).toBeUndefined();
     expect(measure.toX).toBe(3);
   });
 

@@ -273,6 +273,16 @@ export function measurePlacementElevationMatchNote(
   return "The saved proposed elevation matches the linked project placement. The distance was not recalculated.";
 }
 
+/** A linked project that a marker also names is named. The distance stays. */
+export function measureProjectMarkerNote(
+  link: { linkedProjectId?: string } | null,
+  markers: readonly { linkedProjectId?: string }[],
+): string | null {
+  if (!link?.linkedProjectId) return null;
+  if (!markers.some((marker) => marker.linkedProjectId === link.linkedProjectId)) return null;
+  return "The linked project is also linked from a marker. The distance was not recalculated.";
+}
+
 /** Ends, waypoint, seed, dimension, and an optional proposal. Terrain is not included. */
 export function measureMetadata(measure: SavedMeasure): string {
   const record: {

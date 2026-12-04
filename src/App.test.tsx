@@ -217,6 +217,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("A saved measurement can name a proposed elevation. Ground elevation stays unknown.")).toBeTruthy();
     expect(screen.getByText("A saved measurement whose proposed elevation differs from its linked project placement says so. The distance is not recalculated.")).toBeTruthy();
     expect(screen.getByText("A saved measurement whose proposed elevation matches its linked project placement says so. The distance is not recalculated.")).toBeTruthy();
+    expect(screen.getByText("A saved measurement whose linked project is also linked from a marker says so. The distance is not recalculated.")).toBeTruthy();
     expect(screen.getByText("A cut plus fill limit stays in this browser. Clearing it shows the recommendation again.")).toBeTruthy();
     expect(screen.getByText("One labelled column can be water and vegetation together. Neither label becomes ground.")).toBeTruthy();
     expect(screen.getByText("Unknown surface is counted apart from water, trees, and structures.")).toBeTruthy();
@@ -1184,6 +1185,21 @@ describe("exploration shell", () => {
     const stored = JSON.parse(localStorage.getItem("3dmc.routes.v1") ?? "[]") as { linkedProjectId?: string; toX: number }[];
     expect(stored[0]?.linkedProjectId).toBe("p");
     expect(stored[0]?.toX).toBe(3);
+  });
+
+  it("names a measurement whose linked project is also linked from a marker", () => {
+    localStorage.setItem("3dmc.measure.v1", JSON.stringify({
+      fromX: 0, fromZ: 0, toX: 3, toZ: 0, linkedProjectId: "p",
+    }));
+    localStorage.setItem("3dmc.markers.v1", JSON.stringify([
+      { id: "m", name: "Camp", x: 12, z: -4, origin: "simulated", linkedProjectId: "p" },
+    ]));
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Measure" }));
+    expect(screen.getByText("The linked project is also linked from a marker. The distance was not recalculated.")).toBeTruthy();
+    const measure = JSON.parse(localStorage.getItem("3dmc.measure.v1") ?? "{}") as { linkedProjectId?: string; toX: number };
+    expect(measure.linkedProjectId).toBe("p");
+    expect(measure.toX).toBe(3);
   });
 
   it("names a proposed elevation that differs from the linked project placement", () => {

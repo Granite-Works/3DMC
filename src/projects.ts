@@ -117,6 +117,17 @@ export function projectMarkerLinkDifference(
   return "The saved projects are not all linked from a marker. The projects were not changed.";
 }
 
+/** Saved projects that are not all linked from the measurement say so. The projects stay. */
+export function projectMeasureLinkDifference(
+  projects: readonly { id: string }[],
+  measure: { linkedProjectId?: string } | null,
+): string | null {
+  if (projects.length < 2 || !measure?.linkedProjectId) return null;
+  const keys = projects.map((project) => project.id === measure.linkedProjectId ? "linked" : "open");
+  if (new Set(keys).size < 2) return null;
+  return "The saved projects are not all linked from the measurement. The projects were not changed.";
+}
+
 /** Saved projects that were not all saved with the same placement say so. A missing placement is not a difference. */
 export function projectPlacementDifference(
   projects: readonly { placementY?: number | null }[],

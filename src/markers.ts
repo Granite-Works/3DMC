@@ -150,6 +150,16 @@ export function missingMarkerEditionNote(
   return "No edition is saved. The marker was not moved.";
 }
 
+/** A saved marker with no edition says so when the workspace has an edition. The markers stay. */
+export function markerMissingWorkspaceEditionNote(
+  markers: readonly { edition?: string }[],
+  currentEdition: string | null,
+): string | null {
+  if (!currentEdition || markers.length < 1) return null;
+  if (!markers.some((marker) => !marker.edition)) return null;
+  return "A saved marker has no edition. The markers were not moved.";
+}
+
 /** A marker with no project says so when another saved marker has one. The marker stays. */
 export function missingMarkerProjectNote(
   marker: Pick<SimulatedMarker, "linkedProjectId">,

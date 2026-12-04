@@ -196,6 +196,16 @@ export function missingRouteVersionNote(
   return "No version is saved. The saved ends stay.";
 }
 
+/** A saved route with no version says so when the workspace has a version. The routes stay. */
+export function routeMissingWorkspaceVersionNote(
+  routes: readonly { versionLabel?: string }[],
+  currentVersion: string | null,
+): string | null {
+  if (!currentVersion || routes.length < 1) return null;
+  if (!routes.some((route) => !route.versionLabel)) return null;
+  return "A saved route has no version. The routes were not changed.";
+}
+
 /** A saved route with no edition says so when another saved route has one. The ends stay. */
 export function missingRouteEditionNote(
   route: Pick<SimulatedRoute, "edition">,

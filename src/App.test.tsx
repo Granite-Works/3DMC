@@ -206,6 +206,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("A saved route with no dimension says so when another saved route has one. The ends stay.")).toBeTruthy();
     expect(screen.getByText("A saved route with no seed says so when another saved route has one. The ends stay.")).toBeTruthy();
     expect(screen.getByText("A saved route with no version says so when another saved route has one. The ends stay.")).toBeTruthy();
+    expect(screen.getByText("Saved routes with no version say so when the workspace has a version. The routes are not changed.")).toBeTruthy();
     expect(screen.getByText("A saved route with no edition says so when another saved route has one. The ends stay.")).toBeTruthy();
     expect(screen.getByText("Saved routes with no edition say so when the workspace has an edition. The routes are not changed.")).toBeTruthy();
     expect(screen.getByText("A saved route linked to a project with no placement says so when another saved route has one. The ends stay.")).toBeTruthy();
@@ -544,6 +545,18 @@ describe("exploration shell", () => {
     expect(screen.getByText("A saved route has no edition. The routes were not changed.")).toBeTruthy();
     const stored = JSON.parse(localStorage.getItem("3dmc.routes.v1") ?? "[]") as { edition?: string; toX: number }[];
     expect(stored[0]?.edition).toBeUndefined();
+    expect(stored[0]?.toX).toBe(3);
+  });
+
+  it("names a saved route with no version when the workspace has a version", () => {
+    localStorage.setItem("3dmc.routes.v1", JSON.stringify([{
+      id: "a", name: "Path", fromX: 0, fromZ: 0, toX: 3, toZ: 0, origin: "simulated",
+    }]));
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Infrastructure" }));
+    expect(screen.getByText("A saved route has no version. The routes were not changed.")).toBeTruthy();
+    const stored = JSON.parse(localStorage.getItem("3dmc.routes.v1") ?? "[]") as { versionLabel?: string; toX: number }[];
+    expect(stored[0]?.versionLabel).toBeUndefined();
     expect(stored[0]?.toX).toBe(3);
   });
 

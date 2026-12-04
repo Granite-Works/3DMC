@@ -373,6 +373,16 @@ export function measureVersionNote(saved: WorkspaceVersion | undefined, current:
   return "This measurement was saved for a different version. The distance was not recalculated.";
 }
 
+/** A saved measurement with no version says so when the workspace has a version. The distance stays. */
+export function measureMissingVersionNote(
+  saved: string | undefined,
+  current: string | null,
+  savedMeasure: boolean,
+): string | null {
+  if (!savedMeasure || saved || !current) return null;
+  return "No version is saved. The distance was not recalculated.";
+}
+
 /** A saved measurement keeps its distance when the edition changes. A missing edition is not a difference. */
 export function measureEditionNote(saved: WorkspaceEdition | undefined, current: WorkspaceEdition): string | null {
   if (!saved || saved === current) return null;

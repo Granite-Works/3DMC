@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { clearMarkers, markerCoordinateDifference, markerRouteEndDifference, markerWaypointDifference, markerSitePointDifference, markerDimensionDifference, markerDimensionNote, markerEditionDifference, markerEditionNote, markerMetadata, markerVersionNote, markerProjectNote, markerRouteProjectNote, markerMissingRouteProjectNote, markerMeasureProjectNote, markerMissingMeasureProjectNote, markerMeasureProjectDifference, markerRouteProjectDifference, markerProjectPlacementDifference, markerSeedDifference, markerSeedNote, markerVersionDifference, missingMarkerDimensionNote, missingMarkerEditionNote, markerMissingWorkspaceEditionNote, missingMarkerPlacementNote, missingMarkerProjectNote, markerMissingLocalProjectNote, missingMarkerSeedNote, markerMissingWorkspaceSeedNote, missingMarkerVersionNote, markerMissingWorkspaceVersionNote, readMarkers, replaceMarker, viewMarkerSentence, writeMarkers, type SimulatedMarker } from "./markers";
-import { bridgeSpanSentence, chunkIndex, chunkLabel, chunkSpan, clearMeasure, elevationDistinction, horizontalDistance, measureDimensionNote, measureDistanceSentence, measureElevationSentence, measureMetadata, measureProjectNote, measurePlacementElevationMatchNote, measureProjectMarkerNote, measureMissingRouteProjectNote, measureMissingMarkerProjectNote, measureMissingProjectNote, measurePlacementElevationNote, measureProposedHeightNote, measureEditionNote, measureSamePoint, measureSameEndsLeaveNote, measureWaypointEndNote, measureSeedNote, measureVersionNote, measuredLength, planLength, railFixtureSentence, railStepKind, readMeasure, tunnelLengthSentence, writeMeasure } from "./measure";
+import { bridgeSpanSentence, chunkIndex, chunkLabel, chunkSpan, clearMeasure, elevationDistinction, horizontalDistance, measureDimensionNote, measureDistanceSentence, measureElevationSentence, measureMetadata, measureProjectNote, measurePlacementElevationMatchNote, measureProjectMarkerNote, measureMissingRouteProjectNote, measureMissingMarkerProjectNote, measureMissingProjectNote, measurePlacementElevationNote, measureProposedHeightNote, measureEditionNote, measureSamePoint, measureSameEndsLeaveNote, measureWaypointEndNote, measureSeedNote, measureVersionNote, measureMissingVersionNote, measuredLength, planLength, railFixtureSentence, railStepKind, readMeasure, tunnelLengthSentence, writeMeasure } from "./measure";
 import { rankSites, readSiteMoves, separateSites, writeSiteMoves } from "./sites";
 
 describe("simulated measure and markers", () => {
@@ -366,6 +366,12 @@ describe("simulated measure and markers", () => {
     expect(readMeasure(storage)?.seed).toBe("847291630");
     expect(measureVersionNote("1.21.11", "26.3")).toBe("This measurement was saved for a different version. The distance was not recalculated.");
     expect(measureVersionNote(undefined, "26.3")).toBeNull();
+    expect(measureMissingVersionNote(undefined, "1.21.11", true)).toBe(
+      "No version is saved. The distance was not recalculated.",
+    );
+    expect(measureMissingVersionNote("1.21.11", "1.21.11", true)).toBeNull();
+    expect(measureMissingVersionNote(undefined, "1.21.11", false)).toBeNull();
+    expect(measureMissingVersionNote(undefined, null, true)).toBeNull();
     expect(measureEditionNote("Java", "Bedrock")).toBe("This measurement was saved for a different edition. The distance was not recalculated.");
     expect(measureEditionNote(undefined, "Bedrock")).toBeNull();
     expect(measureSeedNote("847291630", "1")).toBe("This measurement was saved for a different seed. The distance was not recalculated.");

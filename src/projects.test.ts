@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { deleteProject, linkedProjectDimensionNote, linkedProjectSeedNote, linkedProjectEditionNote, linkedProjectVersionNote, projectDimensionDifference, projectDimensionNote, missingProjectEditionNote, missingProjectPlacementNote, missingProjectVersionNote, projectPlacementDifference, projectMarkerLinkDifference, projectMarkerNote, projectMeasureLinkDifference, projectMeasureNote, projectMissingMeasureNote, projectRouteLinkDifference, projectRouteNote, projectEditionDifference, projectEditionNote, projectError, projectMetadata, projectSeedDifference, projectVersionDifference, projectVersionNote, readProjects, renameProject, replaceProjectPlacement, saveProject, storedNameError } from "./projects";
+import { deleteProject, linkedProjectDimensionNote, linkedProjectSeedNote, linkedProjectEditionNote, linkedProjectVersionNote, projectDimensionDifference, projectDimensionNote, missingProjectEditionNote, missingProjectPlacementNote, missingProjectVersionNote, projectPlacementDifference, projectMarkerLinkDifference, projectMarkerNote, projectMeasureLinkDifference, projectMeasureNote, projectMissingMeasureNote, projectRouteLinkDifference, projectRouteNote, projectMissingRouteNote, projectEditionDifference, projectEditionNote, projectError, projectMetadata, projectSeedDifference, projectVersionDifference, projectVersionNote, readProjects, renameProject, replaceProjectPlacement, saveProject, storedNameError } from "./projects";
 
 function memoryStorage(): Storage {
   const values = new Map<string, string>();
@@ -174,6 +174,11 @@ describe("local projects", () => {
     );
     expect(projectRouteNote({ id: "p1" }, [{ linkedProjectId: "q" }])).toBeNull();
     expect(projectRouteNote({ id: "p1" }, [])).toBeNull();
+    expect(projectMissingRouteNote({ id: "p1" }, [{ linkedProjectId: "q" }])).toBe(
+      "This project is not linked from a saved route. The project was not changed.",
+    );
+    expect(projectMissingRouteNote({ id: "p1" }, [{ linkedProjectId: "p1" }])).toBeNull();
+    expect(projectMissingRouteNote({ id: "p1" }, [])).toBeNull();
     expect(projectMarkerNote({ id: "p1" }, [{ linkedProjectId: "p1" }])).toBe(
       "This project is linked from a marker. The project was not changed.",
     );

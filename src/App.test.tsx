@@ -273,6 +273,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("A saved measurement with no project placement says so when an elevation is applied. The distance is not recalculated.")).toBeTruthy();
     expect(screen.getByText("A saved measurement with an end off a listed site says so when a site is listed. The distance is not recalculated.")).toBeTruthy();
     expect(screen.getByText("A saved measurement with an end at a listed site says so when a site is listed. The distance is not recalculated.")).toBeTruthy();
+    expect(screen.getByText("A saved measurement with a waypoint off a listed site says so when a site is listed. The distance is not recalculated.")).toBeTruthy();
     expect(screen.getByText("A cut plus fill limit stays in this browser. Clearing it shows the recommendation again.")).toBeTruthy();
     expect(screen.getByText("One labelled column can be water and vegetation together. Neither label becomes ground.")).toBeTruthy();
     expect(screen.getByText("Unknown surface is counted apart from water, trees, and structures.")).toBeTruthy();
@@ -1614,6 +1615,19 @@ describe("exploration shell", () => {
     expect(screen.getByText("A saved measurement has an end at a listed site. The distance was not recalculated.")).toBeTruthy();
     const measure = JSON.parse(localStorage.getItem("3dmc.measure.v1") ?? "{}") as { fromX: number; toX: number };
     expect(measure.fromX).toBe(0);
+    expect(measure.toX).toBe(3);
+  });
+
+  it("names a saved measurement with a waypoint that is not at a listed site", () => {
+    localStorage.setItem("3dmc.measure.v1", JSON.stringify({
+      fromX: 0, fromZ: 0, toX: 3, toZ: 0, waypointX: 4, waypointZ: 0,
+    }));
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Measure" }));
+    expect(screen.getByText("A saved measurement has a waypoint that is not at a listed site. The distance was not recalculated.")).toBeTruthy();
+    const measure = JSON.parse(localStorage.getItem("3dmc.measure.v1") ?? "{}") as { toX: number; waypointX?: number; waypointZ?: number };
+    expect(measure.waypointX).toBe(4);
+    expect(measure.waypointZ).toBe(0);
     expect(measure.toX).toBe(3);
   });
 

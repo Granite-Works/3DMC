@@ -353,6 +353,16 @@ export function measureEndOnListedSiteNote(
   return "A saved measurement has an end at a listed site. The distance was not recalculated.";
 }
 
+/** A saved measurement waypoint that is not at a listed site says so. The distance stays. */
+export function measureWaypointOffListedSiteNote(
+  waypoint: { x: number; z: number } | null,
+  points: readonly { x: number; z: number }[],
+): string | null {
+  if (!waypoint || points.length < 1) return null;
+  if (points.some((point) => point.x === waypoint.x && point.z === waypoint.z)) return null;
+  return "A saved measurement has a waypoint that is not at a listed site. The distance was not recalculated.";
+}
+
 /** Ends, waypoint, seed, dimension, and an optional proposal. Terrain is not included. */
 export function measureMetadata(measure: SavedMeasure): string {
   const record: {

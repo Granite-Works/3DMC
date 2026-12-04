@@ -89,6 +89,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("A saved measurement names when the seed differs. The distance is not recalculated.")).toBeTruthy();
     expect(screen.getByText("A saved measurement with no seed says so when the workspace has a seed. The distance is not recalculated.")).toBeTruthy();
     expect(screen.getByText("A saved measurement names when the dimension differs. The distance is not recalculated.")).toBeTruthy();
+    expect(screen.getByText("A saved measurement with no dimension says so when the workspace has a dimension. The distance is not recalculated.")).toBeTruthy();
     expect(screen.getByText("A saved measurement can be cleared from this browser. It is not a Minecraft path.")).toBeTruthy();
     expect(screen.getByText("Copying a measurement copies its ends, waypoint, seed, dimension, edition, version, a proposed elevation when one is saved, and a linked project when one is saved. It does not copy terrain.")).toBeTruthy();
     expect(screen.getByText("A saved measurement can name a local project. A later placement change flags that measurement and leaves the saved distance.")).toBeTruthy();
@@ -1428,6 +1429,18 @@ describe("exploration shell", () => {
     expect(screen.getByText("No seed is saved. The distance was not recalculated.")).toBeTruthy();
     const measure = JSON.parse(localStorage.getItem("3dmc.measure.v1") ?? "{}") as { seed?: string; toX: number };
     expect(measure.seed).toBeUndefined();
+    expect(measure.toX).toBe(3);
+  });
+
+  it("names a measurement with no dimension when the workspace has a dimension", () => {
+    localStorage.setItem("3dmc.measure.v1", JSON.stringify({
+      fromX: 0, fromZ: 0, toX: 3, toZ: 0,
+    }));
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Measure" }));
+    expect(screen.getByText("No dimension is saved. The distance was not recalculated.")).toBeTruthy();
+    const measure = JSON.parse(localStorage.getItem("3dmc.measure.v1") ?? "{}") as { dimension?: string; toX: number };
+    expect(measure.dimension).toBeUndefined();
     expect(measure.toX).toBe(3);
   });
 

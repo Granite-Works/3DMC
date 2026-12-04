@@ -241,6 +241,16 @@ export function measureDimensionNote(saved: Dimension | undefined, current: Dime
   return "This measurement was saved for a different dimension. The distance was not recalculated.";
 }
 
+/** A saved measurement with no dimension says so when the workspace has a dimension. The distance stays. */
+export function measureMissingDimensionNote(
+  saved: string | undefined,
+  current: string | null,
+  savedMeasure: boolean,
+): string | null {
+  if (!savedMeasure || saved || !current) return null;
+  return "No dimension is saved. The distance was not recalculated.";
+}
+
 /** A named proposal is not ground. A missing proposal stays unknown. */
 export function measureElevationSentence(proposedY: number | undefined): string {
   if (proposedY === undefined) return "Elevation is unknown.";

@@ -319,3 +319,4 @@ Coordination history only. Product acceptance results stay in the completion led
 - Saved routes whose waypoints are not all on an end say so. The lengths stay horizontal. RTE-04 stays not started.
 - Saved routes whose site points are not all on an end say so. The lengths stay horizontal. RTE-10 stays not started.
 - Saved routes whose proposed elevations are not all the same as their linked project placements say so. The lengths stay horizontal. RTE-10 stays not started.
+- Saved routes whose site points are not all at the waypoint say so. The lengths stay horizontal. RTE-10 stays not started.

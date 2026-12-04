@@ -650,6 +650,15 @@ export function lengthTradeoff(routes: readonly SimulatedRoute[]): string | null
   const sitePointEndClause = siteOnEndKeys.length > 1 && new Set(siteOnEndKeys).size > 1
     ? "The saved site points are not all on an end. "
     : "";
+  const siteAtWaypointKeys = routes
+    .filter((route) => route.linkedSiteX !== undefined && route.linkedSiteZ !== undefined && route.waypointX !== undefined && route.waypointZ !== undefined)
+    .map((route) =>
+      route.linkedSiteX === route.waypointX && route.linkedSiteZ === route.waypointZ
+        ? "at"
+        : "off");
+  const sitePointWaypointClause = siteAtWaypointKeys.length > 1 && new Set(siteAtWaypointKeys).size > 1
+    ? "The saved site points are not all at the waypoint. "
+    : "";
   const projectClause = projectsDiffer ? "The saved linked projects differ. " : "";
   const placementKeys = routes
     .filter((route) => route.linkedProjectId)
@@ -663,7 +672,7 @@ export function lengthTradeoff(routes: readonly SimulatedRoute[]): string | null
   const elevationAgreementClause = elevationAgreementKeys.length > 1 && new Set(elevationAgreementKeys).size > 1
     ? "The saved proposed elevations are not all the same as their project placements. "
     : "";
-  const differenceClauses = `${endsClause}${seedClause}${dimensionClause}${editionClause}${versionClause}${kindClause}${waypointClause}${waypointEndClause}${elevationClause}${siteClause}${sitePointClause}${sitePointEndClause}${projectClause}${projectPlacementClause}${elevationAgreementClause}`;
+  const differenceClauses = `${endsClause}${seedClause}${dimensionClause}${editionClause}${versionClause}${kindClause}${waypointClause}${waypointEndClause}${elevationClause}${siteClause}${sitePointClause}${sitePointEndClause}${sitePointWaypointClause}${projectClause}${projectPlacementClause}${elevationAgreementClause}`;
   const longerName = repeatedName(routes, longer);
   const shorterName = repeatedName(routes, shorter);
   if (difference === 0) {

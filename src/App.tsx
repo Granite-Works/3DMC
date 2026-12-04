@@ -33,7 +33,7 @@ import { catalogIcon, productionCatalog, searchCatalog, villageExamples, type Ca
 import type { MapTile } from "./map/MapCanvas";
 import { createLocalAccount, deleteLocalAccount, readAccount, accountError, type LocalAccount } from "./account";
 import { readOutbox, removeLocalMessage, type LocalMessage } from "./mail";
-import { deleteProject, linkedProjectDimensionNote, linkedProjectEditionNote, linkedProjectSeedNote, linkedProjectVersionNote, projectDimensionDifference, projectDimensionNote, missingProjectEditionNote, missingProjectPlacementNote, missingProjectVersionNote, projectPlacementDifference, projectMarkerLinkDifference, projectMeasureLinkDifference, projectMeasureNote, projectRouteLinkDifference, projectRouteNote, projectEditionDifference, projectEditionNote, projectError, projectMetadata, projectSeedDifference, projectVersionDifference, projectVersionNote, readProjects, renameProject, replaceProjectPlacement, saveProject, storedNameError, type LocalProject } from "./projects";
+import { deleteProject, linkedProjectDimensionNote, linkedProjectEditionNote, linkedProjectSeedNote, linkedProjectVersionNote, projectDimensionDifference, projectDimensionNote, missingProjectEditionNote, missingProjectPlacementNote, missingProjectVersionNote, projectPlacementDifference, projectMarkerLinkDifference, projectMarkerNote, projectMeasureLinkDifference, projectMeasureNote, projectRouteLinkDifference, projectRouteNote, projectEditionDifference, projectEditionNote, projectError, projectMetadata, projectSeedDifference, projectVersionDifference, projectVersionNote, readProjects, renameProject, replaceProjectPlacement, saveProject, storedNameError, type LocalProject } from "./projects";
 import {
   firstPlacementY,
   orientedFootprintCovered,
@@ -2033,6 +2033,7 @@ export function App() {
             <p>{project.dimension} · seed {project.seed} · simulated{project.placementY == null ? "" : ` · placement Y ${project.placementY}`}{project.seed === seed.trim() ? "" : " · saved seed differs from the current seed"}</p>
             {projectDimensionNote(project.dimension, dimension) ? <p>{projectDimensionNote(project.dimension, dimension)}</p> : null}
             {projectEditionNote(project.edition, edition) ? <p>{projectEditionNote(project.edition, edition)}</p> : null}
+            {projectMarkerNote(project, markers) ? <p>{projectMarkerNote(project, markers)}</p> : null}
             {projectMeasureNote(project, measureSavedLink) ? <p>{projectMeasureNote(project, measureSavedLink)}</p> : null}
             {projectRouteNote(project, routes) ? <p>{projectRouteNote(project, routes)}</p> : null}
             {missingProjectPlacementNote(project, projects) ? <p>{missingProjectPlacementNote(project, projects)}</p> : null}
@@ -2155,6 +2156,7 @@ export function App() {
         <p>Saved projects that are not all linked from the measurement say so. The projects stay.</p>
         <p>A saved project that is the measurement project says so. The project is not changed.</p>
         <p>A saved project that is linked from a route says so. The project is not changed.</p>
+        <p>A saved project that is linked from a marker says so. The project is not changed.</p>
         <p>Saved projects that are not all linked from a route say so. The projects stay.</p>
         <p>Saved projects that were not all saved for the same version say so. The projects were not changed.</p>
         <p>A saved project with no placement says so when another saved project has one. The project was not changed.</p>

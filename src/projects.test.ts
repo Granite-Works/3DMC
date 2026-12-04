@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { deleteProject, linkedProjectDimensionNote, linkedProjectSeedNote, linkedProjectEditionNote, linkedProjectVersionNote, projectDimensionDifference, projectDimensionNote, missingProjectEditionNote, missingProjectPlacementNote, missingProjectVersionNote, projectPlacementDifference, projectMarkerLinkDifference, projectMeasureLinkDifference, projectMeasureNote, projectRouteLinkDifference, projectRouteNote, projectEditionDifference, projectEditionNote, projectError, projectMetadata, projectSeedDifference, projectVersionDifference, projectVersionNote, readProjects, renameProject, replaceProjectPlacement, saveProject, storedNameError } from "./projects";
+import { deleteProject, linkedProjectDimensionNote, linkedProjectSeedNote, linkedProjectEditionNote, linkedProjectVersionNote, projectDimensionDifference, projectDimensionNote, missingProjectEditionNote, missingProjectPlacementNote, missingProjectVersionNote, projectPlacementDifference, projectMarkerLinkDifference, projectMarkerNote, projectMeasureLinkDifference, projectMeasureNote, projectRouteLinkDifference, projectRouteNote, projectEditionDifference, projectEditionNote, projectError, projectMetadata, projectSeedDifference, projectVersionDifference, projectVersionNote, readProjects, renameProject, replaceProjectPlacement, saveProject, storedNameError } from "./projects";
 
 function memoryStorage(): Storage {
   const values = new Map<string, string>();
@@ -169,6 +169,11 @@ describe("local projects", () => {
     );
     expect(projectRouteNote({ id: "p1" }, [{ linkedProjectId: "q" }])).toBeNull();
     expect(projectRouteNote({ id: "p1" }, [])).toBeNull();
+    expect(projectMarkerNote({ id: "p1" }, [{ linkedProjectId: "p1" }])).toBe(
+      "This project is linked from a marker. The project was not changed.",
+    );
+    expect(projectMarkerNote({ id: "p1" }, [{ linkedProjectId: "q" }])).toBeNull();
+    expect(projectMarkerNote({ id: "p1" }, [])).toBeNull();
     expect(projectRouteLinkDifference([{ id: "p1" }, { id: "p2" }], [{ linkedProjectId: "p1" }])).toBe(
       "The saved projects are not all linked from a route. The projects were not changed.",
     );

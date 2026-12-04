@@ -318,6 +318,16 @@ export function routeMissingListedSiteNote(
   return "A saved route has no linked site. The routes were not changed.";
 }
 
+/** A linked route with no site point says so when a site is listed. The routes stay. */
+export function routeMissingListedSitePointNote(
+  routes: readonly { linkedSiteId?: string; linkedSiteX?: number; linkedSiteZ?: number }[],
+  visibleIds: readonly string[],
+): string | null {
+  if (visibleIds.length < 1 || routes.length < 1) return null;
+  if (!routes.some((route) => route.linkedSiteId && (route.linkedSiteX === undefined || route.linkedSiteZ === undefined))) return null;
+  return "A saved route has no site point. The routes were not changed.";
+}
+
 export function linkedSiteNote(linkedSiteId: string | undefined, visibleIds: readonly string[]): string | null {
   if (!linkedSiteId) return null;
   return visibleIds.includes(linkedSiteId)

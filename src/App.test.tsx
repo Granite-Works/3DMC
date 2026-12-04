@@ -111,6 +111,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("A saved marker at a saved waypoint is named. The marker is not moved.")).toBeTruthy();
     expect(screen.getByText("A saved marker at a saved site point is named. The marker is not moved.")).toBeTruthy();
     expect(screen.getByText("A saved marker with no linked project says so when another saved marker has one. The marker was not moved.")).toBeTruthy();
+    expect(screen.getByText("Saved markers with no linked project say so when a local project exists. The markers are not moved.")).toBeTruthy();
     expect(screen.getByText("Saved markers that are not all at the same coordinates say so. The markers were not moved.")).toBeTruthy();
     expect(screen.getByText("Saved markers that are not all at a route end say so. The markers stay.")).toBeTruthy();
     expect(screen.getByText("Saved markers that are not all at a waypoint say so. The markers stay.")).toBeTruthy();
@@ -1950,11 +1951,28 @@ describe("exploration shell", () => {
     fireEvent.change(screen.getByLabelText("Marker linked project"), { target: { value: "" } });
     fireEvent.click(screen.getByRole("button", { name: "Save marker here" }));
     expect(screen.getByText("No linked project is saved. The marker was not moved.")).toBeTruthy();
+    expect(screen.getByText("A saved marker has no linked project. The markers were not moved.")).toBeTruthy();
     const stored = JSON.parse(localStorage.getItem("3dmc.markers.v1") ?? "[]") as { linkedProjectId?: string; x: number; z: number }[];
     expect(stored).toHaveLength(2);
     expect(stored[0]?.linkedProjectId).toBe(projectId);
     expect(stored[1]?.linkedProjectId).toBeUndefined();
     expect(stored.every((marker) => marker.x === 0 && marker.z === 0)).toBe(true);
+  });
+
+  it("names a saved marker with no linked project when a local project exists", () => {
+    localStorage.setItem("3dmc.markers.v1", JSON.stringify([{
+      id: "m", name: "Camp", x: 12, z: -4, origin: "simulated",
+    }]));
+    localStorage.setItem("3dmc.projects.v1", JSON.stringify([
+      { id: "p", name: "Lookout", seed: "847291630", dimension: "Overworld", origin: "simulated" },
+    ]));
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Markers" }));
+    expect(screen.getByText("A saved marker has no linked project. The markers were not moved.")).toBeTruthy();
+    const stored = JSON.parse(localStorage.getItem("3dmc.markers.v1") ?? "[]") as { linkedProjectId?: string; x: number; z: number }[];
+    expect(stored[0]?.linkedProjectId).toBeUndefined();
+    expect(stored[0]?.x).toBe(12);
+    expect(stored[0]?.z).toBe(-4);
   });
 
   it("names a saved marker with no edition when another marker has one", () => {

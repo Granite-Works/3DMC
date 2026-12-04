@@ -140,6 +140,16 @@ export function missingMarkerProjectNote(
   return "No linked project is saved. The marker was not moved.";
 }
 
+/** A saved marker with no project says so when a local project exists. The markers stay. */
+export function markerMissingLocalProjectNote(
+  markers: readonly { linkedProjectId?: string }[],
+  projects: readonly { id: string }[],
+): string | null {
+  if (projects.length < 1 || markers.length < 1) return null;
+  if (!markers.some((marker) => !marker.linkedProjectId)) return null;
+  return "A saved marker has no linked project. The markers were not moved.";
+}
+
 /** A changed project placement is flagged. The marker stays where it was saved. */
 export function markerProjectNote(
   marker: Pick<SimulatedMarker, "linkedProjectId" | "linkedProjectPlacementY">,

@@ -390,6 +390,16 @@ export function routePlacementElevationMatchNote(
   return "The saved proposed elevation matches the linked project placement. The route was not changed.";
 }
 
+/** A linked project that a marker also names is named. The route stays. */
+export function routeProjectMarkerNote(
+  route: Pick<SimulatedRoute, "linkedProjectId">,
+  markers: readonly { linkedProjectId?: string }[],
+): string | null {
+  if (!route.linkedProjectId) return null;
+  if (!markers.some((marker) => marker.linkedProjectId === route.linkedProjectId)) return null;
+  return "The linked project is also linked from a marker. The route was not changed.";
+}
+
 /** A saved route that uses the measured ends is named. The distance stays. */
 export function measureRouteEndsNote(
   measure: { fromX: number; fromZ: number; toX: number; toZ: number } | null,

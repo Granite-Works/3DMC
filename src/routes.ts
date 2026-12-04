@@ -328,6 +328,16 @@ export function routeMissingListedSitePointNote(
   return "A saved route has no site point. The routes were not changed.";
 }
 
+/** A route that names a site outside the current list says so when a site is listed. The routes stay. */
+export function routeUnlistedSiteNote(
+  routes: readonly { linkedSiteId?: string }[],
+  visibleIds: readonly string[],
+): string | null {
+  if (visibleIds.length < 1 || routes.length < 1) return null;
+  if (!routes.some((route) => route.linkedSiteId !== undefined && !visibleIds.includes(route.linkedSiteId))) return null;
+  return "A saved route names a site that is not listed. The routes were not changed.";
+}
+
 export function linkedSiteNote(linkedSiteId: string | undefined, visibleIds: readonly string[]): string | null {
   if (!linkedSiteId) return null;
   return visibleIds.includes(linkedSiteId)

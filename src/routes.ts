@@ -400,6 +400,16 @@ export function routeProjectMarkerNote(
   return "The linked project is also linked from a marker. The route was not changed.";
 }
 
+/** A linked project that the measurement also names is named. The route stays. */
+export function routeMeasureProjectNote(
+  route: Pick<SimulatedRoute, "linkedProjectId">,
+  measure: { linkedProjectId?: string } | null,
+): string | null {
+  if (!route.linkedProjectId || !measure?.linkedProjectId) return null;
+  if (route.linkedProjectId !== measure.linkedProjectId) return null;
+  return "The linked project is also linked from the measurement. The route was not changed.";
+}
+
 /** A saved route that uses the measured ends is named. The distance stays. */
 export function measureRouteEndsNote(
   measure: { fromX: number; fromZ: number; toX: number; toZ: number } | null,

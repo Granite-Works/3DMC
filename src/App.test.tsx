@@ -171,6 +171,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("A saved waypoint at a measured end is named. The distance is not recalculated.")).toBeTruthy();
     expect(screen.getByText("A saved measurement whose ends are the same point and whose waypoint leaves that point says so. The distance is not recalculated.")).toBeTruthy();
     expect(screen.getByText("Saved routes with different saved site points say so. The lengths stay horizontal.")).toBeTruthy();
+    expect(screen.getByText("Saved routes whose site points are not all on an end say so. The lengths stay horizontal.")).toBeTruthy();
     expect(screen.getByText("A saved site point at a route end is named. The site point is not moved.")).toBeTruthy();
     expect(screen.getByText("A saved site point at a waypoint is named. The site point is not moved.")).toBeTruthy();
     expect(screen.getByText("A saved waypoint at a route end is named. The length is not recalculated.")).toBeTruthy();
@@ -682,7 +683,7 @@ describe("exploration shell", () => {
     ]));
     render(<App />);
     fireEvent.click(screen.getByRole("button", { name: "Infrastructure" }));
-    expect(screen.getByText("Path and Also have the same horizontal length. The saved linked site points differ. Construction effort is unknown.")).toBeTruthy();
+    expect(screen.getByText("Path and Also have the same horizontal length. The saved linked site points differ. The saved site points are not all on an end. Construction effort is unknown.")).toBeTruthy();
     expect(JSON.parse(localStorage.getItem("3dmc.routes.v1") ?? "[]")).toEqual([
       expect.objectContaining({ name: "Path", linkedSiteX: 0, toX: 3 }),
       expect.objectContaining({ name: "Also", linkedSiteX: 1, toX: 3 }),
@@ -1124,6 +1125,18 @@ describe("exploration shell", () => {
     expect(screen.getByText("Path and Also have the same horizontal length. The saved waypoints differ. The saved waypoints are not all on an end. Construction effort is unknown.")).toBeTruthy();
     const stored = JSON.parse(localStorage.getItem("3dmc.routes.v1") ?? "[]") as { waypointX: number }[];
     expect(stored.map((route) => route.waypointX)).toEqual([0, 1]);
+  });
+
+  it("names saved site points that are not all on an end", () => {
+    localStorage.setItem("3dmc.routes.v1", JSON.stringify([
+      { id: "a", name: "Path", fromX: 0, fromZ: 0, toX: 3, toZ: 0, linkedSiteId: "ground-66", linkedSiteX: 0, linkedSiteZ: 0, origin: "simulated" },
+      { id: "b", name: "Also", fromX: 0, fromZ: 0, toX: 3, toZ: 0, linkedSiteId: "ground-66", linkedSiteX: 1, linkedSiteZ: 2, origin: "simulated" },
+    ]));
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Infrastructure" }));
+    expect(screen.getByText("Path and Also have the same horizontal length. The saved linked site points differ. The saved site points are not all on an end. Construction effort is unknown.")).toBeTruthy();
+    const stored = JSON.parse(localStorage.getItem("3dmc.routes.v1") ?? "[]") as { linkedSiteX: number }[];
+    expect(stored.map((route) => route.linkedSiteX)).toEqual([0, 1]);
   });
 
   it("names a proposed elevation that differs from the linked project placement", () => {

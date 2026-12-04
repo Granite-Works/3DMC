@@ -2167,6 +2167,7 @@ export function App() {
         <p>A saved waypoint at a measured end is named. The distance is not recalculated.</p>
         <p>A saved measurement whose ends are the same point and whose waypoint leaves that point says so. The distance is not recalculated.</p>
         <p>Saved routes with different saved site points say so. The lengths stay horizontal.</p>
+        <p>Saved routes whose site points are not all on an end say so. The lengths stay horizontal.</p>
         <p>A saved site point at a route end is named. The site point is not moved.</p>
         <p>A saved site point at a waypoint is named. The site point is not moved.</p>
         <p>A saved waypoint at a route end is named. The length is not recalculated.</p>

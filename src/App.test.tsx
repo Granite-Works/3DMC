@@ -85,6 +85,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("A saved measurement names when the version differs. The distance is not recalculated.")).toBeTruthy();
     expect(screen.getByText("A saved measurement with no version says so when the workspace has a version. The distance is not recalculated.")).toBeTruthy();
     expect(screen.getByText("A saved measurement names when the edition differs. The distance is not recalculated.")).toBeTruthy();
+    expect(screen.getByText("A saved measurement with no edition says so when the workspace has an edition. The distance is not recalculated.")).toBeTruthy();
     expect(screen.getByText("A saved measurement names when the seed differs. The distance is not recalculated.")).toBeTruthy();
     expect(screen.getByText("A saved measurement names when the dimension differs. The distance is not recalculated.")).toBeTruthy();
     expect(screen.getByText("A saved measurement can be cleared from this browser. It is not a Minecraft path.")).toBeTruthy();
@@ -1401,6 +1402,18 @@ describe("exploration shell", () => {
     expect(screen.getByText("No version is saved. The distance was not recalculated.")).toBeTruthy();
     const measure = JSON.parse(localStorage.getItem("3dmc.measure.v1") ?? "{}") as { versionLabel?: string; toX: number };
     expect(measure.versionLabel).toBeUndefined();
+    expect(measure.toX).toBe(3);
+  });
+
+  it("names a measurement with no edition when the workspace has an edition", () => {
+    localStorage.setItem("3dmc.measure.v1", JSON.stringify({
+      fromX: 0, fromZ: 0, toX: 3, toZ: 0,
+    }));
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Measure" }));
+    expect(screen.getByText("No edition is saved. The distance was not recalculated.")).toBeTruthy();
+    const measure = JSON.parse(localStorage.getItem("3dmc.measure.v1") ?? "{}") as { edition?: string; toX: number };
+    expect(measure.edition).toBeUndefined();
     expect(measure.toX).toBe(3);
   });
 

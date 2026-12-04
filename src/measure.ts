@@ -389,6 +389,16 @@ export function measureEditionNote(saved: WorkspaceEdition | undefined, current:
   return "This measurement was saved for a different edition. The distance was not recalculated.";
 }
 
+/** A saved measurement with no edition says so when the workspace has an edition. The distance stays. */
+export function measureMissingEditionNote(
+  saved: string | undefined,
+  current: string | null,
+  savedMeasure: boolean,
+): string | null {
+  if (!savedMeasure || saved || !current) return null;
+  return "No edition is saved. The distance was not recalculated.";
+}
+
 /** A saved measurement keeps its distance when the seed changes. */
 export function measureSeedNote(savedSeed: string | undefined, currentSeed: string | null): string | null {
   if (!savedSeed || !currentSeed || savedSeed === currentSeed) return null;

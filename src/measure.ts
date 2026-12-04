@@ -223,6 +223,18 @@ export function measureWaypointEndNote(
   return "The saved waypoint is at an end. The distance was not recalculated.";
 }
 
+/** Same ends with a waypoint that leaves that point stay saved. The distance stays. */
+export function measureSameEndsLeaveNote(
+  ends: { fromX: number; fromZ: number; toX: number; toZ: number } | null,
+  waypoint: { x: number; z: number } | null,
+): string | null {
+  if (!ends || !waypoint) return null;
+  const sameEnds = ends.fromX === ends.toX && ends.fromZ === ends.toZ;
+  const leaves = waypoint.x !== ends.fromX || waypoint.z !== ends.fromZ;
+  if (!sameEnds || !leaves) return null;
+  return "The ends are the same point. The waypoint leaves that point. The distance was not recalculated.";
+}
+
 /** A saved measurement keeps its distance when the dimension changes. A missing dimension is not a difference. */
 export function measureDimensionNote(saved: Dimension | undefined, current: Dimension): string | null {
   if (!saved || saved === current) return null;

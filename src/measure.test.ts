@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { clearMarkers, markerCoordinateDifference, markerDimensionDifference, markerDimensionNote, markerEditionDifference, markerEditionNote, markerMetadata, markerVersionNote, markerProjectNote, markerProjectPlacementDifference, markerSeedDifference, markerSeedNote, markerVersionDifference, missingMarkerDimensionNote, missingMarkerEditionNote, missingMarkerPlacementNote, missingMarkerProjectNote, missingMarkerSeedNote, missingMarkerVersionNote, readMarkers, replaceMarker, viewMarkerSentence, writeMarkers, type SimulatedMarker } from "./markers";
-import { bridgeSpanSentence, chunkIndex, chunkLabel, chunkSpan, clearMeasure, elevationDistinction, horizontalDistance, measureDimensionNote, measureDistanceSentence, measureElevationSentence, measureMetadata, measureProjectNote, measurePlacementElevationMatchNote, measurePlacementElevationNote, measureProposedHeightNote, measureEditionNote, measureSamePoint, measureWaypointEndNote, measureSeedNote, measureVersionNote, measuredLength, planLength, railFixtureSentence, railStepKind, readMeasure, tunnelLengthSentence, writeMeasure } from "./measure";
+import { bridgeSpanSentence, chunkIndex, chunkLabel, chunkSpan, clearMeasure, elevationDistinction, horizontalDistance, measureDimensionNote, measureDistanceSentence, measureElevationSentence, measureMetadata, measureProjectNote, measurePlacementElevationMatchNote, measurePlacementElevationNote, measureProposedHeightNote, measureEditionNote, measureSamePoint, measureSameEndsLeaveNote, measureWaypointEndNote, measureSeedNote, measureVersionNote, measuredLength, planLength, railFixtureSentence, railStepKind, readMeasure, tunnelLengthSentence, writeMeasure } from "./measure";
 import { rankSites, readSiteMoves, separateSites, writeSiteMoves } from "./sites";
 
 describe("simulated measure and markers", () => {
@@ -294,6 +294,12 @@ describe("simulated measure and markers", () => {
     );
     expect(measureWaypointEndNote({ x: 1, z: 0 }, { fromX: 0, fromZ: 0, toX: 3, toZ: 0 })).toBeNull();
     expect(measureWaypointEndNote(null, { fromX: 0, fromZ: 0, toX: 3, toZ: 0 })).toBeNull();
+    expect(measureSameEndsLeaveNote({ fromX: 0, fromZ: 0, toX: 0, toZ: 0 }, { x: 1, z: 0 })).toBe(
+      "The ends are the same point. The waypoint leaves that point. The distance was not recalculated.",
+    );
+    expect(measureSamePoint({ fromX: 0, fromZ: 0, toX: 0, toZ: 0, waypointX: 1, waypointZ: 0 })).toBeNull();
+    expect(measureSameEndsLeaveNote({ fromX: 0, fromZ: 0, toX: 0, toZ: 0 }, { x: 0, z: 0 })).toBeNull();
+    expect(measureSameEndsLeaveNote(null, { x: 1, z: 0 })).toBeNull();
     expect(measureDimensionNote("Overworld", "Nether")).toBe(
       "This measurement was saved for a different dimension. The distance was not recalculated.",
     );

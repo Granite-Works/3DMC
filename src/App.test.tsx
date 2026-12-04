@@ -168,6 +168,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("A saved site point at a measured end is named. The site point is not moved.")).toBeTruthy();
     expect(screen.getByText("A saved measurement that includes one waypoint says so beside its distance. The distance stays horizontal.")).toBeTruthy();
     expect(screen.getByText("A saved waypoint at a measured end is named. The distance is not recalculated.")).toBeTruthy();
+    expect(screen.getByText("A saved measurement whose ends are the same point and whose waypoint leaves that point says so. The distance is not recalculated.")).toBeTruthy();
     expect(screen.getByText("Saved routes with different saved site points say so. The lengths stay horizontal.")).toBeTruthy();
     expect(screen.getByText("A saved site point at a route end is named. The site point is not moved.")).toBeTruthy();
     expect(screen.getByText("A saved site point at a waypoint is named. The site point is not moved.")).toBeTruthy();
@@ -923,6 +924,20 @@ describe("exploration shell", () => {
     const measure = JSON.parse(localStorage.getItem("3dmc.measure.v1") ?? "{}") as { waypointX: number; toX: number };
     expect(measure.waypointX).toBe(0);
     expect(measure.toX).toBe(3);
+  });
+
+  it("names a measurement whose ends match and whose waypoint leaves that point", () => {
+    localStorage.setItem("3dmc.measure.v1", JSON.stringify({
+      fromX: 0, fromZ: 0, toX: 0, toZ: 0, waypointX: 1, waypointZ: 0,
+    }));
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Measure" }));
+    expect(screen.getByText("The ends are the same point. The waypoint leaves that point. The distance was not recalculated.")).toBeTruthy();
+    expect(screen.getByText("Distance 2. Includes one waypoint.")).toBeTruthy();
+    expect(screen.queryByText("The ends are the same point. This is not a path.")).toBeNull();
+    const measure = JSON.parse(localStorage.getItem("3dmc.measure.v1") ?? "{}") as { toX: number; waypointX: number };
+    expect(measure.toX).toBe(0);
+    expect(measure.waypointX).toBe(1);
   });
 
   it("names a saved marker at a saved route end", () => {

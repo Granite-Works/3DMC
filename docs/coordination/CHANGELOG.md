@@ -370,6 +370,7 @@ Coordination history only. Product acceptance results stay in the completion led
 - Saved routes that name an unlisted site say so when a site is listed. The routes are not changed. RTE-10 stays not started.
 - Saved routes whose site point differs from the listed site say so when a site is listed. The routes are not changed. RTE-10 stays not started.
 - Saved routes whose site point matches the listed site say so when a site is listed. The routes are not changed. RTE-10 stays not started.
+- Saved markers that are not at a listed site say so when a site is listed. The markers are not moved. SEC-09 stays not started.
 - A saved measurement whose linked project is also linked from a marker says so. The distance is not recalculated. PLN-08 stays not started.
 - A saved marker whose linked project is also linked from a route says so. The marker is not moved. SEC-09 stays not started.
 - A saved marker whose linked project is also linked from the measurement says so. The marker is not moved. SEC-09 stays not started.

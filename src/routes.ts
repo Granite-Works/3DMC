@@ -176,6 +176,16 @@ export function missingRouteDimensionNote(
   return "No dimension is saved. The saved ends stay.";
 }
 
+/** A saved route with no dimension says so when the workspace has a dimension. The routes stay. */
+export function routeMissingWorkspaceDimensionNote(
+  routes: readonly { dimension?: string }[],
+  currentDimension: string | null,
+): string | null {
+  if (!currentDimension || routes.length < 1) return null;
+  if (!routes.some((route) => !route.dimension)) return null;
+  return "A saved route has no dimension. The routes were not changed.";
+}
+
 /** A saved route with no seed says so when another saved route has one. The ends stay. */
 export function missingRouteSeedNote(
   route: Pick<SimulatedRoute, "seed">,

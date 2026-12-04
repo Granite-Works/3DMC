@@ -181,6 +181,22 @@ export function missingMarkerPlacementNote(
   return "No project placement is saved. The marker was not moved.";
 }
 
+/** Saved markers that are not all at a route end say so. The markers stay. */
+export function markerRouteEndDifference(
+  markers: readonly Pick<SimulatedMarker, "x" | "z">[],
+  routes: readonly { fromX: number; fromZ: number; toX: number; toZ: number }[],
+): string | null {
+  if (markers.length < 2 || routes.length < 1) return null;
+  const keys = markers.map((marker) =>
+    routes.some((route) =>
+      (marker.x === route.fromX && marker.z === route.fromZ)
+      || (marker.x === route.toX && marker.z === route.toZ))
+      ? "end"
+      : "off");
+  if (new Set(keys).size < 2) return null;
+  return "The saved markers are not all at a route end. The markers were not moved.";
+}
+
 /** Saved markers that are not all at the same coordinates say so. The markers stay. */
 export function markerCoordinateDifference(
   markers: readonly Pick<SimulatedMarker, "x" | "z">[],

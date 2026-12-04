@@ -149,6 +149,15 @@ export function projectRouteLinkDifference(
   return "The saved projects are not all linked from a route. The projects were not changed.";
 }
 
+/** A project that a route links is named. The project stays. */
+export function projectRouteNote(
+  project: { id: string },
+  routes: readonly { linkedProjectId?: string }[],
+): string | null {
+  if (!routes.some((route) => route.linkedProjectId === project.id)) return null;
+  return "This project is linked from a route. The project was not changed.";
+}
+
 /** Saved projects that were not all saved with the same placement say so. A missing placement is not a difference. */
 export function projectPlacementDifference(
   projects: readonly { placementY?: number | null }[],

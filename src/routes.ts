@@ -613,6 +613,7 @@ export function shortestLengthSentence(routes: readonly SimulatedRoute[]): strin
 export function lengthTradeoff(
   routes: readonly SimulatedRoute[],
   measure: { linkedProjectId?: string } | null = null,
+  markers: readonly { linkedProjectId?: string }[] = [],
 ): string | null {
   if (routes.length < 2) return null;
   const ranked = [...routes].sort((left, right) => routeLength(left) - routeLength(right) || left.name.localeCompare(right.name));
@@ -689,6 +690,12 @@ export function lengthTradeoff(
   const measureProjectClause = measureProjectKeys.length > 1 && new Set(measureProjectKeys).size > 1
     ? "The saved linked projects are not all the measurement project. "
     : "";
+  const markerProjectKeys = routes
+    .filter((route) => route.linkedProjectId)
+    .map((route) => markers.some((marker) => marker.linkedProjectId === route.linkedProjectId) ? "linked" : "open");
+  const markerProjectClause = markerProjectKeys.length > 1 && new Set(markerProjectKeys).size > 1
+    ? "The saved linked projects are not all linked from a marker. "
+    : "";
   const placementKeys = routes
     .filter((route) => route.linkedProjectId)
     .map((route) => route.linkedProjectPlacementY == null ? "none" : String(route.linkedProjectPlacementY));
@@ -701,7 +708,7 @@ export function lengthTradeoff(
   const elevationAgreementClause = elevationAgreementKeys.length > 1 && new Set(elevationAgreementKeys).size > 1
     ? "The saved proposed elevations are not all the same as their project placements. "
     : "";
-  const differenceClauses = `${endsClause}${seedClause}${dimensionClause}${editionClause}${versionClause}${kindClause}${waypointClause}${waypointEndClause}${elevationClause}${siteClause}${sitePointClause}${sitePointEndClause}${sitePointWaypointClause}${projectClause}${measureProjectClause}${projectPlacementClause}${elevationAgreementClause}`;
+  const differenceClauses = `${endsClause}${seedClause}${dimensionClause}${editionClause}${versionClause}${kindClause}${waypointClause}${waypointEndClause}${elevationClause}${siteClause}${sitePointClause}${sitePointEndClause}${sitePointWaypointClause}${projectClause}${measureProjectClause}${markerProjectClause}${projectPlacementClause}${elevationAgreementClause}`;
   const longerName = repeatedName(routes, longer);
   const shorterName = repeatedName(routes, shorter);
   if (difference === 0) {

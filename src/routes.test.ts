@@ -217,6 +217,12 @@ describe("simulated routes", () => {
     ], { linkedProjectId: "p" })).toBe(
       "Direct and Also have the same horizontal length. The saved linked projects differ. The saved linked projects are not all the measurement project. Construction effort is unknown.",
     );
+    expect(lengthTradeoff([
+      { ...direct, linkedProjectId: "p" },
+      { ...direct, id: "c", name: "Also", linkedProjectId: "q" },
+    ], null, [{ linkedProjectId: "p" }])).toBe(
+      "Direct and Also have the same horizontal length. The saved linked projects differ. The saved linked projects are not all linked from a marker. Construction effort is unknown.",
+    );
     expect(routePlacementElevationNote({ ...direct, linkedProjectId: "p", linkedProjectPlacementY: null, proposedY: 70 })).toBeNull();
     expect(routeSummary(direct, [direct, { ...direct, id: "c", name: "Direct" }])).toBe("Direct 1: length 3. Elevation unknown.");
     expect(routeSummary({ ...direct, id: "c", name: "Direct" }, [direct, { ...direct, id: "c", name: "Direct" }])).toBe("Direct 2: length 3. Elevation unknown.");

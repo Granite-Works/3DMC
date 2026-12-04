@@ -238,6 +238,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("Saved projects that are not all linked from a route say so. The projects stay.")).toBeTruthy();
     expect(screen.getByText("Saved projects that were not all saved for the same version say so. The projects were not changed.")).toBeTruthy();
     expect(screen.getByText("A saved project with no placement says so when another saved project has one. The project was not changed.")).toBeTruthy();
+    expect(screen.getByText("Saved projects with no placement say so when an elevation is applied. The projects are not changed.")).toBeTruthy();
     expect(screen.getByText("A saved project with no version says so when another saved project has one. The project was not changed.")).toBeTruthy();
     expect(screen.getByText("Saved projects with no version say so when the workspace has a version. The projects are not changed.")).toBeTruthy();
     expect(screen.getByText("A saved project with no edition says so when another saved project has one. The project was not changed.")).toBeTruthy();
@@ -1812,6 +1813,19 @@ describe("exploration shell", () => {
     const stored = JSON.parse(localStorage.getItem("3dmc.projects.v1") ?? "[]") as { name: string; versionLabel?: string }[];
     expect(stored.map((project) => project.name)).toEqual(["Lookout"]);
     expect(stored[0]?.versionLabel).toBeUndefined();
+  });
+
+  it("names a saved project with no placement when an elevation is applied", () => {
+    localStorage.setItem("3dmc.projects.v1", JSON.stringify([{
+      id: "p", name: "Lookout", seed: "847291630", dimension: "Overworld", origin: "simulated",
+    }]));
+    localStorage.setItem("3dmc.placement-override.v1", JSON.stringify({ placementY: 70 }));
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "My Worlds" }));
+    expect(screen.getByText("A saved project has no placement. The projects were not changed.")).toBeTruthy();
+    const stored = JSON.parse(localStorage.getItem("3dmc.projects.v1") ?? "[]") as { name: string; placementY?: number }[];
+    expect(stored.map((project) => project.name)).toEqual(["Lookout"]);
+    expect(stored[0]?.placementY).toBeUndefined();
   });
 
   it("names a saved project with no placement when another project has one", () => {

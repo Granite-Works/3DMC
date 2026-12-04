@@ -218,6 +218,16 @@ export function missingProjectPlacementNote(
   return "No placement is saved. The project was not changed.";
 }
 
+/** A saved project with no placement says so when an elevation is applied. The projects stay. */
+export function projectMissingWorkspacePlacementNote(
+  projects: readonly { placementY?: number | null }[],
+  appliedPlacement: number | null,
+): string | null {
+  if (appliedPlacement == null || projects.length < 1) return null;
+  if (!projects.some((project) => project.placementY == null)) return null;
+  return "A saved project has no placement. The projects were not changed.";
+}
+
 /** A saved project with no version says so when another saved project has one. The project stays. */
 export function missingProjectVersionNote(
   project: { versionLabel?: string },

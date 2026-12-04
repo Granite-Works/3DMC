@@ -128,6 +128,15 @@ export function projectMeasureLinkDifference(
   return "The saved projects are not all linked from the measurement. The projects were not changed.";
 }
 
+/** A project that is the measurement project is named. The project stays. */
+export function projectMeasureNote(
+  project: { id: string },
+  measure: { linkedProjectId?: string } | null,
+): string | null {
+  if (!measure?.linkedProjectId || project.id !== measure.linkedProjectId) return null;
+  return "This project is the measurement project. The project was not changed.";
+}
+
 /** Saved projects that are not all linked from a route say so. The projects stay. */
 export function projectRouteLinkDifference(
   projects: readonly { id: string }[],

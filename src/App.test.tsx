@@ -215,6 +215,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("Saved projects saved with different placements say so. The projects were not changed.")).toBeTruthy();
     expect(screen.getByText("Saved projects that are not all linked from a marker say so. The projects stay.")).toBeTruthy();
     expect(screen.getByText("Saved projects that are not all linked from the measurement say so. The projects stay.")).toBeTruthy();
+    expect(screen.getByText("A saved project that is the measurement project says so. The project is not changed.")).toBeTruthy();
     expect(screen.getByText("Saved projects that are not all linked from a route say so. The projects stay.")).toBeTruthy();
     expect(screen.getByText("Saved projects that were not all saved for the same version say so. The projects were not changed.")).toBeTruthy();
     expect(screen.getByText("A saved project with no placement says so when another saved project has one. The project was not changed.")).toBeTruthy();
@@ -1699,6 +1700,7 @@ describe("exploration shell", () => {
     render(<App />);
     fireEvent.click(screen.getByRole("button", { name: "My Worlds" }));
     expect(screen.getByText("The saved projects are not all linked from the measurement. The projects were not changed.")).toBeTruthy();
+    expect(screen.getByText("This project is the measurement project. The project was not changed.")).toBeTruthy();
     const stored = JSON.parse(localStorage.getItem("3dmc.projects.v1") ?? "[]") as { id: string; name: string }[];
     expect(stored.map((project) => project.name)).toEqual(["Lookout", "Also"]);
     expect(stored.map((project) => project.id)).toEqual(["a", "b"]);

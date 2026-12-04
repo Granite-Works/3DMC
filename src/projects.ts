@@ -105,6 +105,18 @@ export function projectVersionDifference(projects: readonly { versionLabel?: str
   return "The saved projects were not all saved for the same version. The projects were not changed.";
 }
 
+/** Saved projects that are not all linked from a marker say so. The projects stay. */
+export function projectMarkerLinkDifference(
+  projects: readonly { id: string }[],
+  markers: readonly { linkedProjectId?: string }[],
+): string | null {
+  if (projects.length < 2) return null;
+  const keys = projects.map((project) =>
+    markers.some((marker) => marker.linkedProjectId === project.id) ? "linked" : "open");
+  if (new Set(keys).size < 2) return null;
+  return "The saved projects are not all linked from a marker. The projects were not changed.";
+}
+
 /** Saved projects that were not all saved with the same placement say so. A missing placement is not a difference. */
 export function projectPlacementDifference(
   projects: readonly { placementY?: number | null }[],

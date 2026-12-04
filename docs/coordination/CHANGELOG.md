@@ -323,3 +323,4 @@ Coordination history only. Product acceptance results stay in the completion led
 - Saved markers that are not all at a route end say so. The markers stay. SEC-09 stays not started.
 - Saved markers that are not all at a waypoint say so. The markers stay. A route end is not a waypoint. SEC-09 stays not started.
 - Saved markers that are not all at a site point say so. The markers stay. A site without both coordinates is not a point. SEC-09 stays not started.
+- Saved projects that are not all linked from a marker say so. The projects stay. SEC-09 stays not started.

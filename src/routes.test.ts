@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readRoutes, replaceRoute, acceptedRouteKind, clearRoutes, linkedProjectNote, repeatedName, routeActionName, routeDimensionNote, routeKindSentence, routeLength, routeLink, routeMetadata, routeEditionNote, routeProposedHeightNote, routeSeedNote, routeSummary, routeVersionNote, lengthTradeoff, linkedSiteMoveNote, markerRouteEndNote, markerSitePointNote, markerWaypointNote, routeSitePointEndNote, routeSitePointWaypointNote, routeSameEndsLeaveNote, routeWaypointEndNote, routePlacementElevationMatchNote, routeProjectMarkerNote, routeMissingMarkerProjectNote, routeMeasureProjectNote, routeMissingMeasureProjectNote, routePlacementElevationNote, measureMarkerNote, measureSitePointNote, measureWaypointMarkerNote, measureRouteEndsNote, measureRouteEndWaypointNote, measureRouteWaypointEndNote, measureRouteWaypointNote, measureSitePointWaypointNote, linkedSiteNote, missingLinkedProjectNote, missingLinkedSiteNote, missingLinkedSitePointNote, missingRouteProjectPlacementNote, missingRouteDimensionNote, missingRouteEditionNote, missingRouteElevationNote, missingRouteKindNote, missingRouteSeedNote, missingRouteVersionNote, missingRouteWaypointNote, shortestHorizontal, shortestLengthSentence, writeRoutes, type SimulatedRoute } from "./routes";
+import { readRoutes, replaceRoute, acceptedRouteKind, clearRoutes, linkedProjectNote, repeatedName, routeActionName, routeDimensionNote, routeKindSentence, routeLength, routeLink, routeMetadata, routeEditionNote, routeProposedHeightNote, routeSeedNote, routeSummary, routeVersionNote, lengthTradeoff, linkedSiteMoveNote, markerRouteEndNote, markerSitePointNote, markerWaypointNote, routeSitePointEndNote, routeSitePointWaypointNote, routeSameEndsLeaveNote, routeWaypointEndNote, routePlacementElevationMatchNote, routeProjectMarkerNote, routeMissingMarkerProjectNote, routeMeasureProjectNote, routeMissingMeasureProjectNote, routePlacementElevationNote, measureMarkerNote, measureSitePointNote, measureWaypointMarkerNote, measureRouteEndsNote, measureRouteEndWaypointNote, measureRouteWaypointEndNote, measureRouteWaypointNote, measureSitePointWaypointNote, linkedSiteNote, missingLinkedProjectNote, routeMissingLocalProjectNote, missingLinkedSiteNote, missingLinkedSitePointNote, missingRouteProjectPlacementNote, missingRouteDimensionNote, missingRouteEditionNote, missingRouteElevationNote, missingRouteKindNote, missingRouteSeedNote, missingRouteVersionNote, missingRouteWaypointNote, shortestHorizontal, shortestLengthSentence, writeRoutes, type SimulatedRoute } from "./routes";
 
 function memoryStorage(): Storage {
   const values = new Map<string, string>();
@@ -305,6 +305,12 @@ describe("simulated routes", () => {
     expect(missingLinkedProjectNote(direct, [direct, { ...direct, linkedProjectId: "p1" }])).toBe(
       "No linked project is saved. The saved ends stay.",
     );
+    expect(routeMissingLocalProjectNote([{ linkedProjectId: undefined }], [{ id: "p" }])).toBe(
+      "A saved route has no linked project. The routes were not changed.",
+    );
+    expect(routeMissingLocalProjectNote([{ linkedProjectId: "p" }], [{ id: "p" }])).toBeNull();
+    expect(routeMissingLocalProjectNote([], [{ id: "p" }])).toBeNull();
+    expect(routeMissingLocalProjectNote([{ linkedProjectId: undefined }], [])).toBeNull();
     expect(missingLinkedProjectNote(direct, [direct, { ...direct, id: "c", name: "Also" }])).toBeNull();
     expect(missingRouteProjectPlacementNote(
       { ...direct, linkedProjectId: "p1", linkedProjectPlacementY: null },

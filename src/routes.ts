@@ -227,6 +227,16 @@ export function missingLinkedProjectNote(
   return "No linked project is saved. The saved ends stay.";
 }
 
+/** A saved route with no project says so when a local project exists. The routes stay. */
+export function routeMissingLocalProjectNote(
+  routes: readonly { linkedProjectId?: string }[],
+  projects: readonly { id: string }[],
+): string | null {
+  if (projects.length < 1 || routes.length < 1) return null;
+  if (!routes.some((route) => !route.linkedProjectId)) return null;
+  return "A saved route has no linked project. The routes were not changed.";
+}
+
 /** A saved route with a linked site and no saved point says so when another saved route has a point. The ends stay. */
 export function missingLinkedSitePointNote(
   route: Pick<SimulatedRoute, "linkedSiteId" | "linkedSiteX" | "linkedSiteZ">,

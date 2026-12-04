@@ -207,6 +207,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("A saved route with no edition says so when another saved route has one. The ends stay.")).toBeTruthy();
     expect(screen.getByText("A saved route linked to a project with no placement says so when another saved route has one. The ends stay.")).toBeTruthy();
     expect(screen.getByText("A saved route with no linked project says so when another saved route has one. The ends stay. The projects are not changed.")).toBeTruthy();
+    expect(screen.getByText("Saved routes with no linked project say so when a local project exists. The routes are not changed.")).toBeTruthy();
     expect(screen.getByText("Saved routes whose linked projects were saved with different placements say so. The lengths stay horizontal. The projects are not changed.")).toBeTruthy();
     expect(screen.getByText("Saved routes linked to different projects say so. The lengths stay horizontal. The projects are not changed.")).toBeTruthy();
     expect(screen.getByText("A repeated marker name is numbered on its controls. The saved name stays.")).toBeTruthy();
@@ -513,6 +514,22 @@ describe("exploration shell", () => {
     expect(stored.find((route) => route.name === "Path")?.linkedProjectId).toBe(projectId);
     expect(stored.find((route) => route.name === "Also")?.linkedProjectId).toBeUndefined();
     expect(screen.getByText("No linked project is saved. The saved ends stay.")).toBeTruthy();
+    expect(screen.getByText("A saved route has no linked project. The routes were not changed.")).toBeTruthy();
+  });
+
+  it("names a saved route with no linked project when a local project exists", () => {
+    localStorage.setItem("3dmc.routes.v1", JSON.stringify([{
+      id: "a", name: "Path", fromX: 0, fromZ: 0, toX: 3, toZ: 0, origin: "simulated",
+    }]));
+    localStorage.setItem("3dmc.projects.v1", JSON.stringify([
+      { id: "p", name: "Lookout", seed: "847291630", dimension: "Overworld", origin: "simulated" },
+    ]));
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Infrastructure" }));
+    expect(screen.getByText("A saved route has no linked project. The routes were not changed.")).toBeTruthy();
+    const stored = JSON.parse(localStorage.getItem("3dmc.routes.v1") ?? "[]") as { linkedProjectId?: string; toX: number }[];
+    expect(stored[0]?.linkedProjectId).toBeUndefined();
+    expect(stored[0]?.toX).toBe(3);
   });
 
   it("names a saved route with no edition when another route has one", () => {

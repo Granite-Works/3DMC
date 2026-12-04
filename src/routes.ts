@@ -350,6 +350,17 @@ export function routeSitePointWaypointNote(
   return "The saved site point is at the waypoint. The site point was not moved.";
 }
 
+/** A saved waypoint at its route end is named. The length stays. */
+export function routeWaypointEndNote(
+  route: Pick<SimulatedRoute, "fromX" | "fromZ" | "toX" | "toZ" | "waypointX" | "waypointZ">,
+): string | null {
+  if (route.waypointX === undefined || route.waypointZ === undefined) return null;
+  const hit = (route.waypointX === route.fromX && route.waypointZ === route.fromZ)
+    || (route.waypointX === route.toX && route.waypointZ === route.toZ);
+  if (!hit) return null;
+  return "The saved waypoint is at an end. The length was not recalculated.";
+}
+
 /** A proposed elevation that differs from the linked placement is named. The route stays. */
 export function routePlacementElevationNote(
   route: Pick<SimulatedRoute, "linkedProjectId" | "linkedProjectPlacementY" | "proposedY">,

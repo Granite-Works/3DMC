@@ -170,6 +170,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("Saved routes with different saved site points say so. The lengths stay horizontal.")).toBeTruthy();
     expect(screen.getByText("A saved site point at a route end is named. The site point is not moved.")).toBeTruthy();
     expect(screen.getByText("A saved site point at a waypoint is named. The site point is not moved.")).toBeTruthy();
+    expect(screen.getByText("A saved waypoint at a route end is named. The length is not recalculated.")).toBeTruthy();
     expect(screen.getByText("A saved route whose proposed elevation differs from its linked project placement says so. The route is not changed.")).toBeTruthy();
     expect(screen.getByText("A saved route whose proposed elevation matches its linked project placement says so. The route is not changed.")).toBeTruthy();
     expect(screen.getByText("Saved routes linked to different sites say so. The lengths stay horizontal.")).toBeTruthy();
@@ -1038,6 +1039,26 @@ describe("exploration shell", () => {
     const storedRoutes = JSON.parse(localStorage.getItem("3dmc.routes.v1") ?? "[]") as { linkedSiteZ: number; waypointZ: number }[];
     expect(storedRoutes[0]?.linkedSiteZ).toBe(4);
     expect(storedRoutes[0]?.waypointZ).toBe(4);
+  });
+
+  it("names a saved waypoint at a route end", () => {
+    localStorage.setItem("3dmc.routes.v1", JSON.stringify([{
+      id: "a",
+      name: "Path",
+      fromX: 0,
+      fromZ: 0,
+      toX: 3,
+      toZ: 0,
+      waypointX: 3,
+      waypointZ: 0,
+      origin: "simulated",
+    }]));
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Infrastructure" }));
+    expect(screen.getByText("The saved waypoint is at an end. The length was not recalculated.")).toBeTruthy();
+    const storedRoutes = JSON.parse(localStorage.getItem("3dmc.routes.v1") ?? "[]") as { waypointX: number; toX: number }[];
+    expect(storedRoutes[0]?.waypointX).toBe(3);
+    expect(storedRoutes[0]?.toX).toBe(3);
   });
 
   it("names a proposed elevation that differs from the linked project placement", () => {

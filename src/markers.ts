@@ -110,6 +110,16 @@ export function missingMarkerSeedNote(
   return "No seed is saved. The marker was not moved.";
 }
 
+/** A saved marker with no seed says so when the workspace has a seed. The markers stay. */
+export function markerMissingWorkspaceSeedNote(
+  markers: readonly { seed?: string }[],
+  currentSeed: string | null,
+): string | null {
+  if (!currentSeed || markers.length < 1) return null;
+  if (!markers.some((marker) => !marker.seed)) return null;
+  return "A saved marker has no seed. The markers were not moved.";
+}
+
 /** A saved marker with no version says so when another saved marker has one. The marker stays. */
 export function missingMarkerVersionNote(
   marker: Pick<SimulatedMarker, "versionLabel">,

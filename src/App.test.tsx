@@ -98,6 +98,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("A saved marker can name a local project. A later placement change flags that marker and leaves its coordinates.")).toBeTruthy();
     expect(screen.getByText("A saved marker whose linked project is also linked from a route says so. The marker is not moved.")).toBeTruthy();
     expect(screen.getByText("A saved marker whose linked project is also linked from the measurement says so. The marker is not moved.")).toBeTruthy();
+    expect(screen.getByText("Saved markers whose linked projects are not all the measurement project say so. The markers stay.")).toBeTruthy();
     expect(screen.getByText("A saved marker with no dimension says so when another saved marker has one. The marker was not moved.")).toBeTruthy();
     expect(screen.getByText("A saved marker with no seed says so when another saved marker has one. The marker was not moved.")).toBeTruthy();
     expect(screen.getByText("A saved marker with no version says so when another saved marker has one. The marker was not moved.")).toBeTruthy();
@@ -1270,6 +1271,23 @@ describe("exploration shell", () => {
     const stored = JSON.parse(localStorage.getItem("3dmc.markers.v1") ?? "[]") as { x: number; linkedProjectId?: string }[];
     expect(stored[0]?.x).toBe(12);
     expect(stored[0]?.linkedProjectId).toBe("p");
+  });
+
+  it("names saved marker projects that are not all the measurement project", () => {
+    localStorage.setItem("3dmc.markers.v1", JSON.stringify([
+      { id: "a", name: "Camp", x: 12, z: -4, origin: "simulated", linkedProjectId: "p" },
+      { id: "b", name: "Also", x: 1, z: 0, origin: "simulated", linkedProjectId: "q" },
+    ]));
+    localStorage.setItem("3dmc.measure.v1", JSON.stringify({
+      fromX: 0, fromZ: 0, toX: 3, toZ: 0, linkedProjectId: "p",
+    }));
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Markers" }));
+    expect(screen.getByText("The saved linked projects are not all the measurement project. The markers were not moved.")).toBeTruthy();
+    const stored = JSON.parse(localStorage.getItem("3dmc.markers.v1") ?? "[]") as { linkedProjectId?: string; x: number }[];
+    expect(stored.map((marker) => marker.linkedProjectId)).toEqual(["p", "q"]);
+    expect(stored[0]?.x).toBe(12);
+    expect(stored[1]?.x).toBe(1);
   });
 
   it("names a proposed elevation that differs from the linked project placement", () => {

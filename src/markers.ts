@@ -177,6 +177,18 @@ export function markerMeasureProjectNote(
   return "The linked project is also linked from the measurement. The marker was not moved.";
 }
 
+/** Saved markers whose linked projects are not all the measurement project say so. The markers stay. */
+export function markerMeasureProjectDifference(
+  markers: readonly Pick<SimulatedMarker, "linkedProjectId">[],
+  measure: { linkedProjectId?: string } | null,
+): string | null {
+  const keys = markers
+    .filter((marker) => marker.linkedProjectId)
+    .map((marker) => measure?.linkedProjectId && marker.linkedProjectId === measure.linkedProjectId ? "shared" : "other");
+  if (keys.length < 2 || new Set(keys).size < 2) return null;
+  return "The saved linked projects are not all the measurement project. The markers were not moved.";
+}
+
 /** Saved markers that were not all saved for the same dimension say so. The markers stay. */
 export function markerDimensionDifference(markers: readonly Pick<SimulatedMarker, "dimension">[]): string | null {
   if (markers.length < 2) return null;

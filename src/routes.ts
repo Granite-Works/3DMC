@@ -400,6 +400,16 @@ export function routeProjectMarkerNote(
   return "The linked project is also linked from a marker. The route was not changed.";
 }
 
+/** A linked project that no saved marker names is named. The route stays. */
+export function routeMissingMarkerProjectNote(
+  route: Pick<SimulatedRoute, "linkedProjectId">,
+  markers: readonly { linkedProjectId?: string }[],
+): string | null {
+  if (!route.linkedProjectId || markers.length < 1) return null;
+  if (markers.some((marker) => marker.linkedProjectId === route.linkedProjectId)) return null;
+  return "The linked project is not linked from a saved marker. The route was not changed.";
+}
+
 /** A linked project that the measurement also names is named. The route stays. */
 export function routeMeasureProjectNote(
   route: Pick<SimulatedRoute, "linkedProjectId">,

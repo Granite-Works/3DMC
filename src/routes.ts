@@ -196,6 +196,16 @@ export function missingRouteSeedNote(
   return "No seed is saved. The saved ends stay.";
 }
 
+/** A saved route with no seed says so when the workspace has a seed. The routes stay. */
+export function routeMissingWorkspaceSeedNote(
+  routes: readonly { seed?: string }[],
+  currentSeed: string | null,
+): string | null {
+  if (!currentSeed || routes.length < 1) return null;
+  if (!routes.some((route) => !route.seed)) return null;
+  return "A saved route has no seed. The routes were not changed.";
+}
+
 /** A saved route with no version says so when another saved route has one. The ends stay. */
 export function missingRouteVersionNote(
   route: Pick<SimulatedRoute, "versionLabel">,

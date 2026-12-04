@@ -657,7 +657,13 @@ export function lengthTradeoff(routes: readonly SimulatedRoute[]): string | null
   const projectPlacementClause = placementKeys.length > 1 && new Set(placementKeys).size > 1
     ? "The saved linked project placements differ. "
     : "";
-  const differenceClauses = `${endsClause}${seedClause}${dimensionClause}${editionClause}${versionClause}${kindClause}${waypointClause}${waypointEndClause}${elevationClause}${siteClause}${sitePointClause}${sitePointEndClause}${projectClause}${projectPlacementClause}`;
+  const elevationAgreementKeys = routes
+    .filter((route) => route.linkedProjectId && route.proposedY !== undefined && route.linkedProjectPlacementY != null)
+    .map((route) => route.proposedY === route.linkedProjectPlacementY ? "match" : "differ");
+  const elevationAgreementClause = elevationAgreementKeys.length > 1 && new Set(elevationAgreementKeys).size > 1
+    ? "The saved proposed elevations are not all the same as their project placements. "
+    : "";
+  const differenceClauses = `${endsClause}${seedClause}${dimensionClause}${editionClause}${versionClause}${kindClause}${waypointClause}${waypointEndClause}${elevationClause}${siteClause}${sitePointClause}${sitePointEndClause}${projectClause}${projectPlacementClause}${elevationAgreementClause}`;
   const longerName = repeatedName(routes, longer);
   const shorterName = repeatedName(routes, shorter);
   if (difference === 0) {

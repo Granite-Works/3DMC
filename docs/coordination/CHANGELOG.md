@@ -318,3 +318,4 @@ Coordination history only. Product acceptance results stay in the completion led
 - A saved measurement whose ends are the same point and whose waypoint leaves that point says so. The distance was not recalculated. PLN-08 stays not started.
 - Saved routes whose waypoints are not all on an end say so. The lengths stay horizontal. RTE-04 stays not started.
 - Saved routes whose site points are not all on an end say so. The lengths stay horizontal. RTE-10 stays not started.
+- Saved routes whose proposed elevations are not all the same as their linked project placements say so. The lengths stay horizontal. RTE-10 stays not started.

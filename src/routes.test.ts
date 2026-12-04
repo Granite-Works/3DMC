@@ -247,6 +247,12 @@ describe("simulated routes", () => {
       "Direct and Also have the same horizontal length. The saved linked site points differ. The saved site points are not all on an end. Construction effort is unknown.",
     );
     expect(lengthTradeoff([
+      { ...direct, linkedProjectId: "p", linkedProjectPlacementY: 70, proposedY: 70 },
+      { ...direct, id: "c", name: "Also", linkedProjectId: "p", linkedProjectPlacementY: 70, proposedY: 80 },
+    ])).toBe(
+      "Direct and Also have the same horizontal length. The saved proposed elevations differ. Ground elevation stays unknown. The saved proposed elevations are not all the same as their project placements. Construction effort is unknown.",
+    );
+    expect(lengthTradeoff([
       { ...direct, proposedY: 70 },
       { ...direct, id: "c", name: "Also" },
     ])).toBe(

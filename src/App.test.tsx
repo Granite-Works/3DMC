@@ -178,6 +178,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("A saved route whose ends are the same point and whose waypoint leaves that point says so. The length is not recalculated.")).toBeTruthy();
     expect(screen.getByText("A saved route whose proposed elevation differs from its linked project placement says so. The route is not changed.")).toBeTruthy();
     expect(screen.getByText("A saved route whose proposed elevation matches its linked project placement says so. The route is not changed.")).toBeTruthy();
+    expect(screen.getByText("Saved routes whose proposed elevations are not all the same as their linked project placements say so. The lengths stay horizontal.")).toBeTruthy();
     expect(screen.getByText("Saved routes linked to different sites say so. The lengths stay horizontal.")).toBeTruthy();
     expect(screen.getByText("A saved route with a linked site and no saved point says so when another saved route has a point. The ends stay.")).toBeTruthy();
     expect(screen.getByText("A saved route with no linked site says so when another saved route has one. The ends stay.")).toBeTruthy();
@@ -1137,6 +1138,18 @@ describe("exploration shell", () => {
     expect(screen.getByText("Path and Also have the same horizontal length. The saved linked site points differ. The saved site points are not all on an end. Construction effort is unknown.")).toBeTruthy();
     const stored = JSON.parse(localStorage.getItem("3dmc.routes.v1") ?? "[]") as { linkedSiteX: number }[];
     expect(stored.map((route) => route.linkedSiteX)).toEqual([0, 1]);
+  });
+
+  it("names saved elevations that are not all the same as their project placements", () => {
+    localStorage.setItem("3dmc.routes.v1", JSON.stringify([
+      { id: "a", name: "Path", fromX: 0, fromZ: 0, toX: 3, toZ: 0, linkedProjectId: "p", linkedProjectPlacementY: 70, proposedY: 70, origin: "simulated" },
+      { id: "b", name: "Also", fromX: 0, fromZ: 0, toX: 3, toZ: 0, linkedProjectId: "p", linkedProjectPlacementY: 70, proposedY: 80, origin: "simulated" },
+    ]));
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Infrastructure" }));
+    expect(screen.getByText("Path and Also have the same horizontal length. The saved proposed elevations differ. Ground elevation stays unknown. The saved proposed elevations are not all the same as their project placements. Construction effort is unknown.")).toBeTruthy();
+    const stored = JSON.parse(localStorage.getItem("3dmc.routes.v1") ?? "[]") as { proposedY: number }[];
+    expect(stored.map((route) => route.proposedY)).toEqual([70, 80]);
   });
 
   it("names a proposed elevation that differs from the linked project placement", () => {

@@ -342,6 +342,17 @@ export function measureEndOffListedSiteNote(
   return "A saved measurement has an end that is not at a listed site. The distance was not recalculated.";
 }
 
+/** A saved measurement end that is at a listed site says so. The distance stays. */
+export function measureEndOnListedSiteNote(
+  ends: { fromX: number; fromZ: number; toX: number; toZ: number } | null,
+  points: readonly { x: number; z: number }[],
+): string | null {
+  if (!ends || points.length < 1) return null;
+  const onSite = (x: number, z: number) => points.some((point) => point.x === x && point.z === z);
+  if (!onSite(ends.fromX, ends.fromZ) && !onSite(ends.toX, ends.toZ)) return null;
+  return "A saved measurement has an end at a listed site. The distance was not recalculated.";
+}
+
 /** Ends, waypoint, seed, dimension, and an optional proposal. Terrain is not included. */
 export function measureMetadata(measure: SavedMeasure): string {
   const record: {

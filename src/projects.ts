@@ -238,6 +238,16 @@ export function missingProjectEditionNote(
   return "No edition is saved. The project was not changed.";
 }
 
+/** A saved project with no edition says so when the workspace has an edition. The projects stay. */
+export function projectMissingWorkspaceEditionNote(
+  projects: readonly { edition?: string }[],
+  currentEdition: string | null,
+): string | null {
+  if (!currentEdition || projects.length < 1) return null;
+  if (!projects.some((project) => !project.edition)) return null;
+  return "A saved project has no edition. The projects were not changed.";
+}
+
 /** Saved projects that were not all saved for the same edition say so. The projects stay. */
 export function projectEditionDifference(projects: readonly { edition?: string }[]): string | null {
   if (projects.length < 2) return null;

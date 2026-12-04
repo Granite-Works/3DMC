@@ -240,6 +240,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("A saved project with no placement says so when another saved project has one. The project was not changed.")).toBeTruthy();
     expect(screen.getByText("A saved project with no version says so when another saved project has one. The project was not changed.")).toBeTruthy();
     expect(screen.getByText("A saved project with no edition says so when another saved project has one. The project was not changed.")).toBeTruthy();
+    expect(screen.getByText("Saved projects with no edition say so when the workspace has an edition. The projects are not changed.")).toBeTruthy();
     expect(screen.getByText("Saved projects that were not all saved for the same edition say so. The projects were not changed.")).toBeTruthy();
     expect(screen.getByText("Saved projects that were not all saved for the same seed say so. The projects were not changed.")).toBeTruthy();
     expect(screen.getByText("More than two saved routes name how many were compared. When every length matches, all of them are counted.")).toBeTruthy();
@@ -1764,6 +1765,19 @@ describe("exploration shell", () => {
     expect(stored[0]?.edition).toBeUndefined();
     expect(stored[0]?.seed).toBe("847291630");
     expect(stored[1]?.edition).toBe("Java");
+    expect(screen.getByText("A saved project has no edition. The projects were not changed.")).toBeTruthy();
+  });
+
+  it("names a saved project with no edition when the workspace has an edition", () => {
+    localStorage.setItem("3dmc.projects.v1", JSON.stringify([{
+      id: "p", name: "Lookout", seed: "847291630", dimension: "Overworld", origin: "simulated",
+    }]));
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "My Worlds" }));
+    expect(screen.getByText("A saved project has no edition. The projects were not changed.")).toBeTruthy();
+    const stored = JSON.parse(localStorage.getItem("3dmc.projects.v1") ?? "[]") as { name: string; edition?: string }[];
+    expect(stored.map((project) => project.name)).toEqual(["Lookout"]);
+    expect(stored[0]?.edition).toBeUndefined();
   });
 
   it("names a saved project with no version when another project has one", () => {

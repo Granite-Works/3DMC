@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { deleteProject, linkedProjectDimensionNote, linkedProjectSeedNote, linkedProjectEditionNote, linkedProjectVersionNote, projectDimensionDifference, projectDimensionNote, missingProjectEditionNote, missingProjectPlacementNote, missingProjectVersionNote, projectPlacementDifference, projectMarkerLinkDifference, projectMarkerNote, projectMissingMarkerNote, projectMeasureLinkDifference, projectMeasureNote, projectMissingMeasureNote, projectRouteLinkDifference, projectRouteNote, projectMissingRouteNote, projectEditionDifference, projectEditionNote, projectError, projectMetadata, projectSeedDifference, projectVersionDifference, projectVersionNote, readProjects, renameProject, replaceProjectPlacement, saveProject, storedNameError } from "./projects";
+import { deleteProject, linkedProjectDimensionNote, linkedProjectSeedNote, linkedProjectEditionNote, linkedProjectVersionNote, projectDimensionDifference, projectDimensionNote, missingProjectEditionNote, projectMissingWorkspaceEditionNote, missingProjectPlacementNote, missingProjectVersionNote, projectPlacementDifference, projectMarkerLinkDifference, projectMarkerNote, projectMissingMarkerNote, projectMeasureLinkDifference, projectMeasureNote, projectMissingMeasureNote, projectRouteLinkDifference, projectRouteNote, projectMissingRouteNote, projectEditionDifference, projectEditionNote, projectError, projectMetadata, projectSeedDifference, projectVersionDifference, projectVersionNote, readProjects, renameProject, replaceProjectPlacement, saveProject, storedNameError } from "./projects";
 
 function memoryStorage(): Storage {
   const values = new Map<string, string>();
@@ -196,6 +196,12 @@ describe("local projects", () => {
     expect(projectRouteLinkDifference([{ id: "p1" }], [{ linkedProjectId: "p1" }])).toBeNull();
     expect(missingProjectEditionNote({}, [{ edition: "Java" }])).toBe("No edition is saved. The project was not changed.");
     expect(missingProjectEditionNote({}, [{}])).toBeNull();
+    expect(projectMissingWorkspaceEditionNote([{}], "Java")).toBe(
+      "A saved project has no edition. The projects were not changed.",
+    );
+    expect(projectMissingWorkspaceEditionNote([{ edition: "Java" }], "Java")).toBeNull();
+    expect(projectMissingWorkspaceEditionNote([], "Java")).toBeNull();
+    expect(projectMissingWorkspaceEditionNote([{}], null)).toBeNull();
     expect(projectSeedDifference([{ seed: "1" }, { seed: "2" }])).toBe(
       "The saved projects were not all saved for the same seed. The projects were not changed.",
     );

@@ -157,6 +157,16 @@ export function markerProjectNote(
   return `Linked to ${label}. ${placement}. The marker was not moved.`;
 }
 
+/** A linked project that a route also names is named. The marker stays. */
+export function markerRouteProjectNote(
+  marker: Pick<SimulatedMarker, "linkedProjectId">,
+  routes: readonly { linkedProjectId?: string }[],
+): string | null {
+  if (!marker.linkedProjectId) return null;
+  if (!routes.some((route) => route.linkedProjectId === marker.linkedProjectId)) return null;
+  return "The linked project is also linked from a route. The marker was not moved.";
+}
+
 /** Saved markers that were not all saved for the same dimension say so. The markers stay. */
 export function markerDimensionDifference(markers: readonly Pick<SimulatedMarker, "dimension">[]): string | null {
   if (markers.length < 2) return null;

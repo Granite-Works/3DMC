@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { clearMarkers, markerCoordinateDifference, markerRouteEndDifference, markerWaypointDifference, markerSitePointDifference, markerDimensionDifference, markerDimensionNote, markerEditionDifference, markerEditionNote, markerMetadata, markerVersionNote, markerProjectNote, markerProjectPlacementDifference, markerSeedDifference, markerSeedNote, markerVersionDifference, missingMarkerDimensionNote, missingMarkerEditionNote, missingMarkerPlacementNote, missingMarkerProjectNote, missingMarkerSeedNote, missingMarkerVersionNote, readMarkers, replaceMarker, viewMarkerSentence, writeMarkers, type SimulatedMarker } from "./markers";
+import { clearMarkers, markerCoordinateDifference, markerRouteEndDifference, markerWaypointDifference, markerSitePointDifference, markerDimensionDifference, markerDimensionNote, markerEditionDifference, markerEditionNote, markerMetadata, markerVersionNote, markerProjectNote, markerRouteProjectNote, markerProjectPlacementDifference, markerSeedDifference, markerSeedNote, markerVersionDifference, missingMarkerDimensionNote, missingMarkerEditionNote, missingMarkerPlacementNote, missingMarkerProjectNote, missingMarkerSeedNote, missingMarkerVersionNote, readMarkers, replaceMarker, viewMarkerSentence, writeMarkers, type SimulatedMarker } from "./markers";
 import { bridgeSpanSentence, chunkIndex, chunkLabel, chunkSpan, clearMeasure, elevationDistinction, horizontalDistance, measureDimensionNote, measureDistanceSentence, measureElevationSentence, measureMetadata, measureProjectNote, measurePlacementElevationMatchNote, measureProjectMarkerNote, measurePlacementElevationNote, measureProposedHeightNote, measureEditionNote, measureSamePoint, measureSameEndsLeaveNote, measureWaypointEndNote, measureSeedNote, measureVersionNote, measuredLength, planLength, railFixtureSentence, railStepKind, readMeasure, tunnelLengthSentence, writeMeasure } from "./measure";
 import { rankSites, readSiteMoves, separateSites, writeSiteMoves } from "./sites";
 
@@ -227,6 +227,11 @@ describe("simulated measure and markers", () => {
     expect(markerProjectNote(marker, [lookout])).toBe("Linked to Lookout. placement Y 70. The marker was not moved.");
     expect(markerProjectNote(marker, [{ ...lookout, placementY: 80 }])).toBe("Linked project placement changed. The marker was not moved.");
     expect(markerProjectNote(marker, [])).toBe("Linked project is not in the current list. The marker was not moved.");
+    expect(markerRouteProjectNote(marker, [{ linkedProjectId: "p1" }])).toBe(
+      "The linked project is also linked from a route. The marker was not moved.",
+    );
+    expect(markerRouteProjectNote(marker, [{ linkedProjectId: "q" }])).toBeNull();
+    expect(markerRouteProjectNote({ ...marker, linkedProjectId: undefined }, [{ linkedProjectId: "p1" }])).toBeNull();
     expect(replaceMarker([marker], { ...marker, name: "Camp", linkedProjectId: undefined })[0]?.linkedProjectId).toBeUndefined();
     expect(replaceMarker([marker], { ...marker, name: "Camp", linkedProjectId: undefined })[0]).toMatchObject({ x: 12, z: -4 });
     storage.setItem("3dmc.markers.v1", JSON.stringify([{ ...marker, linkedProjectPlacementY: 1.5 }]));

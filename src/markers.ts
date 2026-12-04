@@ -295,6 +295,16 @@ export function missingMarkerPlacementNote(
   return "No project placement is saved. The marker was not moved.";
 }
 
+/** A linked marker with no placement says so when an elevation is applied. The markers stay. */
+export function markerMissingWorkspacePlacementNote(
+  markers: readonly { linkedProjectId?: string; linkedProjectPlacementY?: number | null }[],
+  appliedPlacement: number | null,
+): string | null {
+  if (appliedPlacement == null || markers.length < 1) return null;
+  if (!markers.some((marker) => marker.linkedProjectId && marker.linkedProjectPlacementY == null)) return null;
+  return "A saved marker has no project placement. The markers were not moved.";
+}
+
 /** Saved markers that are not all at a route end say so. The markers stay. */
 export function markerRouteEndDifference(
   markers: readonly Pick<SimulatedMarker, "x" | "z">[],

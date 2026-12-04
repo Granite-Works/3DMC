@@ -115,6 +115,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("A saved marker with no edition says so when another saved marker has one. The marker was not moved.")).toBeTruthy();
     expect(screen.getByText("Saved markers with no edition say so when the workspace has an edition. The markers are not moved.")).toBeTruthy();
     expect(screen.getByText("A saved marker linked to a project with no placement says so when another saved marker has one. The marker was not moved.")).toBeTruthy();
+    expect(screen.getByText("Saved markers with no project placement say so when an elevation is applied. The markers are not moved.")).toBeTruthy();
     expect(screen.getByText("A saved marker at a saved route end is named. The marker is not moved.")).toBeTruthy();
     expect(screen.getByText("A saved marker at a saved waypoint is named. The marker is not moved.")).toBeTruthy();
     expect(screen.getByText("A saved marker at a saved site point is named. The marker is not moved.")).toBeTruthy();
@@ -2178,6 +2179,21 @@ describe("exploration shell", () => {
     expect(stored[0]?.dimension).toBeUndefined();
     expect(stored[0]?.x).toBe(12);
     expect(stored[0]?.z).toBe(-4);
+  });
+
+  it("names a saved marker with no project placement when an elevation is applied", () => {
+    localStorage.setItem("3dmc.markers.v1", JSON.stringify([{
+      id: "m", name: "Camp", x: 12, z: -4, origin: "simulated", linkedProjectId: "p", linkedProjectPlacementY: null,
+    }]));
+    localStorage.setItem("3dmc.placement-override.v1", JSON.stringify({ placementY: 70 }));
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Markers" }));
+    expect(screen.getByText("A saved marker has no project placement. The markers were not moved.")).toBeTruthy();
+    const stored = JSON.parse(localStorage.getItem("3dmc.markers.v1") ?? "[]") as { x: number; z: number; linkedProjectId?: string; linkedProjectPlacementY?: number | null }[];
+    expect(stored[0]?.x).toBe(12);
+    expect(stored[0]?.z).toBe(-4);
+    expect(stored[0]?.linkedProjectId).toBe("p");
+    expect(stored[0]?.linkedProjectPlacementY).toBeNull();
   });
 
   it("names a saved marker with no edition when another marker has one", () => {

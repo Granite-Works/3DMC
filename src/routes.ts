@@ -381,6 +381,17 @@ export function routeEndOffListedSiteNote(
   return "A saved route has an end that is not at a listed site. The routes were not changed.";
 }
 
+/** A saved route end that is at a listed site says so. The routes stay. */
+export function routeEndOnListedSiteNote(
+  routes: readonly { fromX: number; fromZ: number; toX: number; toZ: number }[],
+  points: readonly { x: number; z: number }[],
+): string | null {
+  if (points.length < 1 || routes.length < 1) return null;
+  const onSite = (x: number, z: number) => points.some((point) => point.x === x && point.z === z);
+  if (!routes.some((route) => onSite(route.fromX, route.fromZ) || onSite(route.toX, route.toZ))) return null;
+  return "A saved route has an end at a listed site. The routes were not changed.";
+}
+
 export function linkedSiteNote(linkedSiteId: string | undefined, visibleIds: readonly string[]): string | null {
   if (!linkedSiteId) return null;
   return visibleIds.includes(linkedSiteId)

@@ -414,6 +414,16 @@ export function routeWaypointOnListedSiteNote(
   return "A saved route has a waypoint at a listed site. The routes were not changed.";
 }
 
+/** A listed site that no saved route names says so. The routes stay. */
+export function listedSiteMissingRouteNote(
+  routes: readonly { linkedSiteId?: string }[],
+  visibleIds: readonly string[],
+): string | null {
+  if (visibleIds.length < 1 || routes.length < 1) return null;
+  if (!visibleIds.some((id) => !routes.some((route) => route.linkedSiteId === id))) return null;
+  return "A listed site is not linked from a saved route. The routes were not changed.";
+}
+
 export function linkedSiteNote(linkedSiteId: string | undefined, visibleIds: readonly string[]): string | null {
   if (!linkedSiteId) return null;
   return visibleIds.includes(linkedSiteId)

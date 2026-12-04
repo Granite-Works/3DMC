@@ -1464,7 +1464,7 @@ export function App() {
                 ) : (
                   <p>Construction effort and scenic value are unknown.</p>
                 )}
-                {lengthTradeoff(routes) ? <p>{lengthTradeoff(routes)}</p> : null}
+                {lengthTradeoff(routes, measureSavedLink) ? <p>{lengthTradeoff(routes, measureSavedLink)}</p> : null}
               </form>
             ) : null}
             {tool === "terraforming" ? <Terraforming /> : null}
@@ -2193,6 +2193,7 @@ export function App() {
         <p>A saved route whose proposed elevation matches its linked project placement says so. The route is not changed.</p>
         <p>A saved route whose linked project is also linked from a marker says so. The route is not changed.</p>
         <p>A saved route whose linked project is also linked from the measurement says so. The route is not changed.</p>
+        <p>Saved routes whose linked projects are not all the measurement project say so. The lengths stay horizontal.</p>
         <p>Saved routes whose proposed elevations are not all the same as their linked project placements say so. The lengths stay horizontal.</p>
         <p>Saved routes linked to different sites say so. The lengths stay horizontal.</p>
         <p>A saved route with a linked site and no saved point says so when another saved route has a point. The ends stay.</p>

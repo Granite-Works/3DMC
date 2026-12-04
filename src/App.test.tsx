@@ -186,6 +186,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("A saved route whose proposed elevation matches its linked project placement says so. The route is not changed.")).toBeTruthy();
     expect(screen.getByText("A saved route whose linked project is also linked from a marker says so. The route is not changed.")).toBeTruthy();
     expect(screen.getByText("A saved route whose linked project is also linked from the measurement says so. The route is not changed.")).toBeTruthy();
+    expect(screen.getByText("Saved routes whose linked projects are not all the measurement project say so. The lengths stay horizontal.")).toBeTruthy();
     expect(screen.getByText("Saved routes whose proposed elevations are not all the same as their linked project placements say so. The lengths stay horizontal.")).toBeTruthy();
     expect(screen.getByText("Saved routes linked to different sites say so. The lengths stay horizontal.")).toBeTruthy();
     expect(screen.getByText("A saved route with a linked site and no saved point says so when another saved route has a point. The ends stay.")).toBeTruthy();
@@ -1203,6 +1204,21 @@ describe("exploration shell", () => {
     const stored = JSON.parse(localStorage.getItem("3dmc.routes.v1") ?? "[]") as { linkedProjectId?: string; toX: number }[];
     expect(stored[0]?.linkedProjectId).toBe("p");
     expect(stored[0]?.toX).toBe(3);
+  });
+
+  it("names saved projects that are not all the measurement project", () => {
+    localStorage.setItem("3dmc.routes.v1", JSON.stringify([
+      { id: "a", name: "Path", fromX: 0, fromZ: 0, toX: 3, toZ: 0, linkedProjectId: "p", origin: "simulated" },
+      { id: "b", name: "Also", fromX: 0, fromZ: 0, toX: 3, toZ: 0, linkedProjectId: "q", origin: "simulated" },
+    ]));
+    localStorage.setItem("3dmc.measure.v1", JSON.stringify({
+      fromX: 0, fromZ: 0, toX: 4, toZ: 0, linkedProjectId: "p",
+    }));
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Infrastructure" }));
+    expect(screen.getByText("Path and Also have the same horizontal length. The saved linked projects differ. The saved linked projects are not all the measurement project. Construction effort is unknown.")).toBeTruthy();
+    const stored = JSON.parse(localStorage.getItem("3dmc.routes.v1") ?? "[]") as { linkedProjectId?: string }[];
+    expect(stored.map((route) => route.linkedProjectId)).toEqual(["p", "q"]);
   });
 
   it("names a measurement whose linked project is also linked from a marker", () => {

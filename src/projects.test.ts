@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { deleteProject, linkedProjectDimensionNote, linkedProjectSeedNote, linkedProjectEditionNote, linkedProjectVersionNote, projectDimensionDifference, projectDimensionNote, missingProjectEditionNote, missingProjectPlacementNote, missingProjectVersionNote, projectPlacementDifference, projectMarkerLinkDifference, projectMarkerNote, projectMeasureLinkDifference, projectMeasureNote, projectRouteLinkDifference, projectRouteNote, projectEditionDifference, projectEditionNote, projectError, projectMetadata, projectSeedDifference, projectVersionDifference, projectVersionNote, readProjects, renameProject, replaceProjectPlacement, saveProject, storedNameError } from "./projects";
+import { deleteProject, linkedProjectDimensionNote, linkedProjectSeedNote, linkedProjectEditionNote, linkedProjectVersionNote, projectDimensionDifference, projectDimensionNote, missingProjectEditionNote, missingProjectPlacementNote, missingProjectVersionNote, projectPlacementDifference, projectMarkerLinkDifference, projectMarkerNote, projectMeasureLinkDifference, projectMeasureNote, projectMissingMeasureNote, projectRouteLinkDifference, projectRouteNote, projectEditionDifference, projectEditionNote, projectError, projectMetadata, projectSeedDifference, projectVersionDifference, projectVersionNote, readProjects, renameProject, replaceProjectPlacement, saveProject, storedNameError } from "./projects";
 
 function memoryStorage(): Storage {
   const values = new Map<string, string>();
@@ -164,6 +164,11 @@ describe("local projects", () => {
     );
     expect(projectMeasureNote({ id: "p1" }, { linkedProjectId: "q" })).toBeNull();
     expect(projectMeasureNote({ id: "p1" }, null)).toBeNull();
+    expect(projectMissingMeasureNote({ id: "p1" }, { linkedProjectId: "q" })).toBe(
+      "This project is not the measurement project. The project was not changed.",
+    );
+    expect(projectMissingMeasureNote({ id: "p1" }, { linkedProjectId: "p1" })).toBeNull();
+    expect(projectMissingMeasureNote({ id: "p1" }, null)).toBeNull();
     expect(projectRouteNote({ id: "p1" }, [{ linkedProjectId: "p1" }])).toBe(
       "This project is linked from a route. The project was not changed.",
     );

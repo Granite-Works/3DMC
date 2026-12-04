@@ -403,6 +403,17 @@ export function routeWaypointOffListedSiteNote(
   return "A saved route has a waypoint that is not at a listed site. The routes were not changed.";
 }
 
+/** A saved waypoint that is at a listed site says so. The routes stay. */
+export function routeWaypointOnListedSiteNote(
+  routes: readonly { waypointX?: number; waypointZ?: number }[],
+  points: readonly { x: number; z: number }[],
+): string | null {
+  if (points.length < 1 || routes.length < 1) return null;
+  const onSite = (x: number, z: number) => points.some((point) => point.x === x && point.z === z);
+  if (!routes.some((route) => route.waypointX !== undefined && route.waypointZ !== undefined && onSite(route.waypointX, route.waypointZ))) return null;
+  return "A saved route has a waypoint at a listed site. The routes were not changed.";
+}
+
 export function linkedSiteNote(linkedSiteId: string | undefined, visibleIds: readonly string[]): string | null {
   if (!linkedSiteId) return null;
   return visibleIds.includes(linkedSiteId)

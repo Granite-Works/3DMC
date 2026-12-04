@@ -235,6 +235,12 @@ describe("simulated routes", () => {
       "Direct and Also have the same horizontal length. The saved waypoints differ. Construction effort is unknown.",
     );
     expect(lengthTradeoff([
+      { ...direct, waypointX: 0, waypointZ: 0 },
+      { ...direct, id: "c", name: "Also", waypointX: 1, waypointZ: 0 },
+    ])).toBe(
+      "Direct and Also have the same horizontal length. The saved waypoints differ. The saved waypoints are not all on an end. Construction effort is unknown.",
+    );
+    expect(lengthTradeoff([
       { ...direct, proposedY: 70 },
       { ...direct, id: "c", name: "Also" },
     ])).toBe(

@@ -123,6 +123,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("Saved routes with different kinds say so. A kind is not a built route, and the length stays horizontal.")).toBeTruthy();
     expect(screen.getByText("When more than one saved route shares the shortest horizontal length, each of those routes is named. That tie is not a preference.")).toBeTruthy();
     expect(screen.getByText("Saved routes that do not all include a waypoint say so. Different waypoints say so. The lengths stay horizontal.")).toBeTruthy();
+    expect(screen.getByText("Saved routes whose waypoints are not all on an end say so. The lengths stay horizontal.")).toBeTruthy();
     expect(screen.getByText("Saved routes that do not all name a proposed elevation say so. Different proposed elevations say so. Ground elevation stays unknown, and the lengths stay horizontal.")).toBeTruthy();
     expect(screen.getByText("Deleting a local account leaves the outbox in this browser. Nothing is sent.")).toBeTruthy();
     expect(screen.getByText("A local outbox message can be removed from this browser. Nothing is sent.")).toBeTruthy();
@@ -1111,6 +1112,18 @@ describe("exploration shell", () => {
     const storedRoutes = JSON.parse(localStorage.getItem("3dmc.routes.v1") ?? "[]") as { toX: number; waypointX: number }[];
     expect(storedRoutes[0]?.toX).toBe(0);
     expect(storedRoutes[0]?.waypointX).toBe(1);
+  });
+
+  it("names saved waypoints that are not all on an end", () => {
+    localStorage.setItem("3dmc.routes.v1", JSON.stringify([
+      { id: "a", name: "Path", fromX: 0, fromZ: 0, toX: 3, toZ: 0, waypointX: 0, waypointZ: 0, origin: "simulated" },
+      { id: "b", name: "Also", fromX: 0, fromZ: 0, toX: 3, toZ: 0, waypointX: 1, waypointZ: 0, origin: "simulated" },
+    ]));
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Infrastructure" }));
+    expect(screen.getByText("Path and Also have the same horizontal length. The saved waypoints differ. The saved waypoints are not all on an end. Construction effort is unknown.")).toBeTruthy();
+    const stored = JSON.parse(localStorage.getItem("3dmc.routes.v1") ?? "[]") as { waypointX: number }[];
+    expect(stored.map((route) => route.waypointX)).toEqual([0, 1]);
   });
 
   it("names a proposed elevation that differs from the linked project placement", () => {

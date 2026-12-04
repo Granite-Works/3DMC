@@ -187,6 +187,16 @@ export function markerMeasureProjectNote(
   return "The linked project is also linked from the measurement. The marker was not moved.";
 }
 
+/** A linked project that is not the measurement project is named. The marker stays. */
+export function markerMissingMeasureProjectNote(
+  marker: Pick<SimulatedMarker, "linkedProjectId">,
+  measure: { linkedProjectId?: string } | null,
+): string | null {
+  if (!marker.linkedProjectId || !measure?.linkedProjectId) return null;
+  if (marker.linkedProjectId === measure.linkedProjectId) return null;
+  return "The linked project is not the measurement project. The marker was not moved.";
+}
+
 /** Saved markers whose linked projects are not all the measurement project say so. The markers stay. */
 export function markerMeasureProjectDifference(
   markers: readonly Pick<SimulatedMarker, "linkedProjectId">[],

@@ -99,6 +99,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("A saved marker whose linked project is also linked from a route says so. The marker is not moved.")).toBeTruthy();
     expect(screen.getByText("A saved marker whose linked project is not linked from a saved route says so. The marker is not moved.")).toBeTruthy();
     expect(screen.getByText("A saved marker whose linked project is also linked from the measurement says so. The marker is not moved.")).toBeTruthy();
+    expect(screen.getByText("A saved marker whose linked project is not the measurement project says so. The marker is not moved.")).toBeTruthy();
     expect(screen.getByText("Saved markers whose linked projects are not all the measurement project say so. The markers stay.")).toBeTruthy();
     expect(screen.getByText("Saved markers whose linked projects are not all linked from a route say so. The markers stay.")).toBeTruthy();
     expect(screen.getByText("A saved marker with no dimension says so when another saved marker has one. The marker was not moved.")).toBeTruthy();
@@ -1354,6 +1355,24 @@ describe("exploration shell", () => {
     render(<App />);
     fireEvent.click(screen.getByRole("button", { name: "Markers" }));
     expect(screen.getByText("The linked project is also linked from the measurement. The marker was not moved.")).toBeTruthy();
+    const stored = JSON.parse(localStorage.getItem("3dmc.markers.v1") ?? "[]") as { x: number; linkedProjectId?: string }[];
+    expect(stored[0]?.x).toBe(12);
+    expect(stored[0]?.linkedProjectId).toBe("p");
+  });
+
+  it("names a marker whose linked project is not the measurement project", () => {
+    localStorage.setItem("3dmc.markers.v1", JSON.stringify([
+      { id: "m", name: "Camp", x: 12, z: -4, origin: "simulated", linkedProjectId: "p" },
+    ]));
+    localStorage.setItem("3dmc.measure.v1", JSON.stringify({
+      fromX: 0, fromZ: 0, toX: 3, toZ: 0, linkedProjectId: "q",
+    }));
+    localStorage.setItem("3dmc.projects.v1", JSON.stringify([
+      { id: "p", name: "Lookout", seed: "847291630", dimension: "Overworld", origin: "simulated" },
+    ]));
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Markers" }));
+    expect(screen.getByText("The linked project is not the measurement project. The marker was not moved.")).toBeTruthy();
     const stored = JSON.parse(localStorage.getItem("3dmc.markers.v1") ?? "[]") as { x: number; linkedProjectId?: string }[];
     expect(stored[0]?.x).toBe(12);
     expect(stored[0]?.linkedProjectId).toBe("p");

@@ -354,6 +354,22 @@ export function routeMovedListedSiteNote(
   return "A saved route has a moved site. The routes were not changed.";
 }
 
+/** A saved site point that matches the listed site says so. The routes stay. */
+export function routeMatchedListedSiteNote(
+  routes: readonly { linkedSiteId?: string; linkedSiteX?: number; linkedSiteZ?: number }[],
+  points: readonly { id: string; x: number; z: number }[],
+): string | null {
+  if (points.length < 1 || routes.length < 1) return null;
+  const matched = routes.some((route) => {
+    if (!route.linkedSiteId || route.linkedSiteX === undefined || route.linkedSiteZ === undefined) return false;
+    const point = points.find((item) => item.id === route.linkedSiteId);
+    if (!point) return false;
+    return route.linkedSiteX === point.x && route.linkedSiteZ === point.z;
+  });
+  if (!matched) return null;
+  return "A saved route matches the listed site. The routes were not changed.";
+}
+
 export function linkedSiteNote(linkedSiteId: string | undefined, visibleIds: readonly string[]): string | null {
   if (!linkedSiteId) return null;
   return visibleIds.includes(linkedSiteId)

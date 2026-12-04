@@ -228,6 +228,16 @@ export function missingProjectVersionNote(
   return "No version is saved. The project was not changed.";
 }
 
+/** A saved project with no version says so when the workspace has a version. The projects stay. */
+export function projectMissingWorkspaceVersionNote(
+  projects: readonly { versionLabel?: string }[],
+  currentVersion: string | null,
+): string | null {
+  if (!currentVersion || projects.length < 1) return null;
+  if (!projects.some((project) => !project.versionLabel)) return null;
+  return "A saved project has no version. The projects were not changed.";
+}
+
 /** A saved project with no edition says so when another saved project has one. The project stays. */
 export function missingProjectEditionNote(
   project: { edition?: string },

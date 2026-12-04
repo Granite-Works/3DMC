@@ -33,7 +33,7 @@ import { catalogIcon, productionCatalog, searchCatalog, villageExamples, type Ca
 import type { MapTile } from "./map/MapCanvas";
 import { createLocalAccount, deleteLocalAccount, readAccount, accountError, type LocalAccount } from "./account";
 import { readOutbox, removeLocalMessage, type LocalMessage } from "./mail";
-import { deleteProject, linkedProjectDimensionNote, linkedProjectEditionNote, linkedProjectSeedNote, linkedProjectVersionNote, projectDimensionDifference, projectDimensionNote, missingProjectEditionNote, projectMissingWorkspaceEditionNote, missingProjectPlacementNote, missingProjectVersionNote, projectPlacementDifference, projectMarkerLinkDifference, projectMarkerNote, projectMissingMarkerNote, projectMeasureLinkDifference, projectMeasureNote, projectMissingMeasureNote, projectRouteLinkDifference, projectRouteNote, projectMissingRouteNote, projectEditionDifference, projectEditionNote, projectError, projectMetadata, projectSeedDifference, projectVersionDifference, projectVersionNote, readProjects, renameProject, replaceProjectPlacement, saveProject, storedNameError, type LocalProject } from "./projects";
+import { deleteProject, linkedProjectDimensionNote, linkedProjectEditionNote, linkedProjectSeedNote, linkedProjectVersionNote, projectDimensionDifference, projectDimensionNote, missingProjectEditionNote, projectMissingWorkspaceEditionNote, missingProjectPlacementNote, missingProjectVersionNote, projectMissingWorkspaceVersionNote, projectPlacementDifference, projectMarkerLinkDifference, projectMarkerNote, projectMissingMarkerNote, projectMeasureLinkDifference, projectMeasureNote, projectMissingMeasureNote, projectRouteLinkDifference, projectRouteNote, projectMissingRouteNote, projectEditionDifference, projectEditionNote, projectError, projectMetadata, projectSeedDifference, projectVersionDifference, projectVersionNote, readProjects, renameProject, replaceProjectPlacement, saveProject, storedNameError, type LocalProject } from "./projects";
 import {
   firstPlacementY,
   orientedFootprintCovered,
@@ -2031,6 +2031,7 @@ export function App() {
           {projectVersionDifference(projects) ? <p>{projectVersionDifference(projects)}</p> : null}
           {projectEditionDifference(projects) ? <p>{projectEditionDifference(projects)}</p> : null}
           {projectMissingWorkspaceEditionNote(projects, edition) ? <p>{projectMissingWorkspaceEditionNote(projects, edition)}</p> : null}
+          {projectMissingWorkspaceVersionNote(projects, versionLabel) ? <p>{projectMissingWorkspaceVersionNote(projects, versionLabel)}</p> : null}
           {projectSeedDifference(projects) ? <p>{projectSeedDifference(projects)}</p> : null}
         </form>
         {projects.length === 0 ? <p>No local project.</p> : projects.map((project) => (
@@ -2193,6 +2194,7 @@ export function App() {
         <p>Saved projects that were not all saved for the same version say so. The projects were not changed.</p>
         <p>A saved project with no placement says so when another saved project has one. The project was not changed.</p>
         <p>A saved project with no version says so when another saved project has one. The project was not changed.</p>
+        <p>Saved projects with no version say so when the workspace has a version. The projects are not changed.</p>
         <p>A saved project with no edition says so when another saved project has one. The project was not changed.</p>
         <p>Saved projects with no edition say so when the workspace has an edition. The projects are not changed.</p>
         <p>Saved projects that were not all saved for the same edition say so. The projects were not changed.</p>

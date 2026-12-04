@@ -206,6 +206,16 @@ export function missingRouteEditionNote(
   return "No edition is saved. The saved ends stay.";
 }
 
+/** A saved route with no edition says so when the workspace has an edition. The routes stay. */
+export function routeMissingWorkspaceEditionNote(
+  routes: readonly { edition?: string }[],
+  currentEdition: string | null,
+): string | null {
+  if (!currentEdition || routes.length < 1) return null;
+  if (!routes.some((route) => !route.edition)) return null;
+  return "A saved route has no edition. The routes were not changed.";
+}
+
 /** A saved route linked to a project with no placement says so when another saved route has one. The ends stay. */
 export function missingRouteProjectPlacementNote(
   route: Pick<SimulatedRoute, "linkedProjectId" | "linkedProjectPlacementY">,

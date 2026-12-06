@@ -185,6 +185,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("A snowy plains cell also names the missing temperature modifier. A frozen ocean cell names the frozen modifier and that the density sample does not return ice. Any other biome leaves that note off the map.")).toBeTruthy();
     expect(screen.getByText("The marker dialog adds that cell note to the pin's biome. A plains pin stays predicted and approximate. The pin is not saved until the marker is.")).toBeTruthy();
     expect(screen.getByText("A saved marker in one of those cells is named on the map with that note. The pin being placed is named the same way. Hiding saved markers hides both. The saved marker stays where it is.")).toBeTruthy();
+    expect(screen.getByText("A saved measurement or route point in one of those cells is named with that note. The line being placed uses the same note. The distance and the length stay horizontal.")).toBeTruthy();
     expect(screen.getByText("A beach or river cell names whether the selected version's surface rule covers that biome. The sampler stays unchanged. Any other biome leaves that note off the map.")).toBeTruthy();
     expect(screen.getByText("The status names approximate ground Y when that sample covers the view column. A column outside the sample stays unknown. Hiding view coordinates hides the number. It is not a validated surface.")).toBeTruthy();
     expect(screen.getByText("A density sample can name ground Y at a measured end. A column outside the sample stays unknown. Hiding view coordinates hides the number. The distance stays horizontal.")).toBeTruthy();
@@ -3715,6 +3716,36 @@ describe("exploration shell", () => {
     fireEvent.contextMenu(screen.getByRole("region", { name: "Predicted biome sample" }));
     expect(screen.getByText("Biome snowy-plains. Predicted, approximate. Snowy plains has no temperature modifier. Snow was not added. It declares freeze_top_layer and trees_snowy. Those placements are not run. Not a validated surface.")).toBeTruthy();
     expect(JSON.parse(localStorage.getItem("3dmc.markers.v1") ?? "[]")).toEqual([]);
+    vi.unstubAllGlobals();
+  });
+
+  it("names a saved plan point in a snowy plains cell", async () => {
+    const note = "Snowy plains has no temperature modifier. Snow was not added. It declares freeze_top_layer and trees_snowy. Those placements are not run. Not a validated surface.";
+    localStorage.setItem("3dmc.measure.v1", JSON.stringify({
+      fromX: 1, fromZ: 0, toX: 80, toZ: 0,
+    }));
+    localStorage.setItem("3dmc.routes.v1", JSON.stringify([
+      { id: "a", name: "Path", fromX: 1, fromZ: 0, toX: 80, toZ: 0, origin: "simulated" },
+    ]));
+    vi.stubGlobal("fetch", vi.fn(async () => new Response([
+      "origin=predicted accuracy=approximate elevation=unsupported water=unsupported vegetation=unsupported sample_y=64 scale=4",
+      "x=0 z=0 biome=snowy_plains color=80b497",
+    ].join("\n"), { status: 200 })));
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Generate" }));
+    expect(await screen.findByText(`Saved measurement biome: Measurement start. ${note} The distance was not recalculated.`)).toBeTruthy();
+    expect(screen.getByText(`Saved route biome: Path start. ${note} The length was not recalculated.`)).toBeTruthy();
+    expect(screen.queryByText(/Measurement end\./)).toBeNull();
+    expect(screen.queryByText(/Path end\./)).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Infrastructure" }));
+    expect(screen.getByText(`Placing route biome: Path start. ${note} Path end. ${note} The length was not recalculated.`)).toBeTruthy();
+    const storedMeasure = JSON.parse(localStorage.getItem("3dmc.measure.v1") ?? "{}") as { fromX: number; toX: number };
+    const storedRoutes = JSON.parse(localStorage.getItem("3dmc.routes.v1") ?? "[]") as { toX: number }[];
+    expect(storedMeasure).toMatchObject({ fromX: 1, toX: 80 });
+    expect(storedRoutes[0]?.toX).toBe(80);
+    fireEvent.click(screen.getByRole("button", { name: "Layers" }));
+    expect(screen.queryByText(/Placing route biome/)).toBeNull();
+    expect(screen.getByText(`Saved measurement biome: Measurement start. ${note} The distance was not recalculated.`)).toBeTruthy();
     vi.unstubAllGlobals();
   });
 

@@ -1565,6 +1565,24 @@ export function App() {
   const placingRouteCellGround = prediction && tool === "infrastructure" && !routeMatchesDraft
     ? planCellSampleSentence(labeledPlanPoints(routeLine, routeName.trim() || "Route"), planCells, planSamples, planStep, layers.coordinates, "Placing route cell", "The length was not recalculated.")
     : null;
+  const planBiome = (points: readonly { label: string; x: number; z: number }[], lead: string, untouched: string) => prediction
+    ? markerBiomeNoteSentence(
+      points.map((point) => ({ name: point.label, x: point.x, z: point.z })),
+      prediction.cells,
+      prediction.step,
+      prediction.versionLabel,
+      lead,
+      untouched,
+    )
+    : null;
+  const measurementBiome = planBiome(labeledPlanPoints(savedMeasurePoints, "Measurement"), "Saved measurement biome", "The distance was not recalculated.");
+  const routeBiome = planBiome(routes.flatMap((route) => labeledPlanPoints(savedPlan(route), repeatedName(routes, route))), "Saved route biome", "The length was not recalculated.");
+  const placingMeasurementBiome = prediction && tool === "measure" && !samePlan(measureLine, savedMeasurePoints)
+    ? planBiome(labeledPlanPoints(measureLine, "Placing"), "Placing measurement biome", "The distance was not recalculated.")
+    : null;
+  const placingRouteBiome = prediction && tool === "infrastructure" && !routeMatchesDraft
+    ? planBiome(labeledPlanPoints(routeLine, routeName.trim() || "Route"), "Placing route biome", "The length was not recalculated.")
+    : null;
 
   return (
     <>
@@ -1741,15 +1759,19 @@ export function App() {
             {mapMeasurementSentence(savedMeasurePoints, layers.coordinates) ? <small>{mapMeasurementSentence(savedMeasurePoints, layers.coordinates)}</small> : null}
             {measurementMapGround ? <small>{measurementMapGround}</small> : null}
             {measurementCellGround ? <small>{measurementCellGround}</small> : null}
+            {measurementBiome ? <small>{measurementBiome}</small> : null}
             {mapRoutesSentence(routes, layers.coordinates) ? <small>{mapRoutesSentence(routes, layers.coordinates)}</small> : null}
             {routeMapGround ? <small>{routeMapGround}</small> : null}
             {routeCellGround ? <small>{routeCellGround}</small> : null}
+            {routeBiome ? <small>{routeBiome}</small> : null}
             {placingMeasure ? <small>{placingMeasure}</small> : null}
             {placingMeasurementGround ? <small>{placingMeasurementGround}</small> : null}
             {placingMeasurementCellGround ? <small>{placingMeasurementCellGround}</small> : null}
+            {placingMeasurementBiome ? <small>{placingMeasurementBiome}</small> : null}
             {placingRoute ? <small>{placingRoute}</small> : null}
             {placingRouteGround ? <small>{placingRouteGround}</small> : null}
             {placingRouteCellGround ? <small>{placingRouteCellGround}</small> : null}
+            {placingRouteBiome ? <small>{placingRouteBiome}</small> : null}
             {layers.markers && placingMarker ? <small>{placingMarker}</small> : null}
             {layers.markers ? <small>{viewMarkerSentence(markers.map((marker) => ({ ...marker, name: repeatedName(markers, marker) })), view.x, view.z)}</small> : null}
             </div>
@@ -3053,6 +3075,7 @@ export function App() {
         <p>A snowy plains cell also names the missing temperature modifier. A frozen ocean cell names the frozen modifier and that the density sample does not return ice. Any other biome leaves that note off the map.</p>
         <p>The marker dialog adds that cell note to the pin's biome. A plains pin stays predicted and approximate. The pin is not saved until the marker is.</p>
         <p>A saved marker in one of those cells is named on the map with that note. The pin being placed is named the same way. Hiding saved markers hides both. The saved marker stays where it is.</p>
+        <p>A saved measurement or route point in one of those cells is named with that note. The line being placed uses the same note. The distance and the length stay horizontal.</p>
         <p>A beach or river cell names whether the selected version's surface rule covers that biome. The sampler stays unchanged. Any other biome leaves that note off the map.</p>
         <p>Catalog matches have no world coordinate. Markers, projects, and accounts stay in this browser.</p>
         <p>Choosing Markers lets a right-click drop a marker and open its name, colour, and coordinates. The marker stays in this browser.</p>

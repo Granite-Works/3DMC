@@ -191,6 +191,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("When the view sits inside a sampled cell but not on the sampled column, the status names that cell sample and says it is not this column. Hiding view coordinates hides those numbers.")).toBeTruthy();
     expect(screen.getByText("A saved marker inside a sampled cell but not on the sampled column is named with that cell sample. The sentence says it is not that marker. Hiding marker names hides it, and hiding view coordinates hides the numbers. The marker stays.")).toBeTruthy();
     expect(screen.getByText("A saved measurement or route point inside a sampled cell but not on the sampled column is named with that cell sample. The line being placed uses the same rule. Hiding view coordinates hides the numbers. The distance and the length stay horizontal.")).toBeTruthy();
+    expect(screen.getByText("The pin being placed inside a sampled cell but not on the sampled column is named with that cell sample. The sentence says it is not that marker. Hiding marker names hides it. The pin is not saved until the marker is.")).toBeTruthy();
     expect(screen.getByText("A hand-written gap does not count air as required fill. Unknown stays unknown.")).toBeTruthy();
     expect(screen.getByText("The two listed sites say how far apart they are and whether cut and fill differ.")).toBeTruthy();
     expect(screen.getByText("A saved route names when the version differs. The length is not recalculated.")).toBeTruthy();
@@ -3937,6 +3938,29 @@ describe("exploration shell", () => {
     expect(screen.getByText("Saved route cell: Path start uses a cell sample. Ground Y is approximate. Not this column. Not a validated surface. The length was not recalculated.")).toBeTruthy();
     expect(screen.queryByText(/Placing route cell/)).toBeNull();
     expect(screen.queryByText("Saved measurement cell: Measurement start uses the cell sample at 0, 0. Ground Y 64. Approximate. Not this column. Not a validated surface. The distance was not recalculated.")).toBeNull();
+    vi.unstubAllGlobals();
+  });
+
+  it("names a cell sample that does not cover the pin being placed", async () => {
+    vi.stubGlobal("fetch", vi.fn(async (input: string) => {
+      if (String(input).includes("ground=1")) {
+        return new Response([
+          "origin=predicted accuracy=approximate component=ground water=unsupported vegetation=unsupported",
+          "x=0 z=0 ground_y=64",
+        ].join("\n"), { status: 200 });
+      }
+      return new Response(predictedSample, { status: 200 });
+    }));
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Generate" }));
+    expect(await screen.findByText("Predicted biomes")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Markers" }));
+    fireEvent.contextMenu(screen.getByRole("region", { name: "Predicted biome sample" }), { clientX: 0.05, clientY: 0 });
+    expect(screen.getByText("Placing marker cell: Camp uses the cell sample at 0, 0. Ground Y 64. Approximate. Not this marker. Not a validated surface. Not a generated location.")).toBeTruthy();
+    expect(screen.getByText("Y unknown")).toBeTruthy();
+    expect(JSON.parse(localStorage.getItem("3dmc.markers.v1") ?? "[]")).toEqual([]);
+    fireEvent.click(screen.getByRole("button", { name: "Layers" }));
+    expect(screen.queryByText(/Placing marker cell/)).toBeNull();
     vi.unstubAllGlobals();
   });
 

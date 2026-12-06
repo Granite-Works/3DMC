@@ -557,6 +557,7 @@ function planCellSampleSentence(
   showCoordinates: boolean,
   lead: string,
   untouched: string,
+  aside = "Not this column.",
 ): string | null {
   const parts = points.flatMap((point) => {
     if (samples.some((sample) => Number(sample.x) === point.x && Number(sample.z) === point.z)) return [];
@@ -573,7 +574,7 @@ function planCellSampleSentence(
     const where = showCoordinates
       ? `the cell sample at ${originX}, ${originZ}. Ground Y ${y}. Approximate.`
       : "a cell sample. Ground Y is approximate.";
-    return [`${point.label} uses ${where} Not this column.`];
+    return [`${point.label} uses ${where} ${aside}`];
   });
   if (parts.length === 0) return null;
   return `${lead}: ${parts.join(" ")} Not a validated surface. ${untouched}`;
@@ -1416,6 +1417,18 @@ export function App() {
   const placingMarkerGround = tool === "markers" && layers.markers && markerDraft && !editingMarkerId
     ? placingMarkerGroundSentence(markerDraft, ground?.samples ?? [], layers.coordinates)
     : null;
+  const placingMarkerCell = prediction && tool === "markers" && layers.markers && markerDraft && !editingMarkerId
+    ? planCellSampleSentence(
+      [{ label: markerName.trim() || "Marker", x: markerDraft.x, z: markerDraft.z }],
+      prediction.cells,
+      ground?.samples ?? [],
+      prediction.step,
+      layers.coordinates,
+      "Placing marker cell",
+      "Not a generated location.",
+      "Not this marker.",
+    )
+    : null;
   const measurementMapGround = planColumnGroundSentence(
     labeledPlanPoints(savedMeasurePoints, "Measurement"),
     ground?.samples ?? [],
@@ -1632,6 +1645,7 @@ export function App() {
             {markerGround ? <small>{markerGround}</small> : null}
             {markerCellGround ? <small>{markerCellGround}</small> : null}
             {placingMarkerGround ? <small>{placingMarkerGround}</small> : null}
+            {placingMarkerCell ? <small>{placingMarkerCell}</small> : null}
             {mapMeasurementSentence(savedMeasurePoints, layers.coordinates) ? <small>{mapMeasurementSentence(savedMeasurePoints, layers.coordinates)}</small> : null}
             {measurementMapGround ? <small>{measurementMapGround}</small> : null}
             {measurementCellGround ? <small>{measurementCellGround}</small> : null}
@@ -2936,6 +2950,7 @@ export function App() {
         <p>When the view sits inside a sampled cell but not on the sampled column, the status names that cell sample and says it is not this column. Hiding view coordinates hides those numbers.</p>
         <p>A saved marker inside a sampled cell but not on the sampled column is named with that cell sample. The sentence says it is not that marker. Hiding marker names hides it, and hiding view coordinates hides the numbers. The marker stays.</p>
         <p>A saved measurement or route point inside a sampled cell but not on the sampled column is named with that cell sample. The line being placed uses the same rule. Hiding view coordinates hides the numbers. The distance and the length stay horizontal.</p>
+        <p>The pin being placed inside a sampled cell but not on the sampled column is named with that cell sample. The sentence says it is not that marker. Hiding marker names hides it. The pin is not saved until the marker is.</p>
         <p>The density sample does not place snow or ice.</p>
         <p>The density sample does not place snowy trees.</p>
         <p>Catalog matches have no world coordinate. Markers, projects, and accounts stay in this browser.</p>

@@ -425,6 +425,15 @@ export function measureMissingWaypointNote(
   return "No waypoint is saved. The distance was not recalculated.";
 }
 
+/** A saved measurement with a waypoint says so. The distance stays. */
+export function measurePresentWaypointNote(
+  waypoint: { x: number; z: number } | null,
+  saved: boolean,
+): string | null {
+  if (!saved || !waypoint) return null;
+  return "A waypoint is saved. The distance was not recalculated.";
+}
+
 /** Ends, waypoint, seed, dimension, and an optional proposal. Terrain is not included. */
 export function measureMetadata(measure: SavedMeasure): string {
   const record: {

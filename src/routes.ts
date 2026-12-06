@@ -497,6 +497,16 @@ export function routePresentWaypointNote(
   return "A saved route has a waypoint. The routes were not changed.";
 }
 
+/** A saved route with no kind says so. The routes stay. */
+export function routeMissingKindNote(
+  routes: readonly { kind?: string }[],
+): string | null {
+  if (routes.length < 1) return null;
+  const named = (kind: string | undefined) => kind === "road" || kind === "bridge" || kind === "tunnel";
+  if (!routes.some((route) => !named(route.kind))) return null;
+  return "A saved route has no kind. The routes were not changed.";
+}
+
 export function linkedSiteNote(linkedSiteId: string | undefined, visibleIds: readonly string[]): string | null {
   if (!linkedSiteId) return null;
   return visibleIds.includes(linkedSiteId)

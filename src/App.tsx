@@ -491,6 +491,19 @@ function placingRouteSentence(
   return `Placing a route on the map: ${parts.join(", ")}. Horizontal. Not a built route.`;
 }
 
+function viewGroundSentence(
+  ground: GroundGrid | null,
+  showCoordinates: boolean,
+  x: number,
+  z: number,
+): string {
+  if (!ground) return "Ground elevation at this view is unsupported. Not a validated surface.";
+  const sample = ground.samples.find((item) => Number(item.x) === x && Number(item.z) === z);
+  if (!sample) return "Ground Y at this view is unknown. The density sample does not cover this column.";
+  if (!showCoordinates) return "Ground Y is approximate. The number is hidden with the view coordinates. Not a validated surface.";
+  return `Ground Y ${sample.y}. Approximate. Not a validated surface.`;
+}
+
 function placingMarkerSentence(
   name: string,
   color: MarkerColor,
@@ -2471,6 +2484,7 @@ export function App() {
       <footer className="status">
         <span>{example ? `X: ${example.x}　Y: ${formatExample(example.y)}　Z: ${example.z}` : "Coordinates not resolved"}</span>
         <span>{prediction ? `Predicted biome: ${centerBiome?.registryId ?? "outside the sample"} · approximate` : `Biome: ${example?.biome ?? "—"}`}</span>
+        {prediction ? <span>{viewGroundSentence(ground, layers.coordinates, view.x, view.z)}</span> : null}
         <span>{layers.coordinates ? (prediction ? `Predicted view X: ${view.x} Z: ${view.z}` : `Simulated view X: ${view.x} Z: ${view.z}`) : "View coordinates hidden."}</span>
         <button type="button" onClick={() => {
           const savedSeed = signedSeed(seed.trim());
@@ -2700,6 +2714,7 @@ export function App() {
         <p>The open tool stays in this browser.</p>
         <p>The open tool stays pressed.</p>
         <p>Generate asks the local adapter for approximate stored-cell biomes. Overworld ground is a separate approximate density sample. Water and vegetation stay unsupported.</p>
+        <p>The status names approximate ground Y when that sample covers the view column. A column outside the sample stays unknown. Hiding view coordinates hides the number. It is not a validated surface.</p>
         <p>The density sample does not place snow or ice.</p>
         <p>The density sample does not place snowy trees.</p>
         <p>Catalog matches have no world coordinate. Markers, projects, and accounts stay in this browser.</p>

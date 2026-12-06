@@ -14,7 +14,7 @@ This is the only project status document. The task queue is [ACTIVE_TASKS.md](AC
 | Java fixtures | 26.3 and 1.21.11 measured. Deepslate aquifer noise is bound for 26.3. Fresh 26.3 ocean ground matched. Its dry surface misses are snow on snowy plains, which is not a named biome surface. Snowy plains has no temperature modifier. The frozen modifier is only on deep frozen ocean and frozen ocean. Snow was not added. Snowy plains declares freeze_top_layer and trees_snowy, and those operations are not run. The density sample says tree placement is not run. The density sample says so. A 1.21.11 holdout matched dry ground and ocean water. Ocean ground missed 2 of 40. GEN-04 stays failed. |
 | Ledger | 108 acceptance tests; 7 passed; 2 failed; 0 verified |
 | Xpple `c4d818d` | Compared, not selected. |
-| Production application | Interface shell on `main`. Generate shows approximate biomes. Overworld ground height is a separate approximate density sample. Water and vegetation stay unsupported. |
+| Production application | Interface shell on `main`. Generate shows approximate biomes. Overworld ground height is a separate approximate density sample. The status names that height when a sample covers the view column. A column outside the sample stays unknown. Water and vegetation stay unsupported. |
 | Engine | Not selected. Product policies are resolved; release gates remain in `docs/coordination/RELEASE_BLOCKERS.md`. |
 | Frontend framework | React 19.3.1, TypeScript 7.0.2, and Vite 8.4.0 for the shell. ADR 0004. |
 | Themes | All six approved themes are available without an account |

@@ -181,6 +181,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("Enter chooses the first catalog match. No match leaves the selection unchanged.")).toBeTruthy();
     expect(screen.getByText("The density sample does not place snow or ice.")).toBeTruthy();
     expect(screen.getByText("The density sample does not place snowy trees.")).toBeTruthy();
+    expect(screen.getByText("The status names approximate ground Y when that sample covers the view column. A column outside the sample stays unknown. Hiding view coordinates hides the number. It is not a validated surface.")).toBeTruthy();
     expect(screen.getByText("A hand-written gap does not count air as required fill. Unknown stays unknown.")).toBeTruthy();
     expect(screen.getByText("The two listed sites say how far apart they are and whether cut and fill differ.")).toBeTruthy();
     expect(screen.getByText("A saved route names when the version differs. The length is not recalculated.")).toBeTruthy();
@@ -3636,6 +3637,7 @@ describe("exploration shell", () => {
     fireEvent.click(screen.getByRole("button", { name: "Generate" }));
     expect(await screen.findByText("Predicted biomes")).toBeTruthy();
     expect(screen.getByText("Approximate ground from the density sample. Water and vegetation are unsupported. Not a validated surface.")).toBeTruthy();
+    expect(screen.getByText("Ground Y at this view is unknown. The density sample does not cover this column.")).toBeTruthy();
     expect(screen.getByText("Snow placement is not run.")).toBeTruthy();
     expect(screen.getByText("Tree placement is not run.")).toBeTruthy();
     const urls = () => fetchMock.mock.calls.map((call) => String(call[0]));
@@ -3646,6 +3648,49 @@ describe("exploration shell", () => {
     fireEvent.change(screen.getByLabelText("Z"), { target: { value: "2000" } });
     fireEvent.click(screen.getByRole("button", { name: "Go" }));
     await waitFor(() => expect(urls().some((url) => url.includes("x=192") && !url.includes("ground=1"))).toBe(true));
+    vi.unstubAllGlobals();
+  });
+
+  it("names approximate ground Y when the sample covers the view column", async () => {
+    vi.stubGlobal("fetch", vi.fn(async (input: string) => {
+      if (String(input).includes("ground=1")) {
+        return new Response([
+          "origin=predicted accuracy=approximate component=ground water=unsupported vegetation=unsupported",
+          "x=0 z=0 ground_y=64",
+        ].join("\n"), { status: 200 });
+      }
+      return new Response(predictedSample, { status: 200 });
+    }));
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Generate" }));
+    expect(await screen.findByText("Ground Y 64. Approximate. Not a validated surface.")).toBeTruthy();
+    vi.unstubAllGlobals();
+  });
+
+  it("hides the ground Y number with the view coordinates", async () => {
+    localStorage.setItem("3dmc.layers.v1", JSON.stringify({ coordinates: false, markers: true, opacity: 100 }));
+    vi.stubGlobal("fetch", vi.fn(async (input: string) => {
+      if (String(input).includes("ground=1")) {
+        return new Response([
+          "origin=predicted accuracy=approximate component=ground water=unsupported vegetation=unsupported",
+          "x=0 z=0 ground_y=64",
+        ].join("\n"), { status: 200 });
+      }
+      return new Response(predictedSample, { status: 200 });
+    }));
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Generate" }));
+    expect(await screen.findByText("Ground Y is approximate. The number is hidden with the view coordinates. Not a validated surface.")).toBeTruthy();
+    expect(screen.queryByText("Ground Y 64. Approximate. Not a validated surface.")).toBeNull();
+    vi.unstubAllGlobals();
+  });
+
+  it("leaves ground elevation unsupported outside the Overworld", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(predictedSample, { status: 200 })));
+    render(<App />);
+    fireEvent.change(screen.getByLabelText("Dimension"), { target: { value: "Nether" } });
+    fireEvent.click(screen.getByRole("button", { name: "Generate" }));
+    expect(await screen.findByText("Ground elevation at this view is unsupported. Not a validated surface.")).toBeTruthy();
     vi.unstubAllGlobals();
   });
 

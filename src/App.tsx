@@ -1346,6 +1346,24 @@ export function App() {
     "Saved route ground",
     "The length was not recalculated.",
   );
+  const placingMeasurementGround = tool === "measure" && !samePlan(measureLine, savedMeasurePoints)
+    ? planColumnGroundSentence(
+      labeledPlanPoints(measureLine, "Placing"),
+      ground?.samples ?? [],
+      layers.coordinates,
+      "Placing measurement ground",
+      "The distance was not recalculated.",
+    )
+    : null;
+  const placingRouteGround = tool === "infrastructure" && !routeMatchesDraft
+    ? planColumnGroundSentence(
+      labeledPlanPoints(routeLine, routeName.trim() || "Route"),
+      ground?.samples ?? [],
+      layers.coordinates,
+      "Placing route ground",
+      "The length was not recalculated.",
+    )
+    : null;
 
   return (
     <>
@@ -1519,7 +1537,9 @@ export function App() {
             {mapRoutesSentence(routes, layers.coordinates) ? <small>{mapRoutesSentence(routes, layers.coordinates)}</small> : null}
             {routeMapGround ? <small>{routeMapGround}</small> : null}
             {placingMeasure ? <small>{placingMeasure}</small> : null}
+            {placingMeasurementGround ? <small>{placingMeasurementGround}</small> : null}
             {placingRoute ? <small>{placingRoute}</small> : null}
+            {placingRouteGround ? <small>{placingRouteGround}</small> : null}
             {layers.markers && placingMarker ? <small>{placingMarker}</small> : null}
             {layers.markers ? <small>{viewMarkerSentence(markers.map((marker) => ({ ...marker, name: repeatedName(markers, marker) })), view.x, view.z)}</small> : null}
             </div>
@@ -2805,6 +2825,7 @@ export function App() {
         <p>A density sample can name ground Y at a marker when that sample covers the marker column. The pin being placed uses the same rule. Hiding view coordinates hides the number, and hiding marker names hides the map sentence. The marker stays where it was saved.</p>
         <p>A density sample can name ground Y at a waypoint when that sample covers the waypoint column. A column outside the sample stays unnamed. Hiding view coordinates hides the number. The distance and the length stay horizontal.</p>
         <p>The map names approximate ground at a saved measurement or a saved route when the sample covers that column. A column outside the sample stays off that sentence. Hiding view coordinates hides the number. The saved line is not recalculated.</p>
+        <p>The map names approximate ground on the line being placed when the sample covers that column. A column outside the sample stays off that sentence. The line stays horizontal.</p>
         <p>The density sample does not place snow or ice.</p>
         <p>The density sample does not place snowy trees.</p>
         <p>Catalog matches have no world coordinate. Markers, projects, and accounts stay in this browser.</p>

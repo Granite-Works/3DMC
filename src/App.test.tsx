@@ -187,6 +187,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("A density sample can name ground Y at a marker when that sample covers the marker column. The pin being placed uses the same rule. Hiding view coordinates hides the number, and hiding marker names hides the map sentence. The marker stays where it was saved.")).toBeTruthy();
     expect(screen.getByText("A density sample can name ground Y at a waypoint when that sample covers the waypoint column. A column outside the sample stays unnamed. Hiding view coordinates hides the number. The distance and the length stay horizontal.")).toBeTruthy();
     expect(screen.getByText("The map names approximate ground at a saved measurement or a saved route when the sample covers that column. A column outside the sample stays off that sentence. Hiding view coordinates hides the number. The saved line is not recalculated.")).toBeTruthy();
+    expect(screen.getByText("The map names approximate ground on the line being placed when the sample covers that column. A column outside the sample stays off that sentence. The line stays horizontal.")).toBeTruthy();
     expect(screen.getByText("A hand-written gap does not count air as required fill. Unknown stays unknown.")).toBeTruthy();
     expect(screen.getByText("The two listed sites say how far apart they are and whether cut and fill differ.")).toBeTruthy();
     expect(screen.getByText("A saved route names when the version differs. The length is not recalculated.")).toBeTruthy();
@@ -3807,6 +3808,33 @@ describe("exploration shell", () => {
     expect(await screen.findByText("Saved measurement ground: Measurement start ground Y is approximate. Not a validated surface. The distance was not recalculated.")).toBeTruthy();
     expect(screen.getByText("Saved route ground: Path start ground Y is approximate. Not a validated surface. The length was not recalculated.")).toBeTruthy();
     expect(screen.queryByText(/ground Y 64/)).toBeNull();
+    vi.unstubAllGlobals();
+  });
+
+  it("names approximate ground Y on the line being placed", async () => {
+    vi.stubGlobal("fetch", vi.fn(async (input: string) => {
+      if (String(input).includes("ground=1")) {
+        return new Response([
+          "origin=predicted accuracy=approximate component=ground water=unsupported vegetation=unsupported",
+          "x=0 z=0 ground_y=64",
+        ].join("\n"), { status: 200 });
+      }
+      return new Response(predictedSample, { status: 200 });
+    }));
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Generate" }));
+    expect(await screen.findByText("Predicted biomes")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Measure" }));
+    expect(screen.getByText("Placing measurement ground: Placing start ground Y 64. Approximate. Not a validated surface. The distance was not recalculated.")).toBeTruthy();
+    expect(screen.queryByText(/Placing end ground/)).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Infrastructure" }));
+    fireEvent.change(screen.getByLabelText("Route from X"), { target: { value: "0" } });
+    fireEvent.change(screen.getByLabelText("Route from Z"), { target: { value: "0" } });
+    fireEvent.change(screen.getByLabelText("Route to X"), { target: { value: "3" } });
+    fireEvent.change(screen.getByLabelText("Route to Z"), { target: { value: "0" } });
+    expect(screen.getByText("Placing route ground: Path start ground Y 64. Approximate. Not a validated surface. The length was not recalculated.")).toBeTruthy();
+    expect(screen.queryByText(/Path end ground/)).toBeNull();
+    expect(screen.queryByText("Placing measurement ground: Placing start ground Y 64. Approximate. Not a validated surface. The distance was not recalculated.")).toBeNull();
     vi.unstubAllGlobals();
   });
 

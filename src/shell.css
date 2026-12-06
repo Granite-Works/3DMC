@@ -74,6 +74,17 @@ img.compass-mark {
   font-weight: 700;
 }
 
+.plan-segment {
+  position: absolute;
+  z-index: 2;
+  height: 2px;
+  margin: 0;
+  padding: 0;
+  background: #2f6f4e;
+  pointer-events: none;
+  transform-origin: 0 50%;
+}
+
 .marker-pin {
   position: absolute;
   z-index: 3;

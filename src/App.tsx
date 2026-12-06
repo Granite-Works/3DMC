@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useRef, useState, type FormEvent, type PointerEvent as ReactPointerEvent } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type FormEvent, type PointerEvent as ReactPointerEvent, type ReactElement } from "react";
 import {
   Blocks,
   Bookmark,
@@ -438,6 +438,45 @@ function BuildPlanning({
       <small>Reset restores quarter turns, the mirror, and placement. It leaves the unknown-air choice, the half, and the waterlogged value.</small>
     </form>
   );
+}
+
+function integerPoint(x: string, z: string): { x: number; z: number } | null {
+  if (!/^-?\d+$/.test(x.trim()) || !/^-?\d+$/.test(z.trim())) return null;
+  const point = { x: Number(x.trim()), z: Number(z.trim()) };
+  return withinHorizontalWorld(point.x, point.z) ? point : null;
+}
+
+function planSegments(
+  points: readonly { x: number; z: number }[],
+  view: { x: number; z: number; zoom: number },
+  keyPrefix: string,
+) {
+  const nodes: ReactElement[] = [];
+  for (let index = 1; index < points.length; index += 1) {
+    const from = points[index - 1];
+    const to = points[index];
+    const x1 = ((from.x - view.x) * view.zoom) / 16;
+    const z1 = ((from.z - view.z) * view.zoom) / 16;
+    const x2 = ((to.x - view.x) * view.zoom) / 16;
+    const z2 = ((to.z - view.z) * view.zoom) / 16;
+    const length = Math.hypot(x2 - x1, z2 - z1);
+    if (length === 0) continue;
+    const angle = (Math.atan2(z2 - z1, x2 - x1) * 180) / Math.PI;
+    nodes.push(
+      <span
+        key={`${keyPrefix}-${index}`}
+        className="plan-segment"
+        aria-hidden="true"
+        style={{
+          left: `calc(50% + ${x1}px)`,
+          top: `calc(50% + ${z1}px)`,
+          width: `${length}px`,
+          transform: `rotate(${angle}deg)`,
+        }}
+      />,
+    );
+  }
+  return nodes;
 }
 
 export function App() {
@@ -1117,6 +1156,18 @@ export function App() {
   }
 
   const workspaceClass = `workspace${leftClosed ? " leftclosed" : ""}${rightClosed ? " rightclosed" : ""}`;
+  const measureFrom = integerPoint(measureFromX, measureFromZ);
+  const measureTo = integerPoint(measureToX, measureToZ);
+  const measureWay = integerPoint(measureWayX, measureWayZ);
+  const measureLine = measureFrom && measureTo
+    ? [measureFrom, ...(measureWay ? [measureWay, ...measureExtras] : []), measureTo]
+    : [];
+  const routeFrom = integerPoint(routeFromX, routeFromZ);
+  const routeTo = integerPoint(routeToX, routeToZ);
+  const routeWay = integerPoint(routeWayX, routeWayZ);
+  const routeLine = routeFrom && routeTo
+    ? [routeFrom, ...(routeWay ? [routeWay] : []), routeTo]
+    : [];
 
   return (
     <>
@@ -1248,6 +1299,14 @@ export function App() {
               }}
             />
           )) : null}
+          {tool === "measure" ? planSegments(measureLine, view, "measure") : null}
+          {tool === "infrastructure" ? planSegments(routeLine, view, "route-draft") : null}
+          {tool === "infrastructure" ? routes.map((route) => {
+            const points = [{ x: route.fromX, z: route.fromZ }];
+            if (route.waypointX !== undefined && route.waypointZ !== undefined) points.push({ x: route.waypointX, z: route.waypointZ });
+            points.push({ x: route.toX, z: route.toZ });
+            return planSegments(points, view, route.id);
+          }) : null}
           <div className="map-placeholder">
             <div style={{ opacity: layers.opacity / 100 }}>
             {prediction ? (
@@ -2537,6 +2596,7 @@ export function App() {
         <p>Choosing Markers lets a right-click drop a marker and open its name, colour, and coordinates. The marker stays in this browser.</p>
         <p>Choosing Measure lets a right-click set the start and the next right-click set the end. Shift-right-click adds another waypoint. The distance stays horizontal.</p>
         <p>Choosing Infrastructure lets a right-click set the start and the next right-click set the end. The dialog asks for a road, a bridge, or a tunnel. The length stays horizontal.</p>
+        <p>The measure line and the route line follow the chosen horizontal points. They are not a path through the world.</p>
         <p>A saved route and a measurement use horizontal length. Either can include one waypoint. Elevation is unknown. The chunk label follows the view and is not a generated chunk.</p>
         <p>A measurement, a route, a marker, and a planning site name the chunk that contains those coordinates. Hiding view coordinates hides the view chunk.</p>
         <p>The view can move to a saved marker without moving the marker. A route names a linked site's chunk only while that site is listed.</p>

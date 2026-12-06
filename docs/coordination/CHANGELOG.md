@@ -424,6 +424,7 @@ Coordination history only. Product acceptance results stay in the completion led
 - A canvas size change refits the drawing buffer. Fixture heights stay constant. REN-08 stays not started.
 - The open demo map's WebGL context reports an AMD Radeon RX 6900 XT. VRAM was not exposed. BM-10 stays not started. No benchmark row moved.
 - Headless Firefox 161.0.1 recorded 60 demo-map frame intervals with a median of 6.060 ms. The sample is not a displayed window. No benchmark row moved.
+- Five local 1.21.11 adapter processes for 384 biome cells had a median of 42.444 ms. The same columns with ground had a median of 619.762 ms. Process start is included. The sampler was not changed. GEN-02 and GEN-04 stay failed. No benchmark row moved.
 - A beach or river cell names whether that version's surface rule covers it. The sampler stays unchanged. Another biome does not get that sentence. GEN-02 and GEN-04 stay failed.
 - A saved marker inside a sampled cell but not on the sampled column is named with that cell sample. The sentence says it is not that marker. Hiding marker names hides it. The marker stays. SEC-09 stays not started. GEN-02 and GEN-04 stay failed.
 - A saved measurement or route point inside a sampled cell but not on the sampled column is named with that cell sample. The line being placed uses the same rule. The distance and the length stay horizontal. PLN-08 and RTE-04 stay not started. GEN-02 and GEN-04 stay failed.

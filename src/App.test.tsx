@@ -57,6 +57,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("The open tool stays pressed.")).toBeTruthy();
     expect(screen.getByText("A saved route and a measurement use horizontal length. Either can include one waypoint. Elevation is unknown. The chunk label follows the view and is not a generated chunk.")).toBeTruthy();
     expect(screen.getByText("Choosing Measure lets a right-click set the start and the next right-click set the end. Shift-right-click adds another waypoint. The distance stays horizontal.")).toBeTruthy();
+    expect(screen.getByText("Choosing Infrastructure lets a right-click set the start and the next right-click set the end. The dialog asks for a road, a bridge, or a tunnel. The length stays horizontal.")).toBeTruthy();
     expect(screen.getByText("A measurement, a route, a marker, and a planning site name the chunk that contains those coordinates. Hiding view coordinates hides the view chunk.")).toBeTruthy();
     expect(screen.getByText("The view can move to a saved marker without moving the marker. A route names a linked site's chunk only while that site is listed.")).toBeTruthy();
     expect(screen.getByText("The view says when it is at a saved marker. Hiding marker names hides that sentence. A visible planning site can move the view, and that control goes away when the site leaves the list.")).toBeTruthy();
@@ -2124,6 +2125,32 @@ describe("exploration shell", () => {
     expect(screen.getByText("Path: length 3. Elevation unknown.")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Delete Path" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Delete Path 2" })).toBeNull();
+  });
+
+  it("saves a route kind from a map right-click", () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Infrastructure" }));
+    const map = screen.getByRole("region", { name: "Illustrative Minecraft terrain reference" });
+    const dialog = document.getElementById("route-dialog-title")?.closest("dialog");
+    expect(dialog instanceof HTMLDialogElement && dialog.open).toBe(false);
+    fireEvent.contextMenu(map, { clientX: 0, clientY: 0 });
+    expect(dialog instanceof HTMLDialogElement && dialog.open).toBe(false);
+    fireEvent.contextMenu(map, { clientX: 1, clientY: 0 });
+    expect(dialog instanceof HTMLDialogElement && dialog.open).toBe(true);
+    expect(screen.queryByLabelText("Proposed clearance")).toBeTruthy();
+    expect(dialog?.textContent?.includes("Proposed clearance")).toBe(false);
+    expect(dialog?.textContent?.includes("Linked project")).toBe(false);
+    fireEvent.change(screen.getByLabelText("Route dialog kind"), { target: { value: "bridge" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save this route" }));
+    const stored = JSON.parse(localStorage.getItem("3dmc.routes.v1") ?? "[]") as {
+      fromX: number; fromZ: number; toX: number; toZ: number; kind?: string; proposedY?: number; linkedProjectId?: string; linkedSiteId?: string;
+    }[];
+    const saved = stored.at(-1);
+    expect(saved).toMatchObject({ fromX: 0, fromZ: 0, toX: 16, toZ: 0, kind: "bridge" });
+    expect(saved?.proposedY).toBeUndefined();
+    expect(saved?.linkedProjectId).toBeUndefined();
+    expect(saved?.linkedSiteId).toBeUndefined();
+    expect(screen.getByText("Kind: bridge. The length stays horizontal. Not a built route.")).toBeTruthy();
   });
 
   it("adds a second measure waypoint from shift-right-click", () => {

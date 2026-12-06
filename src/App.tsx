@@ -446,6 +446,7 @@ export function App() {
   const projectsDialogRef = useRef<HTMLDialogElement>(null);
   const helpDialogRef = useRef<HTMLDialogElement>(null);
   const markerDialogRef = useRef<HTMLDialogElement>(null);
+  const routeDialogRef = useRef<HTMLDialogElement>(null);
   const searchRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<HTMLElement>(null);
   const mapCameraRef = useRef<MapCameraHandle>(null);
@@ -544,6 +545,9 @@ export function App() {
   const [tunnelExcavation, setTunnelExcavation] = useState<number | null>(storedTunnelExcavation);
   const [tunnelExcavationDraft, setTunnelExcavationDraft] = useState(storedTunnelExcavation === null ? "" : String(storedTunnelExcavation));
   const [editingRouteId, setEditingRouteId] = useState<string | null>(null);
+  const [routeDraft, setRouteDraft] = useState<{ fromX: number; fromZ: number; toX: number; toZ: number } | null>(null);
+  const [routeDialogKind, setRouteDialogKind] = useState("");
+  const routePickRef = useRef<{ arm: "from" | "to"; fromX: number; fromZ: number }>({ arm: "from", fromX: 0, fromZ: 0 });
   const [layers, setLayers] = useState<LayerSettings>(() => readLayers(window.localStorage));
   const [hiddenGroups, setHiddenGroups] = useState<CatalogGroup[]>(() => readHiddenGroups(window.localStorage));
   const [storedSiteChoices] = useState(() => readSiteChoices(window.localStorage));
@@ -978,6 +982,79 @@ export function App() {
     }
   }
 
+  function showRouteDialog() {
+    const dialog = routeDialogRef.current;
+    if (!dialog) return;
+    if (typeof dialog.showModal === "function" && !dialog.open) dialog.showModal();
+    else dialog.setAttribute("open", "");
+  }
+
+  function closeRouteDialog() {
+    const dialog = routeDialogRef.current;
+    if (!dialog) return;
+    if (typeof dialog.close === "function") dialog.close();
+    dialog.removeAttribute("open");
+  }
+
+  function placeRoute(event: { clientX: number; clientY: number }) {
+    const point = mapPoint(event);
+    const pick = routePickRef.current;
+    if (pick.arm === "from") {
+      pick.arm = "to";
+      pick.fromX = point.x;
+      pick.fromZ = point.z;
+      setRouteFromX(String(point.x));
+      setRouteFromZ(String(point.z));
+      return;
+    }
+    pick.arm = "from";
+    setRouteToX(String(point.x));
+    setRouteToZ(String(point.z));
+    setRouteDraft({ fromX: pick.fromX, fromZ: pick.fromZ, toX: point.x, toZ: point.z });
+    setRouteDialogKind("");
+    showRouteDialog();
+  }
+
+  function commitRouteDialog(event: FormEvent) {
+    event.preventDefault();
+    if (!routeDraft) return;
+    if (!withinHorizontalWorld(routeDraft.fromX, routeDraft.fromZ) || !withinHorizontalWorld(routeDraft.toX, routeDraft.toZ)) {
+      notify("Those coordinates are outside the horizontal world.");
+      return;
+    }
+    const routeLabel = routeName.trim() || "Route";
+    const routeNameError = storedNameError(routeLabel);
+    if (routeNameError) {
+      notify(routeNameError);
+      return;
+    }
+    const kind = acceptedRouteKind(routeDialogKind);
+    const routeSeed = signedSeed(seed.trim());
+    const draft: SimulatedRoute = {
+      id: crypto.randomUUID(),
+      name: routeLabel,
+      fromX: routeDraft.fromX,
+      fromZ: routeDraft.fromZ,
+      toX: routeDraft.toX,
+      toZ: routeDraft.toZ,
+      ...(routeSeed ? { seed: routeSeed } : {}),
+      edition,
+      versionLabel,
+      ...(kind ? { kind } : {}),
+      dimension,
+      origin: "simulated",
+    };
+    const next = [...routes, draft];
+    setRoutes(next);
+    try {
+      writeRoutes(window.localStorage, next);
+      notify("Saved a simulated route in this browser.");
+      closeRouteDialog();
+    } catch {
+      notify("This browser did not keep the route.");
+    }
+  }
+
   function placeMeasure(event: { clientX: number; clientY: number; shiftKey: boolean }) {
     const point = mapPoint(event);
     const draft = measureDraftRef.current;
@@ -1140,6 +1217,11 @@ export function App() {
             if (tool === "measure") {
               event.preventDefault();
               placeMeasure(event);
+              return;
+            }
+            if (tool === "infrastructure") {
+              event.preventDefault();
+              placeRoute(event);
             }
           }}
         >
@@ -1600,6 +1682,7 @@ export function App() {
                 </button>
                 <small>{railFixtureSentence()}</small>
                 <small>Manual route. Horizontal length only. Elevation is unknown.</small>
+                <small>Right-click the map to set the route start, then the end.</small>
                 <small>{elevationDistinction}</small>
                 <label>Name<input aria-label="Route name" value={routeName} onChange={(event) => setRouteName(event.target.value)} /></label>
                 <label>From X<input aria-label="Route from X" value={routeFromX} onChange={(event) => setRouteFromX(event.target.value)} /></label>
@@ -2399,6 +2482,25 @@ export function App() {
         ))}
         <button type="button" onClick={() => projectsDialogRef.current?.close()}>Close</button>
       </dialog>
+      <dialog ref={routeDialogRef} className="panel" aria-labelledby="route-dialog-title" onCancel={() => closeRouteDialog()}>
+        <h2 id="route-dialog-title">Route</h2>
+        <p>Simulated route. Not a built route.</p>
+        <form onSubmit={commitRouteDialog}>
+          <p>From {routeDraft ? `${routeDraft.fromX}, ${routeDraft.fromZ}` : "unknown"}</p>
+          <p>To {routeDraft ? `${routeDraft.toX}, ${routeDraft.toZ}` : "unknown"}</p>
+          <label>
+            Kind
+            <select aria-label="Route dialog kind" value={routeDialogKind} onChange={(event) => setRouteDialogKind(event.target.value)}>
+              <option value="">None</option>
+              <option value="road">road</option>
+              <option value="bridge">bridge</option>
+              <option value="tunnel">tunnel</option>
+            </select>
+          </label>
+          <button type="submit">Save this route</button>
+          <button type="button" onClick={() => closeRouteDialog()}>Cancel</button>
+        </form>
+      </dialog>
       <dialog ref={markerDialogRef} className="panel" aria-labelledby="marker-title" onCancel={() => closeMarkerDialog()}>
         <h2 id="marker-title">Marker</h2>
         <p>Simulated marker. Not a generated location.</p>
@@ -2434,6 +2536,7 @@ export function App() {
         <p>Catalog matches have no world coordinate. Markers, projects, and accounts stay in this browser.</p>
         <p>Choosing Markers lets a right-click drop a marker and open its name, colour, and coordinates. The marker stays in this browser.</p>
         <p>Choosing Measure lets a right-click set the start and the next right-click set the end. Shift-right-click adds another waypoint. The distance stays horizontal.</p>
+        <p>Choosing Infrastructure lets a right-click set the start and the next right-click set the end. The dialog asks for a road, a bridge, or a tunnel. The length stays horizontal.</p>
         <p>A saved route and a measurement use horizontal length. Either can include one waypoint. Elevation is unknown. The chunk label follows the view and is not a generated chunk.</p>
         <p>A measurement, a route, a marker, and a planning site name the chunk that contains those coordinates. Hiding view coordinates hides the view chunk.</p>
         <p>The view can move to a saved marker without moving the marker. A route names a linked site's chunk only while that site is listed.</p>

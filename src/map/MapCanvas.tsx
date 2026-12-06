@@ -1,7 +1,7 @@
 import { useEffect, useImperativeHandle, useRef, type Ref } from "react";
 import * as THREE from "three";
 import { GRID_COLUMNS, GRID_ROWS } from "../biomeGrid";
-import { createSyntheticView, frameTopDown, panTopDown, zoomTopDown, type SyntheticView } from "./syntheticScene";
+import { createSyntheticView, fitDrawingBuffer, frameTopDown, panTopDown, zoomTopDown, type SyntheticView } from "./syntheticScene";
 
 export type MapCameraHandle = {
   zoomBy(multiplier: number): void;
@@ -69,10 +69,7 @@ export function MapCanvas({ ref, tiles = null, onStepZoom, onPictureLost }: MapC
 
     const draw = () => {
       if (lostRef.current) return;
-      const width = Math.max(canvas.clientWidth, 1);
-      const height = Math.max(canvas.clientHeight, 1);
-      renderer.setSize(width, height, false);
-      if (view.camera instanceof THREE.OrthographicCamera) frameTopDown(view.camera, width / height);
+      if (view.camera instanceof THREE.OrthographicCamera) fitDrawingBuffer(renderer, canvas, view.camera);
       renderer.render(view.scene, view.camera);
     };
 
@@ -116,6 +113,21 @@ export function MapCanvas({ ref, tiles = null, onStepZoom, onPictureLost }: MapC
     canvas.addEventListener("pointerup", onUp);
     canvas.addEventListener("pointerleave", onUp);
     canvas.addEventListener("wheel", onWheel, { passive: false });
+    let observer: ResizeObserver | null = null;
+    if (typeof ResizeObserver === "function") {
+      try {
+        observer = new ResizeObserver(() => {
+          try {
+            draw();
+          } catch {
+            // The test environment has no WebGL surface.
+          }
+        });
+        observer.observe(canvas);
+      } catch {
+        observer = null;
+      }
+    }
     try {
       draw();
     } catch {
@@ -129,6 +141,7 @@ export function MapCanvas({ ref, tiles = null, onStepZoom, onPictureLost }: MapC
       canvas.removeEventListener("pointerup", onUp);
       canvas.removeEventListener("pointerleave", onUp);
       canvas.removeEventListener("wheel", onWheel);
+      observer?.disconnect();
       renderer.dispose();
       view.scene.traverse((object) => {
         if (!(object instanceof THREE.Mesh)) return;

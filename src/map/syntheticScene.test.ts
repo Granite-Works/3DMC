@@ -5,6 +5,7 @@ import {
   SYNTHETIC_LABEL,
   analyticalHeights,
   createSyntheticView,
+  fitDrawingBuffer,
   frameTopDown,
   panTopDown,
   zoomTopDown,
@@ -25,5 +26,26 @@ describe("synthetic map scene", () => {
     expect(analyticalHeights(view.scene)).toEqual(FIXTURE_HEIGHTS);
     expect(view.label).toBe(SYNTHETIC_LABEL);
     expect(view.scene.getObjectByName("topographic")).toBeUndefined();
+  });
+
+  it("fits the drawing buffer to the canvas and keeps fixture heights", () => {
+    const view = createSyntheticView();
+    const camera = view.scene.getObjectByName("top-down");
+    if (!(camera instanceof THREE.OrthographicCamera)) throw new Error("Top-down camera is missing");
+    const sizes: Array<[number, number, boolean | undefined]> = [];
+    fitDrawingBuffer(
+      { setSize(width, height, updateStyle) { sizes.push([width, height, updateStyle]); } },
+      { clientWidth: 640, clientHeight: 360 },
+      camera,
+    );
+    expect(sizes).toEqual([[640, 360, false]]);
+    expect(camera.right).toBeCloseTo(camera.top * (640 / 360));
+    fitDrawingBuffer(
+      { setSize(width, height, updateStyle) { sizes.push([width, height, updateStyle]); } },
+      { clientWidth: 0, clientHeight: 0 },
+      camera,
+    );
+    expect(sizes[1]).toEqual([1, 1, false]);
+    expect(analyticalHeights(view.scene)).toEqual(FIXTURE_HEIGHTS);
   });
 });

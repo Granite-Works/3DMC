@@ -421,6 +421,7 @@ Coordination history only. Product acceptance results stay in the completion led
 - Fifty CPU pan, zoom, and frame steps on the synthetic camera took 1.042 ms. Analytical height stayed constant. No displayed frame was timed. REN-05 stays not started. No benchmark row moved.
 - On the visible demo map, 120 frame intervals had a median of 6.100 ms. The picture stayed the labelled fixture. REN rows stay not started. No benchmark row moved.
 - If the map drawing context stops, the status says the picture stopped and saved work stays. The picture is not restored in place. REN-12 stays not started.
+- A canvas size change refits the drawing buffer. Fixture heights stay constant. REN-08 stays not started.
 - A beach or river cell names whether that version's surface rule covers it. The sampler stays unchanged. Another biome does not get that sentence. GEN-02 and GEN-04 stay failed.
 - A saved marker inside a sampled cell but not on the sampled column is named with that cell sample. The sentence says it is not that marker. Hiding marker names hides it. The marker stays. SEC-09 stays not started. GEN-02 and GEN-04 stay failed.
 - A saved measurement or route point inside a sampled cell but not on the sampled column is named with that cell sample. The line being placed uses the same rule. The distance and the length stay horizontal. PLN-08 and RTE-04 stay not started. GEN-02 and GEN-04 stay failed.

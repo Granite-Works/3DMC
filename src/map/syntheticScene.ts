@@ -73,6 +73,17 @@ export function zoomTopDown(camera: THREE.OrthographicCamera, multiplier: number
   return next;
 }
 
+export function fitDrawingBuffer(
+  renderer: { setSize(width: number, height: number, updateStyle?: boolean): void },
+  canvas: { clientWidth: number; clientHeight: number },
+  camera: THREE.OrthographicCamera,
+) {
+  const width = Math.max(canvas.clientWidth, 1);
+  const height = Math.max(canvas.clientHeight, 1);
+  renderer.setSize(width, height, false);
+  frameTopDown(camera, width / height);
+}
+
 export function frameTopDown(camera: THREE.OrthographicCamera, aspect: number, halfHeight = cameraHalfHeight(camera)) {
   camera.userData.halfHeight = halfHeight;
   const halfWidth = halfHeight * aspect;

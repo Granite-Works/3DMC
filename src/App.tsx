@@ -788,6 +788,9 @@ export function App() {
   const [jumpX, setJumpX] = useState("");
   const [jumpZ, setJumpZ] = useState("");
   const [notice, setNotice] = useState("");
+  const [pictureStopped, setPictureStopped] = useState(false);
+  const pictureStoppedNotice = "The map picture stopped. Saved work stays in this browser.";
+  const statusText = pictureStopped ? pictureStoppedNotice : notice;
   const [view, setView] = useState(() => {
     const stored = readWorkspace(window.localStorage);
     return { x: stored.viewX, z: stored.viewZ, zoom: stored.zoom };
@@ -1704,7 +1707,10 @@ export function App() {
             }
           }}
         >
-          <MapCanvas ref={mapCameraRef} tiles={tiles} onStepZoom={changeZoom} onPictureLost={() => setNotice("The map picture stopped. Saved work stays in this browser.")} />
+          <MapCanvas ref={mapCameraRef} tiles={tiles} onStepZoom={changeZoom} onPictureLost={() => {
+            setPictureStopped(true);
+            setNotice(pictureStoppedNotice);
+          }} />
           {tool === "markers" && layers.markers && markerDraft && !editingMarkerId ? (
             <span
               className="marker-pin draft"
@@ -2858,7 +2864,7 @@ export function App() {
         <span>Scale: illustrative</span>
         <span>{prediction ? "Predicted biomes · approximate" : "Demo terrain · no live seed"}</span>
       </footer>
-      {notice ? <div className="notice panel" role="status">{notice}</div> : null}
+      {statusText ? <div className="notice panel" role="status">{statusText}</div> : null}
       <dialog ref={dialogRef} className="panel" aria-labelledby="appearance-title" onCancel={() => dialogRef.current?.close()}>
         <h2 id="appearance-title">Workspace settings</h2>
         <p>Appearance</p>
@@ -3091,7 +3097,7 @@ export function App() {
         <p>A saved marker in one of those cells is named on the map with that note. The pin being placed is named the same way. Hiding saved markers hides both. The saved marker stays where it is.</p>
         <p>A saved measurement or route point in one of those cells is named with that note. The line being placed uses the same note. The distance and the length stay horizontal.</p>
         <p>A listed site inside one of those cells is named with that note. A site outside the cell stays off the sentence. The site is not moved.</p>
-        <p>If the map picture stops, saved work stays in this browser. Reload the page to draw it again. Zoom and pan wait for that reload. The picture is not a generated world.</p>
+        <p>If the map picture stops, saved work stays in this browser. Reload the page to draw it again. Zoom and pan wait for that reload. The status keeps that notice until the reload. The picture is not a generated world.</p>
         <p>A beach or river cell names whether the selected version's surface rule covers that biome. The sampler stays unchanged. Any other biome leaves that note off the map.</p>
         <p>Catalog matches have no world coordinate. Markers, projects, and accounts stay in this browser.</p>
         <p>Choosing Markers lets a right-click drop a marker and open its name, colour, and coordinates. The marker stays in this browser.</p>

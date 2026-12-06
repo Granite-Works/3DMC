@@ -188,6 +188,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("A density sample can name ground Y at a waypoint when that sample covers the waypoint column. A column outside the sample stays unnamed. Hiding view coordinates hides the number. The distance and the length stay horizontal.")).toBeTruthy();
     expect(screen.getByText("The map names approximate ground at a saved measurement or a saved route when the sample covers that column. A column outside the sample stays off that sentence. Hiding view coordinates hides the number. The saved line is not recalculated.")).toBeTruthy();
     expect(screen.getByText("The map names approximate ground on the line being placed when the sample covers that column. A column outside the sample stays off that sentence. The line stays horizontal.")).toBeTruthy();
+    expect(screen.getByText("When the view sits inside a sampled cell but not on the sampled column, the status names that cell sample and says it is not this column. Hiding view coordinates hides those numbers.")).toBeTruthy();
     expect(screen.getByText("A hand-written gap does not count air as required fill. Unknown stays unknown.")).toBeTruthy();
     expect(screen.getByText("The two listed sites say how far apart they are and whether cut and fill differ.")).toBeTruthy();
     expect(screen.getByText("A saved route names when the version differs. The length is not recalculated.")).toBeTruthy();
@@ -3835,6 +3836,33 @@ describe("exploration shell", () => {
     expect(screen.getByText("Placing route ground: Path start ground Y 64. Approximate. Not a validated surface. The length was not recalculated.")).toBeTruthy();
     expect(screen.queryByText(/Path end ground/)).toBeNull();
     expect(screen.queryByText("Placing measurement ground: Placing start ground Y 64. Approximate. Not a validated surface. The distance was not recalculated.")).toBeNull();
+    vi.unstubAllGlobals();
+  });
+
+  it("names the cell sample when the view column is not the sample", async () => {
+    vi.stubGlobal("fetch", vi.fn(async (input: string) => {
+      if (String(input).includes("ground=1")) {
+        return new Response([
+          "origin=predicted accuracy=approximate component=ground water=unsupported vegetation=unsupported",
+          "x=0 z=0 ground_y=64",
+        ].join("\n"), { status: 200 });
+      }
+      return new Response(predictedSample, { status: 200 });
+    }));
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Generate" }));
+    expect(await screen.findByText("Ground Y 64. Approximate. Not a validated surface.")).toBeTruthy();
+    expect(screen.queryByText(/Not this column/)).toBeNull();
+    fireEvent.change(screen.getByLabelText("X"), { target: { value: "1" } });
+    fireEvent.change(screen.getByLabelText("Z"), { target: { value: "0" } });
+    fireEvent.click(screen.getByRole("button", { name: "Go" }));
+    expect(await screen.findByText("The picture uses the cell sample at 0, 0. Ground Y 64. Approximate. Not this column. Not a validated surface.")).toBeTruthy();
+    expect(screen.getByText("Ground Y at this view is unknown. The density sample does not cover this column.")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Layers" }));
+    fireEvent.click(screen.getByLabelText("Show view coordinates"));
+    expect(screen.getByText("The picture uses a cell sample. Ground Y is approximate. Not this column. Not a validated surface.")).toBeTruthy();
+    expect(screen.queryByText("The picture uses the cell sample at 0, 0. Ground Y 64. Approximate. Not this column. Not a validated surface.")).toBeNull();
+    expect(screen.getByText("Ground Y at this view is unknown. The density sample does not cover this column.")).toBeTruthy();
     vi.unstubAllGlobals();
   });
 

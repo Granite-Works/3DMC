@@ -504,6 +504,23 @@ function viewGroundSentence(
   return `Ground Y ${sample.y}. Approximate. Not a validated surface.`;
 }
 
+function cellSampleGroundSentence(
+  cell: { x: string; z: string } | undefined,
+  samples: readonly { x: string; z: string; y: string }[],
+  viewX: number,
+  viewZ: number,
+  showCoordinates: boolean,
+): string | null {
+  if (!cell) return null;
+  const originX = Number(cell.x);
+  const originZ = Number(cell.z);
+  if (originX === viewX && originZ === viewZ) return null;
+  const y = samples.find((sample) => Number(sample.x) === originX && Number(sample.z) === originZ)?.y;
+  if (y === undefined) return null;
+  if (!showCoordinates) return "The picture uses a cell sample. Ground Y is approximate. Not this column. Not a validated surface.";
+  return `The picture uses the cell sample at ${originX}, ${originZ}. Ground Y ${y}. Approximate. Not this column. Not a validated surface.`;
+}
+
 function exactColumnGroundY(
   point: { x: number; z: number },
   samples: readonly { x: string; z: string; y: string }[],
@@ -2590,6 +2607,9 @@ export function App() {
         <span>{example ? `X: ${example.x}　Y: ${formatExample(example.y)}　Z: ${example.z}` : "Coordinates not resolved"}</span>
         <span>{prediction ? `Predicted biome: ${centerBiome?.registryId ?? "outside the sample"} · approximate` : `Biome: ${example?.biome ?? "—"}`}</span>
         {prediction ? <span>{viewGroundSentence(ground, layers.coordinates, view.x, view.z)}</span> : null}
+        {prediction && cellSampleGroundSentence(centerBiome, ground?.samples ?? [], view.x, view.z, layers.coordinates)
+          ? <span>{cellSampleGroundSentence(centerBiome, ground?.samples ?? [], view.x, view.z, layers.coordinates)}</span>
+          : null}
         <span>{layers.coordinates ? (prediction ? `Predicted view X: ${view.x} Z: ${view.z}` : `Simulated view X: ${view.x} Z: ${view.z}`) : "View coordinates hidden."}</span>
         <button type="button" onClick={() => {
           const savedSeed = signedSeed(seed.trim());
@@ -2826,6 +2846,7 @@ export function App() {
         <p>A density sample can name ground Y at a waypoint when that sample covers the waypoint column. A column outside the sample stays unnamed. Hiding view coordinates hides the number. The distance and the length stay horizontal.</p>
         <p>The map names approximate ground at a saved measurement or a saved route when the sample covers that column. A column outside the sample stays off that sentence. Hiding view coordinates hides the number. The saved line is not recalculated.</p>
         <p>The map names approximate ground on the line being placed when the sample covers that column. A column outside the sample stays off that sentence. The line stays horizontal.</p>
+        <p>When the view sits inside a sampled cell but not on the sampled column, the status names that cell sample and says it is not this column. Hiding view coordinates hides those numbers.</p>
         <p>The density sample does not place snow or ice.</p>
         <p>The density sample does not place snowy trees.</p>
         <p>Catalog matches have no world coordinate. Markers, projects, and accounts stay in this browser.</p>

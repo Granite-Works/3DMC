@@ -411,6 +411,7 @@ Coordination history only. Product acceptance results stay in the completion led
 - The map names a saved measurement waypoint. Hiding view coordinates still says how many waypoints are saved. The distance stays horizontal. PLN-08 stays not started.
 - The map names the measurement or route being placed. That name stays in its tool. The line stays horizontal. PLN-08 stays not started.
 - The map names the route being placed with the name in the field. Hiding view coordinates keeps that name. RTE-04 stays not started.
+- While the route dialog is open, the map uses the kind chosen there. Cancelling returns to the kind in the field. RTE-04 stays not started.
 - A saved measurement whose linked project is also linked from a marker says so. The distance is not recalculated. PLN-08 stays not started.
 - A saved marker whose linked project is also linked from a route says so. The marker is not moved. SEC-09 stays not started.
 - A saved marker whose linked project is also linked from the measurement says so. The marker is not moved. SEC-09 stays not started.

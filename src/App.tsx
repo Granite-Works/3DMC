@@ -1099,6 +1099,7 @@ export function App() {
     if (!dialog) return;
     if (typeof dialog.close === "function") dialog.close();
     dialog.removeAttribute("open");
+    setRouteDraft(null);
   }
 
   function placeRoute(event: { clientX: number; clientY: number }) {
@@ -1238,8 +1239,9 @@ export function App() {
   const placingMeasure = tool === "measure" && !samePlan(measureLine, savedMeasurePoints)
     ? mapMeasurementSentence(measureLine, layers.coordinates, true)
     : null;
+  const placingKind = routeDraft ? acceptedRouteKind(routeDialogKind) : acceptedRouteKind(routeKind);
   const placingRoute = tool === "infrastructure" && !routeMatchesDraft
-    ? placingRouteSentence(routeLine, routeName, acceptedRouteKind(routeKind), layers.coordinates)
+    ? placingRouteSentence(routeLine, routeName, placingKind, layers.coordinates)
     : null;
 
   return (
@@ -2678,7 +2680,7 @@ export function App() {
         <p>The map names a saved measurement and a saved route. Hiding view coordinates hides those numbers. The lines stay horizontal.</p>
         <p>The map names a saved route waypoint. Hiding view coordinates still says that a waypoint is saved. The length stays horizontal.</p>
         <p>The map names a saved measurement waypoint. Hiding view coordinates still says how many waypoints are saved. The distance stays horizontal.</p>
-        <p>The map names the measurement or route being placed. The route uses the name in the field. That name stays in its tool. The line stays horizontal.</p>
+        <p>The map names the measurement or route being placed. The route uses the name in the field. While its dialog is open, the map uses the kind chosen there. That name stays in its tool. The line stays horizontal.</p>
         <p>A saved route and a measurement use horizontal length. Either can include one waypoint. Elevation is unknown. The chunk label follows the view and is not a generated chunk.</p>
         <p>A measurement, a route, a marker, and a planning site name the chunk that contains those coordinates. Hiding view coordinates hides the view chunk.</p>
         <p>The view can move to a saved marker without moving the marker. A route names a linked site's chunk only while that site is listed.</p>

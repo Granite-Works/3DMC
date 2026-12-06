@@ -440,7 +440,7 @@ function BuildPlanning({
   );
 }
 
-function mapMeasurementSentence(points: readonly { x: number; z: number }[], showCoordinates: boolean): string | null {
+function mapMeasurementSentence(points: readonly { x: number; z: number }[], showCoordinates: boolean, placing = false): string | null {
   if (points.length < 2) return null;
   const from = points[0];
   const to = points[points.length - 1];
@@ -453,7 +453,8 @@ function mapMeasurementSentence(points: readonly { x: number; z: number }[], sho
       : showCoordinates
         ? ` Includes waypoints ${middles.map((point) => `${point.x}, ${point.z}`).join("; ")}.`
         : ` Includes ${middles.length} waypoints.`;
-  return `Saved measurement on the map${where}.${bends} Horizontal. Not a path through the world.`;
+  const label = placing ? "Placing a measurement" : "Saved measurement";
+  return `${label} on the map${where}.${bends} Horizontal. Not a path through the world.`;
 }
 
 function mapRoutesSentence(
@@ -470,6 +471,24 @@ function mapRoutesSentence(
     return `${repeatedName(routes, route)}${kind}${where}${bend}`;
   }).join("; ");
   return `Saved routes on the map: ${names}. Horizontal. Not a built route.`;
+}
+
+function placingRouteSentence(
+  line: readonly { x: number; z: number }[],
+  kind: "road" | "bridge" | "tunnel" | undefined,
+  showCoordinates: boolean,
+): string | null {
+  if (line.length < 2) return null;
+  const from = line[0];
+  const to = line[line.length - 1];
+  const parts = [
+    kind ?? "",
+    showCoordinates ? `${from.x}, ${from.z} to ${to.x}, ${to.z}` : "",
+    line.length === 3 ? (showCoordinates ? `waypoint ${line[1].x}, ${line[1].z}` : "one waypoint") : "",
+  ].filter((part) => part !== "");
+  return parts.length === 0
+    ? "Placing a route on the map. Horizontal. Not a built route."
+    : `Placing a route on the map: ${parts.join(", ")}. Horizontal. Not a built route.`;
 }
 
 function samePlan(left: readonly { x: number; z: number }[], right: readonly { x: number; z: number }[]): boolean {
@@ -1216,6 +1235,12 @@ export function App() {
     ? [routeFrom, ...(routeWay ? [routeWay] : []), routeTo]
     : [];
   const routeMatchesDraft = routes.some((route) => samePlan(routeLine, savedPlan(route)));
+  const placingMeasure = tool === "measure" && !samePlan(measureLine, savedMeasurePoints)
+    ? mapMeasurementSentence(measureLine, layers.coordinates, true)
+    : null;
+  const placingRoute = tool === "infrastructure" && !routeMatchesDraft
+    ? placingRouteSentence(routeLine, acceptedRouteKind(routeKind), layers.coordinates)
+    : null;
 
   return (
     <>
@@ -1373,6 +1398,8 @@ export function App() {
             {layers.markers && markers.length > 0 ? <small>Saved markers: {markers.map((marker) => repeatedName(markers, marker)).join(", ")}. Simulated.</small> : null}
             {mapMeasurementSentence(savedMeasurePoints, layers.coordinates) ? <small>{mapMeasurementSentence(savedMeasurePoints, layers.coordinates)}</small> : null}
             {mapRoutesSentence(routes, layers.coordinates) ? <small>{mapRoutesSentence(routes, layers.coordinates)}</small> : null}
+            {placingMeasure ? <small>{placingMeasure}</small> : null}
+            {placingRoute ? <small>{placingRoute}</small> : null}
             {layers.markers ? <small>{viewMarkerSentence(markers.map((marker) => ({ ...marker, name: repeatedName(markers, marker) })), view.x, view.z)}</small> : null}
             </div>
             {tool === "build" ? <BuildPlanning siteLimit={siteLimit} setSiteLimit={setSiteLimit} siteMoves={siteMoves} onMoveSite={(id) => {
@@ -2651,6 +2678,7 @@ export function App() {
         <p>The map names a saved measurement and a saved route. Hiding view coordinates hides those numbers. The lines stay horizontal.</p>
         <p>The map names a saved route waypoint. Hiding view coordinates still says that a waypoint is saved. The length stays horizontal.</p>
         <p>The map names a saved measurement waypoint. Hiding view coordinates still says how many waypoints are saved. The distance stays horizontal.</p>
+        <p>The map names the measurement or route being placed. That name stays in its tool. The line stays horizontal.</p>
         <p>A saved route and a measurement use horizontal length. Either can include one waypoint. Elevation is unknown. The chunk label follows the view and is not a generated chunk.</p>
         <p>A measurement, a route, a marker, and a planning site name the chunk that contains those coordinates. Hiding view coordinates hides the view chunk.</p>
         <p>The view can move to a saved marker without moving the marker. A route names a linked site's chunk only while that site is listed.</p>

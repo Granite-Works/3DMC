@@ -65,6 +65,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("The map names a saved measurement and a saved route. Hiding view coordinates hides those numbers. The lines stay horizontal.")).toBeTruthy();
     expect(screen.getByText("The map names a saved route waypoint. Hiding view coordinates still says that a waypoint is saved. The length stays horizontal.")).toBeTruthy();
     expect(screen.getByText("The map names a saved measurement waypoint. Hiding view coordinates still says how many waypoints are saved. The distance stays horizontal.")).toBeTruthy();
+    expect(screen.getByText("The map names the measurement or route being placed. That name stays in its tool. The line stays horizontal.")).toBeTruthy();
     expect(screen.getByText("A measurement, a route, a marker, and a planning site name the chunk that contains those coordinates. Hiding view coordinates hides the view chunk.")).toBeTruthy();
     expect(screen.getByText("The view can move to a saved marker without moving the marker. A route names a linked site's chunk only while that site is listed.")).toBeTruthy();
     expect(screen.getByText("The view says when it is at a saved marker. Hiding marker names hides that sentence. A visible planning site can move the view, and that control goes away when the site leaves the list.")).toBeTruthy();
@@ -2132,6 +2133,18 @@ describe("exploration shell", () => {
     expect(screen.getByText("Path: length 3. Elevation unknown.")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Delete Path" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Delete Path 2" })).toBeNull();
+  });
+
+  it("names the line being placed and hides it in another tool", () => {
+    render(<App />);
+    expect(screen.queryByText("Placing a measurement on the map from 0, 0 to 3, 4. Horizontal. Not a path through the world.")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Measure" }));
+    expect(screen.getByText("Placing a measurement on the map from 0, 0 to 3, 4. Horizontal. Not a path through the world.")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Infrastructure" }));
+    expect(screen.queryByText("Placing a measurement on the map from 0, 0 to 3, 4. Horizontal. Not a path through the world.")).toBeNull();
+    expect(screen.getByText("Placing a route on the map: 0, 0 to 3, 0. Horizontal. Not a built route.")).toBeTruthy();
+    fireEvent.change(screen.getByLabelText("Route kind"), { target: { value: "tunnel" } });
+    expect(screen.getByText("Placing a route on the map: tunnel, 0, 0 to 3, 0. Horizontal. Not a built route.")).toBeTruthy();
   });
 
   it("names a saved plan on the map", () => {

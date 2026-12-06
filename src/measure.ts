@@ -313,6 +313,24 @@ export function measuredEndGroundSentence(
   return `${end("Start", fromY)} ${end("End", toY)} Not a validated surface. ${untouched}`;
 }
 
+/** Names a density sample only at a waypoint it covers. The distance stays horizontal. */
+export function measuredWaypointGroundSentence(
+  points: readonly { x: number; z: number }[],
+  samples: readonly { x: string; z: string; y: string }[],
+  showCoordinates: boolean,
+  untouched = "The distance was not recalculated.",
+): string | null {
+  if (points.length === 0 || samples.length === 0) return null;
+  const parts = points.flatMap((point, index) => {
+    const y = samples.find((sample) => Number(sample.x) === point.x && Number(sample.z) === point.z)?.y;
+    if (y === undefined) return [];
+    const label = points.length === 1 ? "Waypoint" : `Waypoint ${index + 1}`;
+    return [showCoordinates ? `${label} ground Y ${y}. Approximate.` : `${label} ground Y is approximate.`];
+  });
+  if (parts.length === 0) return null;
+  return `${parts.join(" ")} Not a validated surface. ${untouched}`;
+}
+
 /** A saved proposal that does not fit the current dimension stays stored. The distance stays. */
 export function measureProposedHeightNote(proposedY: number | undefined, dimension: Dimension): string | null {
   if (proposedY === undefined || withinVerticalWorld(proposedY, dimension)) return null;

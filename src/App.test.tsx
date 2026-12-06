@@ -66,6 +66,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("The map names a saved route waypoint. Hiding view coordinates still says that a waypoint is saved. The length stays horizontal.")).toBeTruthy();
     expect(screen.getByText("The map names a saved measurement waypoint. Hiding view coordinates still says how many waypoints are saved. The distance stays horizontal.")).toBeTruthy();
     expect(screen.getByText("The map names the measurement or route being placed. The route uses the name in the field. While its dialog is open, the map uses the kind chosen there. That name stays in its tool. The line stays horizontal.")).toBeTruthy();
+    expect(screen.getByText("The pin appears before the marker is saved. The map names that pin and its colour. Cancelling removes the pin.")).toBeTruthy();
     expect(screen.getByText("A measurement, a route, a marker, and a planning site name the chunk that contains those coordinates. Hiding view coordinates hides the view chunk.")).toBeTruthy();
     expect(screen.getByText("The view can move to a saved marker without moving the marker. A route names a linked site's chunk only while that site is listed.")).toBeTruthy();
     expect(screen.getByText("The view says when it is at a saved marker. Hiding marker names hides that sentence. A visible planning site can move the view, and that control goes away when the site leaves the list.")).toBeTruthy();
@@ -2323,6 +2324,36 @@ describe("exploration shell", () => {
     expect(stored.toX).toBe(48);
     expect(screen.getByText("Distance 48. Includes 2 waypoints.")).toBeTruthy();
     expect(screen.getByText("Elevation is unknown.")).toBeTruthy();
+  });
+
+  it("names the marker pin before it is saved", () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Markers" }));
+    fireEvent.contextMenu(screen.getByRole("region", { name: "Illustrative Minecraft terrain reference" }));
+    expect(screen.getByText("Placing a marker on the map: Camp, White, 0, 0. Simulated. Not a generated location.")).toBeTruthy();
+    expect(screen.getByLabelText("Placing Camp pin").className).toContain("draft");
+    fireEvent.change(screen.getByLabelText("Marker colour"), { target: { value: "red" } });
+    fireEvent.change(screen.getByLabelText("Marker name"), { target: { value: "Lookout" } });
+    expect(screen.getByText("Placing a marker on the map: Lookout, Red, 0, 0. Simulated. Not a generated location.")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Measure" }));
+    expect(screen.queryByLabelText("Placing Lookout pin")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Markers" }));
+    expect(screen.getByLabelText("Placing Lookout pin")).toBeTruthy();
+    const dialog = document.getElementById("marker-title")?.closest("dialog");
+    const cancel = dialog?.querySelector("button[type='button']");
+    if (!(cancel instanceof HTMLButtonElement)) throw new Error("missing marker cancel");
+    fireEvent.click(cancel);
+    expect(screen.queryByLabelText("Placing Lookout pin")).toBeNull();
+    expect(localStorage.getItem("3dmc.markers.v1")).toBeNull();
+  });
+
+  it("keeps the marker colour when the placing pin hides coordinates", () => {
+    localStorage.setItem("3dmc.layers.v1", JSON.stringify({ coordinates: false, markers: true, opacity: 100 }));
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Markers" }));
+    fireEvent.contextMenu(screen.getByRole("region", { name: "Illustrative Minecraft terrain reference" }));
+    expect(screen.getByText("Placing a marker on the map: Camp, White. Simulated. Not a generated location.")).toBeTruthy();
+    expect(screen.queryByText("Placing a marker on the map: Camp, White, 0, 0. Simulated. Not a generated location.")).toBeNull();
   });
 
   it("drops a marker from a right-click", () => {

@@ -119,6 +119,10 @@ img.compass-mark {
   transform: translate(-50%, -50%);
 }
 
+.marker-pin.draft {
+  border-style: dashed;
+}
+
 .map-placeholder .marker-dock {
   position: absolute;
   top: 12px;

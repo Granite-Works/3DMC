@@ -491,6 +491,17 @@ function placingRouteSentence(
   return `Placing a route on the map: ${parts.join(", ")}. Horizontal. Not a built route.`;
 }
 
+function placingMarkerSentence(
+  name: string,
+  color: MarkerColor,
+  point: { x: number; z: number },
+  showCoordinates: boolean,
+): string {
+  const label = name.trim() || "Marker";
+  const where = showCoordinates ? `, ${point.x}, ${point.z}` : "";
+  return `Placing a marker on the map: ${label}, ${markerColorLabel(color)}${where}. Simulated. Not a generated location.`;
+}
+
 function samePlan(left: readonly { x: number; z: number }[], right: readonly { x: number; z: number }[]): boolean {
   return left.length === right.length && left.every((point, index) => point.x === right[index].x && point.z === right[index].z);
 }
@@ -1011,6 +1022,7 @@ export function App() {
     if (!dialog) return;
     if (typeof dialog.close === "function") dialog.close();
     dialog.removeAttribute("open");
+    setMarkerDraft(null);
   }
 
   function openMarkerDialog(point: { x: number; z: number }, existing?: SimulatedMarker) {
@@ -1243,6 +1255,9 @@ export function App() {
   const placingRoute = tool === "infrastructure" && !routeMatchesDraft
     ? placingRouteSentence(routeLine, routeName, placingKind, layers.coordinates)
     : null;
+  const placingMarker = tool === "markers" && markerDraft && !editingMarkerId
+    ? placingMarkerSentence(markerName, markerColor, markerDraft, layers.coordinates)
+    : null;
 
   return (
     <>
@@ -1352,6 +1367,17 @@ export function App() {
           }}
         >
           <MapCanvas ref={mapCameraRef} tiles={tiles} onStepZoom={changeZoom} />
+          {tool === "markers" && layers.markers && markerDraft && !editingMarkerId ? (
+            <span
+              className="marker-pin draft"
+              aria-label={`Placing ${markerName.trim() || "Marker"} pin`}
+              style={{
+                left: `calc(50% + ${((markerDraft.x - view.x) * view.zoom) / 16}px)`,
+                top: `calc(50% + ${((markerDraft.z - view.z) * view.zoom) / 16}px)`,
+                background: markerPinHex[markerColor],
+              }}
+            />
+          ) : null}
           {layers.markers ? markers.map((marker) => (
             <button
               key={marker.id}
@@ -1402,6 +1428,7 @@ export function App() {
             {mapRoutesSentence(routes, layers.coordinates) ? <small>{mapRoutesSentence(routes, layers.coordinates)}</small> : null}
             {placingMeasure ? <small>{placingMeasure}</small> : null}
             {placingRoute ? <small>{placingRoute}</small> : null}
+            {layers.markers && placingMarker ? <small>{placingMarker}</small> : null}
             {layers.markers ? <small>{viewMarkerSentence(markers.map((marker) => ({ ...marker, name: repeatedName(markers, marker) })), view.x, view.z)}</small> : null}
             </div>
             {tool === "build" ? <BuildPlanning siteLimit={siteLimit} setSiteLimit={setSiteLimit} siteMoves={siteMoves} onMoveSite={(id) => {
@@ -2671,6 +2698,7 @@ export function App() {
         <p>The density sample does not place snowy trees.</p>
         <p>Catalog matches have no world coordinate. Markers, projects, and accounts stay in this browser.</p>
         <p>Choosing Markers lets a right-click drop a marker and open its name, colour, and coordinates. The marker stays in this browser.</p>
+        <p>The pin appears before the marker is saved. The map names that pin and its colour. Cancelling removes the pin.</p>
         <p>Choosing Measure lets a right-click set the start and the next right-click set the end. Shift-right-click adds another waypoint. The distance stays horizontal.</p>
         <p>Choosing Infrastructure lets a right-click set the start and the next right-click set the end. The dialog asks for a road, a bridge, or a tunnel. The length stays horizontal.</p>
         <p>The measure line and the route line follow the chosen horizontal points. They are not a path through the world.</p>

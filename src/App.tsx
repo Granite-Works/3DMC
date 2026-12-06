@@ -1224,7 +1224,13 @@ export function App() {
     });
     if (!cell) return "unknown";
     const name = cell.registryId.startsWith("minecraft:") ? cell.registryId.slice("minecraft:".length) : cell.registryId;
-    return `${name}. Predicted, approximate.`;
+    const notes = [
+      snowyPlainsPlacementSentence(cell),
+      frozenModifierSentence(cell),
+      surfaceRuleSentence(cell, prediction.versionLabel),
+    ].filter((note) => note !== null);
+    const base = `${name}. Predicted, approximate.`;
+    return notes.length === 0 ? base : `${base} ${notes.join(" ")}`;
   }
 
   function markerHeightLabel(x: number, z: number): string {
@@ -3001,6 +3007,7 @@ export function App() {
         <p>The density sample does not place snowy trees.</p>
         <p>A snowy plains cell names freeze_top_layer and trees_snowy as placements that were not run. Any other biome leaves those names off the map.</p>
         <p>A snowy plains cell also names the missing temperature modifier. A frozen ocean cell names the frozen modifier and that the density sample does not return ice. Any other biome leaves that note off the map.</p>
+        <p>The marker dialog adds that cell note to the pin's biome. A plains pin stays predicted and approximate. The pin is not saved until the marker is.</p>
         <p>A beach or river cell names whether the selected version's surface rule covers that biome. The sampler stays unchanged. Any other biome leaves that note off the map.</p>
         <p>Catalog matches have no world coordinate. Markers, projects, and accounts stay in this browser.</p>
         <p>Choosing Markers lets a right-click drop a marker and open its name, colour, and coordinates. The marker stays in this browser.</p>

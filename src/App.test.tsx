@@ -183,6 +183,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("The density sample does not place snowy trees.")).toBeTruthy();
     expect(screen.getByText("A snowy plains cell names freeze_top_layer and trees_snowy as placements that were not run. Any other biome leaves those names off the map.")).toBeTruthy();
     expect(screen.getByText("A snowy plains cell also names the missing temperature modifier. A frozen ocean cell names the frozen modifier and that the density sample does not return ice. Any other biome leaves that note off the map.")).toBeTruthy();
+    expect(screen.getByText("The marker dialog adds that cell note to the pin's biome. A plains pin stays predicted and approximate. The pin is not saved until the marker is.")).toBeTruthy();
     expect(screen.getByText("A beach or river cell names whether the selected version's surface rule covers that biome. The sampler stays unchanged. Any other biome leaves that note off the map.")).toBeTruthy();
     expect(screen.getByText("The status names approximate ground Y when that sample covers the view column. A column outside the sample stays unknown. Hiding view coordinates hides the number. It is not a validated surface.")).toBeTruthy();
     expect(screen.getByText("A density sample can name ground Y at a measured end. A column outside the sample stays unknown. Hiding view coordinates hides the number. The distance stays horizontal.")).toBeTruthy();
@@ -3687,6 +3688,32 @@ describe("exploration shell", () => {
     fireEvent.click(screen.getByRole("button", { name: "Go" }));
     expect(await screen.findByText(/No cell at this view/)).toBeTruthy();
     expect(screen.queryByText("Snowy plains has no temperature modifier. Snow was not added. It declares freeze_top_layer and trees_snowy. Those placements are not run. Not a validated surface.")).toBeNull();
+    vi.unstubAllGlobals();
+  });
+
+  it("adds the cell note to the pin biome in the marker dialog", async () => {
+    const body = (biome: string) => [
+      "origin=predicted accuracy=approximate elevation=unsupported water=unsupported vegetation=unsupported sample_y=64 scale=4",
+      `x=0 z=0 biome=${biome} color=80b497`,
+    ].join("\n");
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(body("plains"), { status: 200 })));
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Generate" }));
+    expect(await screen.findByText("Predicted biomes")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Markers" }));
+    fireEvent.contextMenu(screen.getByRole("region", { name: "Predicted biome sample" }));
+    expect(screen.getByText("Biome plains. Predicted, approximate.")).toBeTruthy();
+    expect(JSON.parse(localStorage.getItem("3dmc.markers.v1") ?? "[]")).toEqual([]);
+    cleanup();
+    localStorage.clear();
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(body("snowy_plains"), { status: 200 })));
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Generate" }));
+    expect(await screen.findByText("Predicted biomes")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Markers" }));
+    fireEvent.contextMenu(screen.getByRole("region", { name: "Predicted biome sample" }));
+    expect(screen.getByText("Biome snowy-plains. Predicted, approximate. Snowy plains has no temperature modifier. Snow was not added. It declares freeze_top_layer and trees_snowy. Those placements are not run. Not a validated surface.")).toBeTruthy();
+    expect(JSON.parse(localStorage.getItem("3dmc.markers.v1") ?? "[]")).toEqual([]);
     vi.unstubAllGlobals();
   });
 

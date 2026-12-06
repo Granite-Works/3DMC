@@ -549,6 +549,36 @@ function markerCellSampleSentence(
   return `Marker cell: ${parts.join(" ")} Not a validated surface. The marker was not moved.`;
 }
 
+function planCellSampleSentence(
+  points: readonly { label: string; x: number; z: number }[],
+  cells: readonly { x: string; z: string }[],
+  samples: readonly { x: string; z: string; y: string }[],
+  step: number,
+  showCoordinates: boolean,
+  lead: string,
+  untouched: string,
+): string | null {
+  const parts = points.flatMap((point) => {
+    if (samples.some((sample) => Number(sample.x) === point.x && Number(sample.z) === point.z)) return [];
+    const cell = cells.find((item) => {
+      const originX = Number(item.x);
+      const originZ = Number(item.z);
+      return point.x >= originX && point.x < originX + step && point.z >= originZ && point.z < originZ + step;
+    });
+    if (!cell) return [];
+    const originX = Number(cell.x);
+    const originZ = Number(cell.z);
+    const y = samples.find((sample) => Number(sample.x) === originX && Number(sample.z) === originZ)?.y;
+    if (y === undefined || (originX === point.x && originZ === point.z)) return [];
+    const where = showCoordinates
+      ? `the cell sample at ${originX}, ${originZ}. Ground Y ${y}. Approximate.`
+      : "a cell sample. Ground Y is approximate.";
+    return [`${point.label} uses ${where} Not this column.`];
+  });
+  if (parts.length === 0) return null;
+  return `${lead}: ${parts.join(" ")} Not a validated surface. ${untouched}`;
+}
+
 function exactColumnGroundY(
   point: { x: number; z: number },
   samples: readonly { x: string; z: string; y: string }[],
@@ -1418,6 +1448,21 @@ export function App() {
       "The length was not recalculated.",
     )
     : null;
+  const planCells = prediction?.cells ?? [];
+  const planStep = prediction?.step ?? 0;
+  const planSamples = ground?.samples ?? [];
+  const measurementCellGround = prediction
+    ? planCellSampleSentence(labeledPlanPoints(savedMeasurePoints, "Measurement"), planCells, planSamples, planStep, layers.coordinates, "Saved measurement cell", "The distance was not recalculated.")
+    : null;
+  const routeCellGround = prediction
+    ? planCellSampleSentence(routes.flatMap((route) => labeledPlanPoints(savedPlan(route), repeatedName(routes, route))), planCells, planSamples, planStep, layers.coordinates, "Saved route cell", "The length was not recalculated.")
+    : null;
+  const placingMeasurementCellGround = prediction && tool === "measure" && !samePlan(measureLine, savedMeasurePoints)
+    ? planCellSampleSentence(labeledPlanPoints(measureLine, "Placing"), planCells, planSamples, planStep, layers.coordinates, "Placing measurement cell", "The distance was not recalculated.")
+    : null;
+  const placingRouteCellGround = prediction && tool === "infrastructure" && !routeMatchesDraft
+    ? planCellSampleSentence(labeledPlanPoints(routeLine, routeName.trim() || "Route"), planCells, planSamples, planStep, layers.coordinates, "Placing route cell", "The length was not recalculated.")
+    : null;
 
   return (
     <>
@@ -1589,12 +1634,16 @@ export function App() {
             {placingMarkerGround ? <small>{placingMarkerGround}</small> : null}
             {mapMeasurementSentence(savedMeasurePoints, layers.coordinates) ? <small>{mapMeasurementSentence(savedMeasurePoints, layers.coordinates)}</small> : null}
             {measurementMapGround ? <small>{measurementMapGround}</small> : null}
+            {measurementCellGround ? <small>{measurementCellGround}</small> : null}
             {mapRoutesSentence(routes, layers.coordinates) ? <small>{mapRoutesSentence(routes, layers.coordinates)}</small> : null}
             {routeMapGround ? <small>{routeMapGround}</small> : null}
+            {routeCellGround ? <small>{routeCellGround}</small> : null}
             {placingMeasure ? <small>{placingMeasure}</small> : null}
             {placingMeasurementGround ? <small>{placingMeasurementGround}</small> : null}
+            {placingMeasurementCellGround ? <small>{placingMeasurementCellGround}</small> : null}
             {placingRoute ? <small>{placingRoute}</small> : null}
             {placingRouteGround ? <small>{placingRouteGround}</small> : null}
+            {placingRouteCellGround ? <small>{placingRouteCellGround}</small> : null}
             {layers.markers && placingMarker ? <small>{placingMarker}</small> : null}
             {layers.markers ? <small>{viewMarkerSentence(markers.map((marker) => ({ ...marker, name: repeatedName(markers, marker) })), view.x, view.z)}</small> : null}
             </div>
@@ -2886,6 +2935,7 @@ export function App() {
         <p>The map names approximate ground on the line being placed when the sample covers that column. A column outside the sample stays off that sentence. The line stays horizontal.</p>
         <p>When the view sits inside a sampled cell but not on the sampled column, the status names that cell sample and says it is not this column. Hiding view coordinates hides those numbers.</p>
         <p>A saved marker inside a sampled cell but not on the sampled column is named with that cell sample. The sentence says it is not that marker. Hiding marker names hides it, and hiding view coordinates hides the numbers. The marker stays.</p>
+        <p>A saved measurement or route point inside a sampled cell but not on the sampled column is named with that cell sample. The line being placed uses the same rule. Hiding view coordinates hides the numbers. The distance and the length stay horizontal.</p>
         <p>The density sample does not place snow or ice.</p>
         <p>The density sample does not place snowy trees.</p>
         <p>Catalog matches have no world coordinate. Markers, projects, and accounts stay in this browser.</p>

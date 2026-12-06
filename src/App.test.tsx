@@ -190,6 +190,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("The map names approximate ground on the line being placed when the sample covers that column. A column outside the sample stays off that sentence. The line stays horizontal.")).toBeTruthy();
     expect(screen.getByText("When the view sits inside a sampled cell but not on the sampled column, the status names that cell sample and says it is not this column. Hiding view coordinates hides those numbers.")).toBeTruthy();
     expect(screen.getByText("A saved marker inside a sampled cell but not on the sampled column is named with that cell sample. The sentence says it is not that marker. Hiding marker names hides it, and hiding view coordinates hides the numbers. The marker stays.")).toBeTruthy();
+    expect(screen.getByText("A saved measurement or route point inside a sampled cell but not on the sampled column is named with that cell sample. The line being placed uses the same rule. Hiding view coordinates hides the numbers. The distance and the length stay horizontal.")).toBeTruthy();
     expect(screen.getByText("A hand-written gap does not count air as required fill. Unknown stays unknown.")).toBeTruthy();
     expect(screen.getByText("The two listed sites say how far apart they are and whether cut and fill differ.")).toBeTruthy();
     expect(screen.getByText("A saved route names when the version differs. The length is not recalculated.")).toBeTruthy();
@@ -3898,6 +3899,44 @@ describe("exploration shell", () => {
       expect.objectContaining({ name: "Camp", x: 1 }),
       expect.objectContaining({ name: "Far", x: 80 }),
     ]);
+    vi.unstubAllGlobals();
+  });
+
+  it("names a cell sample that does not cover a saved plan point", async () => {
+    localStorage.setItem("3dmc.measure.v1", JSON.stringify({
+      fromX: 1, fromZ: 0, toX: 80, toZ: 0,
+    }));
+    localStorage.setItem("3dmc.routes.v1", JSON.stringify([
+      { id: "a", name: "Path", fromX: 1, fromZ: 0, toX: 80, toZ: 0, origin: "simulated" },
+    ]));
+    vi.stubGlobal("fetch", vi.fn(async (input: string) => {
+      if (String(input).includes("ground=1")) {
+        return new Response([
+          "origin=predicted accuracy=approximate component=ground water=unsupported vegetation=unsupported",
+          "x=0 z=0 ground_y=64",
+        ].join("\n"), { status: 200 });
+      }
+      return new Response(predictedSample, { status: 200 });
+    }));
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Generate" }));
+    expect(await screen.findByText("Saved measurement cell: Measurement start uses the cell sample at 0, 0. Ground Y 64. Approximate. Not this column. Not a validated surface. The distance was not recalculated.")).toBeTruthy();
+    expect(screen.getByText("Saved route cell: Path start uses the cell sample at 0, 0. Ground Y 64. Approximate. Not this column. Not a validated surface. The length was not recalculated.")).toBeTruthy();
+    expect(screen.queryByText(/Measurement end uses/)).toBeNull();
+    expect(screen.queryByText(/Path end uses/)).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Infrastructure" }));
+    expect(screen.getByText("Placing route cell: Path end uses the cell sample at 0, 0. Ground Y 64. Approximate. Not this column. Not a validated surface. The length was not recalculated.")).toBeTruthy();
+    expect(screen.getByText("Placing route ground: Path start ground Y 64. Approximate. Not a validated surface. The length was not recalculated.")).toBeTruthy();
+    const storedMeasure = JSON.parse(localStorage.getItem("3dmc.measure.v1") ?? "{}") as { fromX: number; toX: number };
+    const storedRoutes = JSON.parse(localStorage.getItem("3dmc.routes.v1") ?? "[]") as { toX: number }[];
+    expect(storedMeasure).toMatchObject({ fromX: 1, toX: 80 });
+    expect(storedRoutes[0]?.toX).toBe(80);
+    fireEvent.click(screen.getByRole("button", { name: "Layers" }));
+    fireEvent.click(screen.getByLabelText("Show view coordinates"));
+    expect(screen.getByText("Saved measurement cell: Measurement start uses a cell sample. Ground Y is approximate. Not this column. Not a validated surface. The distance was not recalculated.")).toBeTruthy();
+    expect(screen.getByText("Saved route cell: Path start uses a cell sample. Ground Y is approximate. Not this column. Not a validated surface. The length was not recalculated.")).toBeTruthy();
+    expect(screen.queryByText(/Placing route cell/)).toBeNull();
+    expect(screen.queryByText("Saved measurement cell: Measurement start uses the cell sample at 0, 0. Ground Y 64. Approximate. Not this column. Not a validated surface. The distance was not recalculated.")).toBeNull();
     vi.unstubAllGlobals();
   });
 

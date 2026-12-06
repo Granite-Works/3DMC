@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { clearMarkers, markerCoordinateDifference, markerRouteEndDifference, markerWaypointDifference, markerSitePointDifference, markerDimensionDifference, markerDimensionNote, markerEditionDifference, markerEditionNote, markerMetadata, markerVersionNote, markerProjectNote, markerRouteProjectNote, markerMissingRouteProjectNote, markerMeasureProjectNote, markerMissingMeasureProjectNote, markerMeasureProjectDifference, markerRouteProjectDifference, markerProjectPlacementDifference, markerSeedDifference, markerSeedNote, markerVersionDifference, missingMarkerDimensionNote, markerMissingWorkspaceDimensionNote, missingMarkerEditionNote, markerMissingWorkspaceEditionNote, missingMarkerPlacementNote, markerMissingWorkspacePlacementNote, markerOffListedSiteNote, markerOnListedSiteNote, listedSiteMissingMarkerNote, listedSiteLinkedMarkerNote, missingMarkerProjectNote, markerMissingLocalProjectNote, missingMarkerSeedNote, markerMissingWorkspaceSeedNote, missingMarkerVersionNote, markerMissingWorkspaceVersionNote, readMarkers, replaceMarker, viewMarkerSentence, writeMarkers, type SimulatedMarker } from "./markers";
-import { bridgeSpanSentence, chunkIndex, chunkLabel, chunkSpan, clearMeasure, elevationDistinction, horizontalDistance, measureDimensionNote, measureMissingDimensionNote, measureDistanceSentence, measureElevationSentence, measureMetadata, measureProjectNote, measurePlacementElevationMatchNote, measureProjectMarkerNote, measureMissingRouteProjectNote, measureMissingMarkerProjectNote, measureMissingProjectNote, measureMissingWorkspacePlacementNote, measureEndOffListedSiteNote, measureEndOnListedSiteNote, listedSiteMissingMeasureEndNote, listedSiteLinkedMeasureEndNote, measureWaypointOffListedSiteNote, measureWaypointOnListedSiteNote, measurePlacementElevationNote, measureProposedHeightNote, measureEditionNote, measureMissingEditionNote, measureSamePoint, measureSameEndsLeaveNote, measureWaypointEndNote, measureSeedNote, measureMissingSeedNote, measureVersionNote, measureMissingVersionNote, measuredLength, planLength, railFixtureSentence, railStepKind, readMeasure, tunnelLengthSentence, writeMeasure } from "./measure";
+import { bridgeSpanSentence, chunkIndex, chunkLabel, chunkSpan, clearMeasure, elevationDistinction, horizontalDistance, measureDimensionNote, measureMissingDimensionNote, measureDistanceSentence, measureElevationSentence, measureMetadata, measureProjectNote, measurePlacementElevationMatchNote, measureProjectMarkerNote, measureMissingRouteProjectNote, measureMissingMarkerProjectNote, measureMissingProjectNote, measureMissingWorkspacePlacementNote, measureEndOffListedSiteNote, measureEndOnListedSiteNote, listedSiteMissingMeasureEndNote, listedSiteLinkedMeasureEndNote, listedSiteMissingMeasureWaypointNote, measureWaypointOffListedSiteNote, measureWaypointOnListedSiteNote, measurePlacementElevationNote, measureProposedHeightNote, measureEditionNote, measureMissingEditionNote, measureSamePoint, measureSameEndsLeaveNote, measureWaypointEndNote, measureSeedNote, measureMissingSeedNote, measureVersionNote, measureMissingVersionNote, measuredLength, planLength, railFixtureSentence, railStepKind, readMeasure, tunnelLengthSentence, writeMeasure } from "./measure";
 import { rankSites, readSiteMoves, separateSites, writeSiteMoves } from "./sites";
 
 describe("simulated measure and markers", () => {
@@ -530,6 +530,14 @@ describe("simulated measure and markers", () => {
     expect(listedSiteLinkedMeasureEndNote({ fromX: 12, fromZ: -4, toX: 15, toZ: -4 }, [{ x: 0, z: 0 }])).toBeNull();
     expect(listedSiteLinkedMeasureEndNote(null, [{ x: 0, z: 0 }])).toBeNull();
     expect(listedSiteLinkedMeasureEndNote({ fromX: 0, fromZ: 0, toX: 3, toZ: 0 }, [])).toBeNull();
+    expect(listedSiteMissingMeasureWaypointNote({ x: 4, z: 0 }, [{ x: 0, z: 0 }])).toBe(
+      "A listed site is not at a measured waypoint. The distance was not recalculated.",
+    );
+    expect(listedSiteMissingMeasureWaypointNote(null, [{ x: 0, z: 0 }])).toBe(
+      "A listed site is not at a measured waypoint. The distance was not recalculated.",
+    );
+    expect(listedSiteMissingMeasureWaypointNote({ x: 0, z: 0 }, [{ x: 0, z: 0 }])).toBeNull();
+    expect(listedSiteMissingMeasureWaypointNote(null, [])).toBeNull();
     expect(measureWaypointOffListedSiteNote({ x: 4, z: 0 }, [{ x: 0, z: 0 }])).toBe(
       "A saved measurement has a waypoint that is not at a listed site. The distance was not recalculated.",
     );

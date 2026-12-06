@@ -375,6 +375,17 @@ export function listedSiteLinkedMeasureEndNote(
   return "A listed site is at a measured end. The distance was not recalculated.";
 }
 
+/** A listed site that no measured waypoint uses says so. The distance stays. */
+export function listedSiteMissingMeasureWaypointNote(
+  waypoint: { x: number; z: number } | null,
+  points: readonly { x: number; z: number }[],
+): string | null {
+  if (points.length < 1) return null;
+  const used = (x: number, z: number) => waypoint !== null && waypoint.x === x && waypoint.z === z;
+  if (!points.some((point) => !used(point.x, point.z))) return null;
+  return "A listed site is not at a measured waypoint. The distance was not recalculated.";
+}
+
 /** A saved measurement waypoint that is not at a listed site says so. The distance stays. */
 export function measureWaypointOffListedSiteNote(
   waypoint: { x: number; z: number } | null,

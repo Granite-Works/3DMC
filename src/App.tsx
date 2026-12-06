@@ -521,6 +521,11 @@ function cellSampleGroundSentence(
   return `The picture uses the cell sample at ${originX}, ${originZ}. Ground Y ${y}. Approximate. Not this column. Not a validated surface.`;
 }
 
+function snowyPlainsPlacementSentence(cell: { registryId: string } | undefined): string | null {
+  if (cell?.registryId !== "snowy-plains") return null;
+  return "Snowy plains declares freeze_top_layer and trees_snowy. Those placements are not run. Not a validated surface.";
+}
+
 function cellExtentGroundSentence(
   cell: { x: string; z: string } | undefined,
   samples: readonly { x: string; z: string; y: string }[],
@@ -1644,8 +1649,7 @@ export function App() {
                 <strong>Predicted biomes</strong>
                 <span>Approximate · Java {prediction.versionLabel} · seed {prediction.seed}</span>
                 <small>{ground ? "Approximate ground from the density sample. Water and vegetation are unsupported. Not a validated surface." : "Stored-cell biomes. Ground, water, and vegetation are unsupported. Not a validated Minecraft world."}</small>
-                {ground ? <small>Snow placement is not run.</small> : null}
-                {ground ? <small>Tree placement is not run.</small> : null}
+                {snowyPlainsPlacementSentence(centerBiome) ? <small>{snowyPlainsPlacementSentence(centerBiome)}</small> : null}
                 {layers.coordinates ? <small>View X {view.x} Z {view.z}. Step {prediction.step}. {centerBiome ? centerBiome.registryId : "No cell at this view."}</small> : <small>View coordinates hidden.</small>}
               </>
             ) : (
@@ -2972,6 +2976,7 @@ export function App() {
         <p>The pin being placed inside a sampled cell but not on the sampled column is named with that cell sample. The sentence says it is not that marker. Hiding marker names hides it. The pin is not saved until the marker is.</p>
         <p>The density sample does not place snow or ice.</p>
         <p>The density sample does not place snowy trees.</p>
+        <p>A snowy plains cell names freeze_top_layer and trees_snowy as placements that were not run. Any other biome leaves those names off the map.</p>
         <p>Catalog matches have no world coordinate. Markers, projects, and accounts stay in this browser.</p>
         <p>Choosing Markers lets a right-click drop a marker and open its name, colour, and coordinates. The marker stays in this browser.</p>
         <p>The pin appears before the marker is saved. The map names that pin and its colour. Cancelling removes the pin.</p>

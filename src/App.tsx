@@ -547,6 +547,28 @@ function surfaceRuleSentence(cell: { registryId: string } | undefined, version: 
   return null;
 }
 
+function markerBiomeNoteSentence(
+  markers: readonly { name: string; x: number; z: number }[],
+  cells: readonly { x: string; z: string; registryId: string }[],
+  step: number,
+  version: string,
+  lead: string,
+  untouched: string,
+): string | null {
+  const parts = markers.flatMap((marker) => {
+    const cell = cells.find((item) => {
+      const originX = Number(item.x);
+      const originZ = Number(item.z);
+      return marker.x >= originX && marker.x < originX + step && marker.z >= originZ && marker.z < originZ + step;
+    });
+    const note = snowyPlainsPlacementSentence(cell) ?? frozenModifierSentence(cell) ?? surfaceRuleSentence(cell, version);
+    if (!note) return [];
+    return [`${marker.name}. ${note}`];
+  });
+  if (parts.length === 0) return null;
+  return `${lead}: ${parts.join(" ")} ${untouched}`;
+}
+
 function cellExtentGroundSentence(
   cell: { x: string; z: string } | undefined,
   samples: readonly { x: string; z: string; y: string }[],
@@ -1464,6 +1486,26 @@ export function App() {
   const placingMarkerGround = tool === "markers" && layers.markers && markerDraft && !editingMarkerId
     ? placingMarkerGroundSentence(markerDraft, ground?.samples ?? [], layers.coordinates)
     : null;
+  const markerBiomeNote = layers.markers && prediction
+    ? markerBiomeNoteSentence(
+      markers.map((marker) => ({ name: repeatedName(markers, marker), x: marker.x, z: marker.z })),
+      prediction.cells,
+      prediction.step,
+      prediction.versionLabel,
+      "Saved marker biome",
+      "The marker was not moved.",
+    )
+    : null;
+  const placingMarkerBiome = prediction && tool === "markers" && layers.markers && markerDraft && !editingMarkerId
+    ? markerBiomeNoteSentence(
+      [{ name: markerName.trim() || "Marker", x: markerDraft.x, z: markerDraft.z }],
+      prediction.cells,
+      prediction.step,
+      prediction.versionLabel,
+      "Placing marker biome",
+      "The pin is not saved.",
+    )
+    : null;
   const placingMarkerCell = prediction && tool === "markers" && layers.markers && markerDraft && !editingMarkerId
     ? planCellSampleSentence(
       [{ label: markerName.trim() || "Marker", x: markerDraft.x, z: markerDraft.z }],
@@ -1692,8 +1734,10 @@ export function App() {
             {layers.markers && markers.length > 0 ? <small>{savedMarkersSentence(markers.map((marker) => ({ name: repeatedName(markers, marker), color: marker.color })))}</small> : null}
             {markerGround ? <small>{markerGround}</small> : null}
             {markerCellGround ? <small>{markerCellGround}</small> : null}
+            {markerBiomeNote ? <small>{markerBiomeNote}</small> : null}
             {placingMarkerGround ? <small>{placingMarkerGround}</small> : null}
             {placingMarkerCell ? <small>{placingMarkerCell}</small> : null}
+            {placingMarkerBiome ? <small>{placingMarkerBiome}</small> : null}
             {mapMeasurementSentence(savedMeasurePoints, layers.coordinates) ? <small>{mapMeasurementSentence(savedMeasurePoints, layers.coordinates)}</small> : null}
             {measurementMapGround ? <small>{measurementMapGround}</small> : null}
             {measurementCellGround ? <small>{measurementCellGround}</small> : null}
@@ -3008,6 +3052,7 @@ export function App() {
         <p>A snowy plains cell names freeze_top_layer and trees_snowy as placements that were not run. Any other biome leaves those names off the map.</p>
         <p>A snowy plains cell also names the missing temperature modifier. A frozen ocean cell names the frozen modifier and that the density sample does not return ice. Any other biome leaves that note off the map.</p>
         <p>The marker dialog adds that cell note to the pin's biome. A plains pin stays predicted and approximate. The pin is not saved until the marker is.</p>
+        <p>A saved marker in one of those cells is named on the map with that note. The pin being placed is named the same way. Hiding saved markers hides both. The saved marker stays where it is.</p>
         <p>A beach or river cell names whether the selected version's surface rule covers that biome. The sampler stays unchanged. Any other biome leaves that note off the map.</p>
         <p>Catalog matches have no world coordinate. Markers, projects, and accounts stay in this browser.</p>
         <p>Choosing Markers lets a right-click drop a marker and open its name, colour, and coordinates. The marker stays in this browser.</p>

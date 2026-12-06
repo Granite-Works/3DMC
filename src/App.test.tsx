@@ -284,6 +284,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("A listed site that no measured end uses says so when a measurement is saved. The distance is not recalculated.")).toBeTruthy();
     expect(screen.getByText("A listed site that a measured end uses says so when a measurement is saved. The distance is not recalculated.")).toBeTruthy();
     expect(screen.getByText("A listed site that no measured waypoint uses says so when a measurement is saved. The distance is not recalculated.")).toBeTruthy();
+    expect(screen.getByText("A listed site that a measured waypoint uses says so when a measurement is saved. The distance is not recalculated.")).toBeTruthy();
     expect(screen.getByText("A saved measurement with a waypoint off a listed site says so when a site is listed. The distance is not recalculated.")).toBeTruthy();
     expect(screen.getByText("A saved measurement with a waypoint at a listed site says so when a site is listed. The distance is not recalculated.")).toBeTruthy();
     expect(screen.getByText("A cut plus fill limit stays in this browser. Clearing it shows the recommendation again.")).toBeTruthy();
@@ -1740,6 +1741,19 @@ describe("exploration shell", () => {
     const measure = JSON.parse(localStorage.getItem("3dmc.measure.v1") ?? "{}") as { toX: number; waypointX?: number };
     expect(measure.toX).toBe(3);
     expect(measure.waypointX).toBeUndefined();
+  });
+
+  it("names a listed site that a measured waypoint uses", () => {
+    localStorage.setItem("3dmc.measure.v1", JSON.stringify({
+      fromX: 12, fromZ: -4, toX: 15, toZ: -4, waypointX: 0, waypointZ: 0,
+    }));
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Measure" }));
+    expect(screen.getByText("A listed site is at a measured waypoint. The distance was not recalculated.")).toBeTruthy();
+    const measure = JSON.parse(localStorage.getItem("3dmc.measure.v1") ?? "{}") as { toX: number; waypointX?: number; waypointZ?: number };
+    expect(measure.toX).toBe(15);
+    expect(measure.waypointX).toBe(0);
+    expect(measure.waypointZ).toBe(0);
   });
 
   it("names a saved measurement with a waypoint that is not at a listed site", () => {

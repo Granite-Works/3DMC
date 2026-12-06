@@ -434,6 +434,18 @@ export function listedSiteLinkedRouteNote(
   return "A listed site is linked from a saved route. The routes were not changed.";
 }
 
+/** A listed site that no saved route end uses says so. The routes stay. */
+export function listedSiteMissingRouteEndNote(
+  routes: readonly { fromX: number; fromZ: number; toX: number; toZ: number }[],
+  points: readonly { x: number; z: number }[],
+): string | null {
+  if (points.length < 1 || routes.length < 1) return null;
+  const used = (x: number, z: number) => routes.some((route) =>
+    (route.fromX === x && route.fromZ === z) || (route.toX === x && route.toZ === z));
+  if (!points.some((point) => !used(point.x, point.z))) return null;
+  return "A listed site is not at a saved route end. The routes were not changed.";
+}
+
 export function linkedSiteNote(linkedSiteId: string | undefined, visibleIds: readonly string[]): string | null {
   if (!linkedSiteId) return null;
   return visibleIds.includes(linkedSiteId)

@@ -440,6 +440,29 @@ function BuildPlanning({
   );
 }
 
+function mapMeasurementSentence(points: readonly { x: number; z: number }[], showCoordinates: boolean): string | null {
+  if (points.length < 2) return null;
+  const from = points[0];
+  const to = points[points.length - 1];
+  const where = showCoordinates ? ` from ${from.x}, ${from.z} to ${to.x}, ${to.z}` : "";
+  const middle = points.length - 2;
+  const bends = middle === 0 ? "" : middle === 1 ? " Includes one waypoint." : ` Includes ${middle} waypoints.`;
+  return `Saved measurement on the map${where}.${bends} Horizontal. Not a path through the world.`;
+}
+
+function mapRoutesSentence(
+  routes: readonly { id: string; name: string; fromX: number; fromZ: number; toX: number; toZ: number; kind?: "road" | "bridge" | "tunnel" }[],
+  showCoordinates: boolean,
+): string | null {
+  if (routes.length === 0) return null;
+  const names = routes.map((route) => {
+    const kind = route.kind ? `, ${route.kind}` : "";
+    const where = showCoordinates ? `, ${route.fromX}, ${route.fromZ} to ${route.toX}, ${route.toZ}` : "";
+    return `${repeatedName(routes, route)}${kind}${where}`;
+  }).join("; ");
+  return `Saved routes on the map: ${names}. Horizontal. Not a built route.`;
+}
+
 function samePlan(left: readonly { x: number; z: number }[], right: readonly { x: number; z: number }[]): boolean {
   return left.length === right.length && left.every((point, index) => point.x === right[index].x && point.z === right[index].z);
 }
@@ -1339,6 +1362,8 @@ export function App() {
               </>
             )}
             {layers.markers && markers.length > 0 ? <small>Saved markers: {markers.map((marker) => repeatedName(markers, marker)).join(", ")}. Simulated.</small> : null}
+            {mapMeasurementSentence(savedMeasurePoints, layers.coordinates) ? <small>{mapMeasurementSentence(savedMeasurePoints, layers.coordinates)}</small> : null}
+            {mapRoutesSentence(routes, layers.coordinates) ? <small>{mapRoutesSentence(routes, layers.coordinates)}</small> : null}
             {layers.markers ? <small>{viewMarkerSentence(markers.map((marker) => ({ ...marker, name: repeatedName(markers, marker) })), view.x, view.z)}</small> : null}
             </div>
             {tool === "build" ? <BuildPlanning siteLimit={siteLimit} setSiteLimit={setSiteLimit} siteMoves={siteMoves} onMoveSite={(id) => {
@@ -2614,6 +2639,7 @@ export function App() {
         <p>A saved road, bridge, or tunnel keeps that kind on its line. The line being placed is dashed. The length stays horizontal.</p>
         <p>A saved measurement keeps a solid line. The line being placed stays dashed. The distance stays horizontal.</p>
         <p>A saved measurement and a saved route stay on the map when another tool is open. The line being placed stays in its tool.</p>
+        <p>The map names a saved measurement and a saved route. Hiding view coordinates hides those numbers. The lines stay horizontal.</p>
         <p>A saved route and a measurement use horizontal length. Either can include one waypoint. Elevation is unknown. The chunk label follows the view and is not a generated chunk.</p>
         <p>A measurement, a route, a marker, and a planning site name the chunk that contains those coordinates. Hiding view coordinates hides the view chunk.</p>
         <p>The view can move to a saved marker without moving the marker. A route names a linked site's chunk only while that site is listed.</p>

@@ -62,6 +62,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("A saved road, bridge, or tunnel keeps that kind on its line. The line being placed is dashed. The length stays horizontal.")).toBeTruthy();
     expect(screen.getByText("A saved measurement keeps a solid line. The line being placed stays dashed. The distance stays horizontal.")).toBeTruthy();
     expect(screen.getByText("A saved measurement and a saved route stay on the map when another tool is open. The line being placed stays in its tool.")).toBeTruthy();
+    expect(screen.getByText("The map names a saved measurement and a saved route. Hiding view coordinates hides those numbers. The lines stay horizontal.")).toBeTruthy();
     expect(screen.getByText("A measurement, a route, a marker, and a planning site name the chunk that contains those coordinates. Hiding view coordinates hides the view chunk.")).toBeTruthy();
     expect(screen.getByText("The view can move to a saved marker without moving the marker. A route names a linked site's chunk only while that site is listed.")).toBeTruthy();
     expect(screen.getByText("The view says when it is at a saved marker. Hiding marker names hides that sentence. A visible planning site can move the view, and that control goes away when the site leaves the list.")).toBeTruthy();
@@ -2129,6 +2130,28 @@ describe("exploration shell", () => {
     expect(screen.getByText("Path: length 3. Elevation unknown.")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Delete Path" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Delete Path 2" })).toBeNull();
+  });
+
+  it("names a saved plan on the map", () => {
+    localStorage.setItem("3dmc.measure.v1", JSON.stringify({ fromX: 0, fromZ: 0, toX: 3, toZ: 4 }));
+    localStorage.setItem("3dmc.routes.v1", JSON.stringify([
+      { id: "path", name: "Path", fromX: 0, fromZ: 0, toX: 3, toZ: 0, kind: "road", origin: "simulated" },
+    ]));
+    render(<App />);
+    expect(screen.getByText("Saved measurement on the map from 0, 0 to 3, 4. Horizontal. Not a path through the world.")).toBeTruthy();
+    expect(screen.getByText("Saved routes on the map: Path, road, 0, 0 to 3, 0. Horizontal. Not a built route.")).toBeTruthy();
+  });
+
+  it("hides saved plan numbers with the view coordinates", () => {
+    localStorage.setItem("3dmc.layers.v1", JSON.stringify({ coordinates: false, markers: true, opacity: 100 }));
+    localStorage.setItem("3dmc.measure.v1", JSON.stringify({ fromX: 0, fromZ: 0, toX: 3, toZ: 4 }));
+    localStorage.setItem("3dmc.routes.v1", JSON.stringify([
+      { id: "path", name: "Path", fromX: 0, fromZ: 0, toX: 3, toZ: 0, kind: "road", origin: "simulated" },
+    ]));
+    render(<App />);
+    expect(screen.getByText("Saved measurement on the map. Horizontal. Not a path through the world.")).toBeTruthy();
+    expect(screen.queryByText("Saved measurement on the map from 0, 0 to 3, 4. Horizontal. Not a path through the world.")).toBeNull();
+    expect(screen.getByText("Saved routes on the map: Path, road. Horizontal. Not a built route.")).toBeTruthy();
   });
 
   it("keeps a saved plan on the map when another tool is open", () => {

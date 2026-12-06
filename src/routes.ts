@@ -469,6 +469,17 @@ export function listedSiteMissingRouteWaypointNote(
   return "A listed site is not at a saved waypoint. The routes were not changed.";
 }
 
+/** A listed site that a saved waypoint uses says so. The routes stay. */
+export function listedSiteLinkedRouteWaypointNote(
+  routes: readonly { waypointX?: number; waypointZ?: number }[],
+  points: readonly { x: number; z: number }[],
+): string | null {
+  if (points.length < 1 || routes.length < 1) return null;
+  const used = (x: number, z: number) => routes.some((route) => route.waypointX === x && route.waypointZ === z);
+  if (!points.some((point) => used(point.x, point.z))) return null;
+  return "A listed site is at a saved waypoint. The routes were not changed.";
+}
+
 export function linkedSiteNote(linkedSiteId: string | undefined, visibleIds: readonly string[]): string | null {
   if (!linkedSiteId) return null;
   return visibleIds.includes(linkedSiteId)

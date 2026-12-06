@@ -182,6 +182,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("The density sample does not place snow or ice.")).toBeTruthy();
     expect(screen.getByText("The density sample does not place snowy trees.")).toBeTruthy();
     expect(screen.getByText("The status names approximate ground Y when that sample covers the view column. A column outside the sample stays unknown. Hiding view coordinates hides the number. It is not a validated surface.")).toBeTruthy();
+    expect(screen.getByText("A density sample can name ground Y at a measured end. A column outside the sample stays unknown. Hiding view coordinates hides the number. The distance stays horizontal.")).toBeTruthy();
     expect(screen.getByText("A hand-written gap does not count air as required fill. Unknown stays unknown.")).toBeTruthy();
     expect(screen.getByText("The two listed sites say how far apart they are and whether cut and fill differ.")).toBeTruthy();
     expect(screen.getByText("A saved route names when the version differs. The length is not recalculated.")).toBeTruthy();
@@ -3664,6 +3665,9 @@ describe("exploration shell", () => {
     render(<App />);
     fireEvent.click(screen.getByRole("button", { name: "Generate" }));
     expect(await screen.findByText("Ground Y 64. Approximate. Not a validated surface.")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Measure" }));
+    expect(screen.getByText("Start ground Y 64. Approximate. End ground Y is unknown. Not a validated surface. The distance was not recalculated.")).toBeTruthy();
+    expect(screen.getByText("Elevation is unknown.")).toBeTruthy();
     vi.unstubAllGlobals();
   });
 
@@ -3682,6 +3686,9 @@ describe("exploration shell", () => {
     fireEvent.click(screen.getByRole("button", { name: "Generate" }));
     expect(await screen.findByText("Ground Y is approximate. The number is hidden with the view coordinates. Not a validated surface.")).toBeTruthy();
     expect(screen.queryByText("Ground Y 64. Approximate. Not a validated surface.")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Measure" }));
+    expect(screen.getByText("Start ground Y is approximate. End ground Y is unknown. Not a validated surface. The distance was not recalculated.")).toBeTruthy();
+    expect(screen.queryByText("Start ground Y 64. Approximate. End ground Y is unknown. Not a validated surface. The distance was not recalculated.")).toBeNull();
     vi.unstubAllGlobals();
   });
 

@@ -16,7 +16,7 @@ The assignment is the remaining approved application. The table below is history
 | 7 | Beach quart and surface remeasure | Recorded. The scale-4 beach quart and the water and canopy gaps remain. GEN-02 and GEN-04 stay failed. |
 | 8 | GEN-03 candidate survey | Recorded on the preliminary and holdout seeds. No false positive in a generated chunk. Unchecked regions remain, so GEN-03 stays not started. |
 | 9 | Footprint boundary | Passed PLN-02 and PLN-04 on hand-written cells. Not a world search. |
-| 10 | Synthetic detail replacement | Analytical height stayed constant. Not a REN pass. No frame-time sample. |
+| 10 | Synthetic detail replacement | Analytical height stayed constant. Not a REN pass. One CPU pass replaced detail on all 50 columns in 1.090 ms. No displayed frame was timed. |
 | 11 | Rented-server transport | Blocked. No host is named, and no relay or paid resource is authorized. |
 | 12 | Unchecked structure candidates | The 29 skipped chunks were generated and checked. No false positive. Newly exposed regions remain, so GEN-03 stays not started. |
 | 13 | Simulated map and workspace | Pan, zoom, go, and local save stay labelled simulated. Catalog hits still have no world coordinate. |
@@ -45,7 +45,7 @@ Release scope and milestone gates stay in the roadmap. This order prefers integr
 | Accounts and sync | A fictional local account and browser outbox exist. Deleting the account leaves the outbox in this browser. One local message can be removed. A repeated outbox subject is numbered on its remove control. The saved subject stays. Nothing is sent. Public registration stays closed. | Legal review before a public sign-up. |
 | Companion integration | Local design may proceed. The existing world is not modified. | Connection details only when an external test starts. |
 | Collaboration | Later than local projects. | Accounts. |
-| Performance | Thresholds are delegated. No benchmark row has passed. | A recorded measurement for each row. |
+| Performance | Thresholds are delegated. No benchmark row has passed. One CPU detail-replacement pass on the 50-column fixture took 1.090 ms. No displayed frame was timed. | A recorded measurement for each row. |
 | Accessibility and release validation | The shell shows a keyboard focus ring and keeps a notice until the next message. A collapsed tools control says Expand sidebar, and a collapsed search control says Expand search. Those collapses stay in this browser. A collapsed tools sidebar keeps each tool name. The open tool stays in this browser. The open tool stays pressed. Cancel stops a local biome sample and leaves the previous sample in place. PLN-10 stays not started because it covers every planning job. Acceptance is not started. | The surfaces they cover. |
 
 ## Continuation

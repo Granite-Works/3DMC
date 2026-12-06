@@ -189,6 +189,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("The map names approximate ground at a saved measurement or a saved route when the sample covers that column. A column outside the sample stays off that sentence. Hiding view coordinates hides the number. The saved line is not recalculated.")).toBeTruthy();
     expect(screen.getByText("The map names approximate ground on the line being placed when the sample covers that column. A column outside the sample stays off that sentence. The line stays horizontal.")).toBeTruthy();
     expect(screen.getByText("When the view sits inside a sampled cell but not on the sampled column, the status names that cell sample and says it is not this column. Hiding view coordinates hides those numbers.")).toBeTruthy();
+    expect(screen.getByText("A saved marker inside a sampled cell but not on the sampled column is named with that cell sample. The sentence says it is not that marker. Hiding marker names hides it, and hiding view coordinates hides the numbers. The marker stays.")).toBeTruthy();
     expect(screen.getByText("A hand-written gap does not count air as required fill. Unknown stays unknown.")).toBeTruthy();
     expect(screen.getByText("The two listed sites say how far apart they are and whether cut and fill differ.")).toBeTruthy();
     expect(screen.getByText("A saved route names when the version differs. The length is not recalculated.")).toBeTruthy();
@@ -3863,6 +3864,40 @@ describe("exploration shell", () => {
     expect(screen.getByText("The picture uses a cell sample. Ground Y is approximate. Not this column. Not a validated surface.")).toBeTruthy();
     expect(screen.queryByText("The picture uses the cell sample at 0, 0. Ground Y 64. Approximate. Not this column. Not a validated surface.")).toBeNull();
     expect(screen.getByText("Ground Y at this view is unknown. The density sample does not cover this column.")).toBeTruthy();
+    vi.unstubAllGlobals();
+  });
+
+  it("names a cell sample that does not cover a saved marker", async () => {
+    localStorage.setItem("3dmc.markers.v1", JSON.stringify([
+      { id: "m", name: "Camp", x: 1, z: 0, origin: "simulated" },
+      { id: "f", name: "Far", x: 80, z: 0, origin: "simulated" },
+    ]));
+    vi.stubGlobal("fetch", vi.fn(async (input: string) => {
+      if (String(input).includes("ground=1")) {
+        return new Response([
+          "origin=predicted accuracy=approximate component=ground water=unsupported vegetation=unsupported",
+          "x=0 z=0 ground_y=64",
+        ].join("\n"), { status: 200 });
+      }
+      return new Response(predictedSample, { status: 200 });
+    }));
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Generate" }));
+    expect(await screen.findByText("Marker cell: Camp uses the cell sample at 0, 0. Ground Y 64. Approximate. Not this marker. Not a validated surface. The marker was not moved.")).toBeTruthy();
+    expect(screen.queryByText(/Far uses/)).toBeNull();
+    const stored = JSON.parse(localStorage.getItem("3dmc.markers.v1") ?? "[]") as { x: number }[];
+    expect(stored.map((marker) => marker.x)).toEqual([1, 80]);
+    fireEvent.click(screen.getByRole("button", { name: "Layers" }));
+    fireEvent.click(screen.getByLabelText("Show view coordinates"));
+    expect(screen.getByText("Marker cell: Camp uses a cell sample. Ground Y is approximate. Not this marker. Not a validated surface. The marker was not moved.")).toBeTruthy();
+    expect(screen.queryByText("Marker cell: Camp uses the cell sample at 0, 0. Ground Y 64. Approximate. Not this marker. Not a validated surface. The marker was not moved.")).toBeNull();
+    expect(screen.getByText("Ground Y is approximate. The number is hidden with the view coordinates. Not a validated surface.")).toBeTruthy();
+    fireEvent.click(screen.getByLabelText("Show saved markers"));
+    expect(screen.queryByText(/Marker cell:/)).toBeNull();
+    expect(JSON.parse(localStorage.getItem("3dmc.markers.v1") ?? "[]")).toEqual([
+      expect.objectContaining({ name: "Camp", x: 1 }),
+      expect.objectContaining({ name: "Far", x: 80 }),
+    ]);
     vi.unstubAllGlobals();
   });
 

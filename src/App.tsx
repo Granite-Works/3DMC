@@ -521,6 +521,34 @@ function cellSampleGroundSentence(
   return `The picture uses the cell sample at ${originX}, ${originZ}. Ground Y ${y}. Approximate. Not this column. Not a validated surface.`;
 }
 
+function markerCellSampleSentence(
+  markers: readonly { name: string; x: number; z: number }[],
+  cells: readonly { x: string; z: string }[],
+  samples: readonly { x: string; z: string; y: string }[],
+  step: number,
+  showCoordinates: boolean,
+): string | null {
+  const parts = markers.flatMap((marker) => {
+    if (samples.some((sample) => Number(sample.x) === marker.x && Number(sample.z) === marker.z)) return [];
+    const cell = cells.find((item) => {
+      const originX = Number(item.x);
+      const originZ = Number(item.z);
+      return marker.x >= originX && marker.x < originX + step && marker.z >= originZ && marker.z < originZ + step;
+    });
+    if (!cell) return [];
+    const originX = Number(cell.x);
+    const originZ = Number(cell.z);
+    const y = samples.find((sample) => Number(sample.x) === originX && Number(sample.z) === originZ)?.y;
+    if (y === undefined || (originX === marker.x && originZ === marker.z)) return [];
+    const where = showCoordinates
+      ? `the cell sample at ${originX}, ${originZ}. Ground Y ${y}. Approximate.`
+      : "a cell sample. Ground Y is approximate.";
+    return [`${marker.name} uses ${where} Not this marker.`];
+  });
+  if (parts.length === 0) return null;
+  return `Marker cell: ${parts.join(" ")} Not a validated surface. The marker was not moved.`;
+}
+
 function exactColumnGroundY(
   point: { x: number; z: number },
   samples: readonly { x: string; z: string; y: string }[],
@@ -1346,6 +1374,15 @@ export function App() {
       layers.coordinates,
     )
     : null;
+  const markerCellGround = layers.markers && prediction
+    ? markerCellSampleSentence(
+      markers.map((marker) => ({ name: repeatedName(markers, marker), x: marker.x, z: marker.z })),
+      prediction.cells,
+      ground?.samples ?? [],
+      prediction.step,
+      layers.coordinates,
+    )
+    : null;
   const placingMarkerGround = tool === "markers" && layers.markers && markerDraft && !editingMarkerId
     ? placingMarkerGroundSentence(markerDraft, ground?.samples ?? [], layers.coordinates)
     : null;
@@ -1548,6 +1585,7 @@ export function App() {
             )}
             {layers.markers && markers.length > 0 ? <small>{savedMarkersSentence(markers.map((marker) => ({ name: repeatedName(markers, marker), color: marker.color })))}</small> : null}
             {markerGround ? <small>{markerGround}</small> : null}
+            {markerCellGround ? <small>{markerCellGround}</small> : null}
             {placingMarkerGround ? <small>{placingMarkerGround}</small> : null}
             {mapMeasurementSentence(savedMeasurePoints, layers.coordinates) ? <small>{mapMeasurementSentence(savedMeasurePoints, layers.coordinates)}</small> : null}
             {measurementMapGround ? <small>{measurementMapGround}</small> : null}
@@ -2847,6 +2885,7 @@ export function App() {
         <p>The map names approximate ground at a saved measurement or a saved route when the sample covers that column. A column outside the sample stays off that sentence. Hiding view coordinates hides the number. The saved line is not recalculated.</p>
         <p>The map names approximate ground on the line being placed when the sample covers that column. A column outside the sample stays off that sentence. The line stays horizontal.</p>
         <p>When the view sits inside a sampled cell but not on the sampled column, the status names that cell sample and says it is not this column. Hiding view coordinates hides those numbers.</p>
+        <p>A saved marker inside a sampled cell but not on the sampled column is named with that cell sample. The sentence says it is not that marker. Hiding marker names hides it, and hiding view coordinates hides the numbers. The marker stays.</p>
         <p>The density sample does not place snow or ice.</p>
         <p>The density sample does not place snowy trees.</p>
         <p>Catalog matches have no world coordinate. Markers, projects, and accounts stay in this browser.</p>

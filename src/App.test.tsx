@@ -182,6 +182,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("The density sample does not place snow or ice.")).toBeTruthy();
     expect(screen.getByText("The density sample does not place snowy trees.")).toBeTruthy();
     expect(screen.getByText("A snowy plains cell names freeze_top_layer and trees_snowy as placements that were not run. Any other biome leaves those names off the map.")).toBeTruthy();
+    expect(screen.getByText("A snowy plains cell also names the missing temperature modifier. A frozen ocean cell names the frozen modifier and that the density sample does not return ice. Any other biome leaves that note off the map.")).toBeTruthy();
     expect(screen.getByText("A beach or river cell names whether the selected version's surface rule covers that biome. The sampler stays unchanged. Any other biome leaves that note off the map.")).toBeTruthy();
     expect(screen.getByText("The status names approximate ground Y when that sample covers the view column. A column outside the sample stays unknown. Hiding view coordinates hides the number. It is not a validated surface.")).toBeTruthy();
     expect(screen.getByText("A density sample can name ground Y at a measured end. A column outside the sample stays unknown. Hiding view coordinates hides the number. The distance stays horizontal.")).toBeTruthy();
@@ -3653,7 +3654,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("Ground Y at this view is unknown. The density sample does not cover this column.")).toBeTruthy();
     expect(screen.queryByText("Snow placement is not run.")).toBeNull();
     expect(screen.queryByText("Tree placement is not run.")).toBeNull();
-    expect(screen.queryByText("Snowy plains declares freeze_top_layer and trees_snowy. Those placements are not run. Not a validated surface.")).toBeNull();
+    expect(screen.queryByText("Snowy plains has no temperature modifier. Snow was not added. It declares freeze_top_layer and trees_snowy. Those placements are not run. Not a validated surface.")).toBeNull();
     const urls = () => fetchMock.mock.calls.map((call) => String(call[0]));
     await waitFor(() => expect(urls().some((url) => url.includes("version=1.21.11") && url.includes("seed=847291630") && !url.includes("ground=1"))).toBe(true));
     fireEvent.change(screen.getByLabelText("Version"), { target: { value: "26.3" } });
@@ -3680,12 +3681,36 @@ describe("exploration shell", () => {
     }));
     render(<App />);
     fireEvent.click(screen.getByRole("button", { name: "Generate" }));
-    expect(await screen.findByText("Snowy plains declares freeze_top_layer and trees_snowy. Those placements are not run. Not a validated surface.")).toBeTruthy();
+    expect(await screen.findByText("Snowy plains has no temperature modifier. Snow was not added. It declares freeze_top_layer and trees_snowy. Those placements are not run. Not a validated surface.")).toBeTruthy();
     fireEvent.change(screen.getByLabelText("X"), { target: { value: "80" } });
     fireEvent.change(screen.getByLabelText("Z"), { target: { value: "0" } });
     fireEvent.click(screen.getByRole("button", { name: "Go" }));
     expect(await screen.findByText(/No cell at this view/)).toBeTruthy();
-    expect(screen.queryByText("Snowy plains declares freeze_top_layer and trees_snowy. Those placements are not run. Not a validated surface.")).toBeNull();
+    expect(screen.queryByText("Snowy plains has no temperature modifier. Snow was not added. It declares freeze_top_layer and trees_snowy. Those placements are not run. Not a validated surface.")).toBeNull();
+    vi.unstubAllGlobals();
+  });
+
+  it("names the frozen modifier only on frozen ocean cells", async () => {
+    const body = (biome: string) => [
+      "origin=predicted accuracy=approximate elevation=unsupported water=unsupported vegetation=unsupported sample_y=64 scale=4",
+      `x=0 z=0 biome=${biome} color=3938c9`,
+    ].join("\n");
+    const frozen = "The frozen modifier is on frozen ocean and deep frozen ocean. The density sample does not return ice. Not a validated surface.";
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(body("frozen_ocean"), { status: 200 })));
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Generate" }));
+    expect(await screen.findByText(frozen)).toBeTruthy();
+    cleanup();
+    localStorage.clear();
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(body("deep_frozen_ocean"), { status: 200 })));
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Generate" }));
+    expect(await screen.findByText(frozen)).toBeTruthy();
+    fireEvent.change(screen.getByLabelText("X"), { target: { value: "80" } });
+    fireEvent.change(screen.getByLabelText("Z"), { target: { value: "0" } });
+    fireEvent.click(screen.getByRole("button", { name: "Go" }));
+    expect(await screen.findByText(/No cell at this view/)).toBeTruthy();
+    expect(screen.queryByText(frozen)).toBeNull();
     vi.unstubAllGlobals();
   });
 

@@ -523,7 +523,12 @@ function cellSampleGroundSentence(
 
 function snowyPlainsPlacementSentence(cell: { registryId: string } | undefined): string | null {
   if (cell?.registryId !== "snowy-plains") return null;
-  return "Snowy plains declares freeze_top_layer and trees_snowy. Those placements are not run. Not a validated surface.";
+  return "Snowy plains has no temperature modifier. Snow was not added. It declares freeze_top_layer and trees_snowy. Those placements are not run. Not a validated surface.";
+}
+
+function frozenModifierSentence(cell: { registryId: string } | undefined): string | null {
+  if (cell?.registryId !== "frozen-ocean" && cell?.registryId !== "deep-frozen-ocean") return null;
+  return "The frozen modifier is on frozen ocean and deep frozen ocean. The density sample does not return ice. Not a validated surface.";
 }
 
 function surfaceRuleSentence(cell: { registryId: string } | undefined, version: string): string | null {
@@ -1666,6 +1671,7 @@ export function App() {
                 <span>Approximate · Java {prediction.versionLabel} · seed {prediction.seed}</span>
                 <small>{ground ? "Approximate ground from the density sample. Water and vegetation are unsupported. Not a validated surface." : "Stored-cell biomes. Ground, water, and vegetation are unsupported. Not a validated Minecraft world."}</small>
                 {snowyPlainsPlacementSentence(centerBiome) ? <small>{snowyPlainsPlacementSentence(centerBiome)}</small> : null}
+                {frozenModifierSentence(centerBiome) ? <small>{frozenModifierSentence(centerBiome)}</small> : null}
                 {surfaceRuleSentence(centerBiome, prediction.versionLabel) ? <small>{surfaceRuleSentence(centerBiome, prediction.versionLabel)}</small> : null}
                 {layers.coordinates ? <small>View X {view.x} Z {view.z}. Step {prediction.step}. {centerBiome ? centerBiome.registryId : "No cell at this view."}</small> : <small>View coordinates hidden.</small>}
               </>
@@ -2994,6 +3000,7 @@ export function App() {
         <p>The density sample does not place snow or ice.</p>
         <p>The density sample does not place snowy trees.</p>
         <p>A snowy plains cell names freeze_top_layer and trees_snowy as placements that were not run. Any other biome leaves those names off the map.</p>
+        <p>A snowy plains cell also names the missing temperature modifier. A frozen ocean cell names the frozen modifier and that the density sample does not return ice. Any other biome leaves that note off the map.</p>
         <p>A beach or river cell names whether the selected version's surface rule covers that biome. The sampler stays unchanged. Any other biome leaves that note off the map.</p>
         <p>Catalog matches have no world coordinate. Markers, projects, and accounts stay in this browser.</p>
         <p>Choosing Markers lets a right-click drop a marker and open its name, colour, and coordinates. The marker stays in this browser.</p>

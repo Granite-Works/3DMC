@@ -440,6 +440,18 @@ function BuildPlanning({
   );
 }
 
+function samePlan(left: readonly { x: number; z: number }[], right: readonly { x: number; z: number }[]): boolean {
+  return left.length === right.length && left.every((point, index) => point.x === right[index].x && point.z === right[index].z);
+}
+
+function savedPlan(measure: { fromX: number; fromZ: number; toX: number; toZ: number; waypointX?: number; waypointZ?: number; waypoints?: { x: number; z: number }[] }): { x: number; z: number }[] {
+  const points = [{ x: measure.fromX, z: measure.fromZ }];
+  if (measure.waypoints && measure.waypoints.length >= 2) points.push(...measure.waypoints);
+  else if (measure.waypointX !== undefined && measure.waypointZ !== undefined) points.push({ x: measure.waypointX, z: measure.waypointZ });
+  points.push({ x: measure.toX, z: measure.toZ });
+  return points;
+}
+
 function integerPoint(x: string, z: string): { x: number; z: number } | null {
   if (!/^-?\d+$/.test(x.trim()) || !/^-?\d+$/.test(z.trim())) return null;
   const point = { x: Number(x.trim()), z: Number(z.trim()) };
@@ -450,7 +462,7 @@ function planSegments(
   points: readonly { x: number; z: number }[],
   view: { x: number; z: number; zoom: number },
   keyPrefix: string,
-  kind?: "road" | "bridge" | "tunnel" | "draft",
+  kind?: "road" | "bridge" | "tunnel" | "draft" | "measure",
 ) {
   const nodes: ReactElement[] = [];
   for (let index = 1; index < points.length; index += 1) {
@@ -534,6 +546,7 @@ export function App() {
   const [measureWayX, setMeasureWayX] = useState(savedMeasure?.waypointX === undefined ? "" : String(savedMeasure.waypointX));
   const [measureWayZ, setMeasureWayZ] = useState(savedMeasure?.waypointZ === undefined ? "" : String(savedMeasure.waypointZ));
   const [distance, setDistance] = useState<number | null>(savedMeasure ? measuredLength(savedMeasure) : null);
+  const [savedMeasurePoints, setSavedMeasurePoints] = useState<{ x: number; z: number }[]>(() => savedMeasure ? savedPlan(savedMeasure) : []);
   const [measureEnds, setMeasureEnds] = useState<Pick<SavedMeasure, "fromX" | "fromZ" | "toX" | "toZ"> | null>(
     savedMeasure ? { fromX: savedMeasure.fromX, fromZ: savedMeasure.fromZ, toX: savedMeasure.toX, toZ: savedMeasure.toZ } : null,
   );
@@ -1301,7 +1314,8 @@ export function App() {
               }}
             />
           )) : null}
-          {tool === "measure" ? planSegments(measureLine, view, "measure", "draft") : null}
+          {tool === "measure" && savedMeasurePoints.length >= 2 ? planSegments(savedMeasurePoints, view, "measure-saved", "measure") : null}
+          {tool === "measure" && !samePlan(measureLine, savedMeasurePoints) ? planSegments(measureLine, view, "measure", "draft") : null}
           {tool === "infrastructure" ? planSegments(routeLine, view, "route-draft", "draft") : null}
           {tool === "infrastructure" ? routes.map((route) => {
             const points = [{ x: route.fromX, z: route.fromZ }];
@@ -1430,6 +1444,7 @@ export function App() {
                       : measureSavedLink?.linkedProjectPlacementY ?? null;
                   }
                   setDistance(planLength(points));
+                  setSavedMeasurePoints(savedPlan(saved));
                   setMeasureEnds({ fromX, fromZ, toX, toZ });
                   setMeasureWaypointTotal(waypointList.length);
                   setMeasureSavedWaypoint(waypointList.length > 0 ? waypointList[0] : null);
@@ -1574,6 +1589,7 @@ export function App() {
                 {distance !== null ? <button type="button" onClick={() => {
                   clearMeasure(window.localStorage);
                   setDistance(null);
+                  setSavedMeasurePoints([]);
                   setMeasureEnds(null);
                   setMeasureWaypointTotal(0);
                   measureDraftRef.current.wayX = "";
@@ -2600,6 +2616,7 @@ export function App() {
         <p>Choosing Infrastructure lets a right-click set the start and the next right-click set the end. The dialog asks for a road, a bridge, or a tunnel. The length stays horizontal.</p>
         <p>The measure line and the route line follow the chosen horizontal points. They are not a path through the world.</p>
         <p>A saved road, bridge, or tunnel keeps that kind on its line. The line being placed is dashed. The length stays horizontal.</p>
+        <p>A saved measurement keeps a solid line. The line being placed stays dashed. The distance stays horizontal.</p>
         <p>A saved route and a measurement use horizontal length. Either can include one waypoint. Elevation is unknown. The chunk label follows the view and is not a generated chunk.</p>
         <p>A measurement, a route, a marker, and a planning site name the chunk that contains those coordinates. Hiding view coordinates hides the view chunk.</p>
         <p>The view can move to a saved marker without moving the marker. A route names a linked site's chunk only while that site is listed.</p>

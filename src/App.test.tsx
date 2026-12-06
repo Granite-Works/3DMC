@@ -60,6 +60,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("Choosing Infrastructure lets a right-click set the start and the next right-click set the end. The dialog asks for a road, a bridge, or a tunnel. The length stays horizontal.")).toBeTruthy();
     expect(screen.getByText("The measure line and the route line follow the chosen horizontal points. They are not a path through the world.")).toBeTruthy();
     expect(screen.getByText("A saved road, bridge, or tunnel keeps that kind on its line. The line being placed is dashed. The length stays horizontal.")).toBeTruthy();
+    expect(screen.getByText("A saved measurement keeps a solid line. The line being placed stays dashed. The distance stays horizontal.")).toBeTruthy();
     expect(screen.getByText("A measurement, a route, a marker, and a planning site name the chunk that contains those coordinates. Hiding view coordinates hides the view chunk.")).toBeTruthy();
     expect(screen.getByText("The view can move to a saved marker without moving the marker. A route names a linked site's chunk only while that site is listed.")).toBeTruthy();
     expect(screen.getByText("The view says when it is at a saved marker. Hiding marker names hides that sentence. A visible planning site can move the view, and that control goes away when the site leaves the list.")).toBeTruthy();
@@ -2127,6 +2128,18 @@ describe("exploration shell", () => {
     expect(screen.getByText("Path: length 3. Elevation unknown.")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Delete Path" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Delete Path 2" })).toBeNull();
+  });
+
+  it("keeps a saved measurement line when the form changes", () => {
+    localStorage.setItem("3dmc.measure.v1", JSON.stringify({ fromX: 0, fromZ: 0, toX: 3, toZ: 4 }));
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Measure" }));
+    expect(document.querySelector('[data-kind="measure"]')).toBeTruthy();
+    expect(document.querySelector(".plan-segment.draft")).toBeNull();
+    fireEvent.change(screen.getByLabelText("Measure to X"), { target: { value: "8" } });
+    expect(document.querySelector(".plan-segment.draft")).toBeTruthy();
+    expect(document.querySelector('[data-kind="measure"]')).toBeTruthy();
+    expect(screen.getByText("Distance 5")).toBeTruthy();
   });
 
   it("draws the measure line from the chosen points", () => {

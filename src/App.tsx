@@ -504,6 +504,39 @@ function viewGroundSentence(
   return `Ground Y ${sample.y}. Approximate. Not a validated surface.`;
 }
 
+function exactColumnGroundY(
+  point: { x: number; z: number },
+  samples: readonly { x: string; z: string; y: string }[],
+): string | undefined {
+  return samples.find((sample) => Number(sample.x) === point.x && Number(sample.z) === point.z)?.y;
+}
+
+function markerGroundSentence(
+  markers: readonly { name: string; x: number; z: number }[],
+  samples: readonly { x: string; z: string; y: string }[],
+  showCoordinates: boolean,
+): string | null {
+  const parts = markers.flatMap((marker) => {
+    const y = exactColumnGroundY(marker, samples);
+    if (y === undefined) return [];
+    const height = showCoordinates ? `ground Y ${y}. Approximate.` : "ground Y is approximate.";
+    return [`${marker.name}, ${height}`];
+  });
+  if (parts.length === 0) return null;
+  return `Marker ground: ${parts.join(" ")} Not a validated surface. The marker was not moved.`;
+}
+
+function placingMarkerGroundSentence(
+  point: { x: number; z: number },
+  samples: readonly { x: string; z: string; y: string }[],
+  showCoordinates: boolean,
+): string | null {
+  const y = exactColumnGroundY(point, samples);
+  if (y === undefined) return null;
+  const height = showCoordinates ? `Ground Y ${y}. Approximate.` : "Ground Y is approximate.";
+  return `Placing marker ground: ${height} Not a validated surface. Not a generated location.`;
+}
+
 function placingMarkerSentence(
   name: string,
   color: MarkerColor,
@@ -1277,6 +1310,16 @@ export function App() {
   const placingMarker = tool === "markers" && markerDraft && !editingMarkerId
     ? placingMarkerSentence(markerName, markerColor, markerDraft, layers.coordinates)
     : null;
+  const markerGround = layers.markers
+    ? markerGroundSentence(
+      markers.map((marker) => ({ name: repeatedName(markers, marker), x: marker.x, z: marker.z })),
+      ground?.samples ?? [],
+      layers.coordinates,
+    )
+    : null;
+  const placingMarkerGround = tool === "markers" && layers.markers && markerDraft && !editingMarkerId
+    ? placingMarkerGroundSentence(markerDraft, ground?.samples ?? [], layers.coordinates)
+    : null;
 
   return (
     <>
@@ -1443,6 +1486,8 @@ export function App() {
               </>
             )}
             {layers.markers && markers.length > 0 ? <small>{savedMarkersSentence(markers.map((marker) => ({ name: repeatedName(markers, marker), color: marker.color })))}</small> : null}
+            {markerGround ? <small>{markerGround}</small> : null}
+            {placingMarkerGround ? <small>{placingMarkerGround}</small> : null}
             {mapMeasurementSentence(savedMeasurePoints, layers.coordinates) ? <small>{mapMeasurementSentence(savedMeasurePoints, layers.coordinates)}</small> : null}
             {mapRoutesSentence(routes, layers.coordinates) ? <small>{mapRoutesSentence(routes, layers.coordinates)}</small> : null}
             {placingMeasure ? <small>{placingMeasure}</small> : null}
@@ -2723,6 +2768,7 @@ export function App() {
         <p>The status names approximate ground Y when that sample covers the view column. A column outside the sample stays unknown. Hiding view coordinates hides the number. It is not a validated surface.</p>
         <p>A density sample can name ground Y at a measured end. A column outside the sample stays unknown. Hiding view coordinates hides the number. The distance stays horizontal.</p>
         <p>A density sample can name ground Y at a route end. A column outside the sample stays unknown. Hiding view coordinates hides the number. The length stays horizontal.</p>
+        <p>A density sample can name ground Y at a marker when that sample covers the marker column. The pin being placed uses the same rule. Hiding view coordinates hides the number, and hiding marker names hides the map sentence. The marker stays where it was saved.</p>
         <p>The density sample does not place snow or ice.</p>
         <p>The density sample does not place snowy trees.</p>
         <p>Catalog matches have no world coordinate. Markers, projects, and accounts stay in this browser.</p>

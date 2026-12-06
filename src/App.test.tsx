@@ -184,6 +184,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("The status names approximate ground Y when that sample covers the view column. A column outside the sample stays unknown. Hiding view coordinates hides the number. It is not a validated surface.")).toBeTruthy();
     expect(screen.getByText("A density sample can name ground Y at a measured end. A column outside the sample stays unknown. Hiding view coordinates hides the number. The distance stays horizontal.")).toBeTruthy();
     expect(screen.getByText("A density sample can name ground Y at a route end. A column outside the sample stays unknown. Hiding view coordinates hides the number. The length stays horizontal.")).toBeTruthy();
+    expect(screen.getByText("A density sample can name ground Y at a marker when that sample covers the marker column. The pin being placed uses the same rule. Hiding view coordinates hides the number, and hiding marker names hides the map sentence. The marker stays where it was saved.")).toBeTruthy();
     expect(screen.getByText("A hand-written gap does not count air as required fill. Unknown stays unknown.")).toBeTruthy();
     expect(screen.getByText("The two listed sites say how far apart they are and whether cut and fill differ.")).toBeTruthy();
     expect(screen.getByText("A saved route names when the version differs. The length is not recalculated.")).toBeTruthy();
@@ -3672,6 +3673,54 @@ describe("exploration shell", () => {
     fireEvent.click(screen.getByRole("button", { name: "Infrastructure" }));
     expect(screen.getByText("Start ground Y 64. Approximate. End ground Y is unknown. Not a validated surface. The length was not recalculated.")).toBeTruthy();
     expect(screen.getByText("Manual route. Horizontal length only. Elevation is unknown.")).toBeTruthy();
+    vi.unstubAllGlobals();
+  });
+
+  it("names approximate ground Y at a saved marker column", async () => {
+    localStorage.setItem("3dmc.markers.v1", JSON.stringify([
+      { id: "m", name: "Camp", x: 0, z: 0, origin: "simulated" },
+      { id: "f", name: "Far", x: 3, z: 4, origin: "simulated" },
+    ]));
+    vi.stubGlobal("fetch", vi.fn(async (input: string) => {
+      if (String(input).includes("ground=1")) {
+        return new Response([
+          "origin=predicted accuracy=approximate component=ground water=unsupported vegetation=unsupported",
+          "x=0 z=0 ground_y=64",
+        ].join("\n"), { status: 200 });
+      }
+      return new Response(predictedSample, { status: 200 });
+    }));
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Generate" }));
+    expect(await screen.findByText("Marker ground: Camp, ground Y 64. Approximate. Not a validated surface. The marker was not moved.")).toBeTruthy();
+    expect(screen.queryByText(/Far, ground Y/)).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Markers" }));
+    fireEvent.contextMenu(screen.getByRole("region", { name: "Predicted biome sample" }));
+    expect(screen.getByText("Placing marker ground: Ground Y 64. Approximate. Not a validated surface. Not a generated location.")).toBeTruthy();
+    expect(screen.getByText("Y 64. Approximate.")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Layers" }));
+    expect(screen.queryByText(/Placing marker ground/)).toBeNull();
+    expect(screen.getByText("Marker ground: Camp, ground Y 64. Approximate. Not a validated surface. The marker was not moved.")).toBeTruthy();
+    fireEvent.click(screen.getByLabelText("Show view coordinates"));
+    expect(screen.getByText("Marker ground: Camp, ground Y is approximate. Not a validated surface. The marker was not moved.")).toBeTruthy();
+    expect(screen.queryByText("Marker ground: Camp, ground Y 64. Approximate. Not a validated surface. The marker was not moved.")).toBeNull();
+    fireEvent.click(screen.getByLabelText("Show saved markers"));
+    expect(screen.queryByText("Marker ground: Camp, ground Y is approximate. Not a validated surface. The marker was not moved.")).toBeNull();
+    expect(screen.queryByText("Placing marker ground: Ground Y is approximate. Not a validated surface. Not a generated location.")).toBeNull();
+    const stored = JSON.parse(localStorage.getItem("3dmc.markers.v1") ?? "[]") as { x: number; z: number }[];
+    expect(stored.map((marker) => [marker.x, marker.z])).toEqual([[0, 0], [3, 4]]);
+    cleanup();
+    localStorage.setItem("3dmc.layers.v1", JSON.stringify({ coordinates: false, markers: true, opacity: 100 }));
+    localStorage.setItem("3dmc.markers.v1", JSON.stringify([
+      { id: "m", name: "Camp", x: 0, z: 0, origin: "simulated" },
+    ]));
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Generate" }));
+    expect(await screen.findByText("Marker ground: Camp, ground Y is approximate. Not a validated surface. The marker was not moved.")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Markers" }));
+    fireEvent.contextMenu(screen.getByRole("region", { name: "Predicted biome sample" }));
+    expect(screen.getByText("Placing marker ground: Ground Y is approximate. Not a validated surface. Not a generated location.")).toBeTruthy();
+    expect(screen.queryByText(/ground Y 64/)).toBeNull();
     vi.unstubAllGlobals();
   });
 

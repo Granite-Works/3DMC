@@ -67,6 +67,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("The map names a saved measurement waypoint. Hiding view coordinates still says how many waypoints are saved. The distance stays horizontal.")).toBeTruthy();
     expect(screen.getByText("The map names the measurement or route being placed. The route uses the name in the field. While its dialog is open, the map uses the kind chosen there. That name stays in its tool. The line stays horizontal.")).toBeTruthy();
     expect(screen.getByText("The pin appears before the marker is saved. The map names that pin and its colour. Cancelling removes the pin.")).toBeTruthy();
+    expect(screen.getByText("The map names a saved marker's colour. Hiding marker names hides that sentence.")).toBeTruthy();
     expect(screen.getByText("A measurement, a route, a marker, and a planning site name the chunk that contains those coordinates. Hiding view coordinates hides the view chunk.")).toBeTruthy();
     expect(screen.getByText("The view can move to a saved marker without moving the marker. A route names a linked site's chunk only while that site is listed.")).toBeTruthy();
     expect(screen.getByText("The view says when it is at a saved marker. Hiding marker names hides that sentence. A visible planning site can move the view, and that control goes away when the site leaves the list.")).toBeTruthy();
@@ -2326,6 +2327,12 @@ describe("exploration shell", () => {
     expect(screen.getByText("Elevation is unknown.")).toBeTruthy();
   });
 
+  it("omits a saved marker colour when none is stored", () => {
+    localStorage.setItem("3dmc.markers.v1", JSON.stringify([{ id: "camp", name: "Camp", x: 0, z: 0, origin: "simulated" }]));
+    render(<App />);
+    expect(screen.getByText("Saved markers: Camp. Simulated.")).toBeTruthy();
+  });
+
   it("names the marker pin before it is saved", () => {
     render(<App />);
     fireEvent.click(screen.getByRole("button", { name: "Markers" }));
@@ -2386,12 +2393,12 @@ describe("exploration shell", () => {
     expect(screen.getByRole("button", { name: "Show Camp 2" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Copy Camp 1 metadata" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Delete Camp 2" })).toBeTruthy();
-    expect(screen.getByText("Saved markers: Camp 1, Camp 2. Simulated.")).toBeTruthy();
+    expect(screen.getByText("Saved markers: Camp 1, White; Camp 2, White. Simulated.")).toBeTruthy();
     expect(screen.getByText("View is at Camp 1, Camp 2. Simulated.")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Delete Camp 1" }));
     expect(screen.getByRole("button", { name: "Camp 0, 0" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Delete Camp" })).toBeTruthy();
-    expect(screen.getByText("Saved markers: Camp. Simulated.")).toBeTruthy();
+    expect(screen.getByText("Saved markers: Camp, White. Simulated.")).toBeTruthy();
   });
 
   it("numbers a repeated project name on its controls", () => {
@@ -3851,12 +3858,12 @@ describe("exploration shell", () => {
     fireEvent.click(screen.getByRole("button", { name: "Markers" }));
     fireEvent.contextMenu(screen.getByRole("region", { name: "Illustrative Minecraft terrain reference" }));
     fireEvent.click(screen.getByRole("button", { name: "Save marker here" }));
-    expect(screen.getByText("Saved markers: Camp. Simulated.")).toBeTruthy();
+    expect(screen.getByText("Saved markers: Camp, White. Simulated.")).toBeTruthy();
     expect(screen.getByText("View is at Camp. Simulated.")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Layers" }));
     expect(screen.getByText("Interface layers. Not a graphics preset and not a world overlay.")).toBeTruthy();
     fireEvent.click(screen.getByLabelText("Show saved markers"));
-    expect(screen.queryByText("Saved markers: Camp. Simulated.")).toBeNull();
+    expect(screen.queryByText("Saved markers: Camp, White. Simulated.")).toBeNull();
     expect(screen.queryByText("View is at Camp. Simulated.")).toBeNull();
     expect(JSON.parse(localStorage.getItem("3dmc.markers.v1") ?? "[]")).toEqual([
       expect.objectContaining({ name: "Camp", origin: "simulated" }),
@@ -4110,7 +4117,7 @@ describe("exploration shell", () => {
     fireEvent.change(screen.getByLabelText("Marker name"), { target: { value: "Lookout" } });
     fireEvent.click(screen.getByRole("button", { name: "Update marker" }));
     expect(screen.getByRole("button", { name: "Lookout 0, 0" })).toBeTruthy();
-    expect(screen.getByText("Saved markers: Lookout. Simulated.")).toBeTruthy();
+    expect(screen.getByText("Saved markers: Lookout, White. Simulated.")).toBeTruthy();
     expect(JSON.parse(localStorage.getItem("3dmc.markers.v1") ?? "[]")).toEqual([
       expect.objectContaining({ name: "Lookout", x: 0, z: 0, origin: "simulated" }),
     ]);

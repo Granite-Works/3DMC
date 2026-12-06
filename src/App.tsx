@@ -502,6 +502,12 @@ function placingMarkerSentence(
   return `Placing a marker on the map: ${label}, ${markerColorLabel(color)}${where}. Simulated. Not a generated location.`;
 }
 
+function savedMarkersSentence(markers: readonly { name: string; color?: MarkerColor }[]): string {
+  const names = markers.map((marker) => marker.color ? `${marker.name}, ${markerColorLabel(marker.color)}` : marker.name);
+  const separator = markers.some((marker) => marker.color) ? "; " : ", ";
+  return `Saved markers: ${names.join(separator)}. Simulated.`;
+}
+
 function samePlan(left: readonly { x: number; z: number }[], right: readonly { x: number; z: number }[]): boolean {
   return left.length === right.length && left.every((point, index) => point.x === right[index].x && point.z === right[index].z);
 }
@@ -1423,7 +1429,7 @@ export function App() {
                 {layers.coordinates ? <small>Simulated view X {view.x} Z {view.z}. Zoom {view.zoom}×. The picture is the synthetic fixture, not terrain at that coordinate.</small> : <small>View coordinates hidden.</small>}
               </>
             )}
-            {layers.markers && markers.length > 0 ? <small>Saved markers: {markers.map((marker) => repeatedName(markers, marker)).join(", ")}. Simulated.</small> : null}
+            {layers.markers && markers.length > 0 ? <small>{savedMarkersSentence(markers.map((marker) => ({ name: repeatedName(markers, marker), color: marker.color })))}</small> : null}
             {mapMeasurementSentence(savedMeasurePoints, layers.coordinates) ? <small>{mapMeasurementSentence(savedMeasurePoints, layers.coordinates)}</small> : null}
             {mapRoutesSentence(routes, layers.coordinates) ? <small>{mapRoutesSentence(routes, layers.coordinates)}</small> : null}
             {placingMeasure ? <small>{placingMeasure}</small> : null}
@@ -2699,6 +2705,7 @@ export function App() {
         <p>Catalog matches have no world coordinate. Markers, projects, and accounts stay in this browser.</p>
         <p>Choosing Markers lets a right-click drop a marker and open its name, colour, and coordinates. The marker stays in this browser.</p>
         <p>The pin appears before the marker is saved. The map names that pin and its colour. Cancelling removes the pin.</p>
+        <p>The map names a saved marker's colour. Hiding marker names hides that sentence.</p>
         <p>Choosing Measure lets a right-click set the start and the next right-click set the end. Shift-right-click adds another waypoint. The distance stays horizontal.</p>
         <p>Choosing Infrastructure lets a right-click set the start and the next right-click set the end. The dialog asks for a road, a bridge, or a tunnel. The length stays horizontal.</p>
         <p>The measure line and the route line follow the chosen horizontal points. They are not a path through the world.</p>

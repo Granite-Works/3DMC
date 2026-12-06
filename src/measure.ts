@@ -331,6 +331,25 @@ export function measuredWaypointGroundSentence(
   return `${parts.join(" ")} Not a validated surface. ${untouched}`;
 }
 
+/** Names a density sample only at a saved plan column it covers. Other columns stay unnamed. */
+export function planColumnGroundSentence(
+  points: readonly { label: string; x: number; z: number }[],
+  samples: readonly { x: string; z: string; y: string }[],
+  showCoordinates: boolean,
+  lead: string,
+  untouched: string,
+): string | null {
+  if (points.length === 0 || samples.length === 0) return null;
+  const parts = points.flatMap((point) => {
+    const y = samples.find((sample) => Number(sample.x) === point.x && Number(sample.z) === point.z)?.y;
+    if (y === undefined) return [];
+    const height = showCoordinates ? `ground Y ${y}. Approximate.` : "ground Y is approximate.";
+    return [`${point.label} ${height}`];
+  });
+  if (parts.length === 0) return null;
+  return `${lead}: ${parts.join(" ")} Not a validated surface. ${untouched}`;
+}
+
 /** A saved proposal that does not fit the current dimension stays stored. The distance stays. */
 export function measureProposedHeightNote(proposedY: number | undefined, dimension: Dimension): string | null {
   if (proposedY === undefined || withinVerticalWorld(proposedY, dimension)) return null;

@@ -80,7 +80,7 @@ import {
 import { themes, type ThemeId } from "./themes";
 import { MapCanvas, type MapCameraHandle } from "./map/MapCanvas";
 import { clearMarkers, markerColors, markerColorLabel, markerPinHex, type MarkerColor, markerCoordinateDifference, markerRouteEndDifference, markerWaypointDifference, markerSitePointDifference, markerDimensionDifference, markerDimensionNote, markerEditionDifference, markerEditionNote, markerMetadata, markerVersionNote, markerProjectNote, markerRouteProjectNote, markerMissingRouteProjectNote, markerMeasureProjectNote, markerMissingMeasureProjectNote, markerMeasureProjectDifference, markerRouteProjectDifference, markerProjectPlacementDifference, markerSeedDifference, markerSeedNote, markerVersionDifference, missingMarkerDimensionNote, markerMissingWorkspaceDimensionNote, missingMarkerEditionNote, markerMissingWorkspaceEditionNote, missingMarkerPlacementNote, markerMissingWorkspacePlacementNote, markerOffListedSiteNote, markerOnListedSiteNote, listedSiteMissingMarkerNote, listedSiteLinkedMarkerNote, missingMarkerProjectNote, markerMissingLocalProjectNote, missingMarkerSeedNote, markerMissingWorkspaceSeedNote, missingMarkerVersionNote, markerMissingWorkspaceVersionNote, readMarkers, replaceMarker, viewMarkerSentence, writeMarkers, type SimulatedMarker } from "./markers";
-import { bridgeSpanSentence, chunkLabel, chunkSpan, clearMeasure, elevationDistinction, horizontalDistance, measureDimensionNote, measureMissingDimensionNote, measureWaypointCount, measureWaypointCountSentence, measureElevationSentence, measuredEndGroundSentence, measuredWaypointGroundSentence, measureMetadata, measureProjectNote, measurePlacementElevationMatchNote, measureProjectMarkerNote, measureMissingRouteProjectNote, measureMissingMarkerProjectNote, measureMissingProjectNote, measureMissingWorkspacePlacementNote, measureEndOffListedSiteNote, measureEndOnListedSiteNote, listedSiteMissingMeasureEndNote, listedSiteLinkedMeasureEndNote, listedSiteMissingMeasureWaypointNote, listedSiteLinkedMeasureWaypointNote, measureWaypointOffListedSiteNote, measureWaypointOnListedSiteNote, measureMissingWaypointNote, measurePresentWaypointNote, measurePlacementElevationNote, measureProposedHeightNote, measureEditionNote, measureMissingEditionNote, measureSamePoint, measureSameEndsLeaveNote, measureWaypointEndNote, measureSeedNote, measureMissingSeedNote, measureVersionNote, measureMissingVersionNote, measuredLength, measuredSpan, planLength, railFixtureSentence, readMeasure, tunnelLengthSentence, writeMeasure, type SavedMeasure } from "./measure";
+import { bridgeSpanSentence, chunkLabel, chunkSpan, clearMeasure, elevationDistinction, horizontalDistance, measureDimensionNote, measureMissingDimensionNote, measureWaypointCount, measureWaypointCountSentence, measureElevationSentence, measuredEndGroundSentence, measuredWaypointGroundSentence, planColumnGroundSentence, measureMetadata, measureProjectNote, measurePlacementElevationMatchNote, measureProjectMarkerNote, measureMissingRouteProjectNote, measureMissingMarkerProjectNote, measureMissingProjectNote, measureMissingWorkspacePlacementNote, measureEndOffListedSiteNote, measureEndOnListedSiteNote, listedSiteMissingMeasureEndNote, listedSiteLinkedMeasureEndNote, listedSiteMissingMeasureWaypointNote, listedSiteLinkedMeasureWaypointNote, measureWaypointOffListedSiteNote, measureWaypointOnListedSiteNote, measureMissingWaypointNote, measurePresentWaypointNote, measurePlacementElevationNote, measureProposedHeightNote, measureEditionNote, measureMissingEditionNote, measureSamePoint, measureSameEndsLeaveNote, measureWaypointEndNote, measureSeedNote, measureMissingSeedNote, measureVersionNote, measureMissingVersionNote, measuredLength, measuredSpan, planLength, railFixtureSentence, readMeasure, tunnelLengthSentence, writeMeasure, type SavedMeasure } from "./measure";
 import { readRoutes, replaceRoute, acceptedRouteKind, clearRoutes, lengthTradeoff, linkedProjectNote, linkedSiteMoveNote, linkedSiteNote, missingLinkedProjectNote, routeMissingLocalProjectNote, missingLinkedSiteNote, routeMissingListedSiteNote, routeMissingListedSitePointNote, routeUnlistedSiteNote, routeMovedListedSiteNote, routeMatchedListedSiteNote, routeEndOffListedSiteNote, routeEndOnListedSiteNote, routeWaypointOffListedSiteNote, routeWaypointOnListedSiteNote, listedSiteMissingRouteNote, listedSiteLinkedRouteNote, listedSiteMissingRouteEndNote, listedSiteLinkedRouteEndNote, listedSiteMissingRouteWaypointNote, listedSiteLinkedRouteWaypointNote, routeMissingWaypointNote, routePresentWaypointNote, routeMissingKindNote, routePresentKindNote, routeMissingElevationNote, missingLinkedSitePointNote, missingRouteProjectPlacementNote, routeMissingWorkspacePlacementNote, missingRouteDimensionNote, routeMissingWorkspaceDimensionNote, routeMissingWorkspaceSeedNote, missingRouteEditionNote, routeMissingWorkspaceEditionNote, missingRouteElevationNote, missingRouteKindNote, missingRouteSeedNote, markerRouteEndNote, markerSitePointNote, markerWaypointNote, routeSitePointEndNote, routeSitePointWaypointNote, routeSameEndsLeaveNote, routeWaypointEndNote, routePlacementElevationMatchNote, routeProjectMarkerNote, routeMissingMarkerProjectNote, routeMeasureProjectNote, routeMissingMeasureProjectNote, routePlacementElevationNote, measureMarkerNote, measureSitePointNote, measureWaypointMarkerNote, measureRouteEndsNote, measureRouteEndWaypointNote, measureRouteWaypointEndNote, measureRouteWaypointNote, measureSitePointWaypointNote, missingRouteVersionNote, routeMissingWorkspaceVersionNote, missingRouteWaypointNote, repeatedName, routeActionName, routeDimensionNote, routeKindSentence, routeMetadata, routeEditionNote, routeProposedHeightNote, routeSeedNote, routeSummary, routeVersionNote, shortestLengthSentence, writeRoutes, type SimulatedRoute } from "./routes";
 import { approximateScenicColumns, clearScenicColumns, obstructedScenicColumns, scenicView } from "./scenic";
 import { readBridgeClearance, writeBridgeClearance } from "./bridgeClearance";
@@ -556,6 +556,18 @@ function savedMarkersSentence(markers: readonly { name: string; color?: MarkerCo
 
 function samePlan(left: readonly { x: number; z: number }[], right: readonly { x: number; z: number }[]): boolean {
   return left.length === right.length && left.every((point, index) => point.x === right[index].x && point.z === right[index].z);
+}
+
+function labeledPlanPoints(points: readonly { x: number; z: number }[], name: string): { label: string; x: number; z: number }[] {
+  if (points.length < 2) return [];
+  const middles = points.slice(1, -1);
+  const labeled = [{ label: `${name} start`, x: points[0].x, z: points[0].z }];
+  middles.forEach((point, index) => {
+    const waypoint = middles.length === 1 ? "waypoint" : `waypoint ${index + 1}`;
+    labeled.push({ label: `${name} ${waypoint}`, x: point.x, z: point.z });
+  });
+  labeled.push({ label: `${name} end`, x: points[points.length - 1].x, z: points[points.length - 1].z });
+  return labeled;
 }
 
 function savedPlan(measure: { fromX: number; fromZ: number; toX: number; toZ: number; waypointX?: number; waypointZ?: number; waypoints?: { x: number; z: number }[] }): { x: number; z: number }[] {
@@ -1320,6 +1332,20 @@ export function App() {
   const placingMarkerGround = tool === "markers" && layers.markers && markerDraft && !editingMarkerId
     ? placingMarkerGroundSentence(markerDraft, ground?.samples ?? [], layers.coordinates)
     : null;
+  const measurementMapGround = planColumnGroundSentence(
+    labeledPlanPoints(savedMeasurePoints, "Measurement"),
+    ground?.samples ?? [],
+    layers.coordinates,
+    "Saved measurement ground",
+    "The distance was not recalculated.",
+  );
+  const routeMapGround = planColumnGroundSentence(
+    routes.flatMap((route) => labeledPlanPoints(savedPlan(route), repeatedName(routes, route))),
+    ground?.samples ?? [],
+    layers.coordinates,
+    "Saved route ground",
+    "The length was not recalculated.",
+  );
 
   return (
     <>
@@ -1489,7 +1515,9 @@ export function App() {
             {markerGround ? <small>{markerGround}</small> : null}
             {placingMarkerGround ? <small>{placingMarkerGround}</small> : null}
             {mapMeasurementSentence(savedMeasurePoints, layers.coordinates) ? <small>{mapMeasurementSentence(savedMeasurePoints, layers.coordinates)}</small> : null}
+            {measurementMapGround ? <small>{measurementMapGround}</small> : null}
             {mapRoutesSentence(routes, layers.coordinates) ? <small>{mapRoutesSentence(routes, layers.coordinates)}</small> : null}
+            {routeMapGround ? <small>{routeMapGround}</small> : null}
             {placingMeasure ? <small>{placingMeasure}</small> : null}
             {placingRoute ? <small>{placingRoute}</small> : null}
             {layers.markers && placingMarker ? <small>{placingMarker}</small> : null}
@@ -2776,6 +2804,7 @@ export function App() {
         <p>A density sample can name ground Y at a route end. A column outside the sample stays unknown. Hiding view coordinates hides the number. The length stays horizontal.</p>
         <p>A density sample can name ground Y at a marker when that sample covers the marker column. The pin being placed uses the same rule. Hiding view coordinates hides the number, and hiding marker names hides the map sentence. The marker stays where it was saved.</p>
         <p>A density sample can name ground Y at a waypoint when that sample covers the waypoint column. A column outside the sample stays unnamed. Hiding view coordinates hides the number. The distance and the length stay horizontal.</p>
+        <p>The map names approximate ground at a saved measurement or a saved route when the sample covers that column. A column outside the sample stays off that sentence. Hiding view coordinates hides the number. The saved line is not recalculated.</p>
         <p>The density sample does not place snow or ice.</p>
         <p>The density sample does not place snowy trees.</p>
         <p>Catalog matches have no world coordinate. Markers, projects, and accounts stay in this browser.</p>

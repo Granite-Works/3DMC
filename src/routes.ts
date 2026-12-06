@@ -516,6 +516,15 @@ export function routePresentKindNote(
   return "A saved route has a kind. The routes were not changed.";
 }
 
+/** A saved route with no proposed elevation says so. The routes stay. */
+export function routeMissingElevationNote(
+  routes: readonly { proposedY?: number }[],
+): string | null {
+  if (routes.length < 1) return null;
+  if (!routes.some((route) => route.proposedY === undefined)) return null;
+  return "A saved route has no proposed elevation. The routes were not changed.";
+}
+
 export function linkedSiteNote(linkedSiteId: string | undefined, visibleIds: readonly string[]): string | null {
   if (!linkedSiteId) return null;
   return visibleIds.includes(linkedSiteId)

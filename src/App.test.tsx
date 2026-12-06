@@ -233,6 +233,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("Saved routes with a waypoint say so when a route is saved. The routes are not changed.")).toBeTruthy();
     expect(screen.getByText("Saved routes with no kind say so when a route is saved. The routes are not changed.")).toBeTruthy();
     expect(screen.getByText("Saved routes with a kind say so when a route is saved. The routes are not changed.")).toBeTruthy();
+    expect(screen.getByText("Saved routes with no proposed elevation say so when a route is saved. The routes are not changed.")).toBeTruthy();
     expect(screen.getByText("A saved route with no proposed elevation says so when another saved route has one. The length stays horizontal.")).toBeTruthy();
     expect(screen.getByText("A saved route with no waypoint says so when another saved route has one. The ends stay.")).toBeTruthy();
     expect(screen.getByText("A saved route with no kind says so when another saved route has one. The ends stay.")).toBeTruthy();
@@ -894,6 +895,18 @@ describe("exploration shell", () => {
     const stored = JSON.parse(localStorage.getItem("3dmc.routes.v1") ?? "[]") as { toX: number; kind?: string }[];
     expect(stored[0]?.toX).toBe(3);
     expect(stored[0]?.kind).toBe("road");
+  });
+
+  it("names a saved route with no proposed elevation", () => {
+    localStorage.setItem("3dmc.routes.v1", JSON.stringify([{
+      id: "a", name: "Path", fromX: 0, fromZ: 0, toX: 3, toZ: 0, origin: "simulated",
+    }]));
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Infrastructure" }));
+    expect(screen.getByText("A saved route has no proposed elevation. The routes were not changed.")).toBeTruthy();
+    const stored = JSON.parse(localStorage.getItem("3dmc.routes.v1") ?? "[]") as { toX: number; proposedY?: number }[];
+    expect(stored[0]?.toX).toBe(3);
+    expect(stored[0]?.proposedY).toBeUndefined();
   });
 
   it("names a saved route with no edition when another route has one", () => {

@@ -80,7 +80,7 @@ import {
 import { themes, type ThemeId } from "./themes";
 import { MapCanvas, type MapCameraHandle } from "./map/MapCanvas";
 import { clearMarkers, markerColors, markerColorLabel, markerPinHex, type MarkerColor, markerCoordinateDifference, markerRouteEndDifference, markerWaypointDifference, markerSitePointDifference, markerDimensionDifference, markerDimensionNote, markerEditionDifference, markerEditionNote, markerMetadata, markerVersionNote, markerProjectNote, markerRouteProjectNote, markerMissingRouteProjectNote, markerMeasureProjectNote, markerMissingMeasureProjectNote, markerMeasureProjectDifference, markerRouteProjectDifference, markerProjectPlacementDifference, markerSeedDifference, markerSeedNote, markerVersionDifference, missingMarkerDimensionNote, markerMissingWorkspaceDimensionNote, missingMarkerEditionNote, markerMissingWorkspaceEditionNote, missingMarkerPlacementNote, markerMissingWorkspacePlacementNote, markerOffListedSiteNote, markerOnListedSiteNote, listedSiteMissingMarkerNote, listedSiteLinkedMarkerNote, missingMarkerProjectNote, markerMissingLocalProjectNote, missingMarkerSeedNote, markerMissingWorkspaceSeedNote, missingMarkerVersionNote, markerMissingWorkspaceVersionNote, readMarkers, replaceMarker, viewMarkerSentence, writeMarkers, type SimulatedMarker } from "./markers";
-import { bridgeSpanSentence, chunkLabel, chunkSpan, clearMeasure, elevationDistinction, horizontalDistance, measureDimensionNote, measureMissingDimensionNote, measureDistanceSentence, measureElevationSentence, measureMetadata, measureProjectNote, measurePlacementElevationMatchNote, measureProjectMarkerNote, measureMissingRouteProjectNote, measureMissingMarkerProjectNote, measureMissingProjectNote, measureMissingWorkspacePlacementNote, measureEndOffListedSiteNote, measureEndOnListedSiteNote, listedSiteMissingMeasureEndNote, listedSiteLinkedMeasureEndNote, listedSiteMissingMeasureWaypointNote, listedSiteLinkedMeasureWaypointNote, measureWaypointOffListedSiteNote, measureWaypointOnListedSiteNote, measureMissingWaypointNote, measurePresentWaypointNote, measurePlacementElevationNote, measureProposedHeightNote, measureEditionNote, measureMissingEditionNote, measureSamePoint, measureSameEndsLeaveNote, measureWaypointEndNote, measureSeedNote, measureMissingSeedNote, measureVersionNote, measureMissingVersionNote, measuredLength, measuredSpan, planLength, railFixtureSentence, readMeasure, tunnelLengthSentence, writeMeasure, type SavedMeasure } from "./measure";
+import { bridgeSpanSentence, chunkLabel, chunkSpan, clearMeasure, elevationDistinction, horizontalDistance, measureDimensionNote, measureMissingDimensionNote, measureWaypointCount, measureWaypointCountSentence, measureElevationSentence, measureMetadata, measureProjectNote, measurePlacementElevationMatchNote, measureProjectMarkerNote, measureMissingRouteProjectNote, measureMissingMarkerProjectNote, measureMissingProjectNote, measureMissingWorkspacePlacementNote, measureEndOffListedSiteNote, measureEndOnListedSiteNote, listedSiteMissingMeasureEndNote, listedSiteLinkedMeasureEndNote, listedSiteMissingMeasureWaypointNote, listedSiteLinkedMeasureWaypointNote, measureWaypointOffListedSiteNote, measureWaypointOnListedSiteNote, measureMissingWaypointNote, measurePresentWaypointNote, measurePlacementElevationNote, measureProposedHeightNote, measureEditionNote, measureMissingEditionNote, measureSamePoint, measureSameEndsLeaveNote, measureWaypointEndNote, measureSeedNote, measureMissingSeedNote, measureVersionNote, measureMissingVersionNote, measuredLength, measuredSpan, planLength, railFixtureSentence, readMeasure, tunnelLengthSentence, writeMeasure, type SavedMeasure } from "./measure";
 import { readRoutes, replaceRoute, acceptedRouteKind, clearRoutes, lengthTradeoff, linkedProjectNote, linkedSiteMoveNote, linkedSiteNote, missingLinkedProjectNote, routeMissingLocalProjectNote, missingLinkedSiteNote, routeMissingListedSiteNote, routeMissingListedSitePointNote, routeUnlistedSiteNote, routeMovedListedSiteNote, routeMatchedListedSiteNote, routeEndOffListedSiteNote, routeEndOnListedSiteNote, routeWaypointOffListedSiteNote, routeWaypointOnListedSiteNote, listedSiteMissingRouteNote, listedSiteLinkedRouteNote, listedSiteMissingRouteEndNote, listedSiteLinkedRouteEndNote, listedSiteMissingRouteWaypointNote, listedSiteLinkedRouteWaypointNote, routeMissingWaypointNote, routePresentWaypointNote, routeMissingKindNote, routePresentKindNote, routeMissingElevationNote, missingLinkedSitePointNote, missingRouteProjectPlacementNote, routeMissingWorkspacePlacementNote, missingRouteDimensionNote, routeMissingWorkspaceDimensionNote, routeMissingWorkspaceSeedNote, missingRouteEditionNote, routeMissingWorkspaceEditionNote, missingRouteElevationNote, missingRouteKindNote, missingRouteSeedNote, markerRouteEndNote, markerSitePointNote, markerWaypointNote, routeSitePointEndNote, routeSitePointWaypointNote, routeSameEndsLeaveNote, routeWaypointEndNote, routePlacementElevationMatchNote, routeProjectMarkerNote, routeMissingMarkerProjectNote, routeMeasureProjectNote, routeMissingMeasureProjectNote, routePlacementElevationNote, measureMarkerNote, measureSitePointNote, measureWaypointMarkerNote, measureRouteEndsNote, measureRouteEndWaypointNote, measureRouteWaypointEndNote, measureRouteWaypointNote, measureSitePointWaypointNote, missingRouteVersionNote, routeMissingWorkspaceVersionNote, missingRouteWaypointNote, repeatedName, routeActionName, routeDimensionNote, routeKindSentence, routeMetadata, routeEditionNote, routeProposedHeightNote, routeSeedNote, routeSummary, routeVersionNote, shortestLengthSentence, writeRoutes, type SimulatedRoute } from "./routes";
 import { approximateScenicColumns, clearScenicColumns, obstructedScenicColumns, scenicView } from "./scenic";
 import { readBridgeClearance, writeBridgeClearance } from "./bridgeClearance";
@@ -495,9 +495,17 @@ export function App() {
   const [measureEnds, setMeasureEnds] = useState<Pick<SavedMeasure, "fromX" | "fromZ" | "toX" | "toZ"> | null>(
     savedMeasure ? { fromX: savedMeasure.fromX, fromZ: savedMeasure.fromZ, toX: savedMeasure.toX, toZ: savedMeasure.toZ } : null,
   );
-  const [measureHasWaypoint, setMeasureHasWaypoint] = useState(
-    savedMeasure?.waypointX !== undefined && savedMeasure.waypointZ !== undefined,
+  const [measureExtras, setMeasureExtras] = useState<{ x: number; z: number }[]>(
+    savedMeasure?.waypoints && savedMeasure.waypoints.length >= 2 ? savedMeasure.waypoints.slice(1) : [],
   );
+  const [measureArm, setMeasureArm] = useState<"from" | "to">("from");
+  const measureDraftRef = useRef({
+    wayX: savedMeasure?.waypointX === undefined ? "" : String(savedMeasure.waypointX),
+    wayZ: savedMeasure?.waypointZ === undefined ? "" : String(savedMeasure.waypointZ),
+    extras: savedMeasure?.waypoints && savedMeasure.waypoints.length >= 2 ? savedMeasure.waypoints.slice(1) : [] as { x: number; z: number }[],
+    arm: "from" as "from" | "to",
+  });
+  const [measureWaypointTotal, setMeasureWaypointTotal] = useState(savedMeasure ? measureWaypointCount(savedMeasure) : 0);
   const [measureSavedWaypoint, setMeasureSavedWaypoint] = useState<{ x: number; z: number } | null>(
     savedMeasure?.waypointX !== undefined && savedMeasure.waypointZ !== undefined
       ? { x: savedMeasure.waypointX, z: savedMeasure.waypointZ }
@@ -970,6 +978,41 @@ export function App() {
     }
   }
 
+  function placeMeasure(event: { clientX: number; clientY: number; shiftKey: boolean }) {
+    const point = mapPoint(event);
+    const draft = measureDraftRef.current;
+    if (event.shiftKey) {
+      const wayBlank = draft.wayX.trim() === "" && draft.wayZ.trim() === "";
+      if (wayBlank) {
+        draft.wayX = String(point.x);
+        draft.wayZ = String(point.z);
+        setMeasureWayX(draft.wayX);
+        setMeasureWayZ(draft.wayZ);
+      } else {
+        draft.extras = [...draft.extras, point];
+        setMeasureExtras(draft.extras);
+      }
+      return;
+    }
+    if (draft.arm === "from") {
+      setMeasureFromX(String(point.x));
+      setMeasureFromZ(String(point.z));
+      draft.wayX = "";
+      draft.wayZ = "";
+      draft.extras = [];
+      draft.arm = "to";
+      setMeasureWayX("");
+      setMeasureWayZ("");
+      setMeasureExtras([]);
+      setMeasureArm("to");
+      return;
+    }
+    setMeasureToX(String(point.x));
+    setMeasureToZ(String(point.z));
+    draft.arm = "from";
+    setMeasureArm("from");
+  }
+
   function beginPan(event: ReactPointerEvent<HTMLElement>) {
     if (event.button !== 0) return;
     const target = event.target;
@@ -1087,11 +1130,17 @@ export function App() {
           onPointerMove={movePan}
           onPointerUp={() => { dragRef.current = null; }}
           onContextMenu={(event) => {
-            if (tool !== "markers") return;
             const target = event.target;
             if (target instanceof Element && target.closest("form, button, input, a, select, dialog")) return;
-            event.preventDefault();
-            openMarkerDialog(mapPoint(event));
+            if (tool === "markers") {
+              event.preventDefault();
+              openMarkerDialog(mapPoint(event));
+              return;
+            }
+            if (tool === "measure") {
+              event.preventDefault();
+              placeMeasure(event);
+            }
           }}
         >
           <MapCanvas ref={mapCameraRef} tiles={tiles} onStepZoom={changeZoom} />
@@ -1195,8 +1244,10 @@ export function App() {
                   const [fromX, fromZ, toX, toZ] = values.map((value) => Number(value.trim()));
                   const waypointX = waySet ? Number(measureWayX.trim()) : undefined;
                   const waypointZ = waySet ? Number(measureWayZ.trim()) : undefined;
-                  const measuredPoints = [{ x: fromX, z: fromZ }, { x: toX, z: toZ }];
-                  if (waypointX !== undefined && waypointZ !== undefined) measuredPoints.push({ x: waypointX, z: waypointZ });
+                  const waypointList = waypointX !== undefined && waypointZ !== undefined
+                    ? [{ x: waypointX, z: waypointZ }, ...measureExtras]
+                    : [];
+                  const measuredPoints = [{ x: fromX, z: fromZ }, { x: toX, z: toZ }, ...waypointList];
                   if (measuredPoints.some((point) => !withinHorizontalWorld(point.x, point.z))) {
                     notify("Those coordinates are outside the horizontal world.");
                     return;
@@ -1212,18 +1263,20 @@ export function App() {
                     notify("That height is outside the vertical world.");
                     return;
                   }
-                  const points = [{ x: fromX, z: fromZ }];
-                  if (waypointX !== undefined && waypointZ !== undefined) points.push({ x: waypointX, z: waypointZ });
-                  points.push({ x: toX, z: toZ });
+                  const points = [{ x: fromX, z: fromZ }, ...waypointList, { x: toX, z: toZ }];
                   const saved: SavedMeasure = { fromX, fromZ, toX, toZ };
                   const savedSeed = signedSeed(seed.trim());
                   if (savedSeed) saved.seed = savedSeed;
                   saved.edition = edition;
                   saved.versionLabel = versionLabel;
                   saved.dimension = dimension;
-                  if (waypointX !== undefined && waypointZ !== undefined) {
-                    saved.waypointX = waypointX;
-                    saved.waypointZ = waypointZ;
+                  if (waypointList.length === 1) {
+                    saved.waypointX = waypointList[0].x;
+                    saved.waypointZ = waypointList[0].z;
+                  } else if (waypointList.length >= 2) {
+                    saved.waypointX = waypointList[0].x;
+                    saved.waypointZ = waypointList[0].z;
+                    saved.waypoints = waypointList;
                   }
                   if (proposedY !== undefined) saved.proposedY = proposedY;
                   const linkedProject = projects.find((project) => project.id === measureProjectId);
@@ -1235,8 +1288,8 @@ export function App() {
                   }
                   setDistance(planLength(points));
                   setMeasureEnds({ fromX, fromZ, toX, toZ });
-                  setMeasureHasWaypoint(waySet);
-                  setMeasureSavedWaypoint(waypointX !== undefined && waypointZ !== undefined ? { x: waypointX, z: waypointZ } : null);
+                  setMeasureWaypointTotal(waypointList.length);
+                  setMeasureSavedWaypoint(waypointList.length > 0 ? waypointList[0] : null);
                   setMeasurePointNote(measureSamePoint(saved));
                   setMeasureSpan(chunkSpan(fromX, fromZ, toX, toZ, waypointX, waypointZ));
                   setMeasureSeed(saved.seed);
@@ -1255,10 +1308,12 @@ export function App() {
                 }}
               >
                 <small>Simulated distance. Not a measured Minecraft path.</small>
+                <small>Right-click the map to set the start, then the end. Shift-right-click adds a waypoint.</small>
+                {measureExtras.length > 0 ? <small>{`Further waypoints: ${measureExtras.map((point) => `${point.x}, ${point.z}`).join("; ")}. Simulated.`}</small> : null}
                 <label>From X<input aria-label="Measure from X" value={measureFromX} onChange={(event) => setMeasureFromX(event.target.value)} /></label>
                 <label>From Z<input aria-label="Measure from Z" value={measureFromZ} onChange={(event) => setMeasureFromZ(event.target.value)} /></label>
-                <label>Waypoint X<input aria-label="Measure waypoint X" value={measureWayX} onChange={(event) => setMeasureWayX(event.target.value)} /></label>
-                <label>Waypoint Z<input aria-label="Measure waypoint Z" value={measureWayZ} onChange={(event) => setMeasureWayZ(event.target.value)} /></label>
+                <label>Waypoint X<input aria-label="Measure waypoint X" value={measureWayX} onChange={(event) => { measureDraftRef.current.wayX = event.target.value; setMeasureWayX(event.target.value); }} /></label>
+                <label>Waypoint Z<input aria-label="Measure waypoint Z" value={measureWayZ} onChange={(event) => { measureDraftRef.current.wayZ = event.target.value; setMeasureWayZ(event.target.value); }} /></label>
                 <label>To X<input aria-label="Measure to X" value={measureToX} onChange={(event) => setMeasureToX(event.target.value)} /></label>
                 <label>To Z<input aria-label="Measure to Z" value={measureToZ} onChange={(event) => setMeasureToZ(event.target.value)} /></label>
                 <label>Proposed Y<input aria-label="Measure proposed Y" value={measureProposedDraft} onChange={(event) => setMeasureProposedDraft(event.target.value)} /></label>
@@ -1273,7 +1328,7 @@ export function App() {
                   </select>
                 </label>
                 <button type="submit">Measure distance</button>
-                <strong>{distance === null ? "Distance not measured" : measureDistanceSentence(distance, measureHasWaypoint)}</strong>
+                <strong>{distance === null ? "Distance not measured" : measureWaypointCountSentence(distance, measureWaypointTotal)}</strong>
                 {measureRouteEndsNote(measureEnds, routes) ? <small>{measureRouteEndsNote(measureEnds, routes)}</small> : null}
                 {measureRouteWaypointNote(measureSavedWaypoint, routes) ? <small>{measureRouteWaypointNote(measureSavedWaypoint, routes)}</small> : null}
                 {measureRouteEndWaypointNote(measureSavedWaypoint, routes) ? <small>{measureRouteEndWaypointNote(measureSavedWaypoint, routes)}</small> : null}
@@ -1377,7 +1432,13 @@ export function App() {
                   clearMeasure(window.localStorage);
                   setDistance(null);
                   setMeasureEnds(null);
-                  setMeasureHasWaypoint(false);
+                  setMeasureWaypointTotal(0);
+                  measureDraftRef.current.wayX = "";
+                  measureDraftRef.current.wayZ = "";
+                  measureDraftRef.current.extras = [];
+                  measureDraftRef.current.arm = "from";
+                  setMeasureExtras([]);
+                  setMeasureArm("from");
                   setMeasureSavedWaypoint(null);
                   setMeasurePointNote(null);
                   setMeasureSpan(null);
@@ -2372,6 +2433,7 @@ export function App() {
         <p>The density sample does not place snowy trees.</p>
         <p>Catalog matches have no world coordinate. Markers, projects, and accounts stay in this browser.</p>
         <p>Choosing Markers lets a right-click drop a marker and open its name, colour, and coordinates. The marker stays in this browser.</p>
+        <p>Choosing Measure lets a right-click set the start and the next right-click set the end. Shift-right-click adds another waypoint. The distance stays horizontal.</p>
         <p>A saved route and a measurement use horizontal length. Either can include one waypoint. Elevation is unknown. The chunk label follows the view and is not a generated chunk.</p>
         <p>A measurement, a route, a marker, and a planning site name the chunk that contains those coordinates. Hiding view coordinates hides the view chunk.</p>
         <p>The view can move to a saved marker without moving the marker. A route names a linked site's chunk only while that site is listed.</p>

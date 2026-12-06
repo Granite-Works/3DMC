@@ -400,6 +400,7 @@ Coordination history only. Product acceptance results stay in the completion led
 - A saved route with a kind says so when a route is saved. The routes are not changed. RTE-10 stays not started.
 - A saved route with no proposed elevation says so when a route is saved. The routes are not changed. RTE-10 stays not started.
 - A right-click while Markers is selected drops a marker and opens its name, colour, and coordinates. Y and biome stay unknown until a sample covers that point. SEC-09 stays not started.
+- A right-click while Measure is selected sets the start and the next right-click sets the end. Shift-right-click adds another waypoint. The distance stays horizontal. PLN-08 stays not started.
 - A saved measurement whose linked project is also linked from a marker says so. The distance is not recalculated. PLN-08 stays not started.
 - A saved marker whose linked project is also linked from a route says so. The marker is not moved. SEC-09 stays not started.
 - A saved marker whose linked project is also linked from the measurement says so. The marker is not moved. SEC-09 stays not started.

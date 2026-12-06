@@ -113,6 +113,8 @@ export type SavedMeasure = {
   toZ: number;
   waypointX?: number;
   waypointZ?: number;
+  /** Intermediary points in order. Present only when there are two or more. The first is also waypointX and waypointZ. */
+  waypoints?: { x: number; z: number }[];
   seed?: string;
   edition?: WorkspaceEdition;
   versionLabel?: WorkspaceVersion;
@@ -142,8 +144,13 @@ export function readMeasure(storage: Storage): SavedMeasure | null {
     if (!withinHorizontalWorld(fromX, fromZ) || !withinHorizontalWorld(toX, toZ)) return null;
     const waypointX = storedInteger(parsed.waypointX);
     const waypointZ = storedInteger(parsed.waypointZ);
-    if (waypointX !== undefined && waypointZ !== undefined && !withinHorizontalWorld(waypointX, waypointZ)) return null;
-    const waypoint = waypointX !== undefined && waypointZ !== undefined ? { waypointX, waypointZ } : {};
+    const listed = storedWaypointList(parsed.waypoints);
+    if (!listed && waypointX !== undefined && waypointZ !== undefined && !withinHorizontalWorld(waypointX, waypointZ)) return null;
+    const waypoint = listed
+      ? { waypointX: listed[0].x, waypointZ: listed[0].z, waypoints: listed }
+      : waypointX !== undefined && waypointZ !== undefined && withinHorizontalWorld(waypointX, waypointZ)
+        ? { waypointX, waypointZ }
+        : {};
     const seed = typeof parsed.seed === "string" ? signedSeed(parsed.seed) ?? undefined : undefined;
     const edition = parsed.edition === "Java" || parsed.edition === "Bedrock" ? parsed.edition : undefined;
     const versionLabel = parsed.versionLabel === "1.21.11" || parsed.versionLabel === "26.3" ? parsed.versionLabel : undefined;
@@ -188,18 +195,47 @@ export function clearMeasure(storage: Storage): void {
   storage.removeItem(measureKey);
 }
 
-export function measuredLength(measure: SavedMeasure): number {
-  const points = [{ x: measure.fromX, z: measure.fromZ }];
-  if (measure.waypointX !== undefined && measure.waypointZ !== undefined) {
-    points.push({ x: measure.waypointX, z: measure.waypointZ });
+/** Two or more valid intermediary points. A shorter or malformed list is not stored. */
+function storedWaypointList(value: unknown): { x: number; z: number }[] | undefined {
+  if (!Array.isArray(value) || value.length < 2) return undefined;
+  const points: { x: number; z: number }[] = [];
+  for (const item of value) {
+    if (!item || typeof item !== "object") return undefined;
+    const x = storedInteger((item as { x?: unknown }).x);
+    const z = storedInteger((item as { z?: unknown }).z);
+    if (x === undefined || z === undefined || !withinHorizontalWorld(x, z)) return undefined;
+    points.push({ x, z });
   }
+  return points;
+}
+
+export function measuredLength(measure: SavedMeasure): number {
+  return planLength(measuredPoints(measure));
+}
+
+/** Start, intermediary points, then the end. The first saved waypoint stays the single-waypoint field. */
+export function measuredPoints(measure: Pick<SavedMeasure, "fromX" | "fromZ" | "toX" | "toZ" | "waypointX" | "waypointZ" | "waypoints">): { x: number; z: number }[] {
+  const points = [{ x: measure.fromX, z: measure.fromZ }];
+  if (measure.waypoints && measure.waypoints.length >= 2) points.push(...measure.waypoints);
+  else if (measure.waypointX !== undefined && measure.waypointZ !== undefined) points.push({ x: measure.waypointX, z: measure.waypointZ });
   points.push({ x: measure.toX, z: measure.toZ });
-  return planLength(points);
+  return points;
+}
+
+export function measureWaypointCount(measure: Pick<SavedMeasure, "waypointX" | "waypointZ" | "waypoints">): number {
+  if (measure.waypoints && measure.waypoints.length >= 2) return measure.waypoints.length;
+  return measure.waypointX !== undefined && measure.waypointZ !== undefined ? 1 : 0;
 }
 
 /** The saved horizontal distance. A waypoint is named and is not a path. */
 export function measureDistanceSentence(distance: number, hasWaypoint: boolean): string {
   return hasWaypoint ? `Distance ${distance}. Includes one waypoint.` : `Distance ${distance}`;
+}
+
+/** Two or more waypoints are counted. One waypoint keeps the existing sentence. */
+export function measureWaypointCountSentence(distance: number, count: number): string {
+  if (count > 1) return `Distance ${distance}. Includes ${count} waypoints.`;
+  return measureDistanceSentence(distance, count === 1);
 }
 
 /** Same ends with no distinct waypoint. The distance stays. This is not a path. */
@@ -443,6 +479,7 @@ export function measureMetadata(measure: SavedMeasure): string {
     toZ: number;
     waypointX?: number;
     waypointZ?: number;
+    waypoints?: { x: number; z: number }[];
     seed?: string;
     edition?: WorkspaceEdition;
     versionLabel?: WorkspaceVersion;
@@ -460,6 +497,7 @@ export function measureMetadata(measure: SavedMeasure): string {
     record.waypointX = measure.waypointX;
     record.waypointZ = measure.waypointZ;
   }
+  if (measure.waypoints && measure.waypoints.length >= 2) record.waypoints = measure.waypoints;
   if (measure.seed) record.seed = measure.seed;
   if (measure.edition) record.edition = measure.edition;
   if (measure.versionLabel) record.versionLabel = measure.versionLabel;

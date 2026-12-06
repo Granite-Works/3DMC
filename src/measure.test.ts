@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { clearMarkers, markerCoordinateDifference, markerRouteEndDifference, markerWaypointDifference, markerSitePointDifference, markerDimensionDifference, markerDimensionNote, markerEditionDifference, markerEditionNote, markerMetadata, markerVersionNote, markerProjectNote, markerRouteProjectNote, markerMissingRouteProjectNote, markerMeasureProjectNote, markerMissingMeasureProjectNote, markerMeasureProjectDifference, markerRouteProjectDifference, markerProjectPlacementDifference, markerSeedDifference, markerSeedNote, markerVersionDifference, missingMarkerDimensionNote, markerMissingWorkspaceDimensionNote, missingMarkerEditionNote, markerMissingWorkspaceEditionNote, missingMarkerPlacementNote, markerMissingWorkspacePlacementNote, markerOffListedSiteNote, markerOnListedSiteNote, listedSiteMissingMarkerNote, listedSiteLinkedMarkerNote, missingMarkerProjectNote, markerMissingLocalProjectNote, missingMarkerSeedNote, markerMissingWorkspaceSeedNote, missingMarkerVersionNote, markerMissingWorkspaceVersionNote, readMarkers, replaceMarker, viewMarkerSentence, writeMarkers, type SimulatedMarker } from "./markers";
-import { bridgeSpanSentence, chunkIndex, chunkLabel, chunkSpan, clearMeasure, elevationDistinction, horizontalDistance, measureDimensionNote, measureMissingDimensionNote, measureDistanceSentence, measureElevationSentence, measureMetadata, measureProjectNote, measurePlacementElevationMatchNote, measureProjectMarkerNote, measureMissingRouteProjectNote, measureMissingMarkerProjectNote, measureMissingProjectNote, measureMissingWorkspacePlacementNote, measureEndOffListedSiteNote, measureEndOnListedSiteNote, listedSiteMissingMeasureEndNote, listedSiteLinkedMeasureEndNote, listedSiteMissingMeasureWaypointNote, listedSiteLinkedMeasureWaypointNote, measureWaypointOffListedSiteNote, measureWaypointOnListedSiteNote, measureMissingWaypointNote, measurePresentWaypointNote, measurePlacementElevationNote, measureProposedHeightNote, measureEditionNote, measureMissingEditionNote, measureSamePoint, measureSameEndsLeaveNote, measureWaypointEndNote, measureSeedNote, measureMissingSeedNote, measureVersionNote, measureMissingVersionNote, measuredLength, planLength, railFixtureSentence, railStepKind, readMeasure, tunnelLengthSentence, writeMeasure } from "./measure";
+import { bridgeSpanSentence, chunkIndex, chunkLabel, chunkSpan, clearMeasure, elevationDistinction, horizontalDistance, measureDimensionNote, measureMissingDimensionNote, measureDistanceSentence, measureWaypointCountSentence, measureElevationSentence, measureMetadata, measureProjectNote, measurePlacementElevationMatchNote, measureProjectMarkerNote, measureMissingRouteProjectNote, measureMissingMarkerProjectNote, measureMissingProjectNote, measureMissingWorkspacePlacementNote, measureEndOffListedSiteNote, measureEndOnListedSiteNote, listedSiteMissingMeasureEndNote, listedSiteLinkedMeasureEndNote, listedSiteMissingMeasureWaypointNote, listedSiteLinkedMeasureWaypointNote, measureWaypointOffListedSiteNote, measureWaypointOnListedSiteNote, measureMissingWaypointNote, measurePresentWaypointNote, measurePlacementElevationNote, measureProposedHeightNote, measureEditionNote, measureMissingEditionNote, measureSamePoint, measureSameEndsLeaveNote, measureWaypointEndNote, measureSeedNote, measureMissingSeedNote, measureVersionNote, measureMissingVersionNote, measuredLength, planLength, railFixtureSentence, railStepKind, readMeasure, tunnelLengthSentence, writeMeasure } from "./measure";
 import { rankSites, readSiteMoves, separateSites, writeSiteMoves } from "./sites";
 
 describe("simulated measure and markers", () => {
@@ -8,6 +8,9 @@ describe("simulated measure and markers", () => {
     expect(horizontalDistance(0, 0, 3, 4)).toBe(5);
     expect(measureDistanceSentence(5, false)).toBe("Distance 5");
     expect(measureDistanceSentence(7, true)).toBe("Distance 7. Includes one waypoint.");
+    expect(measureWaypointCountSentence(5, 0)).toBe("Distance 5");
+    expect(measureWaypointCountSentence(7, 1)).toBe("Distance 7. Includes one waypoint.");
+    expect(measureWaypointCountSentence(48, 2)).toBe("Distance 48. Includes 2 waypoints.");
     expect(elevationDistinction).toBe("Proposed elevation is unknown. Ground elevation is unknown.");
     expect(bridgeSpanSentence()).toBe(
       "Hand-written bridge from 0, 0 to 16, 0. Span 16. Clearance is unknown. Not a built route.",
@@ -578,6 +581,36 @@ describe("simulated measure and markers", () => {
     writeMeasure(storage, { fromX: 0, fromZ: 0, toX: 3, toZ: 4 });
     clearMeasure(storage);
     expect(readMeasure(storage)).toBeNull();
+  });
+
+  it("keeps a second waypoint on the saved measurement", () => {
+    const values = new Map<string, string>();
+    const storage = {
+      get length() {
+        return values.size;
+      },
+      clear: () => values.clear(),
+      getItem: (key: string) => values.get(key) ?? null,
+      key: (index: number) => [...values.keys()][index] ?? null,
+      removeItem: (key: string) => values.delete(key),
+      setItem: (key: string, value: string) => values.set(key, value),
+    };
+    writeMeasure(storage, {
+      fromX: 0, fromZ: 0, toX: 48, toZ: 0, waypointX: 16, waypointZ: 0,
+      waypoints: [{ x: 16, z: 0 }, { x: 32, z: 0 }],
+    });
+    const stored = readMeasure(storage);
+    expect(stored?.waypoints).toEqual([{ x: 16, z: 0 }, { x: 32, z: 0 }]);
+    expect(stored?.waypointX).toBe(16);
+    expect(measuredLength(stored!)).toBe(48);
+    expect(JSON.parse(measureMetadata(stored!)).waypoints).toEqual([{ x: 16, z: 0 }, { x: 32, z: 0 }]);
+    storage.setItem("3dmc.measure.v1", JSON.stringify({
+      fromX: 0, fromZ: 0, toX: 3, toZ: 0, waypointX: 1, waypointZ: 0, waypoints: [{ x: 1, z: 0 }],
+    }));
+    const single = readMeasure(storage);
+    expect(single?.waypoints).toBeUndefined();
+    expect(single?.waypointX).toBe(1);
+    expect(measuredLength(single!)).toBe(3);
   });
 
   it("flags a measurement when its linked project placement changes", () => {

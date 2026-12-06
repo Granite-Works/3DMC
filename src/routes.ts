@@ -489,6 +489,14 @@ export function routeMissingWaypointNote(
   return "A saved route has no waypoint. The routes were not changed.";
 }
 
+/** A saved route with a waypoint says so. The routes stay. */
+export function routePresentWaypointNote(
+  routes: readonly { waypointX?: number; waypointZ?: number }[],
+): string | null {
+  if (!routes.some((route) => route.waypointX !== undefined && route.waypointZ !== undefined)) return null;
+  return "A saved route has a waypoint. The routes were not changed.";
+}
+
 export function linkedSiteNote(linkedSiteId: string | undefined, visibleIds: readonly string[]): string | null {
   if (!linkedSiteId) return null;
   return visibleIds.includes(linkedSiteId)

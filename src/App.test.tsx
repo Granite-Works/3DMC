@@ -199,7 +199,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("A saved marker in one of those cells is named on the map with that note. The pin being placed is named the same way. Hiding saved markers hides both. The saved marker stays where it is.")).toBeTruthy();
     expect(screen.getByText("A saved measurement or route point in one of those cells is named with that note. The line being placed uses the same note. The distance and the length stay horizontal.")).toBeTruthy();
     expect(screen.getByText("A listed site inside one of those cells is named with that note. A site outside the cell stays off the sentence. The site is not moved.")).toBeTruthy();
-    expect(screen.getByText("If the map picture stops, saved work stays in this browser. Reload the page to draw it again. The picture is not a generated world.")).toBeTruthy();
+    expect(screen.getByText("If the map picture stops, saved work stays in this browser. Reload the page to draw it again. Zoom and pan wait for that reload. The picture is not a generated world.")).toBeTruthy();
     expect(screen.getByText("A beach or river cell names whether the selected version's surface rule covers that biome. The sampler stays unchanged. Any other biome leaves that note off the map.")).toBeTruthy();
     expect(screen.getByText("The status names approximate ground Y when that sample covers the view column. A column outside the sample stays unknown. Hiding view coordinates hides the number. It is not a validated surface.")).toBeTruthy();
     expect(screen.getByText("A density sample can name ground Y at a measured end. A column outside the sample stays unknown. Hiding view coordinates hides the number. The distance stays horizontal.")).toBeTruthy();

@@ -73,6 +73,21 @@ export function zoomTopDown(camera: THREE.OrthographicCamera, multiplier: number
   return next;
 }
 
+/** A stopped picture keeps the current frame. The next zoom waits for a reload. */
+export function zoomWhileDrawing(
+  lost: boolean,
+  camera: THREE.OrthographicCamera,
+  canvas: { clientWidth: number; clientHeight: number },
+  multiplier: number,
+  render: () => void,
+): boolean {
+  if (lost) return false;
+  const halfHeight = zoomTopDown(camera, multiplier);
+  frameTopDown(camera, canvas.clientWidth / Math.max(canvas.clientHeight, 1), halfHeight);
+  render();
+  return true;
+}
+
 export function fitDrawingBuffer(
   renderer: { setSize(width: number, height: number, updateStyle?: boolean): void },
   canvas: { clientWidth: number; clientHeight: number },

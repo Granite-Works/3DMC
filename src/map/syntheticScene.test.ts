@@ -9,6 +9,7 @@ import {
   frameTopDown,
   panTopDown,
   zoomTopDown,
+  zoomWhileDrawing,
 } from "./syntheticScene";
 
 describe("synthetic map scene", () => {
@@ -46,6 +47,25 @@ describe("synthetic map scene", () => {
       camera,
     );
     expect(sizes[1]).toEqual([1, 1, false]);
+    expect(analyticalHeights(view.scene)).toEqual(FIXTURE_HEIGHTS);
+  });
+
+  it("leaves the frame in place when the picture has stopped", () => {
+    const view = createSyntheticView();
+    const camera = view.scene.getObjectByName("top-down");
+    if (!(camera instanceof THREE.OrthographicCamera)) throw new Error("Top-down camera is missing");
+    const before = camera.top;
+    let draws = 0;
+    expect(zoomWhileDrawing(true, camera, { clientWidth: 640, clientHeight: 360 }, 1.4, () => {
+      draws += 1;
+    })).toBe(false);
+    expect(draws).toBe(0);
+    expect(camera.top).toBe(before);
+    expect(zoomWhileDrawing(false, camera, { clientWidth: 640, clientHeight: 360 }, 1.4, () => {
+      draws += 1;
+    })).toBe(true);
+    expect(draws).toBe(1);
+    expect(camera.top).toBeLessThan(before);
     expect(analyticalHeights(view.scene)).toEqual(FIXTURE_HEIGHTS);
   });
 });

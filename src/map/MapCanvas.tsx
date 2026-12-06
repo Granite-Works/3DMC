@@ -1,7 +1,7 @@
 import { useEffect, useImperativeHandle, useRef, type Ref } from "react";
 import * as THREE from "three";
 import { GRID_COLUMNS, GRID_ROWS } from "../biomeGrid";
-import { createSyntheticView, fitDrawingBuffer, frameTopDown, panTopDown, zoomTopDown, type SyntheticView } from "./syntheticScene";
+import { createSyntheticView, fitDrawingBuffer, frameTopDown, panTopDown, zoomTopDown, zoomWhileDrawing, type SyntheticView } from "./syntheticScene";
 
 export type MapCameraHandle = {
   zoomBy(multiplier: number): void;
@@ -40,9 +40,9 @@ export function MapCanvas({ ref, tiles = null, onStepZoom, onPictureLost }: MapC
       const camera = view?.camera;
       const canvas = canvasRef.current;
       if (!view || !canvas || !(camera instanceof THREE.OrthographicCamera)) return;
-      const halfHeight = zoomTopDown(camera, multiplier);
-      frameTopDown(camera, canvas.clientWidth / Math.max(canvas.clientHeight, 1), halfHeight);
-      rendererRef.current?.render(view.scene, camera);
+      zoomWhileDrawing(lostRef.current, camera, canvas, multiplier, () => {
+        rendererRef.current?.render(view.scene, camera);
+      });
     },
   }));
 
@@ -79,7 +79,7 @@ export function MapCanvas({ ref, tiles = null, onStepZoom, onPictureLost }: MapC
       drag = { x: event.clientX, y: event.clientY };
     };
     const onMove = (event: PointerEvent) => {
-      if (tilesRef.current || !drag || !(view.camera instanceof THREE.OrthographicCamera)) return;
+      if (tilesRef.current || !drag || lostRef.current || !(view.camera instanceof THREE.OrthographicCamera)) return;
       event.stopPropagation();
       panTopDown(view.camera, (drag.x - event.clientX) * 0.02, (event.clientY - drag.y) * 0.02);
       drag = { x: event.clientX, y: event.clientY };
@@ -100,6 +100,7 @@ export function MapCanvas({ ref, tiles = null, onStepZoom, onPictureLost }: MapC
         zoomRef.current?.(event.deltaY > 0 ? -1 : 1);
         return;
       }
+      if (lostRef.current) return;
       zoomTopDown(view.camera, event.deltaY > 0 ? 1 / 1.1 : 1.1);
       try {
         draw();

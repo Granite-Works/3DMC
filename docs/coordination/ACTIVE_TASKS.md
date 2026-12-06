@@ -21,7 +21,7 @@ The assignment is the remaining approved application. The table below is history
 | 12 | Unchecked structure candidates | The 29 skipped chunks were generated and checked. No false positive. Newly exposed regions remain, so GEN-03 stays not started. |
 | 13 | Simulated map and workspace | Pan, zoom, go, and local save stay labelled simulated. Catalog hits still have no world coordinate. |
 | 14 | Synthetic build planning | A hand-written footprint reports coverage and unresolved constraints. Not a schematic file. |
-| 15 | Synthetic camera | Top-down pan and zoom keep the fixture heights. Not a REN pass. |
+| 15 | Synthetic camera | Top-down pan and zoom keep the fixture heights. Not a REN pass. Fifty CPU pan, zoom, and frame steps took 1.042 ms. No displayed frame was timed. |
 | 16 | Scene startup measurement | 50 fixture scenes took 26.167 ms. No benchmark row moved. |
 
 Ore, chest contents, and buried treasure stay out of every comparison. Contract 0.1 stays unchanged until a task needs a new field.
@@ -45,7 +45,7 @@ Release scope and milestone gates stay in the roadmap. This order prefers integr
 | Accounts and sync | A fictional local account and browser outbox exist. Deleting the account leaves the outbox in this browser. One local message can be removed. A repeated outbox subject is numbered on its remove control. The saved subject stays. Nothing is sent. Public registration stays closed. | Legal review before a public sign-up. |
 | Companion integration | Local design may proceed. The existing world is not modified. | Connection details only when an external test starts. |
 | Collaboration | Later than local projects. | Accounts. |
-| Performance | Thresholds are delegated. No benchmark row has passed. One CPU detail-replacement pass on the 50-column fixture took 1.090 ms. No displayed frame was timed. | A recorded measurement for each row. |
+| Performance | Thresholds are delegated. No benchmark row has passed. One CPU detail-replacement pass on the 50-column fixture took 1.090 ms. Fifty CPU pan, zoom, and frame steps took 1.042 ms. No displayed frame was timed. | A recorded measurement for each row. |
 | Accessibility and release validation | The shell shows a keyboard focus ring and keeps a notice until the next message. A collapsed tools control says Expand sidebar, and a collapsed search control says Expand search. Those collapses stay in this browser. A collapsed tools sidebar keeps each tool name. The open tool stays in this browser. The open tool stays pressed. Cancel stops a local biome sample and leaves the previous sample in place. PLN-10 stays not started because it covers every planning job. Acceptance is not started. | The surfaces they cover. |
 
 ## Continuation

@@ -521,6 +521,21 @@ function cellSampleGroundSentence(
   return `The picture uses the cell sample at ${originX}, ${originZ}. Ground Y ${y}. Approximate. Not this column. Not a validated surface.`;
 }
 
+function cellExtentGroundSentence(
+  cell: { x: string; z: string } | undefined,
+  samples: readonly { x: string; z: string; y: string }[],
+  viewX: number,
+  viewZ: number,
+): string | null {
+  if (!cell) return null;
+  const originX = Number(cell.x);
+  const originZ = Number(cell.z);
+  if (originX !== viewX || originZ !== viewZ) return null;
+  const y = samples.find((sample) => Number(sample.x) === originX && Number(sample.z) === originZ)?.y;
+  if (y === undefined) return null;
+  return "The picture uses this column for the whole cell. Other columns in the cell stay unnamed. Not a validated surface.";
+}
+
 function markerCellSampleSentence(
   markers: readonly { name: string; x: number; z: number }[],
   cells: readonly { x: string; z: string }[],
@@ -2711,6 +2726,9 @@ export function App() {
         {prediction && cellSampleGroundSentence(centerBiome, ground?.samples ?? [], view.x, view.z, layers.coordinates)
           ? <span>{cellSampleGroundSentence(centerBiome, ground?.samples ?? [], view.x, view.z, layers.coordinates)}</span>
           : null}
+        {prediction && cellExtentGroundSentence(centerBiome, ground?.samples ?? [], view.x, view.z)
+          ? <span>{cellExtentGroundSentence(centerBiome, ground?.samples ?? [], view.x, view.z)}</span>
+          : null}
         <span>{layers.coordinates ? (prediction ? `Predicted view X: ${view.x} Z: ${view.z}` : `Simulated view X: ${view.x} Z: ${view.z}`) : "View coordinates hidden."}</span>
         <button type="button" onClick={() => {
           const savedSeed = signedSeed(seed.trim());
@@ -2948,6 +2966,7 @@ export function App() {
         <p>The map names approximate ground at a saved measurement or a saved route when the sample covers that column. A column outside the sample stays off that sentence. Hiding view coordinates hides the number. The saved line is not recalculated.</p>
         <p>The map names approximate ground on the line being placed when the sample covers that column. A column outside the sample stays off that sentence. The line stays horizontal.</p>
         <p>When the view sits inside a sampled cell but not on the sampled column, the status names that cell sample and says it is not this column. Hiding view coordinates hides those numbers.</p>
+        <p>When the view is the sampled column, the picture still uses that sample for every column in the cell. The status does not give those other columns a ground Y.</p>
         <p>A saved marker inside a sampled cell but not on the sampled column is named with that cell sample. The sentence says it is not that marker. Hiding marker names hides it, and hiding view coordinates hides the numbers. The marker stays.</p>
         <p>A saved measurement or route point inside a sampled cell but not on the sampled column is named with that cell sample. The line being placed uses the same rule. Hiding view coordinates hides the numbers. The distance and the length stay horizontal.</p>
         <p>The pin being placed inside a sampled cell but not on the sampled column is named with that cell sample. The sentence says it is not that marker. Hiding marker names hides it. The pin is not saved until the marker is.</p>

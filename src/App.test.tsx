@@ -189,6 +189,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("The map names approximate ground at a saved measurement or a saved route when the sample covers that column. A column outside the sample stays off that sentence. Hiding view coordinates hides the number. The saved line is not recalculated.")).toBeTruthy();
     expect(screen.getByText("The map names approximate ground on the line being placed when the sample covers that column. A column outside the sample stays off that sentence. The line stays horizontal.")).toBeTruthy();
     expect(screen.getByText("When the view sits inside a sampled cell but not on the sampled column, the status names that cell sample and says it is not this column. Hiding view coordinates hides those numbers.")).toBeTruthy();
+    expect(screen.getByText("When the view is the sampled column, the picture still uses that sample for every column in the cell. The status does not give those other columns a ground Y.")).toBeTruthy();
     expect(screen.getByText("A saved marker inside a sampled cell but not on the sampled column is named with that cell sample. The sentence says it is not that marker. Hiding marker names hides it, and hiding view coordinates hides the numbers. The marker stays.")).toBeTruthy();
     expect(screen.getByText("A saved measurement or route point inside a sampled cell but not on the sampled column is named with that cell sample. The line being placed uses the same rule. Hiding view coordinates hides the numbers. The distance and the length stay horizontal.")).toBeTruthy();
     expect(screen.getByText("The pin being placed inside a sampled cell but not on the sampled column is named with that cell sample. The sentence says it is not that marker. Hiding marker names hides it. The pin is not saved until the marker is.")).toBeTruthy();
@@ -3855,11 +3856,13 @@ describe("exploration shell", () => {
     render(<App />);
     fireEvent.click(screen.getByRole("button", { name: "Generate" }));
     expect(await screen.findByText("Ground Y 64. Approximate. Not a validated surface.")).toBeTruthy();
+    expect(screen.getByText("The picture uses this column for the whole cell. Other columns in the cell stay unnamed. Not a validated surface.")).toBeTruthy();
     expect(screen.queryByText(/Not this column/)).toBeNull();
     fireEvent.change(screen.getByLabelText("X"), { target: { value: "1" } });
     fireEvent.change(screen.getByLabelText("Z"), { target: { value: "0" } });
     fireEvent.click(screen.getByRole("button", { name: "Go" }));
     expect(await screen.findByText("The picture uses the cell sample at 0, 0. Ground Y 64. Approximate. Not this column. Not a validated surface.")).toBeTruthy();
+    expect(screen.queryByText("The picture uses this column for the whole cell. Other columns in the cell stay unnamed. Not a validated surface.")).toBeNull();
     expect(screen.getByText("Ground Y at this view is unknown. The density sample does not cover this column.")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Layers" }));
     fireEvent.click(screen.getByLabelText("Show view coordinates"));

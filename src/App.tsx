@@ -1183,6 +1183,7 @@ export function App() {
   const routeLine = routeFrom && routeTo
     ? [routeFrom, ...(routeWay ? [routeWay] : []), routeTo]
     : [];
+  const routeMatchesDraft = routes.some((route) => samePlan(routeLine, savedPlan(route)));
 
   return (
     <>
@@ -1314,15 +1315,10 @@ export function App() {
               }}
             />
           )) : null}
-          {tool === "measure" && savedMeasurePoints.length >= 2 ? planSegments(savedMeasurePoints, view, "measure-saved", "measure") : null}
+          {savedMeasurePoints.length >= 2 ? planSegments(savedMeasurePoints, view, "measure-saved", "measure") : null}
           {tool === "measure" && !samePlan(measureLine, savedMeasurePoints) ? planSegments(measureLine, view, "measure", "draft") : null}
-          {tool === "infrastructure" ? planSegments(routeLine, view, "route-draft", "draft") : null}
-          {tool === "infrastructure" ? routes.map((route) => {
-            const points = [{ x: route.fromX, z: route.fromZ }];
-            if (route.waypointX !== undefined && route.waypointZ !== undefined) points.push({ x: route.waypointX, z: route.waypointZ });
-            points.push({ x: route.toX, z: route.toZ });
-            return planSegments(points, view, route.id, route.kind);
-          }) : null}
+          {tool === "infrastructure" && !routeMatchesDraft ? planSegments(routeLine, view, "route-draft", "draft") : null}
+          {routes.map((route) => planSegments(savedPlan(route), view, route.id, route.kind))}
           <div className="map-placeholder">
             <div style={{ opacity: layers.opacity / 100 }}>
             {prediction ? (
@@ -2617,6 +2613,7 @@ export function App() {
         <p>The measure line and the route line follow the chosen horizontal points. They are not a path through the world.</p>
         <p>A saved road, bridge, or tunnel keeps that kind on its line. The line being placed is dashed. The length stays horizontal.</p>
         <p>A saved measurement keeps a solid line. The line being placed stays dashed. The distance stays horizontal.</p>
+        <p>A saved measurement and a saved route stay on the map when another tool is open. The line being placed stays in its tool.</p>
         <p>A saved route and a measurement use horizontal length. Either can include one waypoint. Elevation is unknown. The chunk label follows the view and is not a generated chunk.</p>
         <p>A measurement, a route, a marker, and a planning site name the chunk that contains those coordinates. Hiding view coordinates hides the view chunk.</p>
         <p>The view can move to a saved marker without moving the marker. A route names a linked site's chunk only while that site is listed.</p>

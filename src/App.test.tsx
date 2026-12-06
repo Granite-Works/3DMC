@@ -182,6 +182,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("The density sample does not place snow or ice.")).toBeTruthy();
     expect(screen.getByText("The density sample does not place snowy trees.")).toBeTruthy();
     expect(screen.getByText("A snowy plains cell names freeze_top_layer and trees_snowy as placements that were not run. Any other biome leaves those names off the map.")).toBeTruthy();
+    expect(screen.getByText("A beach or river cell names whether the selected version's surface rule covers that biome. The sampler stays unchanged. Any other biome leaves that note off the map.")).toBeTruthy();
     expect(screen.getByText("The status names approximate ground Y when that sample covers the view column. A column outside the sample stays unknown. Hiding view coordinates hides the number. It is not a validated surface.")).toBeTruthy();
     expect(screen.getByText("A density sample can name ground Y at a measured end. A column outside the sample stays unknown. Hiding view coordinates hides the number. The distance stays horizontal.")).toBeTruthy();
     expect(screen.getByText("A density sample can name ground Y at a route end. A column outside the sample stays unknown. Hiding view coordinates hides the number. The length stays horizontal.")).toBeTruthy();
@@ -3685,6 +3686,31 @@ describe("exploration shell", () => {
     fireEvent.click(screen.getByRole("button", { name: "Go" }));
     expect(await screen.findByText(/No cell at this view/)).toBeTruthy();
     expect(screen.queryByText("Snowy plains declares freeze_top_layer and trees_snowy. Those placements are not run. Not a validated surface.")).toBeNull();
+    vi.unstubAllGlobals();
+  });
+
+  it("names the beach and river surface rules only on those cells", async () => {
+    const body = (biome: string) => [
+      "origin=predicted accuracy=approximate elevation=unsupported water=unsupported vegetation=unsupported sample_y=64 scale=4",
+      `x=0 z=0 biome=${biome} color=f7e9a3`,
+    ].join("\n");
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(body("beach"), { status: 200 })));
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Generate" }));
+    expect(await screen.findByText("This beach cell names sand and sandstone in the 1.21.11 surface rule. That rule is not applied. Not a validated surface.")).toBeTruthy();
+    fireEvent.change(screen.getByLabelText("Version"), { target: { value: "26.3" } });
+    expect(await screen.findByText("The 26.3 material rule does not name beach. The sampler was not changed. Not a validated surface.")).toBeTruthy();
+    cleanup();
+    localStorage.clear();
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(body("river"), { status: 200 })));
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Generate" }));
+    expect(await screen.findByText("The 1.21.11 surface rule does not name river. The sampler was not changed. Not a validated surface.")).toBeTruthy();
+    fireEvent.change(screen.getByLabelText("X"), { target: { value: "80" } });
+    fireEvent.change(screen.getByLabelText("Z"), { target: { value: "0" } });
+    fireEvent.click(screen.getByRole("button", { name: "Go" }));
+    expect(await screen.findByText(/No cell at this view/)).toBeTruthy();
+    expect(screen.queryByText("The 1.21.11 surface rule does not name river. The sampler was not changed. Not a validated surface.")).toBeNull();
     vi.unstubAllGlobals();
   });
 

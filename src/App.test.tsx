@@ -277,6 +277,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("A saved measurement with no project placement says so when an elevation is applied. The distance is not recalculated.")).toBeTruthy();
     expect(screen.getByText("A saved measurement with an end off a listed site says so when a site is listed. The distance is not recalculated.")).toBeTruthy();
     expect(screen.getByText("A saved measurement with an end at a listed site says so when a site is listed. The distance is not recalculated.")).toBeTruthy();
+    expect(screen.getByText("A listed site that no measured end uses says so when a measurement is saved. The distance is not recalculated.")).toBeTruthy();
     expect(screen.getByText("A saved measurement with a waypoint off a listed site says so when a site is listed. The distance is not recalculated.")).toBeTruthy();
     expect(screen.getByText("A saved measurement with a waypoint at a listed site says so when a site is listed. The distance is not recalculated.")).toBeTruthy();
     expect(screen.getByText("A cut plus fill limit stays in this browser. Clearing it shows the recommendation again.")).toBeTruthy();
@@ -1647,6 +1648,18 @@ describe("exploration shell", () => {
     const measure = JSON.parse(localStorage.getItem("3dmc.measure.v1") ?? "{}") as { fromX: number; toX: number };
     expect(measure.fromX).toBe(0);
     expect(measure.toX).toBe(3);
+  });
+
+  it("names a listed site that no measured end uses", () => {
+    localStorage.setItem("3dmc.measure.v1", JSON.stringify({
+      fromX: 0, fromZ: 0, toX: 3, toZ: 0,
+    }));
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Measure" }));
+    expect(screen.getByText("A listed site is not at a measured end. The distance was not recalculated.")).toBeTruthy();
+    const measure = JSON.parse(localStorage.getItem("3dmc.measure.v1") ?? "{}") as { toX: number; toZ: number };
+    expect(measure.toX).toBe(3);
+    expect(measure.toZ).toBe(0);
   });
 
   it("names a saved measurement with a waypoint that is not at a listed site", () => {

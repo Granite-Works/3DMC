@@ -507,6 +507,15 @@ export function routeMissingKindNote(
   return "A saved route has no kind. The routes were not changed.";
 }
 
+/** A saved route with a kind says so. The routes stay. */
+export function routePresentKindNote(
+  routes: readonly { kind?: string }[],
+): string | null {
+  const named = (kind: string | undefined) => kind === "road" || kind === "bridge" || kind === "tunnel";
+  if (!routes.some((route) => named(route.kind))) return null;
+  return "A saved route has a kind. The routes were not changed.";
+}
+
 export function linkedSiteNote(linkedSiteId: string | undefined, visibleIds: readonly string[]): string | null {
   if (!linkedSiteId) return null;
   return visibleIds.includes(linkedSiteId)

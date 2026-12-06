@@ -59,6 +59,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("Choosing Measure lets a right-click set the start and the next right-click set the end. Shift-right-click adds another waypoint. The distance stays horizontal.")).toBeTruthy();
     expect(screen.getByText("Choosing Infrastructure lets a right-click set the start and the next right-click set the end. The dialog asks for a road, a bridge, or a tunnel. The length stays horizontal.")).toBeTruthy();
     expect(screen.getByText("The measure line and the route line follow the chosen horizontal points. They are not a path through the world.")).toBeTruthy();
+    expect(screen.getByText("A saved road, bridge, or tunnel keeps that kind on its line. The line being placed is dashed. The length stays horizontal.")).toBeTruthy();
     expect(screen.getByText("A measurement, a route, a marker, and a planning site name the chunk that contains those coordinates. Hiding view coordinates hides the view chunk.")).toBeTruthy();
     expect(screen.getByText("The view can move to a saved marker without moving the marker. A route names a linked site's chunk only while that site is listed.")).toBeTruthy();
     expect(screen.getByText("The view says when it is at a saved marker. Hiding marker names hides that sentence. A visible planning site can move the view, and that control goes away when the site leaves the list.")).toBeTruthy();
@@ -2142,11 +2143,11 @@ describe("exploration shell", () => {
   it("draws the route line from the chosen ends", () => {
     render(<App />);
     fireEvent.click(screen.getByRole("button", { name: "Infrastructure" }));
-    expect(document.querySelectorAll(".plan-segment")).toHaveLength(1);
+    expect(document.querySelectorAll(".plan-segment.draft")).toHaveLength(1);
     const map = screen.getByRole("region", { name: "Illustrative Minecraft terrain reference" });
     fireEvent.contextMenu(map, { clientX: 0, clientY: 0 });
     fireEvent.contextMenu(map, { clientX: 1, clientY: 0 });
-    expect(document.querySelectorAll(".plan-segment")).toHaveLength(1);
+    expect(document.querySelectorAll(".plan-segment.draft")).toHaveLength(1);
     expect(screen.getByText("From 0, 0")).toBeTruthy();
     expect(screen.getByText("To 16, 0")).toBeTruthy();
   });
@@ -2175,6 +2176,7 @@ describe("exploration shell", () => {
     expect(saved?.linkedProjectId).toBeUndefined();
     expect(saved?.linkedSiteId).toBeUndefined();
     expect(screen.getByText("Kind: bridge. The length stays horizontal. Not a built route.")).toBeTruthy();
+    expect(document.querySelector('[data-kind="bridge"]')).toBeTruthy();
   });
 
   it("adds a second measure waypoint from shift-right-click", () => {

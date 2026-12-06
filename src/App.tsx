@@ -450,6 +450,7 @@ function planSegments(
   points: readonly { x: number; z: number }[],
   view: { x: number; z: number; zoom: number },
   keyPrefix: string,
+  kind?: "road" | "bridge" | "tunnel" | "draft",
 ) {
   const nodes: ReactElement[] = [];
   for (let index = 1; index < points.length; index += 1) {
@@ -465,7 +466,8 @@ function planSegments(
     nodes.push(
       <span
         key={`${keyPrefix}-${index}`}
-        className="plan-segment"
+        className={kind === "draft" ? "plan-segment draft" : `plan-segment${kind ? ` ${kind}` : ""}`}
+        data-kind={kind && kind !== "draft" ? kind : undefined}
         aria-hidden="true"
         style={{
           left: `calc(50% + ${x1}px)`,
@@ -1299,13 +1301,13 @@ export function App() {
               }}
             />
           )) : null}
-          {tool === "measure" ? planSegments(measureLine, view, "measure") : null}
-          {tool === "infrastructure" ? planSegments(routeLine, view, "route-draft") : null}
+          {tool === "measure" ? planSegments(measureLine, view, "measure", "draft") : null}
+          {tool === "infrastructure" ? planSegments(routeLine, view, "route-draft", "draft") : null}
           {tool === "infrastructure" ? routes.map((route) => {
             const points = [{ x: route.fromX, z: route.fromZ }];
             if (route.waypointX !== undefined && route.waypointZ !== undefined) points.push({ x: route.waypointX, z: route.waypointZ });
             points.push({ x: route.toX, z: route.toZ });
-            return planSegments(points, view, route.id);
+            return planSegments(points, view, route.id, route.kind);
           }) : null}
           <div className="map-placeholder">
             <div style={{ opacity: layers.opacity / 100 }}>
@@ -2597,6 +2599,7 @@ export function App() {
         <p>Choosing Measure lets a right-click set the start and the next right-click set the end. Shift-right-click adds another waypoint. The distance stays horizontal.</p>
         <p>Choosing Infrastructure lets a right-click set the start and the next right-click set the end. The dialog asks for a road, a bridge, or a tunnel. The length stays horizontal.</p>
         <p>The measure line and the route line follow the chosen horizontal points. They are not a path through the world.</p>
+        <p>A saved road, bridge, or tunnel keeps that kind on its line. The line being placed is dashed. The length stays horizontal.</p>
         <p>A saved route and a measurement use horizontal length. Either can include one waypoint. Elevation is unknown. The chunk label follows the view and is not a generated chunk.</p>
         <p>A measurement, a route, a marker, and a planning site name the chunk that contains those coordinates. Hiding view coordinates hides the view chunk.</p>
         <p>The view can move to a saved marker without moving the marker. A route names a linked site's chunk only while that site is listed.</p>

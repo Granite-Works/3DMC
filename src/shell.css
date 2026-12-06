@@ -85,6 +85,24 @@ img.compass-mark {
   transform-origin: 0 50%;
 }
 
+.plan-segment.draft {
+  height: 0;
+  background: transparent;
+  border-top: 2px dashed currentColor;
+}
+
+.plan-segment.road {
+  background: #2f6f4e;
+}
+
+.plan-segment.bridge {
+  background: #2a6f97;
+}
+
+.plan-segment.tunnel {
+  background: #6b4f3a;
+}
+
 .marker-pin {
   position: absolute;
   z-index: 3;

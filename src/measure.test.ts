@@ -20,6 +20,9 @@ describe("simulated measure and markers", () => {
     expect(measuredEndGroundSentence({ x: 0, z: 0 }, { x: 3, z: 4 }, [{ x: "0", z: "0", y: "64" }, { x: "3", z: "4", y: "70" }], false)).toBe(
       "Start ground Y is approximate. End ground Y is approximate. Not a validated surface. The distance was not recalculated.",
     );
+    expect(measuredEndGroundSentence({ x: 0, z: 0 }, { x: 3, z: 0 }, [{ x: "0", z: "0", y: "64" }], true, "The length was not recalculated.")).toBe(
+      "Start ground Y 64. Approximate. End ground Y is unknown. Not a validated surface. The length was not recalculated.",
+    );
     expect(bridgeSpanSentence()).toBe(
       "Hand-written bridge from 0, 0 to 16, 0. Span 16. Clearance is unknown. Not a built route.",
     );

@@ -404,6 +404,7 @@ Coordination history only. Product acceptance results stay in the completion led
 - The map names a saved marker's colour. Hiding marker names hides that sentence. SEC-09 stays not started.
 - The status names approximate ground Y when a density sample covers the view column. A column outside that sample stays unknown. Hiding view coordinates hides the number. GEN-02 and GEN-04 stay failed.
 - A density sample can name ground Y at a measured end. A column outside that sample stays unknown. The distance stays horizontal. PLN-08 stays not started.
+- A density sample can name ground Y at a route end. A column outside that sample stays unknown. The length stays horizontal. RTE-04 stays not started.
 - A right-click while Measure is selected sets the start and the next right-click sets the end. Shift-right-click adds another waypoint. The distance stays horizontal. PLN-08 stays not started.
 - A right-click while Infrastructure is selected sets the start and the next right-click sets the end. The dialog asks for a road, a bridge, or a tunnel. The length stays horizontal. RTE-04 stays not started.
 - The measure line follows the chosen horizontal points, and the route line follows the chosen ends. Neither line is a path through the world. PLN-08 stays not started.

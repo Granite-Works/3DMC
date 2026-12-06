@@ -1869,6 +1869,9 @@ export function App() {
                 <small>Manual route. Horizontal length only. Elevation is unknown.</small>
                 <small>Right-click the map to set the route start, then the end.</small>
                 <small>{elevationDistinction}</small>
+                {measuredEndGroundSentence(routeFrom, routeTo, ground?.samples ?? [], layers.coordinates, "The length was not recalculated.")
+                  ? <small>{measuredEndGroundSentence(routeFrom, routeTo, ground?.samples ?? [], layers.coordinates, "The length was not recalculated.")}</small>
+                  : null}
                 <label>Name<input aria-label="Route name" value={routeName} onChange={(event) => setRouteName(event.target.value)} /></label>
                 <label>From X<input aria-label="Route from X" value={routeFromX} onChange={(event) => setRouteFromX(event.target.value)} /></label>
                 <label>From Z<input aria-label="Route from Z" value={routeFromZ} onChange={(event) => setRouteFromZ(event.target.value)} /></label>
@@ -2719,6 +2722,7 @@ export function App() {
         <p>Generate asks the local adapter for approximate stored-cell biomes. Overworld ground is a separate approximate density sample. Water and vegetation stay unsupported.</p>
         <p>The status names approximate ground Y when that sample covers the view column. A column outside the sample stays unknown. Hiding view coordinates hides the number. It is not a validated surface.</p>
         <p>A density sample can name ground Y at a measured end. A column outside the sample stays unknown. Hiding view coordinates hides the number. The distance stays horizontal.</p>
+        <p>A density sample can name ground Y at a route end. A column outside the sample stays unknown. Hiding view coordinates hides the number. The length stays horizontal.</p>
         <p>The density sample does not place snow or ice.</p>
         <p>The density sample does not place snowy trees.</p>
         <p>Catalog matches have no world coordinate. Markers, projects, and accounts stay in this browser.</p>

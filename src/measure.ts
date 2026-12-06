@@ -299,6 +299,7 @@ export function measuredEndGroundSentence(
   to: { x: number; z: number } | null,
   samples: readonly { x: string; z: string; y: string }[],
   showCoordinates: boolean,
+  untouched = "The distance was not recalculated.",
 ): string | null {
   if (!from || !to || samples.length === 0) return null;
   const yAt = (point: { x: number; z: number }) => samples.find((sample) => Number(sample.x) === point.x && Number(sample.z) === point.z)?.y;
@@ -309,7 +310,7 @@ export function measuredEndGroundSentence(
     if (y === undefined) return `${label} ground Y is unknown.`;
     return showCoordinates ? `${label} ground Y ${y}. Approximate.` : `${label} ground Y is approximate.`;
   };
-  return `${end("Start", fromY)} ${end("End", toY)} Not a validated surface. The distance was not recalculated.`;
+  return `${end("Start", fromY)} ${end("End", toY)} Not a validated surface. ${untouched}`;
 }
 
 /** A saved proposal that does not fit the current dimension stays stored. The distance stays. */

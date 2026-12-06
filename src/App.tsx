@@ -1583,6 +1583,19 @@ export function App() {
   const placingRouteBiome = prediction && tool === "infrastructure" && !routeMatchesDraft
     ? planBiome(labeledPlanPoints(routeLine, routeName.trim() || "Route"), "Placing route biome", "The length was not recalculated.")
     : null;
+  const listedSiteBiome = prediction
+    ? markerBiomeNoteSentence(
+      visibleSiteIds(siteLimit, siteMoves, avoided, requireSlope).flatMap((id) => {
+        const point = linkedSitePoint(id, siteLimit, siteMoves, avoided, requireSlope);
+        return point ? [{ name: id, x: point.x, z: point.z }] : [];
+      }),
+      prediction.cells,
+      prediction.step,
+      prediction.versionLabel,
+      "Listed site biome",
+      "The site was not moved.",
+    )
+    : null;
 
   return (
     <>
@@ -1772,6 +1785,7 @@ export function App() {
             {placingRouteGround ? <small>{placingRouteGround}</small> : null}
             {placingRouteCellGround ? <small>{placingRouteCellGround}</small> : null}
             {placingRouteBiome ? <small>{placingRouteBiome}</small> : null}
+            {listedSiteBiome ? <small>{listedSiteBiome}</small> : null}
             {layers.markers && placingMarker ? <small>{placingMarker}</small> : null}
             {layers.markers ? <small>{viewMarkerSentence(markers.map((marker) => ({ ...marker, name: repeatedName(markers, marker) })), view.x, view.z)}</small> : null}
             </div>
@@ -3076,6 +3090,7 @@ export function App() {
         <p>The marker dialog adds that cell note to the pin's biome. A plains pin stays predicted and approximate. The pin is not saved until the marker is.</p>
         <p>A saved marker in one of those cells is named on the map with that note. The pin being placed is named the same way. Hiding saved markers hides both. The saved marker stays where it is.</p>
         <p>A saved measurement or route point in one of those cells is named with that note. The line being placed uses the same note. The distance and the length stay horizontal.</p>
+        <p>A listed site inside one of those cells is named with that note. A site outside the cell stays off the sentence. The site is not moved.</p>
         <p>A beach or river cell names whether the selected version's surface rule covers that biome. The sampler stays unchanged. Any other biome leaves that note off the map.</p>
         <p>Catalog matches have no world coordinate. Markers, projects, and accounts stay in this browser.</p>
         <p>Choosing Markers lets a right-click drop a marker and open its name, colour, and coordinates. The marker stays in this browser.</p>

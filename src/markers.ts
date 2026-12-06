@@ -4,12 +4,47 @@ import { storedNameError } from "./projects";
 import type { WorkspaceEdition, WorkspaceVersion } from "./workspace";
 import { withinAnyVerticalWorld, withinHorizontalWorld } from "./worldBounds";
 
+export const markerColors = ["white", "red", "orange", "yellow", "green", "cyan", "blue", "purple"] as const;
+
+export type MarkerColor = (typeof markerColors)[number];
+
+const markerColorLabels: Record<MarkerColor, string> = {
+  white: "White",
+  red: "Red",
+  orange: "Orange",
+  yellow: "Yellow",
+  green: "Green",
+  cyan: "Cyan",
+  blue: "Blue",
+  purple: "Purple",
+};
+
+export function markerColorLabel(color: MarkerColor): string {
+  return markerColorLabels[color];
+}
+
+export const markerPinHex: Record<MarkerColor, string> = {
+  white: "#f4f7fb",
+  red: "#d64545",
+  orange: "#e07a2f",
+  yellow: "#e2c044",
+  green: "#3c9d5a",
+  cyan: "#2aa7b8",
+  blue: "#3b6fd6",
+  purple: "#8a4fd0",
+};
+
+export function acceptedMarkerColor(value: unknown): MarkerColor | undefined {
+  return markerColors.find((color) => color === value);
+}
+
 /** A guest marker on the simulated view. It has no generated world coordinate. */
 export type SimulatedMarker = {
   id: string;
   name: string;
   x: number;
   z: number;
+  color?: MarkerColor;
   dimension?: Dimension;
   seed?: string;
   edition?: WorkspaceEdition;
@@ -50,11 +85,13 @@ export function readMarkers(storage: Storage): SimulatedMarker[] {
       const projectLink = linkedProjectId && linkedPlacement !== undefined
         ? { linkedProjectId, linkedProjectPlacementY: linkedPlacement }
         : {};
+      const color = acceptedMarkerColor(marker.color);
       return [{
         id: marker.id,
         name: marker.name,
         x,
         z,
+        ...(color ? { color } : {}),
         ...(dimension ? { dimension } : {}),
         ...(seed ? { seed } : {}),
         ...(edition ? { edition } : {}),
@@ -83,6 +120,7 @@ export function replaceMarker(markers: readonly SimulatedMarker[], next: Simulat
   return markers.map((marker) => {
     if (marker.id !== next.id) return marker;
     const kept = { ...marker, name: next.name };
+    if (next.color) kept.color = next.color;
     delete kept.linkedProjectId;
     delete kept.linkedProjectPlacementY;
     if (!next.linkedProjectId) return kept;
@@ -458,6 +496,7 @@ export function markerMetadata(marker: SimulatedMarker): string {
     x: number;
     z: number;
     origin: "simulated";
+    color?: MarkerColor;
     dimension?: Dimension;
     seed?: string;
     edition?: WorkspaceEdition;
@@ -470,6 +509,7 @@ export function markerMetadata(marker: SimulatedMarker): string {
     z: marker.z,
     origin: "simulated",
   };
+  if (marker.color) record.color = marker.color;
   if (marker.dimension) record.dimension = marker.dimension;
   if (marker.seed) record.seed = marker.seed;
   if (marker.edition) record.edition = marker.edition;

@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type FormEvent, type PointerEvent as ReactPointerEvent } from "react";
 import {
   Blocks,
   Bookmark,
@@ -79,7 +79,7 @@ import {
 } from "./foundation";
 import { themes, type ThemeId } from "./themes";
 import { MapCanvas, type MapCameraHandle } from "./map/MapCanvas";
-import { clearMarkers, markerCoordinateDifference, markerRouteEndDifference, markerWaypointDifference, markerSitePointDifference, markerDimensionDifference, markerDimensionNote, markerEditionDifference, markerEditionNote, markerMetadata, markerVersionNote, markerProjectNote, markerRouteProjectNote, markerMissingRouteProjectNote, markerMeasureProjectNote, markerMissingMeasureProjectNote, markerMeasureProjectDifference, markerRouteProjectDifference, markerProjectPlacementDifference, markerSeedDifference, markerSeedNote, markerVersionDifference, missingMarkerDimensionNote, markerMissingWorkspaceDimensionNote, missingMarkerEditionNote, markerMissingWorkspaceEditionNote, missingMarkerPlacementNote, markerMissingWorkspacePlacementNote, markerOffListedSiteNote, markerOnListedSiteNote, listedSiteMissingMarkerNote, listedSiteLinkedMarkerNote, missingMarkerProjectNote, markerMissingLocalProjectNote, missingMarkerSeedNote, markerMissingWorkspaceSeedNote, missingMarkerVersionNote, markerMissingWorkspaceVersionNote, readMarkers, replaceMarker, viewMarkerSentence, writeMarkers, type SimulatedMarker } from "./markers";
+import { clearMarkers, markerColors, markerColorLabel, markerPinHex, type MarkerColor, markerCoordinateDifference, markerRouteEndDifference, markerWaypointDifference, markerSitePointDifference, markerDimensionDifference, markerDimensionNote, markerEditionDifference, markerEditionNote, markerMetadata, markerVersionNote, markerProjectNote, markerRouteProjectNote, markerMissingRouteProjectNote, markerMeasureProjectNote, markerMissingMeasureProjectNote, markerMeasureProjectDifference, markerRouteProjectDifference, markerProjectPlacementDifference, markerSeedDifference, markerSeedNote, markerVersionDifference, missingMarkerDimensionNote, markerMissingWorkspaceDimensionNote, missingMarkerEditionNote, markerMissingWorkspaceEditionNote, missingMarkerPlacementNote, markerMissingWorkspacePlacementNote, markerOffListedSiteNote, markerOnListedSiteNote, listedSiteMissingMarkerNote, listedSiteLinkedMarkerNote, missingMarkerProjectNote, markerMissingLocalProjectNote, missingMarkerSeedNote, markerMissingWorkspaceSeedNote, missingMarkerVersionNote, markerMissingWorkspaceVersionNote, readMarkers, replaceMarker, viewMarkerSentence, writeMarkers, type SimulatedMarker } from "./markers";
 import { bridgeSpanSentence, chunkLabel, chunkSpan, clearMeasure, elevationDistinction, horizontalDistance, measureDimensionNote, measureMissingDimensionNote, measureDistanceSentence, measureElevationSentence, measureMetadata, measureProjectNote, measurePlacementElevationMatchNote, measureProjectMarkerNote, measureMissingRouteProjectNote, measureMissingMarkerProjectNote, measureMissingProjectNote, measureMissingWorkspacePlacementNote, measureEndOffListedSiteNote, measureEndOnListedSiteNote, listedSiteMissingMeasureEndNote, listedSiteLinkedMeasureEndNote, listedSiteMissingMeasureWaypointNote, listedSiteLinkedMeasureWaypointNote, measureWaypointOffListedSiteNote, measureWaypointOnListedSiteNote, measureMissingWaypointNote, measurePresentWaypointNote, measurePlacementElevationNote, measureProposedHeightNote, measureEditionNote, measureMissingEditionNote, measureSamePoint, measureSameEndsLeaveNote, measureWaypointEndNote, measureSeedNote, measureMissingSeedNote, measureVersionNote, measureMissingVersionNote, measuredLength, measuredSpan, planLength, railFixtureSentence, readMeasure, tunnelLengthSentence, writeMeasure, type SavedMeasure } from "./measure";
 import { readRoutes, replaceRoute, acceptedRouteKind, clearRoutes, lengthTradeoff, linkedProjectNote, linkedSiteMoveNote, linkedSiteNote, missingLinkedProjectNote, routeMissingLocalProjectNote, missingLinkedSiteNote, routeMissingListedSiteNote, routeMissingListedSitePointNote, routeUnlistedSiteNote, routeMovedListedSiteNote, routeMatchedListedSiteNote, routeEndOffListedSiteNote, routeEndOnListedSiteNote, routeWaypointOffListedSiteNote, routeWaypointOnListedSiteNote, listedSiteMissingRouteNote, listedSiteLinkedRouteNote, listedSiteMissingRouteEndNote, listedSiteLinkedRouteEndNote, listedSiteMissingRouteWaypointNote, listedSiteLinkedRouteWaypointNote, routeMissingWaypointNote, routePresentWaypointNote, routeMissingKindNote, routePresentKindNote, routeMissingElevationNote, missingLinkedSitePointNote, missingRouteProjectPlacementNote, routeMissingWorkspacePlacementNote, missingRouteDimensionNote, routeMissingWorkspaceDimensionNote, routeMissingWorkspaceSeedNote, missingRouteEditionNote, routeMissingWorkspaceEditionNote, missingRouteElevationNote, missingRouteKindNote, missingRouteSeedNote, markerRouteEndNote, markerSitePointNote, markerWaypointNote, routeSitePointEndNote, routeSitePointWaypointNote, routeSameEndsLeaveNote, routeWaypointEndNote, routePlacementElevationMatchNote, routeProjectMarkerNote, routeMissingMarkerProjectNote, routeMeasureProjectNote, routeMissingMeasureProjectNote, routePlacementElevationNote, measureMarkerNote, measureSitePointNote, measureWaypointMarkerNote, measureRouteEndsNote, measureRouteEndWaypointNote, measureRouteWaypointEndNote, measureRouteWaypointNote, measureSitePointWaypointNote, missingRouteVersionNote, routeMissingWorkspaceVersionNote, missingRouteWaypointNote, repeatedName, routeActionName, routeDimensionNote, routeKindSentence, routeMetadata, routeEditionNote, routeProposedHeightNote, routeSeedNote, routeSummary, routeVersionNote, shortestLengthSentence, writeRoutes, type SimulatedRoute } from "./routes";
 import { approximateScenicColumns, clearScenicColumns, obstructedScenicColumns, scenicView } from "./scenic";
@@ -445,6 +445,7 @@ export function App() {
   const accountDialogRef = useRef<HTMLDialogElement>(null);
   const projectsDialogRef = useRef<HTMLDialogElement>(null);
   const helpDialogRef = useRef<HTMLDialogElement>(null);
+  const markerDialogRef = useRef<HTMLDialogElement>(null);
   const searchRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<HTMLElement>(null);
   const mapCameraRef = useRef<MapCameraHandle>(null);
@@ -479,6 +480,8 @@ export function App() {
   const [ground, setGround] = useState<GroundGrid | null>(null);
   const [markers, setMarkers] = useState<SimulatedMarker[]>(() => readMarkers(window.localStorage));
   const [markerName, setMarkerName] = useState("Camp");
+  const [markerColor, setMarkerColor] = useState<MarkerColor>("white");
+  const [markerDraft, setMarkerDraft] = useState<{ x: number; z: number } | null>(null);
   const [markerProjectId, setMarkerProjectId] = useState("");
   const [editingMarkerId, setEditingMarkerId] = useState<string | null>(null);
   const [savedMeasure] = useState(() => readMeasure(window.localStorage));
@@ -868,7 +871,107 @@ export function App() {
     }
   }
 
+  function mapPoint(event: { clientX: number; clientY: number }): { x: number; z: number } {
+    const rect = mapRef.current?.getBoundingClientRect();
+    const centerX = rect ? rect.left + rect.width / 2 : 0;
+    const centerY = rect ? rect.top + rect.height / 2 : 0;
+    const blocksPerPixel = 16 / view.zoom;
+    return {
+      x: clampHorizontal(view.x + Math.round((event.clientX - centerX) * blocksPerPixel)),
+      z: clampHorizontal(view.z + Math.round((event.clientY - centerY) * blocksPerPixel)),
+    };
+  }
+
+  function showMarkerDialog() {
+    const dialog = markerDialogRef.current;
+    if (!dialog) return;
+    if (typeof dialog.showModal === "function" && !dialog.open) dialog.showModal();
+    else dialog.setAttribute("open", "");
+  }
+
+  function closeMarkerDialog() {
+    const dialog = markerDialogRef.current;
+    if (!dialog) return;
+    if (typeof dialog.close === "function") dialog.close();
+    dialog.removeAttribute("open");
+  }
+
+  function openMarkerDialog(point: { x: number; z: number }, existing?: SimulatedMarker) {
+    setMarkerDraft({ x: point.x, z: point.z });
+    setEditingMarkerId(existing?.id ?? null);
+    setMarkerName(existing?.name ?? "Camp");
+    setMarkerColor(existing?.color ?? "white");
+    if (existing) setMarkerProjectId(existing.linkedProjectId ?? "");
+    showMarkerDialog();
+  }
+
+  function markerBiomeLabel(x: number, z: number): string {
+    if (!prediction) return "unknown";
+    const cell = prediction.cells.find((item) => {
+      const originX = Number(item.x);
+      const originZ = Number(item.z);
+      return x >= originX && x < originX + prediction.step && z >= originZ && z < originZ + prediction.step;
+    });
+    if (!cell) return "unknown";
+    const name = cell.registryId.startsWith("minecraft:") ? cell.registryId.slice("minecraft:".length) : cell.registryId;
+    return `${name}. Predicted, approximate.`;
+  }
+
+  function markerHeightLabel(x: number, z: number): string {
+    const sample = ground?.samples.find((item) => Number(item.x) === x && Number(item.z) === z);
+    return sample ? `${sample.y}. Approximate.` : "unknown";
+  }
+
+  function commitMarker(event: FormEvent) {
+    event.preventDefault();
+    const existing = editingMarkerId ? markers.find((marker) => marker.id === editingMarkerId) : undefined;
+    const point = existing ?? markerDraft;
+    if (!point) return;
+    const name = markerName.trim() || "Marker";
+    const markerNameError = storedNameError(name);
+    if (markerNameError) {
+      notify(markerNameError);
+      return;
+    }
+    const markerSeed = signedSeed(seed.trim());
+    const linkedProject = projects.find((project) => project.id === markerProjectId);
+    const projectLink = markerProjectId === ""
+      ? {}
+      : linkedProject
+        ? { linkedProjectId: linkedProject.id, linkedProjectPlacementY: linkedProject.placementY ?? null }
+        : { linkedProjectId: markerProjectId, linkedProjectPlacementY: existing?.linkedProjectPlacementY ?? null };
+    const next = editingMarkerId
+      ? replaceMarker(markers, { id: editingMarkerId, name, x: point.x, z: point.z, color: markerColor, ...projectLink, origin: "simulated" })
+      : [
+        ...markers,
+        {
+          id: crypto.randomUUID(),
+          name,
+          x: point.x,
+          z: point.z,
+          color: markerColor,
+          dimension,
+          ...(markerSeed ? { seed: markerSeed } : {}),
+          edition,
+          versionLabel,
+          ...projectLink,
+          origin: "simulated" as const,
+        },
+      ];
+    setMarkers(next);
+    setEditingMarkerId(null);
+    setMarkerDraft(null);
+    try {
+      writeMarkers(window.localStorage, next);
+      notify(editingMarkerId ? "Updated the simulated marker." : "Saved a simulated marker in this browser.");
+      closeMarkerDialog();
+    } catch {
+      notify("This browser did not keep the marker.");
+    }
+  }
+
   function beginPan(event: ReactPointerEvent<HTMLElement>) {
+    if (event.button !== 0) return;
     const target = event.target;
     if (!(target instanceof Element) || target.closest("form, button, input, a, select")) return;
     dragRef.current = { id: event.pointerId, x: event.clientX, y: event.clientY, originX: view.x, originZ: view.z };
@@ -983,8 +1086,37 @@ export function App() {
           onPointerDown={beginPan}
           onPointerMove={movePan}
           onPointerUp={() => { dragRef.current = null; }}
+          onContextMenu={(event) => {
+            if (tool !== "markers") return;
+            const target = event.target;
+            if (target instanceof Element && target.closest("form, button, input, a, select, dialog")) return;
+            event.preventDefault();
+            openMarkerDialog(mapPoint(event));
+          }}
         >
           <MapCanvas ref={mapCameraRef} tiles={tiles} onStepZoom={changeZoom} />
+          {layers.markers ? markers.map((marker) => (
+            <button
+              key={marker.id}
+              type="button"
+              className="marker-pin"
+              aria-label={`${repeatedName(markers, marker)} pin`}
+              style={{
+                left: `calc(50% + ${((marker.x - view.x) * view.zoom) / 16}px)`,
+                top: `calc(50% + ${((marker.z - view.z) * view.zoom) / 16}px)`,
+                background: markerPinHex[marker.color ?? "white"],
+              }}
+              onClick={(event) => {
+                event.stopPropagation();
+                openMarkerDialog(marker, marker);
+              }}
+              onContextMenu={(event) => {
+                event.preventDefault();
+                event.stopPropagation();
+                openMarkerDialog(marker, marker);
+              }}
+            />
+          )) : null}
           <div className="map-placeholder">
             <div style={{ opacity: layers.opacity / 100 }}>
             {prediction ? (
@@ -1661,53 +1793,8 @@ export function App() {
               </form>
             ) : null}
             {tool === "markers" ? (
-              <form
-                className="foundation-panel"
-                onSubmit={(event) => {
-                  event.preventDefault();
-                  const name = markerName.trim() || "Marker";
-                  const markerNameError = storedNameError(name);
-                  if (markerNameError) {
-                    notify(markerNameError);
-                    return;
-                  }
-                  const markerSeed = signedSeed(seed.trim());
-                  const linkedProject = projects.find((project) => project.id === markerProjectId);
-                  const existingMarker = editingMarkerId ? markers.find((marker) => marker.id === editingMarkerId) : undefined;
-                  const projectLink = markerProjectId === ""
-                    ? {}
-                    : linkedProject
-                      ? { linkedProjectId: linkedProject.id, linkedProjectPlacementY: linkedProject.placementY ?? null }
-                      : { linkedProjectId: markerProjectId, linkedProjectPlacementY: existingMarker?.linkedProjectPlacementY ?? null };
-                  const next = editingMarkerId
-                    ? replaceMarker(markers, { id: editingMarkerId, name, x: view.x, z: view.z, ...projectLink, origin: "simulated" })
-                    : [
-                      ...markers,
-                      {
-                        id: crypto.randomUUID(),
-                        name,
-                        x: view.x,
-                        z: view.z,
-                        dimension,
-                        ...(markerSeed ? { seed: markerSeed } : {}),
-                        edition,
-                        versionLabel,
-                        ...projectLink,
-                        origin: "simulated" as const,
-                      },
-                    ];
-                  setMarkers(next);
-                  setEditingMarkerId(null);
-                  try {
-                    writeMarkers(window.localStorage, next);
-                    notify(editingMarkerId ? "Updated the simulated marker." : "Saved a simulated marker in this browser.");
-                  } catch {
-                    notify("This browser did not keep the marker.");
-                  }
-                }}
-              >
-                <small>Simulated marker. Not a generated location.</small>
-                <label>Name<input aria-label="Marker name" value={markerName} onChange={(event) => setMarkerName(event.target.value)} /></label>
+              <div className="foundation-panel marker-dock">
+                <small>Right-click the map to drop a marker.</small>
                 <label>
                   Linked project
                   <select aria-label="Marker linked project" value={markerProjectId} onChange={(event) => setMarkerProjectId(event.target.value)}>
@@ -1718,7 +1805,6 @@ export function App() {
                       : null}
                   </select>
                 </label>
-                <button type="submit">{editingMarkerId ? "Update marker" : "Save marker here"}</button>
                 {markerCoordinateDifference(markers) ? <small>{markerCoordinateDifference(markers)}</small> : null}
                 {markerRouteEndDifference(markers, routes) ? <small>{markerRouteEndDifference(markers, routes)}</small> : null}
                 {markerMissingLocalProjectNote(markers, projects) ? <small>{markerMissingLocalProjectNote(markers, projects)}</small> : null}
@@ -1768,11 +1854,7 @@ export function App() {
                   <div key={marker.id}>
                     <button
                       type="button"
-                      onClick={() => {
-                        setEditingMarkerId(marker.id);
-                        setMarkerName(marker.name);
-                        setMarkerProjectId(marker.linkedProjectId ?? "");
-                      }}
+                      onClick={() => openMarkerDialog(marker, marker)}
                     >
                       {repeatedName(markers, marker)} {marker.x}, {marker.z}
                     </button>
@@ -1842,9 +1924,11 @@ export function App() {
                   clearMarkers(window.localStorage);
                   setMarkers([]);
                   setEditingMarkerId(null);
+                  setMarkerDraft(null);
+                  closeMarkerDialog();
                   notify("Cleared the saved markers. They were not generated locations.");
                 }}>Clear saved markers</button> : null}
-              </form>
+              </div>
             ) : null}
             {tool === "foundation" ? (
               <form
@@ -2254,6 +2338,28 @@ export function App() {
         ))}
         <button type="button" onClick={() => projectsDialogRef.current?.close()}>Close</button>
       </dialog>
+      <dialog ref={markerDialogRef} className="panel" aria-labelledby="marker-title" onCancel={() => closeMarkerDialog()}>
+        <h2 id="marker-title">Marker</h2>
+        <p>Simulated marker. Not a generated location.</p>
+        <form onSubmit={commitMarker}>
+          <label>Name<input aria-label="Marker name" value={markerName} onChange={(event) => setMarkerName(event.target.value)} /></label>
+          <label>
+            Colour
+            <select aria-label="Marker colour" value={markerColor} onChange={(event) => {
+              const next = markerColors.find((color) => color === event.target.value);
+              if (next) setMarkerColor(next);
+            }}>
+              {markerColors.map((color) => <option key={color} value={color}>{markerColorLabel(color)}</option>)}
+            </select>
+          </label>
+          <p>X {markerDraft?.x ?? "unknown"}</p>
+          <p>Y {markerDraft ? markerHeightLabel(markerDraft.x, markerDraft.z) : "unknown"}</p>
+          <p>Z {markerDraft?.z ?? "unknown"}</p>
+          <p>Biome {markerDraft ? markerBiomeLabel(markerDraft.x, markerDraft.z) : "unknown"}</p>
+          <button type="submit">{editingMarkerId ? "Update marker" : "Save marker here"}</button>
+          <button type="button" onClick={() => closeMarkerDialog()}>Cancel</button>
+        </form>
+      </dialog>
       <dialog ref={helpDialogRef} className="panel" aria-labelledby="help-title" onCancel={() => helpDialogRef.current?.close()}>
         <h2 id="help-title">Local testing</h2>
         <p>The map picture is a synthetic height fixture. It is not a generated Minecraft world.</p>
@@ -2265,6 +2371,7 @@ export function App() {
         <p>The density sample does not place snow or ice.</p>
         <p>The density sample does not place snowy trees.</p>
         <p>Catalog matches have no world coordinate. Markers, projects, and accounts stay in this browser.</p>
+        <p>Choosing Markers lets a right-click drop a marker and open its name, colour, and coordinates. The marker stays in this browser.</p>
         <p>A saved route and a measurement use horizontal length. Either can include one waypoint. Elevation is unknown. The chunk label follows the view and is not a generated chunk.</p>
         <p>A measurement, a route, a marker, and a planning site name the chunk that contains those coordinates. Hiding view coordinates hides the view chunk.</p>
         <p>The view can move to a saved marker without moving the marker. A route names a linked site's chunk only while that site is listed.</p>

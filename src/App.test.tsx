@@ -2125,10 +2125,31 @@ describe("exploration shell", () => {
     expect(screen.queryByRole("button", { name: "Delete Path 2" })).toBeNull();
   });
 
+  it("drops a marker from a right-click", () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Markers" }));
+    const dialog = document.getElementById("marker-title")?.closest("dialog");
+    expect(dialog instanceof HTMLDialogElement && dialog.open).toBe(false);
+    fireEvent.contextMenu(screen.getByRole("region", { name: "Illustrative Minecraft terrain reference" }));
+    expect(dialog instanceof HTMLDialogElement && dialog.open).toBe(true);
+    expect(screen.getByLabelText("Marker colour")).toBeTruthy();
+    expect(screen.getByText("Y unknown")).toBeTruthy();
+    expect(screen.getByText("Biome unknown")).toBeTruthy();
+    fireEvent.change(screen.getByLabelText("Marker colour"), { target: { value: "red" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save marker here" }));
+    const stored = JSON.parse(localStorage.getItem("3dmc.markers.v1") ?? "[]") as { x: number; z: number; color?: string }[];
+    expect(stored[0]?.x).toBe(0);
+    expect(stored[0]?.z).toBe(0);
+    expect(stored[0]?.color).toBe("red");
+    expect(screen.getByRole("button", { name: "Camp pin" })).toBeTruthy();
+  });
+
   it("numbers a repeated marker name on its controls", () => {
     render(<App />);
     fireEvent.click(screen.getByRole("button", { name: "Markers" }));
+    fireEvent.contextMenu(screen.getByRole("region", { name: "Illustrative Minecraft terrain reference" }));
     fireEvent.click(screen.getByRole("button", { name: "Save marker here" }));
+    fireEvent.contextMenu(screen.getByRole("region", { name: "Illustrative Minecraft terrain reference" }));
     fireEvent.click(screen.getByRole("button", { name: "Save marker here" }));
     expect(screen.getByRole("button", { name: "Camp 1 0, 0" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Show Camp 2" })).toBeTruthy();
@@ -2524,6 +2545,7 @@ describe("exploration shell", () => {
     fireEvent.click(screen.getByRole("button", { name: "Close" }));
     fireEvent.click(screen.getByRole("button", { name: "Markers" }));
     fireEvent.change(screen.getByLabelText("Marker linked project"), { target: { value: projectId } });
+    fireEvent.contextMenu(screen.getByRole("region", { name: "Illustrative Minecraft terrain reference" }));
     fireEvent.click(screen.getByRole("button", { name: "Save marker here" }));
     expect(screen.getByText("Linked to Lookout. placement Y 70. The marker was not moved.")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Camp 0, 0" })).toBeTruthy();
@@ -2549,8 +2571,10 @@ describe("exploration shell", () => {
     fireEvent.click(screen.getByRole("button", { name: "Close" }));
     fireEvent.click(screen.getByRole("button", { name: "Markers" }));
     fireEvent.change(screen.getByLabelText("Marker linked project"), { target: { value: projectId } });
+    fireEvent.contextMenu(screen.getByRole("region", { name: "Illustrative Minecraft terrain reference" }));
     fireEvent.click(screen.getByRole("button", { name: "Save marker here" }));
     fireEvent.change(screen.getByLabelText("Marker linked project"), { target: { value: "" } });
+    fireEvent.contextMenu(screen.getByRole("region", { name: "Illustrative Minecraft terrain reference" }));
     fireEvent.click(screen.getByRole("button", { name: "Save marker here" }));
     expect(screen.getByText("No linked project is saved. The marker was not moved.")).toBeTruthy();
     expect(screen.getByText("A saved marker has no linked project. The markers were not moved.")).toBeTruthy();
@@ -2703,6 +2727,7 @@ describe("exploration shell", () => {
     }]));
     render(<App />);
     fireEvent.click(screen.getByRole("button", { name: "Markers" }));
+    fireEvent.contextMenu(screen.getByRole("region", { name: "Illustrative Minecraft terrain reference" }));
     fireEvent.click(screen.getByRole("button", { name: "Save marker here" }));
     expect(screen.getByText("No edition is saved. The marker was not moved.")).toBeTruthy();
     const stored = JSON.parse(localStorage.getItem("3dmc.markers.v1") ?? "[]") as { name: string; edition?: string; x: number; z: number }[];
@@ -2722,6 +2747,7 @@ describe("exploration shell", () => {
     }]));
     render(<App />);
     fireEvent.click(screen.getByRole("button", { name: "Markers" }));
+    fireEvent.contextMenu(screen.getByRole("region", { name: "Illustrative Minecraft terrain reference" }));
     fireEvent.click(screen.getByRole("button", { name: "Save marker here" }));
     expect(screen.getByText("No version is saved. The marker was not moved.")).toBeTruthy();
     const stored = JSON.parse(localStorage.getItem("3dmc.markers.v1") ?? "[]") as { name: string; versionLabel?: string; x: number; z: number }[];
@@ -2741,6 +2767,7 @@ describe("exploration shell", () => {
     }]));
     render(<App />);
     fireEvent.click(screen.getByRole("button", { name: "Markers" }));
+    fireEvent.contextMenu(screen.getByRole("region", { name: "Illustrative Minecraft terrain reference" }));
     fireEvent.click(screen.getByRole("button", { name: "Save marker here" }));
     expect(screen.getByText("No seed is saved. The marker was not moved.")).toBeTruthy();
     const stored = JSON.parse(localStorage.getItem("3dmc.markers.v1") ?? "[]") as { name: string; seed?: string; x: number; z: number }[];
@@ -2760,6 +2787,7 @@ describe("exploration shell", () => {
     }]));
     render(<App />);
     fireEvent.click(screen.getByRole("button", { name: "Markers" }));
+    fireEvent.contextMenu(screen.getByRole("region", { name: "Illustrative Minecraft terrain reference" }));
     fireEvent.click(screen.getByRole("button", { name: "Save marker here" }));
     expect(screen.getByText("No dimension is saved. The marker was not moved.")).toBeTruthy();
     const stored = JSON.parse(localStorage.getItem("3dmc.markers.v1") ?? "[]") as { name: string; dimension?: string; x: number; z: number }[];
@@ -2865,8 +2893,10 @@ describe("exploration shell", () => {
   it("names saved markers that were not all saved for the same dimension", () => {
     render(<App />);
     fireEvent.click(screen.getByRole("button", { name: "Markers" }));
+    fireEvent.contextMenu(screen.getByRole("region", { name: "Illustrative Minecraft terrain reference" }));
     fireEvent.click(screen.getByRole("button", { name: "Save marker here" }));
     fireEvent.change(screen.getByLabelText("Dimension"), { target: { value: "Nether" } });
+    fireEvent.contextMenu(screen.getByRole("region", { name: "Illustrative Minecraft terrain reference" }));
     fireEvent.click(screen.getByRole("button", { name: "Save marker here" }));
     expect(screen.getByText("The saved markers were not all saved for the same dimension. The markers were not moved.")).toBeTruthy();
     const stored = JSON.parse(localStorage.getItem("3dmc.markers.v1") ?? "[]") as { dimension?: string; x: number; z: number }[];
@@ -2877,8 +2907,10 @@ describe("exploration shell", () => {
   it("names saved markers that were not all saved for the same seed", () => {
     render(<App />);
     fireEvent.click(screen.getByRole("button", { name: "Markers" }));
+    fireEvent.contextMenu(screen.getByRole("region", { name: "Illustrative Minecraft terrain reference" }));
     fireEvent.click(screen.getByRole("button", { name: "Save marker here" }));
     fireEvent.change(screen.getByLabelText("Seed"), { target: { value: "1" } });
+    fireEvent.contextMenu(screen.getByRole("region", { name: "Illustrative Minecraft terrain reference" }));
     fireEvent.click(screen.getByRole("button", { name: "Save marker here" }));
     expect(screen.getByText("The saved markers were not all saved for the same seed. The markers were not moved.")).toBeTruthy();
     const stored = JSON.parse(localStorage.getItem("3dmc.markers.v1") ?? "[]") as { seed?: string; x: number; z: number }[];
@@ -2889,8 +2921,10 @@ describe("exploration shell", () => {
   it("names saved markers that were not all saved for the same edition", () => {
     render(<App />);
     fireEvent.click(screen.getByRole("button", { name: "Markers" }));
+    fireEvent.contextMenu(screen.getByRole("region", { name: "Illustrative Minecraft terrain reference" }));
     fireEvent.click(screen.getByRole("button", { name: "Save marker here" }));
     fireEvent.change(screen.getByLabelText("Edition"), { target: { value: "Bedrock" } });
+    fireEvent.contextMenu(screen.getByRole("region", { name: "Illustrative Minecraft terrain reference" }));
     fireEvent.click(screen.getByRole("button", { name: "Save marker here" }));
     expect(screen.getByText("The saved markers were not all saved for the same edition. The markers were not moved.")).toBeTruthy();
     const stored = JSON.parse(localStorage.getItem("3dmc.markers.v1") ?? "[]") as { edition?: string; x: number; z: number }[];
@@ -2901,8 +2935,10 @@ describe("exploration shell", () => {
   it("names saved markers that were not all saved for the same version", () => {
     render(<App />);
     fireEvent.click(screen.getByRole("button", { name: "Markers" }));
+    fireEvent.contextMenu(screen.getByRole("region", { name: "Illustrative Minecraft terrain reference" }));
     fireEvent.click(screen.getByRole("button", { name: "Save marker here" }));
     fireEvent.change(screen.getByLabelText("Version"), { target: { value: "26.3" } });
+    fireEvent.contextMenu(screen.getByRole("region", { name: "Illustrative Minecraft terrain reference" }));
     fireEvent.click(screen.getByRole("button", { name: "Save marker here" }));
     expect(screen.getByText("The saved markers were not all saved for the same version. The markers were not moved.")).toBeTruthy();
     const stored = JSON.parse(localStorage.getItem("3dmc.markers.v1") ?? "[]") as { versionLabel?: string; x: number; z: number }[];
@@ -2934,6 +2970,7 @@ describe("exploration shell", () => {
     });
     fireEvent.click(screen.getByRole("button", { name: "Markers" }));
     fireEvent.change(screen.getByLabelText("Marker linked project"), { target: { value: projectId } });
+    fireEvent.contextMenu(screen.getByRole("region", { name: "Illustrative Minecraft terrain reference" }));
     fireEvent.click(screen.getByRole("button", { name: "Save marker here" }));
     expect(screen.getByText("Linked project dimension differs. The marker was not moved.")).toBeTruthy();
     expect(JSON.parse(localStorage.getItem("3dmc.markers.v1") ?? "[]")).toEqual([
@@ -2963,6 +3000,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("Linked project seed differs. The saved distance was not recalculated.")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Markers" }));
     fireEvent.change(screen.getByLabelText("Marker linked project"), { target: { value: projectId } });
+    fireEvent.contextMenu(screen.getByRole("region", { name: "Illustrative Minecraft terrain reference" }));
     fireEvent.click(screen.getByRole("button", { name: "Save marker here" }));
     expect(screen.getByText("Linked project seed differs. The marker was not moved.")).toBeTruthy();
     expect(JSON.parse(localStorage.getItem("3dmc.projects.v1") ?? "[]")[0].seed).toBe("847291630");
@@ -3580,6 +3618,7 @@ describe("exploration shell", () => {
   it("hides coordinates and marker names without deleting the marker", () => {
     render(<App />);
     fireEvent.click(screen.getByRole("button", { name: "Markers" }));
+    fireEvent.contextMenu(screen.getByRole("region", { name: "Illustrative Minecraft terrain reference" }));
     fireEvent.click(screen.getByRole("button", { name: "Save marker here" }));
     expect(screen.getByText("Saved markers: Camp. Simulated.")).toBeTruthy();
     expect(screen.getByText("View is at Camp. Simulated.")).toBeTruthy();
@@ -3689,6 +3728,7 @@ describe("exploration shell", () => {
     fireEvent.change(screen.getByLabelText("Version"), { target: { value: "1.21.11" } });
     expect(screen.queryByText("This measurement was saved for a different version. The distance was not recalculated.")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Markers" }));
+    fireEvent.contextMenu(screen.getByRole("region", { name: "Illustrative Minecraft terrain reference" }));
     fireEvent.click(screen.getByRole("button", { name: "Save marker here" }));
     expect(screen.getByText("Simulated marker. Not a generated location.")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Camp 0, 0" })).toBeTruthy();
@@ -3763,6 +3803,7 @@ describe("exploration shell", () => {
   it("names a saved marker when the dimension differs", () => {
     render(<App />);
     fireEvent.click(screen.getByRole("button", { name: "Markers" }));
+    fireEvent.contextMenu(screen.getByRole("region", { name: "Illustrative Minecraft terrain reference" }));
     fireEvent.click(screen.getByRole("button", { name: "Save marker here" }));
     expect(screen.queryByText("This marker was saved for a different dimension. The coordinates were not moved.")).toBeNull();
     fireEvent.change(screen.getByLabelText("Dimension"), { target: { value: "Nether" } });
@@ -3776,6 +3817,7 @@ describe("exploration shell", () => {
   it("names a saved marker when the seed differs", () => {
     render(<App />);
     fireEvent.click(screen.getByRole("button", { name: "Markers" }));
+    fireEvent.contextMenu(screen.getByRole("region", { name: "Illustrative Minecraft terrain reference" }));
     fireEvent.click(screen.getByRole("button", { name: "Save marker here" }));
     expect(screen.queryByText("This marker was saved for a different seed. The coordinates were not moved.")).toBeNull();
     fireEvent.change(screen.getByLabelText("Seed"), { target: { value: "1" } });
@@ -3789,6 +3831,7 @@ describe("exploration shell", () => {
   it("names a saved marker when the edition differs", () => {
     render(<App />);
     fireEvent.click(screen.getByRole("button", { name: "Markers" }));
+    fireEvent.contextMenu(screen.getByRole("region", { name: "Illustrative Minecraft terrain reference" }));
     fireEvent.click(screen.getByRole("button", { name: "Save marker here" }));
     expect(screen.queryByText("This marker was saved for a different edition. The coordinates were not moved.")).toBeNull();
     fireEvent.change(screen.getByLabelText("Edition"), { target: { value: "Bedrock" } });
@@ -3802,6 +3845,7 @@ describe("exploration shell", () => {
   it("names a saved marker when the version differs", () => {
     render(<App />);
     fireEvent.click(screen.getByRole("button", { name: "Markers" }));
+    fireEvent.contextMenu(screen.getByRole("region", { name: "Illustrative Minecraft terrain reference" }));
     fireEvent.click(screen.getByRole("button", { name: "Save marker here" }));
     expect(screen.queryByText("This marker was saved for a different version. The coordinates were not moved.")).toBeNull();
     fireEvent.change(screen.getByLabelText("Version"), { target: { value: "26.3" } });
@@ -3817,17 +3861,19 @@ describe("exploration shell", () => {
     Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText } });
     render(<App />);
     fireEvent.click(screen.getByRole("button", { name: "Markers" }));
+    fireEvent.contextMenu(screen.getByRole("region", { name: "Illustrative Minecraft terrain reference" }));
     fireEvent.click(screen.getByRole("button", { name: "Save marker here" }));
     fireEvent.click(screen.getByRole("button", { name: "Copy Camp metadata" }));
     expect(screen.getByRole("status").textContent).toBe("Copied marker metadata. It has no terrain.");
     const copied = JSON.parse(String(writeText.mock.calls[0]?.[0])) as Record<string, unknown>;
-    expect(copied).toEqual({ name: "Camp", x: 0, z: 0, origin: "simulated", dimension: "Overworld", seed: "847291630", edition: "Java", versionLabel: "1.21.11" });
+    expect(copied).toEqual({ name: "Camp", x: 0, z: 0, color: "white", origin: "simulated", dimension: "Overworld", seed: "847291630", edition: "Java", versionLabel: "1.21.11" });
     expect(copied.terrain).toBeUndefined();
   });
 
   it("renames a marker without moving it", () => {
     render(<App />);
     fireEvent.click(screen.getByRole("button", { name: "Markers" }));
+    fireEvent.contextMenu(screen.getByRole("region", { name: "Illustrative Minecraft terrain reference" }));
     fireEvent.click(screen.getByRole("button", { name: "Save marker here" }));
     fireEvent.click(screen.getByRole("button", { name: "Camp 0, 0" }));
     fireEvent.change(screen.getByLabelText("Marker name"), { target: { value: "Lookout" } });
@@ -3842,6 +3888,7 @@ describe("exploration shell", () => {
   it("keeps a marker chunk when the view moves", () => {
     render(<App />);
     fireEvent.click(screen.getByRole("button", { name: "Markers" }));
+    fireEvent.contextMenu(screen.getByRole("region", { name: "Illustrative Minecraft terrain reference" }));
     fireEvent.click(screen.getByRole("button", { name: "Save marker here" }));
     expect(screen.getAllByText("Chunk 0, 0. Not a generated chunk.").length).toBeGreaterThan(0);
     fireEvent.change(screen.getByLabelText("X"), { target: { value: "20" } });
@@ -3855,6 +3902,7 @@ describe("exploration shell", () => {
   it("moves the view to a marker without moving the marker", () => {
     render(<App />);
     fireEvent.click(screen.getByRole("button", { name: "Markers" }));
+    fireEvent.contextMenu(screen.getByRole("region", { name: "Illustrative Minecraft terrain reference" }));
     fireEvent.click(screen.getByRole("button", { name: "Save marker here" }));
     fireEvent.change(screen.getByLabelText("X"), { target: { value: "20" } });
     fireEvent.change(screen.getByLabelText("Z"), { target: { value: "0" } });
@@ -3895,6 +3943,7 @@ describe("exploration shell", () => {
   it("stays at a marker when the view is already there", () => {
     render(<App />);
     fireEvent.click(screen.getByRole("button", { name: "Markers" }));
+    fireEvent.contextMenu(screen.getByRole("region", { name: "Illustrative Minecraft terrain reference" }));
     fireEvent.click(screen.getByRole("button", { name: "Save marker here" }));
     fireEvent.click(screen.getByRole("button", { name: "Show Camp" }));
     expect(screen.getByRole("status").textContent).toBe("Simulated view is already at the marker.");
@@ -4028,6 +4077,7 @@ describe("exploration shell", () => {
   it("clears saved markers and leaves the view", () => {
     render(<App />);
     fireEvent.click(screen.getByRole("button", { name: "Markers" }));
+    fireEvent.contextMenu(screen.getByRole("region", { name: "Illustrative Minecraft terrain reference" }));
     fireEvent.click(screen.getByRole("button", { name: "Save marker here" }));
     fireEvent.click(screen.getByRole("button", { name: "Clear saved markers" }));
     expect(screen.getByRole("status").textContent).toBe("Cleared the saved markers. They were not generated locations.");
@@ -4056,6 +4106,7 @@ describe("exploration shell", () => {
   it("keeps a saved marker when the site limit removes the fixture sites", () => {
     render(<App />);
     fireEvent.click(screen.getByRole("button", { name: "Markers" }));
+    fireEvent.contextMenu(screen.getByRole("region", { name: "Illustrative Minecraft terrain reference" }));
     fireEvent.click(screen.getByRole("button", { name: "Save marker here" }));
     fireEvent.click(screen.getByRole("button", { name: "Build planning" }));
     fireEvent.change(screen.getByLabelText("Maximum site total"), { target: { value: "0" } });

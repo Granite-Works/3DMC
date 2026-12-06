@@ -19,16 +19,20 @@ type MapCanvasProps = {
   ref?: Ref<MapCameraHandle>;
   tiles?: MapTile[] | null;
   onStepZoom?: (direction: 1 | -1) => void;
+  onPictureLost?: () => void;
 };
 
-export function MapCanvas({ ref, tiles = null, onStepZoom }: MapCanvasProps) {
+export function MapCanvas({ ref, tiles = null, onStepZoom, onPictureLost }: MapCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const viewRef = useRef<SyntheticView | null>(null);
   const rendererRef = useRef<THREE.WebGLRenderer | null>(null);
   const tilesRef = useRef(tiles);
   const zoomRef = useRef(onStepZoom);
+  const pictureLostRef = useRef(onPictureLost);
+  const lostRef = useRef(false);
   tilesRef.current = tiles;
   zoomRef.current = onStepZoom;
+  pictureLostRef.current = onPictureLost;
 
   useImperativeHandle(ref, () => ({
     zoomBy(multiplier: number) {
@@ -45,19 +49,26 @@ export function MapCanvas({ ref, tiles = null, onStepZoom }: MapCanvasProps) {
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return undefined;
+    let drag: { x: number; y: number } | null = null;
+    const onLost = () => {
+      lostRef.current = true;
+      drag = null;
+      pictureLostRef.current?.();
+    };
+    canvas.addEventListener("webglcontextlost", onLost);
     let renderer: THREE.WebGLRenderer;
     let view: SyntheticView;
     try {
       renderer = new THREE.WebGLRenderer({ canvas, antialias: false });
       view = createSyntheticView();
     } catch {
-      return undefined;
+      return () => canvas.removeEventListener("webglcontextlost", onLost);
     }
     viewRef.current = view;
     rendererRef.current = renderer;
-    let drag: { x: number; y: number } | null = null;
 
     const draw = () => {
+      if (lostRef.current) return;
       const width = Math.max(canvas.clientWidth, 1);
       const height = Math.max(canvas.clientHeight, 1);
       renderer.setSize(width, height, false);
@@ -112,6 +123,7 @@ export function MapCanvas({ ref, tiles = null, onStepZoom }: MapCanvasProps) {
     }
 
     return () => {
+      canvas.removeEventListener("webglcontextlost", onLost);
       canvas.removeEventListener("pointerdown", onDown);
       canvas.removeEventListener("pointermove", onMove);
       canvas.removeEventListener("pointerup", onUp);
@@ -134,7 +146,7 @@ export function MapCanvas({ ref, tiles = null, onStepZoom }: MapCanvasProps) {
     const view = viewRef.current;
     const renderer = rendererRef.current;
     const canvas = canvasRef.current;
-    if (!view || !renderer || !canvas || !(view.camera instanceof THREE.OrthographicCamera)) return;
+    if (!view || !renderer || !canvas || lostRef.current || !(view.camera instanceof THREE.OrthographicCamera)) return;
     const camera = view.camera;
     const existing = view.scene.getObjectByName("predicted-biomes");
     if (existing) {

@@ -220,6 +220,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("Saved routes with a waypoint off a listed site say so when a site is listed. The routes are not changed.")).toBeTruthy();
     expect(screen.getByText("Saved routes with a waypoint at a listed site say so when a site is listed. The routes are not changed.")).toBeTruthy();
     expect(screen.getByText("A listed site that no saved route names says so when a route is saved. The routes are not changed.")).toBeTruthy();
+    expect(screen.getByText("A listed site that a saved route names says so when a route is saved. The routes are not changed.")).toBeTruthy();
     expect(screen.getByText("A saved route with no proposed elevation says so when another saved route has one. The length stays horizontal.")).toBeTruthy();
     expect(screen.getByText("A saved route with no waypoint says so when another saved route has one. The ends stay.")).toBeTruthy();
     expect(screen.getByText("A saved route with no kind says so when another saved route has one. The ends stay.")).toBeTruthy();
@@ -761,6 +762,19 @@ describe("exploration shell", () => {
     render(<App />);
     fireEvent.click(screen.getByRole("button", { name: "Infrastructure" }));
     expect(screen.getByText("A listed site is not linked from a saved route. The routes were not changed.")).toBeTruthy();
+    const stored = JSON.parse(localStorage.getItem("3dmc.routes.v1") ?? "[]") as { toX: number; linkedSiteId?: string }[];
+    expect(stored[0]?.toX).toBe(3);
+    expect(stored[0]?.linkedSiteId).toBe("ground-66");
+  });
+
+  it("names a listed site that a saved route links", () => {
+    localStorage.setItem("3dmc.routes.v1", JSON.stringify([{
+      id: "a", name: "Path", fromX: 0, fromZ: 0, toX: 3, toZ: 0, origin: "simulated",
+      linkedSiteId: "ground-66",
+    }]));
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Infrastructure" }));
+    expect(screen.getByText("A listed site is linked from a saved route. The routes were not changed.")).toBeTruthy();
     const stored = JSON.parse(localStorage.getItem("3dmc.routes.v1") ?? "[]") as { toX: number; linkedSiteId?: string }[];
     expect(stored[0]?.toX).toBe(3);
     expect(stored[0]?.linkedSiteId).toBe("ground-66");

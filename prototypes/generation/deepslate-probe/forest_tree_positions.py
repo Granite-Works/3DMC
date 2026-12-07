@@ -8,6 +8,7 @@ source. The default index stays 2, the forest file index.
 
 from __future__ import annotations
 
+import struct
 import sys
 
 STEP = 9
@@ -77,6 +78,10 @@ class FeatureRandom:
         high = self.next(32)
         low = self.next(32)
         return _s64((_s64(high) << 32) + _s64(low))
+
+    def next_float(self) -> float:
+        sample = float(self.next(24))
+        return struct.unpack(">f", struct.pack(">f", sample * struct.unpack(">f", struct.pack(">f", 5.9604645e-8))[0]))[0]
 
     def next_int(self, bound: int) -> int:
         if bound & (bound - 1) == 0:

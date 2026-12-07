@@ -621,3 +621,4 @@ Coordination history only. Product acceptance results stay in the completion led
 - The surface-water filter passes when the world-surface height minus the ocean-floor height is at most its stored maximum. It does not read the random or the position Y. The placement was not run. GEN-04 stays failed.
 - The block-predicate filter passes when its predicate accepts the level and the position. It does not read the random. The placement was not run. GEN-04 stays failed.
 - The rarity filter passes when a float draw is strictly below one divided by its stored chance. An equal draw fails. It does not read the position. The placement was not run. GEN-04 stays failed.
+- Height-range placement emits one position. It keeps X and Z and replaces Y with one sample from its height provider. The placement was not run. GEN-04 stays failed.

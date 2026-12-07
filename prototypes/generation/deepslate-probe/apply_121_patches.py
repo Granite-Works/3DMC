@@ -76,6 +76,11 @@ export default function md5(value: string, options?: { asBytes?: boolean }): num
     data_text = data_input.read_text(encoding="utf-8")
     if not data_text.startswith("// @ts-nocheck"):
         data_input.write_text("// @ts-nocheck\n" + data_text, encoding="utf-8")
+    replace(
+        ROOT / "src/math/Util.ts",
+        "\tlet seed = BigInt(x * 3129871) ^ BigInt(z) * BigInt(116129781) ^ BigInt(y)\n\tseed = seed * seed * BigInt(42317861) + seed * BigInt(11)\n\treturn seed >> BigInt(16)\n",
+        "\tlet seed = BigInt.asIntN(64, BigInt.asIntN(32, BigInt(x) * BigInt(3129871)) ^ BigInt(z) * BigInt(116129781) ^ BigInt(y))\n\tseed = BigInt.asIntN(64, BigInt.asIntN(64, seed * seed * BigInt(42317861)) + BigInt.asIntN(64, seed * BigInt(11)))\n\treturn seed >> BigInt(16)\n",
+    )
     apply_generation_fixes()
     print("patched", ROOT)
 

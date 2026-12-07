@@ -259,6 +259,11 @@ def main() -> None:
         "case 'y_above': return new YAbove(\n\t\t\t\tVerticalAnchor.fromJson(root.anchor),\n\t\t\t\tJson.readInt(root.surface_depth_multiplier) ?? 0,\n\t\t\t\tJson.readBoolean(root.add_surface_depth) ?? false,\n\t\t\t)",
         "case 'y_above': return new YAbove(\n\t\t\t\tVerticalAnchor.fromJson(root.anchor),\n\t\t\t\tJson.readInt(root.surface_depth_multiplier) ?? 0,\n\t\t\t\tJson.readBoolean(root.add_stone_depth) ?? false,\n\t\t\t)",
     )
+    replace(
+        ROOT / "src/math/Util.ts",
+        "let seed = BigInt.asIntN(64, BigInt(x) * BigInt(3129871) ^ BigInt(z) * BigInt(116129781) ^ BigInt(y))",
+        "let seed = BigInt.asIntN(64, BigInt.asIntN(32, BigInt(x) * BigInt(3129871)) ^ BigInt(z) * BigInt(116129781) ^ BigInt(y))",
+    )
     print("patched", ROOT)
 
 

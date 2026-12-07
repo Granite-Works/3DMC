@@ -462,4 +462,5 @@ Coordination history only. Product acceptance results stay in the completion led
 - Forty-eight of fifty-five underwater sand stacks match the prototype surface depth. Seven beach stacks differ. The depth formula was not changed. GEN-04 stays failed.
 - Four of those seven sand-depth misses are within 0.03 of an integer. The added random term was not changed. GEN-04 stays failed.
 - disk_sand is feature step 6 index 26. One decoration draw on the fresh beach chunk returns three attempts. The first attempt is still dirt, so the draw did not place the disk. The index was not changed. GEN-04 stays failed.
+- Forty-seven of forty-eight underwater sand stacks that match the surface depth also match the floored secondary depth in sandstone. The mapping was not changed. GEN-04 stays failed.
 - A trees_snowy decoration draw is deterministic. The fresh chunk used for it is plains, not snowy plains, so the draw was not compared. GEN-06 stays not started.

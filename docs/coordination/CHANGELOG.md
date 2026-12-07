@@ -552,3 +552,4 @@ Coordination history only. Product acceptance results stay in the completion led
 - The blob row loop ignores the tree-height argument and starts at the sampled offset. The attachment's height offset only extends the downward span. Birch has both offsets at 0, and the formula was not rerun. GEN-04 stays failed.
 - A failed root placement returns false before the trunk and before foliage. Birch has no root placer, so that call is skipped. The trunk was not placed again. GEN-04 stays failed.
 - The free scan adds its outer offset to X, the layer to Y, and the inner offset to Z. Both horizontal offsets run from the negative width through the positive width. The scan was not run again. GEN-04 stays failed.
+- A kept leaf adds the outer offset to X, the row height to Y, and the inner offset to Z. The corner test uses those same three values. The row was not visited again. GEN-04 stays failed.

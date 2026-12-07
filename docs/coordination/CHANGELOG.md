@@ -647,3 +647,4 @@ Coordination history only. Product acceptance results stay in the completion led
 - A constant float ignores the random and returns its stored value. The placement was not run. GEN-04 stays failed.
 - A uniform float returns its minimum plus one float draw multiplied by its maximum minus its minimum. The placement was not run. GEN-04 stays failed.
 - A trapezoid float adds two float draws to its minimum. The span is the maximum minus the minimum. The half is that span minus the plateau, divided by two. The first draw is multiplied by the span minus that half. The second draw is multiplied by that half. The placement was not run. GEN-04 stays failed.
+- A clamped normal float returns its mean plus a Gaussian draw, converted to float and multiplied by its deviation. The result is replaced by its minimum when the sample is below that minimum. Otherwise it is lowered to its maximum when the sample is above that maximum. The placement was not run. GEN-04 stays failed.

@@ -558,3 +558,4 @@ Coordination history only. Product acceptance results stay in the completion led
 - Logs alone are enough to continue to the decorators, and leaves alone are enough too. Both empty returns false before the decorators. The tree was not placed again. GEN-04 stays failed.
 - An empty decorator list skips the decorator calls and still builds the box. Birch has decorators, so that skip was not used. GEN-04 stays failed.
 - The log, leaf, and root lists are copied and sorted once, before the first decorator. All three decorators share that context and do not rebuild the lists. They were not run again. GEN-04 stays failed.
+- A decorator write records its position in the decoration set and does not join the log, leaf, or root lists. The decorators were not run again. GEN-04 stays failed.

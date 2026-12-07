@@ -695,3 +695,4 @@ Coordination history only. Product acceptance results stay in the completion led
 - A squared density sample multiplies its input sample by itself. The sample was not run. GEN-04 stays failed.
 - A cubed density sample multiplies its input sample by itself, then multiplies that product by the input sample. The sample was not run. GEN-04 stays failed.
 - A negated density sample returns the negation of its input sample. The sample was not run. GEN-04 stays failed.
+- A square-root density sample converts its input sample to a double, takes its square root, and converts that result back to a float. The sample was not run. GEN-04 stays failed.

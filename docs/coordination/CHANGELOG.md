@@ -521,4 +521,5 @@ Coordination history only. Product acceptance results stay in the completion led
 - After the decorators, a leaf distance update writes the distance property and does not call the random. It was not run. GEN-04 stays failed.
 - The following edge walk visits each change between an empty cell and a filled cell. A leaf returns its same state and does not read the level random. It was not run. GEN-04 stays failed.
 - The tick that follows ignores its random and rewrites the leaf distance from the six neighbors, stopping when the value reaches 1. It was not run. GEN-04 stays failed.
+- A later random tick removes a non-persistent leaf at distance 7 and does not read its random. It was not run. GEN-04 stays failed.
 - A trees_snowy decoration draw is deterministic. The fresh chunk used for it is plains, not snowy plains, so the draw was not compared. GEN-06 stays not started.

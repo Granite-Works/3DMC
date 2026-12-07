@@ -644,3 +644,4 @@ Coordination history only. Product acceptance results stay in the completion led
 - A strongly bottom-biased integer adds a third nested draw. Each draw runs from zero through the previous value, including that end. The outermost value is the maximum minus the minimum, and the result is added to the minimum. The placement was not run. GEN-04 stays failed.
 - A clamped integer samples its source, raises the result to its minimum, then lowers that to its maximum. The placement was not run. GEN-04 stays failed.
 - A weighted integer list uses the same weighted-list draw, then samples the chosen provider with the same random. The placement was not run. GEN-04 stays failed.
+- A constant float ignores the random and returns its stored value. The placement was not run. GEN-04 stays failed.

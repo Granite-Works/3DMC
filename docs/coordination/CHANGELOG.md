@@ -694,3 +694,4 @@ Coordination history only. Product acceptance results stay in the completion led
 - An absolute density sample returns the absolute value of its input sample. The sample was not run. GEN-04 stays failed.
 - A squared density sample multiplies its input sample by itself. The sample was not run. GEN-04 stays failed.
 - A cubed density sample multiplies its input sample by itself, then multiplies that product by the input sample. The sample was not run. GEN-04 stays failed.
+- A negated density sample returns the negation of its input sample. The sample was not run. GEN-04 stays failed.

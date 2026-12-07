@@ -670,3 +670,4 @@ Coordination history only. Product acceptance results stay in the completion led
 - A positional from-hash xors the hashed seed with the factory's two longs and stores that pair as a two-long seed. The hash was not run. GEN-04 stays failed.
 - A legacy seed store xors the input with 25214903917 and keeps the low 48 bits. If that store loses a race it throws. It then clears a waiting Gaussian spare. The store was not run. GEN-04 stays failed.
 - A bit-source long takes 32 bits and then 32 more. It shifts the first group left by 32 and adds the second group. Both groups are sign-extended before that arithmetic. The draw was not run. GEN-04 stays failed.
+- A legacy positional factory stores one long drawn from its source. A position xors the position seed with that long and passes the result to a legacy seed store. The mix was not run. GEN-04 stays failed.

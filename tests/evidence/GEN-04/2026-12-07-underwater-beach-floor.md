@@ -7,17 +7,14 @@
 | Edition / version | Java 26.3 |
 | World | `tests/fixtures/reference-worlds/disposable/java-26.3-fresh-2026-12-07` |
 | Seed | `6291048573361902745` |
-| Result | The water condition now reads `add_stone_depth`. Two beach floors match. One does not. The rule thresholds were not fitted to those columns. |
+| Result | One beach column matches the deep-water sand stack. Two columns with the same supplied biome do not. |
 
-`not_underwater` and `not_under_deep_water` are water conditions. Their JSON field is `add_stone_depth`. The parser was reading `add_surface_depth`, so the flag stayed false. `y_above` had the same wrong field. Stone-depth conditions still read `add_surface_depth`, which is the field those conditions use.
+The water condition reads `add_stone_depth`. With beach supplied, surface depth 3, and water height 63, the deep-water rule places four sand blocks and then sandstone.
 
-Before the correction, both underwater floors below were gravel. After it:
+| X | Z | Stored cell | Scale 1 | World stack from Y 53 | Prototype with beach |
+|---:|---:|---|---|---|---|
+| 10008 | 10044 | river | beach | sand, sand, sand, sand, sandstone | the same through sandstone |
+| 10008 | 10040 | river | beach | sand, dirt, dirt, dirt | four sand, then sandstone |
+| 10028 | 10004 | river | beach | gravel, then stone | four sand, then sandstone |
 
-| X | Z | Supplied biome | World floor | Prototype | Water Y |
-|---:|---:|---|---|---|---:|
-| 10008 | 10040 | beach | sand at 53, then dirt | sand at 53 | 62 |
-| 10008 | 10044 | beach | sand at 53, then dirt | sand at 53 | 62 |
-| 10028 | 10004 | beach | gravel at 53, not dirt under it | sand at 53 | 62 |
-| 0 | 0 | deep_ocean | gravel at 34, then stone | gravel at 34 | 62 |
-
-The deep-ocean floor still matches. The sampler was not changed. GEN-04 stays failed.
+The same three columns with river supplied are dirt at Y 53. `disk_sand` and `disk_gravel` target dirt and grass, so they do not turn sand into gravel. The thresholds were not fitted to these columns. GEN-04 stays failed.

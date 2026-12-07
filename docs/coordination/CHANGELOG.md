@@ -489,4 +489,5 @@ Coordination history only. Product acceptance results stay in the completion led
 - Three forest attempts at sorted index 28 are rejected by the sapling filter. The next attempt samples a birch trunk of 6 on grass and meets no birch log. The height was not changed. GEN-04 stays failed.
 - The beach disk at sorted index 30 rolls radii 2 and 4 on its two underwater attempts. Both recorded columns stay outside those radii. The dry attempt samples no radius, and the radius range was not changed. GEN-04 stays failed.
 - Birch foliage after the accepted trunk does not consume a fixed random count. The free-height check and the leaf-litter block check decide later samples, so attempts after that trunk were not drawn. GEN-04 stays failed.
+- The 1.21.11 decoration loop uses the two-long rotate source for its feature seed. The ocean disk script still uses the legacy source, and its file indices were not recounted. GEN-04 stays failed.
 - A trees_snowy decoration draw is deterministic. The fresh chunk used for it is plains, not snowy plains, so the draw was not compared. GEN-06 stays not started.

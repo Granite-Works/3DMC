@@ -1,17 +1,17 @@
 """Draw disk_sand attempt positions for one chunk.
 
 The count is the constant 3 from the placed feature. Each attempt is in_square.
-The random is the same legacy decoration seed used for trees_snowy, then
-feature seed step 6 index 26. That index is disk_sand's place in the beach
-and river underground-ores step, after underwater_magma. This does not place
-ore. Positions are not a match until an official chunk is compared.
+The random is the chunk generator's xoroshiro source, then feature seed
+step 6 index 26. That index is disk_sand's place in the beach and river
+underground-ores step, after underwater_magma. This does not place ore.
+The index stays 26.
 """
 
 from __future__ import annotations
 
 import sys
 
-from tree_positions import JavaRandom, decoration_seed
+from forest_tree_positions import FeatureRandom
 
 STEP = 6
 INDEX = 26
@@ -21,9 +21,9 @@ COUNT = 3
 def disk_sand_positions(world_seed: int, chunk_x: int, chunk_z: int) -> list[tuple[int, int]]:
     origin_x = chunk_x * 16
     origin_z = chunk_z * 16
-    random = JavaRandom()
-    seed = decoration_seed(world_seed, origin_x, origin_z)
-    random.set_seed(seed + INDEX + 10000 * STEP)
+    random = FeatureRandom()
+    decoration = random.set_decoration_seed(world_seed, origin_x, origin_z)
+    random.set_feature_seed(decoration, INDEX, STEP)
     positions = []
     for _ in range(COUNT):
         positions.append((origin_x + random.next_int(16), origin_z + random.next_int(16)))

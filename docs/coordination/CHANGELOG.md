@@ -483,4 +483,5 @@ Coordination history only. Product acceptance results stay in the completion led
 - That tree draw now uses the chunk generator's xoroshiro source. The same chunk still has no attempt on a log column. The index was not changed. GEN-04 stays failed.
 - The beach disk_sand draw uses that same source at index 26. All three attempts on chunk 625, 627 are outside the maximum radius. GEN-04 stays failed.
 - The feature seed index is the sorted step position, not the biome-file index. The beach and forest file indices were not replaced. GEN-04 stays failed.
+- The sorted positions are step 6 index 30 for disk_sand and step 9 index 28 for the forest trees. One draw at each position does not place the disk or the trees. The radius was not rolled and no other index was tried. GEN-04 stays failed.
 - A trees_snowy decoration draw is deterministic. The fresh chunk used for it is plains, not snowy plains, so the draw was not compared. GEN-06 stays not started.

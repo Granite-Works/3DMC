@@ -3,7 +3,7 @@
 trees_birch_and_oak_leaf_litter is vegetation step 9, index 2.
 The count is 10 with weight 9 and 11 with weight 1, then in_square.
 The chunk generator wraps an xoroshiro source, and the feature seed uses that
-source. The index stays 2.
+source. The default index stays 2, the forest file index.
 """
 
 from __future__ import annotations
@@ -99,12 +99,14 @@ class FeatureRandom:
         self.set_seed(_s64(decoration_seed + index + (10000 * step)))
 
 
-def forest_tree_positions(world_seed: int, chunk_x: int, chunk_z: int) -> list[tuple[int, int]]:
+def forest_tree_positions(
+    world_seed: int, chunk_x: int, chunk_z: int, index: int = INDEX
+) -> list[tuple[int, int]]:
     origin_x = chunk_x * 16
     origin_z = chunk_z * 16
     random = FeatureRandom()
     decoration = random.set_decoration_seed(world_seed, origin_x, origin_z)
-    random.set_feature_seed(decoration, INDEX, STEP)
+    random.set_feature_seed(decoration, index, STEP)
     count = 10 if random.next_int(10) < 9 else 11
     return [
         (origin_x + random.next_int(16), origin_z + random.next_int(16))

@@ -631,3 +631,4 @@ Coordination history only. Product acceptance results stay in the completion led
 - A noise-based count ignores the random. It samples the biome-info noise at X and Z each divided by its factor, adds its offset, multiplies by its ratio, and returns the ceiling as an int. The placement was not run. GEN-04 stays failed.
 - A noise-threshold count ignores the random. It samples the biome-info noise at X and Z each divided by 200. It returns the below count when the sample is strictly under its level, and the above count otherwise. The placement was not run. GEN-04 stays failed.
 - A random selection runs one stored modifier, chosen by one draw from zero through one less than the list size. The chosen modifier receives the same context, random, and position. The placement was not run. GEN-04 stays failed.
+- A constant height ignores the random. It returns its stored anchor resolved against the generation context. The placement was not run. GEN-04 stays failed.

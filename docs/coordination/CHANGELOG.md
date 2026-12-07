@@ -615,3 +615,4 @@ Coordination history only. Product acceptance results stay in the completion led
 - Two boxes meet when every axis overlaps, including a shared edge. The placement was not run. GEN-04 stays failed.
 - A feature with no placement modifiers is placed once at its origin. With modifiers, each modifier consumes one position and emits the next positions. Those positions are handled starting with the first emitted. After the last modifier, the feature is placed at every emitted position. An empty emission does not place the feature. The call succeeds if any placement succeeds. The placement was not run. GEN-04 stays failed.
 - A placement filter emits its input position when the test passes and emits nothing when the test fails. The placement was not run. GEN-04 stays failed.
+- In-square placement emits one position. It adds a draw from zero through fifteen to X and another to Z, and it keeps Y. The placement was not run. GEN-04 stays failed.

@@ -565,3 +565,4 @@ Coordination history only. Product acceptance results stay in the completion led
 - An empty litter source returns before any position is drawn. Birch has logs, so that return was not used. GEN-04 stays failed.
 - The chunk height is the first available spot minus one. The generating region adds one back, so its height is the stored value plus the chunk minimum. The litter check was not run. GEN-04 stays failed.
 - When the requested heightmap is missing, the chunk fills it by scanning down from the top. Air is skipped. The first accepted block stores one above itself, and that column then stops. The litter check was not run. GEN-04 stays failed.
+- The downward scan skips the air block only. Every other block is tested against the heightmap. The litter check was not run. GEN-04 stays failed.

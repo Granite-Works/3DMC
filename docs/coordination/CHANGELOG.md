@@ -530,4 +530,5 @@ Coordination history only. Product acceptance results stay in the completion led
 - The birch trunk height is 5 plus a draw of 3 plus a draw of 1. The draw of 1 returns 0, and the height was not sampled again. GEN-04 stays failed.
 - Before the free scan, placement rejects a tree whose origin is below one more than the level minimum, or whose origin plus the trunk height plus one is above one more than the level maximum. It was not run. GEN-04 stays failed.
 - Each foliage attachment samples its offset after the trunk. Birch sets that offset to 0, and the constant sample does not read the random. It was not sampled again. GEN-04 stays failed.
+- The trunk placer receives the free-height result and does not sample the height again. A shorter result rejects the birch tree before the trunk is placed. The trunk was not placed again. GEN-04 stays failed.
 - A trees_snowy decoration draw is deterministic. The fresh chunk used for it is plains, not snowy plains, so the draw was not compared. GEN-06 stays not started.

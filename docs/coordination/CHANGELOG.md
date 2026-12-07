@@ -535,4 +535,5 @@ Coordination history only. Product acceptance results stay in the completion led
 - A kept leaf position must be air or replaceable by trees, and a persistent block stays. The birch waterlogged value follows whether the fluid is a water source. The leaves were not placed again. GEN-04 stays failed.
 - A skipped or rejected leaf does not end the row. Both loops continue, and the row was not visited again. GEN-04 stays failed.
 - The forest selector draws one float per chance and stops at the first float below that chance. Birch is the second chance, at 0.2, and the later chances are not drawn after it. The selector was not drawn again. GEN-04 stays failed.
+- A chosen feature that fails does not fall through to a later chance or the default oak. Birch's survival test emits no position when it fails, so the tree is not called. The selector was not drawn again. GEN-04 stays failed.
 - A trees_snowy decoration draw is deterministic. The fresh chunk used for it is plains, not snowy plains, so the draw was not compared. GEN-06 stays not started.

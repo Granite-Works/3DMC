@@ -562,3 +562,4 @@ Coordination history only. Product acceptance results stay in the completion led
 - A litter try writes only when the block above is air or vine, the drawn block reports solid render, and the motion-blocking-no-leaves height is no higher than that block above. The tries were not drawn. GEN-04 stays failed.
 - The no-leaves motion height counts a block in the no-leaves motion tag, or a block whose fluid is not empty. The litter check reads that client height at the drawn column. The tries were not drawn. GEN-04 stays failed.
 - The litter solid-render test reads a cached flag that is true when the occlusion shape matches the full block shape. The test does not read the tree random. The tries were not drawn. GEN-04 stays failed.
+- An empty litter source returns before any position is drawn. Birch has logs, so that return was not used. GEN-04 stays failed.

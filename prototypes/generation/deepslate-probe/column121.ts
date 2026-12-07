@@ -193,7 +193,8 @@ function evaluate(x: number, z: number, biome: string | undefined) {
 	}
 	const surfaceWater = water !== null && (ground === null || water > ground) ? water : null
 	const bandlands = SurfaceRule.bandlandsInvoked - bandlandsBefore
-	console.log(`x=${x} z=${z} ground_y=${ground === null ? 'none' : ground} density_ground_y=${densityGround === null ? 'none' : densityGround} preliminary_y=${preliminary} preliminary_direct_y=${preliminaryDirect} preliminary_upper_y=${upper} water_y=${surfaceWater === null ? 'none' : surfaceWater} surface=${surface} biome_origin=${biome ? 'provided' : 'missing'} ore_placement=unsupported bandlands=${bandlands === 0 ? 'not_invoked' : 'unsupported'} accuracy=unmeasured`)
+	const surfaceDepth = Math.floor(randomState.surfaceSystem.getSurfaceDepth(x, z))
+	console.log(`x=${x} z=${z} ground_y=${ground === null ? 'none' : ground} density_ground_y=${densityGround === null ? 'none' : densityGround} preliminary_y=${preliminary} preliminary_direct_y=${preliminaryDirect} preliminary_upper_y=${upper} surface_depth=${surfaceDepth} water_y=${surfaceWater === null ? 'none' : surfaceWater} surface=${surface} biome_origin=${biome ? 'provided' : 'missing'} ore_placement=unsupported bandlands=${bandlands === 0 ? 'not_invoked' : 'unsupported'} accuracy=unmeasured`)
 }
 
 const startedAt = Date.now()

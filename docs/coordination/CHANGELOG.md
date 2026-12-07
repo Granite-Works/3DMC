@@ -506,4 +506,5 @@ Coordination history only. Product acceptance results stay in the completion led
 - Each birch litter try first draws an inclusive X, Y, and Z inside the lowest trunk box expanded by the radius and the height. Those draws were not taken. GEN-04 stays failed.
 - A birch litter state is sampled only when the block above is air or a vine, the drawn block renders solid, and the no-leaves motion height is at or below that air block. Those tries were not drawn. GEN-04 stays failed.
 - The declared biome-info sample at X -200000 Z 100000 returned float bits beff7181 from both the official class and the prototype. The formula was not changed. GEN-06 stays not started.
+- The declared 1.21.11 octave sample at X 300000 Z -300000 returned double bits 0 from both the official class and the prototype. The offset flag stayed false, and the formula was not changed. GEN-06 stays not started.
 - A trees_snowy decoration draw is deterministic. The fresh chunk used for it is plains, not snowy plains, so the draw was not compared. GEN-06 stays not started.

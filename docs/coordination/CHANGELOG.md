@@ -514,4 +514,5 @@ Coordination history only. Product acceptance results stay in the completion led
 - Blob foliage rows sit at the trunk anchor and three blocks below it. With height 3 and radius 2 the row radii are 1, 1, 2, and 2. That formula was not rerun. GEN-04 stays failed.
 - A beehive roll that is not below 0.002 returns before any later hive random. The accepted trunk already rolled above that, so the hive position was not drawn. GEN-04 stays failed.
 - A successful hive roll places a south-facing bee nest on the first air side, east, south, or west, whose south neighbor is also air. That path was not drawn. GEN-04 stays failed.
+- The decorator sorts logs and leaves by ascending height before the hive roll. The first log is a lowest log and the last log is a highest log. The hive path was not drawn again. GEN-04 stays failed.
 - A trees_snowy decoration draw is deterministic. The fresh chunk used for it is plains, not snowy plains, so the draw was not compared. GEN-06 stays not started.

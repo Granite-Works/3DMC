@@ -543,4 +543,5 @@ Coordination history only. Product acceptance results stay in the completion led
 - A failed tree returns false before its decorators, as does a tree with no logs and no leaves. When the roots, logs, leaves, and decorations form a box, the edge update runs and the place call returns true. The tree was not placed again. GEN-04 stays failed.
 - A tree position is valid when it is air or in the replaceable-by-trees tag, which includes water, vine, and leaves. The tag was not applied to the used column. GEN-04 stays failed.
 - The free scan accepts that position, or else a block in the logs tag. It does not use the narrower air-or-leaves helper, and the scan was not run again. GEN-04 stays failed.
+- A blocked position returns two below its height. When vines are not ignored, a free vine does too. Birch ignores vines, so that check is skipped, and the scan was not run again. GEN-04 stays failed.
 - A trees_snowy decoration draw is deterministic. The fresh chunk used for it is plains, not snowy plains, so the draw was not compared. GEN-06 stays not started.

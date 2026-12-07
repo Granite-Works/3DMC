@@ -12,4 +12,4 @@ That center is forest in the world. Scale 4 and scale 1 both name forest at Y 64
 
 The column prototype, given the stored biome, matches the ground height on all 256 columns. It matches the surface name on 252. The other four are dirt in the world and grass in the prototype, and those four columns are the ones that contain a log. The sampler was not changed.
 
-The forest tree draw stays at vegetation step 9, index 2. It produced 10 attempts. None of them shares a column with a log. The nearest attempt is one block from a log column. The trunk placer was not applied, and the index was not changed. GEN-04 stays failed.
+The chunk contains forest and river. The chunk generator builds `WorldgenRandom` around an xoroshiro source, and `next` uses that source. The forest tree draw now follows that path. It stays at vegetation step 9 and the forest file index 2. A second draw produced 10 attempts. None shares a column with a log. The nearest attempt is one block from a log column. The generator seeds a feature with its index in the merged step list. That merged index was not substituted, and the trunk placer was not applied. GEN-04 stays failed.

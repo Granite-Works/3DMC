@@ -480,4 +480,5 @@ Coordination history only. Product acceptance results stay in the completion led
 - The beach square matches ground height on 251 of 256 columns. The misses are a local depression, and the column path has no carver. GEN-04 stays failed.
 - A seed declared before generation produced an ocean box, so the forest tree draw was not scored. GEN-04 stays failed.
 - A later fixed search found one predicted forest chunk. All 256 floors match, and the tree draw at index 2 does not land on a log. GEN-04 stays failed.
+- That tree draw now uses the chunk generator's xoroshiro source. The same chunk still has no attempt on a log column. The index was not changed. GEN-04 stays failed.
 - A trees_snowy decoration draw is deterministic. The fresh chunk used for it is plains, not snowy plains, so the draw was not compared. GEN-06 stays not started.

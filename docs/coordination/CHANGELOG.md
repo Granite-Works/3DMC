@@ -555,3 +555,4 @@ Coordination history only. Product acceptance results stay in the completion led
 - A kept leaf adds the outer offset to X, the row height to Y, and the inner offset to Z. The corner test uses those same three values. The row was not visited again. GEN-04 stays failed.
 - The foliage offset is sampled once per attachment, before any row. Birch's constant returns 0 and does not read the random. The offset was not sampled again. GEN-04 stays failed.
 - A skipped corner does not attempt leaf placement, so the persistent and water tests are not reached. The row was not visited again. GEN-04 stays failed.
+- Logs alone are enough to continue to the decorators, and leaves alone are enough too. Both empty returns false before the decorators. The tree was not placed again. GEN-04 stays failed.

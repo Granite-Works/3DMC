@@ -520,4 +520,5 @@ Coordination history only. Product acceptance results stay in the completion led
 - Logs, leaves, and roots are hash sets, so equal heights do not keep placement order. Decorators run on the tree's random only after placement succeeds and a log or a leaf was placed. The tries were not drawn. GEN-04 stays failed.
 - After the decorators, a leaf distance update writes the distance property and does not call the random. It was not run. GEN-04 stays failed.
 - The following edge walk visits each change between an empty cell and a filled cell. A leaf returns its same state and does not read the level random. It was not run. GEN-04 stays failed.
+- The tick that follows ignores its random and rewrites the leaf distance from the six neighbors, stopping when the value reaches 1. It was not run. GEN-04 stays failed.
 - A trees_snowy decoration draw is deterministic. The fresh chunk used for it is plains, not snowy plains, so the draw was not compared. GEN-06 stays not started.

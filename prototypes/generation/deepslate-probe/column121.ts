@@ -2,7 +2,7 @@
  * Evaluate one Java 1.21.11 column with the pre-26.3 Deepslate revision.
  *
  * The biome, when present, is an input. Ore veins are not placed.
- * A frozen biome temperature modifier is not applied.
+ * freeze_top_layer places snow or ice after the surface rule when the biome is cold.
  */
 
 import { readdirSync, readFileSync, statSync } from 'node:fs'
@@ -77,6 +77,49 @@ const randomState = new RandomState(settings, BigInt(seedText))
 const lavaStatus = new FluidStatus(-54, BlockState.LAVA)
 const seaStatus = new FluidStatus(settings.seaLevel, settings.defaultFluid)
 
+const SNOW = new BlockState(Identifier.create('snow'))
+const ICE = new BlockState(Identifier.create('ice'))
+
+function biomeClimate(biome: string): { temperature: number; precipitation: boolean } | null {
+	const path = join(dataRoot, 'worldgen', 'biome', `${biome.replace(/^minecraft:/, '')}.json`)
+	try {
+		const body = readJson(path) as { temperature?: unknown; has_precipitation?: unknown }
+		if (typeof body.temperature !== 'number') return null
+		return { temperature: body.temperature, precipitation: body.has_precipitation !== false }
+	} catch {
+		return null
+	}
+}
+
+/** Official freeze_top_layer is a placed feature. The surface rule does not run it. */
+function applyFreezeTopLayer(chunk: Chunk, x: number, z: number, biome: string) {
+	const climate = biomeClimate(biome)
+	if (!climate || climate.temperature >= 0.15) return
+	let topSolid: number | null = null
+	let topFluid: number | null = null
+	for (let y = chunk.maxY - 1; y >= chunk.minY; y -= 1) {
+		const state = chunk.getBlockState(BlockPos.create(x, y, z))
+		if (state.equals(BlockState.AIR)) continue
+		if (state.isFluid()) {
+			if (topFluid === null) topFluid = y
+			continue
+		}
+		topSolid = y
+		break
+	}
+	if (topFluid !== null && (topSolid === null || topFluid > topSolid)) {
+		chunk.setBlockState(BlockPos.create(x, topFluid, z), ICE)
+		return
+	}
+	if (climate.precipitation && topSolid !== null && topSolid + 1 < chunk.maxY) {
+		const above = chunk.getBlockState(BlockPos.create(x, topSolid + 1, z))
+		const solid = chunk.getBlockState(BlockPos.create(x, topSolid, z))
+		if (above.equals(BlockState.AIR) && !solid.is('ice')) {
+			chunk.setBlockState(BlockPos.create(x, topSolid + 1, z), SNOW)
+		}
+	}
+}
+
 function fluidAt(x: number, y: number, z: number) {
 	if (y < Math.min(-54, settings.seaLevel)) {
 		return lavaStatus
@@ -138,6 +181,7 @@ function evaluate(x: number, z: number, biome: string | undefined) {
 	const bandlandsBefore = SurfaceRule.bandlandsInvoked
 	if (biome) {
 		randomState.surfaceSystem.buildSurface(chunk, noiseChunk, settings.noise, () => biome)
+		applyFreezeTopLayer(chunk, x, z, biome)
 		for (let y = minY + height - 1; y >= minY; y -= 1) {
 			const state = chunk.getBlockState(BlockPos.create(x, y, z))
 			if (!state.equals(BlockState.AIR) && !state.isFluid()) {

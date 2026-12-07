@@ -26,7 +26,7 @@ Blocker policies B-01 through B-09 are resolved as product policy. A 2026-12-07 
 
 Execution follows `.cursor/rules/agentic-execution.mdc` and the plan in `ACTIVE_TASKS.md`. The project stop hook remains installed. Its diagnostic record is in `docs/development/CONTINUATION.md`. Progression inside a turn does not depend on that hook.
 
-`CORE-001` research and the `FRONTEND-001` reconciliation outline are on `main`. ADR 0008 selects Java biomes from Xpple Cubiomes `c4d818d`, keeps the approximate Cubiomes density ground, and keeps Deepslate in prototypes. GEN-02 and GEN-04 stay failed. The 2026-12-07 gate index says broad block parity is not credible. M0 is not complete. Bedrock, water, vegetation, and structures have no selected provider.
+`CORE-001` research and the `FRONTEND-001` reconciliation outline are on `main`. ADR 0008 selects Java biomes from Xpple Cubiomes `c4d818d`, keeps the approximate Cubiomes density ground, and keeps Deepslate in prototypes. GEN-02 and GEN-04 stay failed. The 2026-12-07 gate index says broad block parity is not credible. M0 is not complete. The column prototype now places snow or ice after the surface rule for a supplied cold biome. That run is not an official-world match. `emcc` is absent, so no WebAssembly build was made. The 26.3 overworld biome source is the preset `minecraft:overworld`, which Deepslate's JSON loader cannot read. Bedrock, water, vegetation, and structures have no selected provider.
 
 A single-player consent sketch says pairing is optional, reads only the running game, and does not reuse the multiplayer console step. No loader is selected, and no mod was compiled. INT-03 stays not started.
 

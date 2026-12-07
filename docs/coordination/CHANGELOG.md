@@ -453,3 +453,4 @@ Coordination history only. Product acceptance results stay in the completion led
 - A saved measurement whose linked project is also linked from a marker says so. The distance is not recalculated. PLN-08 stays not started.
 - A saved marker whose linked project is also linked from a route says so. The marker is not moved. SEC-09 stays not started.
 - A saved marker whose linked project is also linked from the measurement says so. The marker is not moved. SEC-09 stays not started.
+- The Java column prototype places snow or ice after the surface rule when the supplied biome is colder than 0.15. A diagnostic column became snow, a water column became ice, and plains stayed grass. The biome was supplied. GEN-02 and GEN-04 stay failed. WebAssembly was not built because `emcc` is not installed.

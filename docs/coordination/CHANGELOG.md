@@ -456,5 +456,5 @@ Coordination history only. Product acceptance results stay in the completion led
 - The Java column prototype places snow or ice after the surface rule when the supplied biome is colder than 0.15. A diagnostic column became snow, a water column became ice, and plains stayed grass. The biome was supplied. GEN-02 and GEN-04 stay failed. WebAssembly was not built because `emcc` is not installed.
 - A fresh Java 26.3 world matched the stored quart biome at library scale 4 for 256 of 256 columns. Scale 1 differed on 20 beach and river borders. GEN-02 stays failed.
 - Six fresh surface columns were compared with the column prototype. Five solids matched. One river column differed. GEN-04 stays failed.
-- The river material miss follows the supplied biome. Beach supplies sand and river supplies dirt. One border matches the block sample and the other matches the stored cell. The sampler was not changed. GEN-04 stays failed.
+- The river material miss follows the supplied biome. Given the block biome, the prototype matches 14 of 20 fresh border solids and 19 of the 20 heights. The sampler was not changed. GEN-04 stays failed.
 - A trees_snowy decoration draw is deterministic. The fresh chunk used for it is plains, not snowy plains, so the draw was not compared. GEN-06 stays not started.

@@ -578,3 +578,4 @@ Coordination history only. Product acceptance results stay in the completion led
 - A generating chunk leaves an empty section unchanged when the new block is the air block. No heightmap is updated. The write was not run. GEN-04 stays failed.
 - A saved chunk leaves an empty section unchanged when the new block's air flag is set. It also skips the heightmaps when the stored block is the same object as the new one. Otherwise it updates motion blocking, motion blocking without leaves, ocean floor, and world surface. The worldgen surface and ocean-floor maps are not in that list. The write was not run. GEN-04 stays failed.
 - Those four height updates happen before the block flags are read. The write was not run. GEN-04 stays failed.
+- Before those flags are read, a change in section emptiness updates that section's light status. Different light properties also queue a light check. The write was not run. GEN-04 stays failed.

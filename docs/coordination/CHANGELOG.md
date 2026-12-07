@@ -431,6 +431,7 @@ Coordination history only. Product acceptance results stay in the completion led
 - After the map picture stops, zoom does not draw again and pan does not move the frame. Help says both wait for a reload. REN-12 stays not started.
 - The stopped-picture notice stays in the status after a later message. Help says it stays until reload. REN-12 stays not started.
 - After the map picture stops, the zoom step stays. Zoom in and zoom out do not change it. Help says the step stays until reload. REN-12 stays not started.
+- A 2026-12-07 reading of Cloudflare's public pages leaves Workers, static assets, and D1 on the free plan. Outbound mail to an address that is not already a verified destination is on the paid plan. No account was created. SEC-15 stays not started.
 - A beach or river cell names whether that version's surface rule covers it. The sampler stays unchanged. Another biome does not get that sentence. GEN-02 and GEN-04 stay failed.
 - A saved marker inside a sampled cell but not on the sampled column is named with that cell sample. The sentence says it is not that marker. Hiding marker names hides it. The marker stays. SEC-09 stays not started. GEN-02 and GEN-04 stay failed.
 - A saved measurement or route point inside a sampled cell but not on the sampled column is named with that cell sample. The line being placed uses the same rule. The distance and the length stay horizontal. PLN-08 and RTE-04 stay not started. GEN-02 and GEN-04 stay failed.

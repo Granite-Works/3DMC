@@ -697,3 +697,4 @@ Coordination history only. Product acceptance results stay in the completion led
 - A negated density sample returns the negation of its input sample. The sample was not run. GEN-04 stays failed.
 - A square-root density sample converts its input sample to a double, takes its square root, and converts that result back to a float. The sample was not run. GEN-04 stays failed.
 - A sign density sample returns the sign of its input sample. The sample was not run. GEN-04 stays failed.
+- A reciprocal density sample divides one by its input sample. The sample was not run. GEN-04 stays failed.

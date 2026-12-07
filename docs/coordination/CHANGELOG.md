@@ -619,3 +619,4 @@ Coordination history only. Product acceptance results stay in the completion led
 - Heightmap placement emits one position at the same X and Z and the heightmap Y when that Y is above the minimum generation Y. Otherwise it emits nothing. The placement was not run. GEN-04 stays failed.
 - Count placement samples one integer and emits the input position that many times. A sample of zero emits nothing. The placement was not run. GEN-04 stays failed.
 - The surface-water filter passes when the world-surface height minus the ocean-floor height is at most its stored maximum. It does not read the random or the position Y. The placement was not run. GEN-04 stays failed.
+- The block-predicate filter passes when its predicate accepts the level and the position. It does not read the random. The placement was not run. GEN-04 stays failed.

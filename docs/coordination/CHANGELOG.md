@@ -575,3 +575,4 @@ Coordination history only. Product acceptance results stay in the completion led
 - A block more than one below the first free spot does not change the height. A blocking block at or above that spot stores one above itself. Removing the top block scans downward for the next accepted block, or stores the chunk minimum when none remains. The update was not run. GEN-04 stays failed.
 - The highest taken block is one below the first free spot. The lookup was not run. GEN-04 stays failed.
 - A block write updates each existing heightmap named by the chunk status. A named map that is missing is filled for the whole chunk instead. The write passes the low four bits of X, the block Y, and the low four bits of Z. The update was not run. GEN-04 stays failed.
+- A generating chunk leaves an empty section unchanged when the new block is the air block. No heightmap is updated. The write was not run. GEN-04 stays failed.

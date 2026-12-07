@@ -677,3 +677,4 @@ Coordination history only. Product acceptance results stay in the completion led
 - A full integer draw on a bit source takes 32 bits. The draw was not run. GEN-04 stays failed.
 - A worldgen seed store forwards the seed to its source when that source exists. A missing source returns without storing. The store was not run. GEN-04 stays failed.
 - A large-feature seed stores the input seed, draws two longs, and stores the first integer times the first long, xored with the second integer times the second long, xored with the input seed. Both integers are sign-extended. The mix was not run. GEN-04 stays failed.
+- A salted large-feature seed stores the first integer times 341873128712, plus the second integer times 132897987541, plus the input seed, plus the salt. All three integers are sign-extended. The mix was not run. GEN-04 stays failed.

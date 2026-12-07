@@ -545,4 +545,5 @@ Coordination history only. Product acceptance results stay in the completion led
 - The free scan accepts that position, or else a block in the logs tag. It does not use the narrower air-or-leaves helper, and the scan was not run again. GEN-04 stays failed.
 - A blocked position returns two below its height. When vines are not ignored, a free vine does too. Birch ignores vines, so that check is skipped, and the scan was not run again. GEN-04 stays failed.
 - The vine check matches the vine block only, not the wider replaceable tag. Birch skips it, and the scan was not run again. GEN-04 stays failed.
+- The free scan starts at the origin and continues through one above the trunk height. A blocked cell returns two below that layer. The scan was not run again. GEN-04 stays failed.
 - A trees_snowy decoration draw is deterministic. The fresh chunk used for it is plains, not snowy plains, so the draw was not compared. GEN-06 stays not started.

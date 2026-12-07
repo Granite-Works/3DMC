@@ -524,4 +524,5 @@ Coordination history only. Product acceptance results stay in the completion led
 - A later random tick removes a non-persistent leaf at distance 7 and does not read its random. It was not run. GEN-04 stays failed.
 - During placement, logs start in distance bucket 0 and are not rewritten. Birch leaves start at distance 7. A neighbor is filed at the smaller of its current distance and one more than the block just visited, and 7 or more is skipped. That write was not run. GEN-04 stays failed.
 - A placed log, leaf, root, or decorator block records its immutable position and is written with flag 19. None of those writes calls the random. They were not run. GEN-04 stays failed.
+- The birch trunk is a birch log whose axis is y. That fixed state consumes no random, and the trunk was not placed again. GEN-04 stays failed.
 - A trees_snowy decoration draw is deterministic. The fresh chunk used for it is plains, not snowy plains, so the draw was not compared. GEN-06 stays not started.

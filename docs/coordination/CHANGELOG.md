@@ -500,4 +500,5 @@ Coordination history only. Product acceptance results stay in the completion led
 - On 1.21.11 those same seeds build octave lists 0, then -2 -1 0, then 0. Those lists were not sampled, and the prototype was not changed. GEN-06 stays not started.
 - The 1.21.11 octave sample halves its frequency and doubles its amplitude after each unit. The height term passes the offset flag false and was not sampled. GEN-06 stays not started.
 - The 26.3 simplex sample uses the same three-corner formula. A noise stack scales each layer by its own frequency and amplitude. No coordinate was sampled. GEN-06 stays not started.
+- The declared temperature sample at X 100000 Z -100000 returned float bits 0 from both the official class and the prototype. The formula was not changed. GEN-06 stays not started.
 - A trees_snowy decoration draw is deterministic. The fresh chunk used for it is plains, not snowy plains, so the draw was not compared. GEN-06 stays not started.

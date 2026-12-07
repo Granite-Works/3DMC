@@ -584,3 +584,4 @@ Coordination history only. Product acceptance results stay in the completion led
 - If a callback replaces the new block before the saved chunk finishes, the method returns without marking the chunk unsaved. The write was not run. GEN-04 stays failed.
 - A finished saved-chunk write sets the unsaved flag and returns the block that was replaced. The listener is told only when the chunk had been saved. The write was not run. GEN-04 stays failed.
 - A generating chunk returns the block that was replaced. The empty-section air skip returns the new air block instead. The write was not run. GEN-04 stays failed.
+- A generating chunk returns void air when the block Y is below the minimum or above the maximum. It does not write. The write was not run. GEN-04 stays failed.

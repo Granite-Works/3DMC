@@ -556,3 +556,4 @@ Coordination history only. Product acceptance results stay in the completion led
 - The foliage offset is sampled once per attachment, before any row. Birch's constant returns 0 and does not read the random. The offset was not sampled again. GEN-04 stays failed.
 - A skipped corner does not attempt leaf placement, so the persistent and water tests are not reached. The row was not visited again. GEN-04 stays failed.
 - Logs alone are enough to continue to the decorators, and leaves alone are enough too. Both empty returns false before the decorators. The tree was not placed again. GEN-04 stays failed.
+- An empty decorator list skips the decorator calls and still builds the box. Birch has decorators, so that skip was not used. GEN-04 stays failed.

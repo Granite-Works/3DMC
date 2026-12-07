@@ -604,3 +604,4 @@ Coordination history only. Product acceptance results stay in the completion led
 - Adding a point of interest leaves an existing record unchanged when its type is the same. A different type replaces it. Removing a missing record only logs the mismatch. The write was not run. GEN-04 stays failed.
 - The features step builds a generating region. Unless features are disabled for debugging, it decorates that chunk and then generates border ticks. The decoration was not run. GEN-04 stays failed.
 - Decoration places each selected feature with the biome check on. The check keeps the feature when the biome at the position lists it. A check without a stored feature fails. The placement was not run. GEN-04 stays failed.
+- Each decoration step records the feature indices used by the collected biomes and sorts them. It places each index once. The feature seed uses the decoration seed, that index, and the step. The placement was not run. GEN-04 stays failed.

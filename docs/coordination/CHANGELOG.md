@@ -580,3 +580,4 @@ Coordination history only. Product acceptance results stay in the completion led
 - Those four height updates happen before the block flags are read. The write was not run. GEN-04 stays failed.
 - Before those flags are read, a change in section emptiness updates that section's light status. Different light properties also queue a light check. The write was not run. GEN-04 stays failed.
 - Flag bit 1 requests neighbor updates. Bit 64 is a piston move. Bit 256 skips the old block entity's removal effects, and bit 512 skips the new block's place callback. The write was not run. GEN-04 stays failed.
+- The tree block write's flag 19 combines neighbor updates, client updates, and known shape. It does not set the piston move or either skip. The write was not run. GEN-04 stays failed.

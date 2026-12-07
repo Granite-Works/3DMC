@@ -25,4 +25,6 @@ The top solid skips air, water, and plants. An earlier count also skipped stone 
 | 32 | 32 | stone at 43 | gravel at 49 | ocean | 3 |
 | 48 | 48 | stone at 47 | gravel at 48 | ocean | 3 |
 
-On every mismatch the prototype floor is the density ground, not a later surface-rule move. Three columns share that height and differ as gravel or sand against dirt. Two columns are one block apart. Two columns leave the prototype floor inside water, four and six blocks above the world's first solid. The depth values were not changed. GEN-04 stays failed.
+On every mismatch the prototype floor is the density ground, not a later surface-rule move. Three columns share that height and differ as gravel or sand against dirt. Two columns are one block apart. Two columns leave the prototype floor inside water, four and six blocks above the world's first solid.
+
+At X 16, Z 64 the density is 0.0367 at the prototype floor and still positive eight blocks lower. At X 32, Z 32 it is 0.0089 at the prototype floor and still positive eight blocks lower. The aquifer does not turn a positive density into water. Those values were not scaled. GEN-04 stays failed.

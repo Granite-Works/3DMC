@@ -466,4 +466,5 @@ Coordination history only. Product acceptance results stay in the completion led
 - A seed declared before generation matched 48 of 49 forest top solids and all 49 heights. The other column is dirt under a log. The forest tree feature was not run. GEN-04 stays failed.
 - A 1.21.11 seed declared before generation matched 42 of 49 ocean top solids and 44 of 49 heights. The sampler was not changed. GEN-04 stays failed.
 - Recounting that 1.21.11 sample with stone variants kept as the floor matches 45 heights and 41 block names. The depth values were not changed. GEN-04 stays failed.
+- On the two tall 1.21.11 ocean misses the density stays positive below the prototype floor. It was not scaled. GEN-04 stays failed.
 - A trees_snowy decoration draw is deterministic. The fresh chunk used for it is plains, not snowy plains, so the draw was not compared. GEN-06 stays not started.

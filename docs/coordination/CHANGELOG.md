@@ -454,3 +454,4 @@ Coordination history only. Product acceptance results stay in the completion led
 - A saved marker whose linked project is also linked from a route says so. The marker is not moved. SEC-09 stays not started.
 - A saved marker whose linked project is also linked from the measurement says so. The marker is not moved. SEC-09 stays not started.
 - The Java column prototype places snow or ice after the surface rule when the supplied biome is colder than 0.15. A diagnostic column became snow, a water column became ice, and plains stayed grass. The biome was supplied. GEN-02 and GEN-04 stay failed. WebAssembly was not built because `emcc` is not installed.
+- A fresh Java 26.3 world matched the stored quart biome at library scale 4 for 256 of 256 columns. Scale 1 differed on 20 beach and river borders. GEN-02 stays failed.

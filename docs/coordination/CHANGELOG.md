@@ -617,3 +617,4 @@ Coordination history only. Product acceptance results stay in the completion led
 - A placement filter emits its input position when the test passes and emits nothing when the test fails. The placement was not run. GEN-04 stays failed.
 - In-square placement emits one position. It adds a draw from zero through fifteen to X and another to Z, and it keeps Y. The placement was not run. GEN-04 stays failed.
 - Heightmap placement emits one position at the same X and Z and the heightmap Y when that Y is above the minimum generation Y. Otherwise it emits nothing. The placement was not run. GEN-04 stays failed.
+- Count placement samples one integer and emits the input position that many times. A sample of zero emits nothing. The placement was not run. GEN-04 stays failed.

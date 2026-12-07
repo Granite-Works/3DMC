@@ -503,4 +503,5 @@ Coordination history only. Product acceptance results stay in the completion led
 - The declared temperature sample at X 100000 Z -100000 returned float bits 0 from both the official class and the prototype. The formula was not changed. GEN-06 stays not started.
 - The declared frozen stack at X 200000 Z 200000 returned float bits 3e150da5 from both the official class and the prototype. The formula was not changed. GEN-06 stays not started.
 - The accepted birch feature's ground litter is 96 tries at radius 4 and then 150 tries at the default radius 2. Neither set was drawn. GEN-04 stays failed.
+- Each birch litter try first draws an inclusive X, Y, and Z inside the lowest trunk box expanded by the radius and the height. Those draws were not taken. GEN-04 stays failed.
 - A trees_snowy decoration draw is deterministic. The fresh chunk used for it is plains, not snowy plains, so the draw was not compared. GEN-06 stays not started.

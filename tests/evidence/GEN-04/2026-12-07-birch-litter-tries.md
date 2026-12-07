@@ -1,0 +1,11 @@
+# Birch ground litter
+
+| Field | Value |
+|---|---|
+| Date | 2026-12-07 |
+| Test | GEN-04 diagnostic. The row stays failed. |
+| Result | The litter tries were not drawn. |
+
+The birch bees feature with leaf litter has three decorators, in this order. The beehive roll is probability 0.002. The first ground decorator uses 96 tries, radius 4, and height 2, with 12 equally weighted states. The second ground decorator uses 150 tries and height 2. It omits the radius, and the codec default is 2. It has 16 equally weighted states. A missing tries field would default to 128, and a missing height would default to 1. This feature sets both.
+
+An empty trunk list returns before any of those tries. The tries were not drawn, and the trunk height was not changed. GEN-06 stays not started.

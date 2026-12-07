@@ -457,4 +457,5 @@ Coordination history only. Product acceptance results stay in the completion led
 - A fresh Java 26.3 world matched the stored quart biome at library scale 4 for 256 of 256 columns. Scale 1 differed on 20 beach and river borders. GEN-02 stays failed.
 - Six fresh surface columns were compared with the column prototype. Five solids matched. One river column differed. GEN-04 stays failed.
 - The river material miss follows the supplied biome. Given the block biome, the prototype matches 14 of 20 fresh border solids and 19 of the 20 heights. The beach sequence places sand or sandstone, not gravel. The sampler was not changed. GEN-04 stays failed.
+- The water and height conditions now read add_stone_depth. Two fresh beach floors match sand, the deep-ocean floor stays gravel, and one beach floor is still gravel in the world. GEN-04 stays failed.
 - A trees_snowy decoration draw is deterministic. The fresh chunk used for it is plains, not snowy plains, so the draw was not compared. GEN-06 stays not started.

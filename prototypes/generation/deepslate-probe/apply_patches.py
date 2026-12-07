@@ -249,6 +249,16 @@ def main() -> None:
         1,
     )
     aquifer.write_text(aquifer_text, encoding="utf-8")
+    replace(
+        ROOT / "src/worldgen/MaterialSystem.ts",
+        "case 'water': return new Water(\n\t\t\t\tJson.readInt(root.offset) ?? 0,\n\t\t\t\tJson.readInt(root.surface_depth_multiplier) ?? 0,\n\t\t\t\tJson.readBoolean(root.add_surface_depth) ?? false,\n\t\t\t)",
+        "case 'water': return new Water(\n\t\t\t\tJson.readInt(root.offset) ?? 0,\n\t\t\t\tJson.readInt(root.surface_depth_multiplier) ?? 0,\n\t\t\t\tJson.readBoolean(root.add_stone_depth) ?? false,\n\t\t\t)",
+    )
+    replace(
+        ROOT / "src/worldgen/MaterialSystem.ts",
+        "case 'y_above': return new YAbove(\n\t\t\t\tVerticalAnchor.fromJson(root.anchor),\n\t\t\t\tJson.readInt(root.surface_depth_multiplier) ?? 0,\n\t\t\t\tJson.readBoolean(root.add_surface_depth) ?? false,\n\t\t\t)",
+        "case 'y_above': return new YAbove(\n\t\t\t\tVerticalAnchor.fromJson(root.anchor),\n\t\t\t\tJson.readInt(root.surface_depth_multiplier) ?? 0,\n\t\t\t\tJson.readBoolean(root.add_stone_depth) ?? false,\n\t\t\t)",
+    )
     print("patched", ROOT)
 
 

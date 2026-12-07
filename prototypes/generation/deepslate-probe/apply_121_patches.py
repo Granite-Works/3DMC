@@ -92,6 +92,16 @@ def apply_generation_fixes() -> None:
         "pressure23 * Math.max(similarity23)",
         "pressure23 * Math.max(0, similarity23)",
     )
+    replace(
+        surface,
+        "case 'water': return water(\n\t\t\t\tJson.readInt(root.offset) ?? 0,\n\t\t\t\tJson.readInt(root.surface_depth_multiplier) ?? 0,\n\t\t\t\tJson.readBoolean(root.add_surface_depth) ?? false,\n\t\t\t)",
+        "case 'water': return water(\n\t\t\t\tJson.readInt(root.offset) ?? 0,\n\t\t\t\tJson.readInt(root.surface_depth_multiplier) ?? 0,\n\t\t\t\tJson.readBoolean(root.add_stone_depth) ?? false,\n\t\t\t)",
+    )
+    replace(
+        surface,
+        "case 'y_above': return yAbove(\n\t\t\t\tVerticalAnchor.fromJson(root.anchor),\n\t\t\t\tJson.readInt(root.surface_depth_multiplier) ?? 0,\n\t\t\t\tJson.readBoolean(root.add_surface_depth) ?? false,\n\t\t\t)",
+        "case 'y_above': return yAbove(\n\t\t\t\tVerticalAnchor.fromJson(root.anchor),\n\t\t\t\tJson.readInt(root.surface_depth_multiplier) ?? 0,\n\t\t\t\tJson.readBoolean(root.add_stone_depth) ?? false,\n\t\t\t)",
+    )
     if "export function hole()" in surface.read_text(encoding="utf-8") and "if (!aquifersEnabled) {" in noise_chunk.read_text(encoding="utf-8"):
         return
     replace(

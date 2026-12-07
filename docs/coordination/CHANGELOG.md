@@ -693,3 +693,4 @@ Coordination history only. Product acceptance results stay in the completion led
 - A clamped density sample clamps its input between the stored minimum and maximum. A sample below the minimum, including a NaN, becomes the minimum. Any other sample becomes the lower of itself and the maximum. The sample was not run. GEN-04 stays failed.
 - An absolute density sample returns the absolute value of its input sample. The sample was not run. GEN-04 stays failed.
 - A squared density sample multiplies its input sample by itself. The sample was not run. GEN-04 stays failed.
+- A cubed density sample multiplies its input sample by itself, then multiplies that product by the input sample. The sample was not run. GEN-04 stays failed.

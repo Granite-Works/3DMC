@@ -598,3 +598,4 @@ Coordination history only. Product acceptance results stay in the completion led
 - When the new block has a block entity and the chunk is not a level chunk, the region stores a pending tag with the block position and the id DUMMY. It does not replace a block entity that is already present. The write was not run. GEN-04 stays failed.
 - When the new block has no block entity and the replaced block did, the region removes that block entity. The write was not run. GEN-04 stays failed.
 - When the chunk is a level chunk and the new block has a block entity, the region creates that entity from the new block. If creation returns nothing, it removes the existing one. The write was not run. GEN-04 stays failed.
+- After a permitted write that replaced a block, the region looks up the point-of-interest type of the old and new blocks. It does nothing when those types are equal. The write was not run. GEN-04 stays failed.

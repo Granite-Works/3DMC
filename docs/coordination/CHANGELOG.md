@@ -433,6 +433,7 @@ Coordination history only. Product acceptance results stay in the completion led
 - After the map picture stops, the zoom step stays. Zoom in and zoom out do not change it. Help says the step stays until reload. REN-12 stays not started.
 - A 2026-12-07 reading of Cloudflare's public pages leaves Workers, static assets, and D1 on the free plan. Outbound mail to an address that is not already a verified destination is on the paid plan. No account was created. SEC-15 stays not started.
 - A single-player consent sketch says pairing is optional, reads only the running game, and does not reuse the multiplayer console step. Fabric, Forge, and NeoForge stay unselected. No mod was compiled. INT-03 stays not started.
+- The M0 gate index says broad block parity is not credible. GEN-02 and GEN-04 stay failed. M0 is not complete. No acceptance row moved.
 - A beach or river cell names whether that version's surface rule covers it. The sampler stays unchanged. Another biome does not get that sentence. GEN-02 and GEN-04 stay failed.
 - A saved marker inside a sampled cell but not on the sampled column is named with that cell sample. The sentence says it is not that marker. Hiding marker names hides it. The marker stays. SEC-09 stays not started. GEN-02 and GEN-04 stay failed.
 - A saved measurement or route point inside a sampled cell but not on the sampled column is named with that cell sample. The line being placed uses the same rule. The distance and the length stay horizontal. PLN-08 and RTE-04 stay not started. GEN-02 and GEN-04 stay failed.

@@ -102,9 +102,13 @@ def palette_name(entry: object) -> str:
     if isinstance(entry, str):
         return entry.split(":")[-1]
     if isinstance(entry, dict):
-        name = entry.get("Name") or entry.get("name")
-        if isinstance(name, str):
-            return name.split(":")[-1]
+        for key in ("Name", "name", "id"):
+            name = entry.get(key)
+            if isinstance(name, str):
+                return name.split(":")[-1]
+        for name in entry.values():
+            if isinstance(name, str) and ":" in name:
+                return name.split(":")[-1]
     return "unknown"
 
 
@@ -153,6 +157,32 @@ def surface_y(root: dict[str, object], x: int, z: int) -> int | None:
     return stored - 65
 
 
+def section_block(section: dict[str, object], x: int, y: int, z: int) -> str:
+    states = section.get("block_states")
+    if not isinstance(states, dict):
+        return "missing"
+    palette = states.get("palette")
+    if not isinstance(palette, list) or not palette:
+        return "missing"
+    names = [palette_name(entry) for entry in palette]
+    local_x = x & 15
+    local_y = y & 15
+    local_z = z & 15
+    if len(names) == 1:
+        return names[0]
+    data = states.get("data")
+    if not isinstance(data, list):
+        return "missing"
+    bits = max(4, math.ceil(math.log2(len(names))))
+    position = (local_y << 8) | (local_z << 4) | local_x
+    per_word = 64 // bits
+    word = int(data[position // per_word]) & ((1 << 64) - 1)
+    index = (word >> ((position % per_word) * bits)) & ((1 << bits) - 1)
+    if index < 0 or index >= len(names):
+        return "unknown"
+    return names[index]
+
+
 def biome_at(root: dict[str, object], x: int, y: int, z: int) -> str:
     sections = root.get("sections")
     if not isinstance(sections, list):
@@ -186,7 +216,31 @@ def main() -> int:
         root = parse_root(chunk_bytes(path, chunk_x, chunk_z))
         surface = surface_y(root, x, z)
         sample_y = surface if surface is not None else y
-        print(f"x={x} y={sample_y} z={z} stored={biome_at(root, x, sample_y, z)}")
+        sections = root.get("sections")
+        block = "missing"
+        if isinstance(sections, list):
+            for section in sections:
+                if isinstance(section, dict) and section.get("Y") == (sample_y >> 4):
+                    block = section_block(section, x, sample_y, z)
+                    break
+        solid_y = sample_y if block not in {"water", "air", "missing"} else None
+        solid = block if solid_y is not None else "none"
+        if solid_y is None and isinstance(sections, list):
+            for lower in range(sample_y - 1, sample_y - 48, -1):
+                found = "missing"
+                for section in sections:
+                    if isinstance(section, dict) and section.get("Y") == (lower >> 4):
+                        found = section_block(section, x, lower, z)
+                        break
+                if found not in {"water", "air", "missing"}:
+                    solid_y = lower
+                    solid = found
+                    break
+        solid_text = "none" if solid_y is None else str(solid_y)
+        print(
+            f"x={x} y={sample_y} z={z} stored={biome_at(root, x, sample_y, z)} "
+            f"block={block} solid_y={solid_text} solid={solid}"
+        )
     return 0
 
 

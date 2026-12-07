@@ -667,3 +667,4 @@ Coordination history only. Product acceptance results stay in the completion led
 - A positional from-seed xors its input with the low long and with the high long. The mix was not run. GEN-04 stays failed.
 - An xoroshiro fork draws two longs and stores them as a two-long seed. The draw was not run. GEN-04 stays failed.
 - A hashed seed is the MD5 of the string's UTF-8 bytes. The first eight bytes, each unsigned and most significant first, become the low seed. The next eight bytes become the high seed. The hash was not run. GEN-04 stays failed.
+- A positional from-hash xors the hashed seed with the factory's two longs and stores that pair as a two-long seed. The hash was not run. GEN-04 stays failed.

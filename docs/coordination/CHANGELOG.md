@@ -570,3 +570,4 @@ Coordination history only. Product acceptance results stay in the completion led
 - A section counts as filled when that count is not zero. The count tracks blocks whose air flag is not set. The litter check was not run. GEN-04 stays failed.
 - A missing heightmap is filled by itself. The read does not fill the other heightmap types. The litter check was not run. GEN-04 stays failed.
 - A column stops before the chunk minimum only after its heightmap has accepted a block. With no accepted block, the scan continues down through the chunk minimum. The litter check was not run. GEN-04 stays failed.
+- The height is stored at local X plus local Z times 16. A read keeps the low four bits of X and of Z, and the stored number is that height minus the chunk minimum. The litter check was not run. GEN-04 stays failed.

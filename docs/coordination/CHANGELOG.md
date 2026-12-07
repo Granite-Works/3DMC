@@ -601,3 +601,4 @@ Coordination history only. Product acceptance results stay in the completion led
 - After a permitted write that replaced a block, the region looks up the point-of-interest type of the old and new blocks. It does nothing when those types are equal. The write was not run. GEN-04 stays failed.
 - When the point-of-interest types differ, a present old type is scheduled for removal and a present new type is scheduled to be added. The write was not run. GEN-04 stays failed.
 - A block's default post-process position is empty. Brown mushroom and red mushroom name their own position. Soul sand and magma name the block above. Every other block names nothing. The write was not run. GEN-04 stays failed.
+- Adding a point of interest leaves an existing record unchanged when its type is the same. A different type replaces it. Removing a missing record only logs the mismatch. The write was not run. GEN-04 stays failed.

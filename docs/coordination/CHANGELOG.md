@@ -549,3 +549,4 @@ Coordination history only. Product acceptance results stay in the completion led
 - A trees_snowy decoration draw is deterministic. The fresh chunk used for it is plains, not snowy plains, so the draw was not compared. GEN-06 stays not started.
 - A free result below the sampled height is rejected when no clipped height is stored. A stored clipped height accepts that shorter result only when the free result reaches it. Birch stores none, so that shorter acceptance was not used. GEN-04 stays failed.
 - Each trunk attachment is placed with the free-height result as its tree height. The foliage height and radius stored before the scan are reused and not sampled again. The attachment list was not walked again. GEN-04 stays failed.
+- The blob row loop ignores the tree-height argument and starts at the sampled offset. The attachment's height offset only extends the downward span. Birch has both offsets at 0, and the formula was not rerun. GEN-04 stays failed.

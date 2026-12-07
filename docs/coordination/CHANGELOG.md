@@ -498,4 +498,5 @@ Coordination history only. Product acceptance results stay in the completion led
 - The frozen modifier returns 0.2 only when its two noise tests both pass. Otherwise it returns the biome temperature. It was not added. GEN-06 stays not started.
 - Temperature noise uses legacy seed 1234, biome-info noise uses legacy seed 2345, and frozen noise uses three simplex layers from legacy seed 3456. None was sampled, and the prototype was not changed. GEN-06 stays not started.
 - On 1.21.11 those same seeds build octave lists 0, then -2 -1 0, then 0. Those lists were not sampled, and the prototype was not changed. GEN-06 stays not started.
+- The 1.21.11 octave sample halves its frequency and doubles its amplitude after each unit. The height term passes the offset flag false and was not sampled. GEN-06 stays not started.
 - A trees_snowy decoration draw is deterministic. The fresh chunk used for it is plains, not snowy plains, so the draw was not compared. GEN-06 stays not started.

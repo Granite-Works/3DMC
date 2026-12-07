@@ -590,3 +590,4 @@ Coordination history only. Product acceptance results stay in the completion led
 - Before terrain, a generating status names the worldgen ocean floor and the worldgen surface. From terrain through full, it names ocean floor, world surface, motion blocking, and motion blocking without leaves. The write was not run. GEN-04 stays failed.
 - A status with no parent has index zero. Every later status is one past its parent. A status is at or after another when its index is greater or equal. The write was not run. GEN-04 stays failed.
 - Both world-surface maps accept a block that is not air. Both ocean-floor maps accept a block in the motion heightmap tag. Motion blocking accepts that tag or a non-empty fluid. The write was not run. GEN-04 stays failed.
+- A worldgen heightmap is not kept after worldgen and is not sent to the client. A client heightmap is kept and sent. The ocean floor map is kept and is not sent. The write was not run. GEN-04 stays failed.

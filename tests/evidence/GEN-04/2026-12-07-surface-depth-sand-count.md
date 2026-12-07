@@ -16,14 +16,14 @@ A column counts when the supporting ground is sand and the first other ground bl
 
 Floors at Y 62 or 63 are the waterline, where the dry floor rule also runs. Below that line, 55 columns remain and 48 match. The seven misses are beach at both biome scales:
 
-| X | Z | Floor Y | Sand count | Surface depth |
-|---:|---:|---:|---:|---:|
-| 10004 | 10040 | 58 | 4 | 2 |
-| 10032 | 10000 | 55 | 4 | 2 |
-| 10036 | 10016 | 55 | 3 | 3 |
-| 10036 | 10040 | 61 | 4 | 4 |
-| 10036 | 10048 | 61 | 5 | 3 |
-| 10040 | 10040 | 61 | 3 | 3 |
-| 10052 | 10036 | 60 | 1 | 3 |
+| X | Z | Floor Y | Sand count | Surface depth | Unfloored depth |
+|---:|---:|---:|---:|---:|---:|
+| 10004 | 10040 | 58 | 4 | 2 | 2.97805 |
+| 10032 | 10000 | 55 | 4 | 2 | 2.98122 |
+| 10036 | 10016 | 55 | 3 | 3 | 3.01134 |
+| 10036 | 10040 | 61 | 4 | 4 | 4.11650 |
+| 10036 | 10048 | 61 | 5 | 3 | 3.98560 |
+| 10040 | 10040 | 61 | 3 | 3 | 3.81548 |
+| 10052 | 10036 | 60 | 1 | 3 | 3.35365 |
 
-The depth formula was not changed. GEN-04 stays failed.
+Four of the seven are within 0.03 of an integer. The added random term is at most 0.25, so it can move the two nearest boundaries and the 4.11650 value. It cannot move 3.81548 down to the next lower integer, and it cannot turn a depth of 3 into one sand block. The formula was not changed. GEN-04 stays failed.

@@ -460,4 +460,5 @@ Coordination history only. Product acceptance results stay in the completion led
 - The water and height conditions now read add_stone_depth. Two fresh beach floors match sand, the deep-ocean floor stays gravel, and one beach floor is still gravel in the world. GEN-04 stays failed.
 - One of those beach columns matches the whole deep-water stack, four sand then sandstone. The other sand top is one sand over dirt, and the gravel column stays gravel in the world. GEN-04 stays failed.
 - Forty-eight of fifty-five underwater sand stacks match the prototype surface depth. Seven beach stacks differ. The depth formula was not changed. GEN-04 stays failed.
+- Four of those seven sand-depth misses are within 0.03 of an integer. The added random term was not changed. GEN-04 stays failed.
 - A trees_snowy decoration draw is deterministic. The fresh chunk used for it is plains, not snowy plains, so the draw was not compared. GEN-06 stays not started.

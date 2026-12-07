@@ -701,3 +701,4 @@ Coordination history only. Product acceptance results stay in the completion led
 - A logged density sample converts its input sample to a double, takes its natural logarithm, and converts that result back to a float. The sample was not run. GEN-04 stays failed.
 - A squeezed density sample clamps its input from -1 through 1. A sample below -1, including a NaN, becomes -1, and any other sample becomes the lower of itself and 1. It then returns half of that value minus its cube divided by 24. The sample was not run. GEN-04 stays failed.
 - A leaky density sample returns its input when that input is above zero. Any other input, including a NaN, is multiplied by the stored negative factor. The sample was not run. GEN-04 stays failed.
+- An added density sample samples its left input, then its right input, and adds those results. A constant add samples its left input and adds the stored float. The sample was not run. GEN-04 stays failed.

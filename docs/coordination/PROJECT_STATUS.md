@@ -28,6 +28,8 @@ Execution follows `.cursor/rules/agentic-execution.mdc` and the plan in `ACTIVE_
 
 `CORE-001` research and the `FRONTEND-001` reconciliation outline are on `main`. ADR 0008 selects Java biomes from Xpple Cubiomes `c4d818d`, keeps the approximate Cubiomes density ground, and keeps Deepslate in prototypes. GEN-02 and GEN-04 stay failed. Bedrock, water, vegetation, and structures have no selected provider.
 
+A single-player consent sketch says pairing is optional, reads only the running game, and does not reuse the multiplayer console step. No loader is selected, and no mod was compiled. INT-03 stays not started.
+
 The unapproved interface scaffold remains at `F:\3DMCWorld-scaffold-recovery`. Generated `node_modules/` and `dist/` directories were removed from this workspace. Local design references remain under `3DMC-Cursor-Handover/`. The icon SVGs and `preview.html` stay on disk and are not pushed while publication-rights review is open.
 
 The original history before that exclusion is the offline bundle `F:\3DMCWorld-history-backup\3dmc-pre-github-sync.bundle`. `Project idea updates.txt` stays on disk and is gitignored.

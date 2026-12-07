@@ -683,3 +683,4 @@ Coordination history only. Product acceptance results stay in the completion led
 - A single-threaded bit request multiplies the stored seed by 25214903917, adds 11, and keeps the low 48 bits. It stores that value directly and returns it shifted right by 48 minus the requested width. The draw was not run. GEN-04 stays failed.
 - A single-threaded fork draws one long and passes it to a single-threaded seed store. The draw was not run. GEN-04 stays failed.
 - A single-threaded positional factory draws one long and stores it in a legacy positional factory. The draw was not run. GEN-04 stays failed.
+- A single-threaded Gaussian creates its helper on the first draw and then uses the Marsaglia polar method. The draw was not run. GEN-04 stays failed.

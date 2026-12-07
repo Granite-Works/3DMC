@@ -491,4 +491,5 @@ Coordination history only. Product acceptance results stay in the completion led
 - Birch foliage after the accepted trunk does not consume a fixed random count. The free-height check and the leaf-litter block check decide later samples, so attempts after that trunk were not drawn. GEN-04 stays failed.
 - The 1.21.11 decoration loop uses the two-long rotate source for its feature seed. The ocean disk script still uses the legacy source, and its file indices were not recounted. GEN-04 stays failed.
 - The accepted birch trunk passes the free-height check. Blob foliage takes 16 corner samples, the beehive roll places no hive, and leaf litter was not drawn. The trunk height was not changed. GEN-04 stays failed.
+- disk_clay and disk_gravel are step 6 positions 31 and 32 in the same 56-biome order. Neither position was drawn, and the ocean file indices were not replaced. GEN-04 stays failed.
 - A trees_snowy decoration draw is deterministic. The fresh chunk used for it is plains, not snowy plains, so the draw was not compared. GEN-06 stays not started.

@@ -494,4 +494,5 @@ Coordination history only. Product acceptance results stay in the completion led
 - disk_clay and disk_gravel are step 6 positions 31 and 32 in the same 56-biome order. Neither position was drawn, and the ocean file indices were not replaced. GEN-04 stays failed.
 - freeze_top_layer is step 10 position 0 in that order. Its placement walks every column and does not call the random. No chunk was drawn, and the prototype temperature check was not changed. GEN-06 stays not started.
 - Official snow requires precipitation, a temperature below 0.15, block light below 10, and air or snow that can hold a snow layer. Official ice uses that temperature test on water and does not read neighboring cells. Those extra checks were not added to the prototype. GEN-06 stays not started.
+- Above sea level plus 17, the official temperature subtracts a noise term before the 0.15 test. A snow layer is rejected on ice, packed ice, and barrier. That height term and those blocks were not added. GEN-06 stays not started.
 - A trees_snowy decoration draw is deterministic. The fresh chunk used for it is plains, not snowy plains, so the draw was not compared. GEN-06 stays not started.

@@ -474,4 +474,5 @@ Coordination history only. Product acceptance results stay in the completion led
 - The two one-block ocean misses are positive at the prototype floor and more positive at the world floor. The aquifer does not turn that into water. GEN-04 stays failed.
 - The ocean final density is a minimum. The cave side stays positive, and the terrain side crosses zero at the prototype floor. The values were not scaled. GEN-04 stays failed.
 - Both column prototypes repeat the same 49 lines on the declared grid. The seeds are wider than a JavaScript number. GEN-11 stays not started.
+- The declared ocean columns match at water Y 62, 49 of 49. The declared forest columns have no water above the floor. GEN-05 stays not started.
 - A trees_snowy decoration draw is deterministic. The fresh chunk used for it is plains, not snowy plains, so the draw was not compared. GEN-06 stays not started.

@@ -622,3 +622,4 @@ Coordination history only. Product acceptance results stay in the completion led
 - The block-predicate filter passes when its predicate accepts the level and the position. It does not read the random. The placement was not run. GEN-04 stays failed.
 - The rarity filter passes when a float draw is strictly below one divided by its stored chance. An equal draw fails. It does not read the position. The placement was not run. GEN-04 stays failed.
 - Height-range placement emits one position. It keeps X and Z and replaces Y with one sample from its height provider. The placement was not run. GEN-04 stays failed.
+- Offset placement emits one position. It samples X, then Y, then Z, and adds each sample to the input. The placement was not run. GEN-04 stays failed.

@@ -508,4 +508,5 @@ Coordination history only. Product acceptance results stay in the completion led
 - The declared biome-info sample at X -200000 Z 100000 returned float bits beff7181 from both the official class and the prototype. The formula was not changed. GEN-06 stays not started.
 - The declared 1.21.11 octave sample at X 300000 Z -300000 returned double bits 0 from both the official class and the prototype. The offset flag stayed false, and the formula was not changed. GEN-06 stays not started.
 - The declared 1.21.11 frozen octave at X 400000 Z 400000 returned double bits 3fd742da9f89ee34 from both the official class and the prototype. The offset flag stayed false, and the formula was not changed. GEN-06 stays not started.
+- The declared 1.21.11 biome-info octave at X -400000 Z -400000 returned double bits 3fdcae3fc5cc2b8e from both the official class and the prototype. The offset flag stayed false, and the formula was not changed. GEN-06 stays not started.
 - A trees_snowy decoration draw is deterministic. The fresh chunk used for it is plains, not snowy plains, so the draw was not compared. GEN-06 stays not started.

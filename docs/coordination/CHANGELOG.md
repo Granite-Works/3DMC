@@ -608,3 +608,4 @@ Coordination history only. Product acceptance results stay in the completion led
 - The decoration seed is set from the world seed and the block origin of the chunk's lowest section. Only that origin's X and Z are used. The placement was not run. GEN-04 stays failed.
 - The decoration seed reseeds from the world seed, draws two longs, and sets the low bit of each. It is the origin X times the first, plus the origin Z times the second, then exclusive-or the world seed. The mix was not run. GEN-04 stays failed.
 - The feature seed is the decoration seed plus the feature index, plus ten thousand times the step. That product is a 32-bit multiply. The mix was not run. GEN-04 stays failed.
+- Decoration collects every biome stored in the center chunk and the chunks one step away on either horizontal axis, including the corners. It then keeps only biomes the source can produce. The collection was not run. GEN-04 stays failed.

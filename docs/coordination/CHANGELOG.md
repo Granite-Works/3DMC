@@ -517,4 +517,5 @@ Coordination history only. Product acceptance results stay in the completion led
 - The decorator sorts logs and leaves by ascending height before the hive roll. The first log is a lowest log and the last log is a highest log. The hive path was not drawn again. GEN-04 stays failed.
 - When the root list is empty, litter starts from every log and keeps only the lowest height. The birch feature does not name a root placer. The tries were not drawn. GEN-04 stays failed.
 - A litter placement does not end the loop. Every try still draws an inclusive X, then Y, then Z, and the state is written on the block above. The tries were not drawn. GEN-04 stays failed.
+- Logs, leaves, and roots are hash sets, so equal heights do not keep placement order. Decorators run on the tree's random only after placement succeeds and a log or a leaf was placed. The tries were not drawn. GEN-04 stays failed.
 - A trees_snowy decoration draw is deterministic. The fresh chunk used for it is plains, not snowy plains, so the draw was not compared. GEN-06 stays not started.

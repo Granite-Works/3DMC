@@ -673,3 +673,4 @@ Coordination history only. Product acceptance results stay in the completion led
 - A legacy positional factory stores one long drawn from its source. A position xors the position seed with that long and passes the result to a legacy seed store. The mix was not run. GEN-04 stays failed.
 - A legacy from-hash sign-extends the string's Java hash code, xors it with the stored long, and passes that to a legacy seed store. The hash was not run. GEN-04 stays failed.
 - A legacy from-seed passes its input to a legacy seed store. The store was not run. GEN-04 stays failed.
+- A legacy fork draws one long and passes it to a legacy seed store. The draw was not run. GEN-04 stays failed.

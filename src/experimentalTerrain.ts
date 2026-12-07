@@ -1,7 +1,10 @@
 /** Experimental Java 26.3 columns from the existing Deepslate probe. Unvalidated. */
 
 export const EXPERIMENTAL_TERRAIN_LABEL =
-  "Experimental Java 26.3 terrain is sampled in this browser and is unvalidated. Cubiomes biomes and density ground remain where this sample is missing.";
+  "Experimental Java 26.3 terrain is sampled in this browser across the visible map and is unvalidated. Cubiomes biomes and density ground remain where this sample is missing.";
+
+/** One sampler slice. The visible map is not generated in a single call. */
+export const EXPERIMENTAL_BATCH_SIZE = 8;
 
 export type ExperimentalRequestColumn = {
   x: string;
@@ -24,20 +27,103 @@ export function experimentalBiome(registryId: string): string {
   return `minecraft:${registryId.replaceAll("-", "_")}`;
 }
 
-export function nearestExperimentalColumns(
+export function visibleExperimentalColumns(
   cells: { x: string; z: string; registryId: string }[],
   viewX: number,
   viewZ: number,
-  limit = 16,
 ): ExperimentalRequestColumn[] {
   return [...cells]
     .sort((left, right) => {
       const leftDistance = Math.abs(Number(left.x) - viewX) + Math.abs(Number(left.z) - viewZ);
       const rightDistance = Math.abs(Number(right.x) - viewX) + Math.abs(Number(right.z) - viewZ);
-      return leftDistance - rightDistance;
+      if (leftDistance !== rightDistance) return leftDistance - rightDistance;
+      const xDifference = Number(left.x) - Number(right.x);
+      if (xDifference !== 0) return xDifference;
+      return Number(left.z) - Number(right.z);
     })
-    .slice(0, limit)
     .map((cell) => ({ x: cell.x, z: cell.z, biome: experimentalBiome(cell.registryId) }));
+}
+
+export type ExperimentalRunUpdate = {
+  ready: ExperimentalColumn[];
+  completed: number;
+  total: number;
+  sampled: number;
+  reused: number;
+  samplerColumnsPerSecond: number;
+  maxBatchMs: number;
+  lastYieldMs: number;
+};
+
+export function experimentalProgressLabel(update: ExperimentalRunUpdate): string {
+  const rate = update.sampled > 0
+    ? ` Sampler ${update.samplerColumnsPerSecond} columns per second. Longest batch ${Math.round(update.maxBatchMs)} ms.${update.lastYieldMs > 0 ? ` Last yield ${Math.round(update.lastYieldMs)} ms.` : ""}`
+    : "";
+  return `Experimental visible columns ${update.completed} of ${update.total}.${rate} Unvalidated.`;
+}
+
+export function yieldToFrame(): Promise<void> {
+  return new Promise((resolve) => {
+    if (typeof requestAnimationFrame === "function") requestAnimationFrame(() => resolve());
+    else setTimeout(resolve, 0);
+  });
+}
+
+export async function generateVisibleColumns(input: {
+  columns: ExperimentalRequestColumn[];
+  signal: AbortSignal;
+  batchSize?: number;
+  cached: (column: ExperimentalRequestColumn) => ExperimentalColumn | undefined;
+  sample: (batch: ExperimentalRequestColumn[]) => ExperimentalColumn[];
+  yieldFrame?: () => Promise<void>;
+  onBatch: (update: ExperimentalRunUpdate) => void;
+}): Promise<ExperimentalRunUpdate & { cancelled: boolean }> {
+  const batchSize = input.batchSize ?? EXPERIMENTAL_BATCH_SIZE;
+  const yieldFrame = input.yieldFrame ?? yieldToFrame;
+  const pending = input.columns.filter((column) => !input.cached(column));
+  const reused = input.columns.length - pending.length;
+  let sampled = 0;
+  let sampleMs = 0;
+  let maxBatchMs = 0;
+  let lastYieldMs = 0;
+  const readyColumns = () => input.columns.flatMap((column) => {
+    const hit = input.cached(column);
+    return hit ? [hit] : [];
+  });
+  const publish = () => {
+    const ready = readyColumns();
+    const update: ExperimentalRunUpdate = {
+      ready,
+      completed: ready.length,
+      total: input.columns.length,
+      sampled,
+      reused,
+      samplerColumnsPerSecond: sampleMs > 0 ? Math.round((sampled / sampleMs) * 1000) : 0,
+      maxBatchMs,
+      lastYieldMs,
+    };
+    input.onBatch(update);
+    return update;
+  };
+  let latest = publish();
+  for (let index = 0; index < pending.length; index += batchSize) {
+    if (input.signal.aborted) return { ...latest, cancelled: true };
+    const batch = pending.slice(index, index + batchSize);
+    const started = performance.now();
+    input.sample(batch);
+    const batchMs = performance.now() - started;
+    sampleMs += batchMs;
+    maxBatchMs = Math.max(maxBatchMs, batchMs);
+    sampled += batch.length;
+    latest = publish();
+    if (input.signal.aborted) return { ...latest, cancelled: true };
+    if (index + batchSize < pending.length) {
+      const yieldStarted = performance.now();
+      await yieldFrame();
+      lastYieldMs = performance.now() - yieldStarted;
+    }
+  }
+  return { ...latest, cancelled: input.signal.aborted };
 }
 
 export function publicSurface(surface: string): string {

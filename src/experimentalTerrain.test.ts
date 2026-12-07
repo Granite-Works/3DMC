@@ -8,9 +8,12 @@ import md5 from "../prototypes/generation/deepslate-probe/md5Browser.ts";
 import { createPredictedGroup } from "./map/MapCanvas";
 import {
   experimentalBiome,
+  experimentalProgressLabel,
+  generateVisibleColumns,
   overlayExperimental,
   parseExperimentalTerrain,
   publicSurface,
+  visibleExperimentalColumns,
 } from "./experimentalTerrain";
 
 const columnLine = "x=0 z=0 ground_y=41 water_y=62 surface=minecraft:gravel biome_origin=provided ore_placement=unsupported bandlands=not_invoked accuracy=unmeasured";
@@ -45,6 +48,85 @@ describe("experimental Java 26.3 terrain", () => {
     expect(ground?.userData.surface).toBe("minecraft:gravel");
     expect(ground?.userData.accuracy).toBe("unknown");
     expect(water?.userData.waterY).toBe(62);
+  });
+
+  it("orders every visible column from the view and samples new columns in bounded batches", async () => {
+    const cells = Array.from({ length: 20 }, (_, index) => ({
+      x: String((index - 2) * 16),
+      z: "0",
+      registryId: index === 2 ? "forest" : "plains",
+    }));
+    const ordered = visibleExperimentalColumns(cells, 0, 0);
+    expect(ordered).toHaveLength(20);
+    expect(ordered[0]).toEqual({ x: "0", z: "0", biome: "minecraft:forest" });
+    const stored = new Map<string, { x: string; z: string; groundY: string; waterY: string | null; surface: string }>();
+    stored.set("16", { x: "16", z: "0", groundY: "64", waterY: null, surface: "minecraft:grass_block" });
+    const sizes: number[] = [];
+    const completed: number[] = [];
+    const sampleColumn = (batch: { x: string; z: string }[]) => {
+      sizes.push(batch.length);
+      expect(batch.some((column) => column.x === "16")).toBe(false);
+      return batch.map((column) => {
+        const produced = { x: column.x, z: column.z, groundY: "41", waterY: "62" as string | null, surface: "minecraft:gravel" };
+        stored.set(column.x, produced);
+        return produced;
+      });
+    };
+    const result = await generateVisibleColumns({
+      columns: ordered,
+      signal: new AbortController().signal,
+      batchSize: 8,
+      cached: (column) => stored.get(column.x),
+      sample: sampleColumn,
+      yieldFrame: async () => {},
+      onBatch: (update) => completed.push(update.completed),
+    });
+    expect(sizes).toEqual([8, 8, 3]);
+    expect(sizes.every((size) => size <= 8)).toBe(true);
+    expect(completed[0]).toBe(1);
+    expect(result.cancelled).toBe(false);
+    expect(result.reused).toBe(1);
+    expect(result.sampled).toBe(19);
+    expect(result.completed).toBe(20);
+    expect(result.maxBatchMs).toBeGreaterThanOrEqual(0);
+    sizes.length = 0;
+    const reused = await generateVisibleColumns({
+      columns: ordered,
+      signal: new AbortController().signal,
+      batchSize: 8,
+      cached: (column) => stored.get(column.x),
+      sample: sampleColumn,
+      yieldFrame: async () => {},
+      onBatch: () => {},
+    });
+    expect(sizes).toEqual([]);
+    expect(reused.sampled).toBe(0);
+    expect(reused.reused).toBe(20);
+    const cancelController = new AbortController();
+    for (const column of ordered.filter((item) => item.x !== "16").slice(0, 10)) stored.delete(column.x);
+    const cancelled = await generateVisibleColumns({
+      columns: ordered,
+      signal: cancelController.signal,
+      batchSize: 8,
+      cached: (column) => stored.get(column.x),
+      sample: (batch) => {
+        cancelController.abort();
+        return sampleColumn(batch);
+      },
+      yieldFrame: async () => {},
+      onBatch: () => {},
+    });
+    expect(cancelled.cancelled).toBe(true);
+    expect(cancelled.sampled).toBe(8);
+    const cellsAfterCancel = overlayExperimental(
+      [{ x: "16", z: "0", groundY: "70" }, { x: "32", z: "0", groundY: "70" }],
+      [stored.get("16") ?? null].filter((column) => column !== null),
+    );
+    expect(cellsAfterCancel[0]?.experimental).toBe(true);
+    expect(cellsAfterCancel[1]?.experimental).toBe(false);
+    expect(cellsAfterCancel[1]?.displayGroundY).toBe("70");
+    expect(experimentalProgressLabel(result)).toContain("Unvalidated.");
+    expect(experimentalProgressLabel(result)).toContain("Experimental visible columns");
   });
 
   it("leaves Cubiomes ground in place outside the experimental patch and hides ore names", () => {

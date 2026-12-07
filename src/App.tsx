@@ -28,8 +28,8 @@ import {
   Share2,
 } from "lucide-react";
 import { biomeGridQuery, dimensionId, libraryVersion, loadBiomeGrid, loadGroundGrid, sampleStep, signedSeed, GRID_COLUMNS, type BiomeGrid, type GroundGrid } from "./biomeGrid";
-import { sampleBrowserColumns } from "./browserColumn";
-import { EXPERIMENTAL_TERRAIN_LABEL, nearestExperimentalColumns, overlayExperimental, type ExperimentalColumn } from "./experimentalTerrain";
+import { clearExperimentalCache, experimentalCacheSeed, sampleVisibleTerrain } from "./browserColumn";
+import { EXPERIMENTAL_TERRAIN_LABEL, experimentalProgressLabel, overlayExperimental, visibleExperimentalColumns, type ExperimentalColumn } from "./experimentalTerrain";
 import { attachGround, groundComponent } from "./terrainProvider";
 import { catalogIcon, productionCatalog, searchCatalog, villageExamples, type CatalogEntry, type Dimension } from "./catalog";
 import type { MapTile } from "./map/MapCanvas";
@@ -803,6 +803,7 @@ export function App() {
   const [prediction, setPrediction] = useState<BiomeGrid | null>(null);
   const [ground, setGround] = useState<GroundGrid | null>(null);
   const [experimental, setExperimental] = useState<ExperimentalColumn[] | null>(null);
+  const [experimentalProgress, setExperimentalProgress] = useState<string | null>(null);
   const [markers, setMarkers] = useState<SimulatedMarker[]>(() => readMarkers(window.localStorage));
   const [markerName, setMarkerName] = useState("Camp");
   const [markerColor, setMarkerColor] = useState<MarkerColor>("white");
@@ -1031,6 +1032,7 @@ export function App() {
       setPrediction(null);
       setGround(null);
       setExperimental(null);
+      setExperimentalProgress(null);
       setLoadingSample(false);
       setNotice("This selection is unsupported by the local biome adapter.");
       return undefined;
@@ -1047,7 +1049,14 @@ export function App() {
     const controller = new AbortController();
     let stopped = false;
     setLoadingSample(true);
-    setExperimental(null);
+    if (!(version === "26.3" && nextDimension === "overworld")) {
+      setExperimental(null);
+      setExperimentalProgress(null);
+    } else if (experimentalCacheSeed() !== generation.seed) {
+      clearExperimentalCache();
+      setExperimental(null);
+      setExperimentalProgress(null);
+    }
     const timer = window.setTimeout(() => {
       if (stopped) return;
       Promise.all([
@@ -1062,17 +1071,22 @@ export function App() {
           setGround(groundGrid);
           if (version === "26.3" && nextDimension === "overworld") {
             try {
-              const columns = await sampleBrowserColumns(
+              await sampleVisibleTerrain(
                 generation.seed,
-                nearestExperimentalColumns(grid.cells, view.x, view.z),
+                visibleExperimentalColumns(grid.cells, view.x, view.z),
                 controller.signal,
+                (update) => {
+                  if (stopped || controller.signal.aborted) return;
+                  setExperimental(update.ready);
+                  setExperimentalProgress(experimentalProgressLabel(update));
+                },
               );
-              if (!stopped) setExperimental(columns);
             } catch {
-              if (!stopped) setExperimental(null);
+              if (stopped) return;
             }
           } else if (!stopped) {
             setExperimental(null);
+            setExperimentalProgress(null);
           }
           if (!stopped) {
             setLoadingSample(false);
@@ -1084,6 +1098,7 @@ export function App() {
           setPrediction(null);
           setGround(null);
           setExperimental(null);
+          setExperimentalProgress(null);
           setLoadingSample(false);
           setNotice(error instanceof Error ? error.message : "The local biome adapter is not running.");
         });
@@ -1110,6 +1125,7 @@ export function App() {
       setPrediction(null);
       setGround(null);
       setExperimental(null);
+      setExperimentalProgress(null);
       notify("Bedrock generation is unsupported.");
       return;
     }
@@ -1119,6 +1135,7 @@ export function App() {
       setPrediction(null);
       setGround(null);
       setExperimental(null);
+      setExperimentalProgress(null);
       notify("This Minecraft version is not implemented.");
       return;
     }
@@ -1784,7 +1801,8 @@ export function App() {
                 <strong>Predicted biomes</strong>
                 <span>Approximate · Java {prediction.versionLabel} · seed {prediction.seed}</span>
                 <small>{ground ? "Approximate ground from the density sample. Water and vegetation are unsupported. Not a validated surface." : "Stored-cell biomes. Ground, water, and vegetation are unsupported. Not a validated Minecraft world."}</small>
-                {experimental && experimental.length > 0 ? <small>{EXPERIMENTAL_TERRAIN_LABEL}</small> : null}
+                {experimentalProgress || (experimental && experimental.length > 0) ? <small>{EXPERIMENTAL_TERRAIN_LABEL}</small> : null}
+                {experimentalProgress ? <small>{experimentalProgress}</small> : null}
                 {centerExperimental ? <small>{`Experimental column at this view. Ground Y ${centerExperimental.groundY}. Water Y ${centerExperimental.waterY ?? "none"}. Surface ${centerExperimental.surface}. Unvalidated.`}</small> : null}
                 {snowyPlainsPlacementSentence(centerBiome) ? <small>{snowyPlainsPlacementSentence(centerBiome)}</small> : null}
                 {frozenModifierSentence(centerBiome) ? <small>{frozenModifierSentence(centerBiome)}</small> : null}

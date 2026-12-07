@@ -266,7 +266,8 @@ function evaluate(x: number, z: number, biome: string | undefined) {
 			}
 		}
 		const densityText = densityGround === null ? 'none' : String(densityGround)
-		stageText = ` density_ground_y=${densityText} surface_level=${surfaceLevel.toFixed(3)} densities=${samples.join(',')}`
+		const surfaceDepth = Math.floor(randomState.surfaceSystem.getSurfaceDepth(x, z))
+		stageText = ` density_ground_y=${densityText} surface_level=${surfaceLevel.toFixed(3)} surface_depth=${surfaceDepth} densities=${samples.join(',')}`
 	}
 	console.log(`x=${x} z=${z} ground_y=${groundText} water_y=${waterText} surface=${surface} biome_origin=${biome ? 'provided' : 'missing'} ore_placement=unsupported bandlands=${bandlands === 0 ? 'not_invoked' : 'unsupported'} accuracy=unmeasured${stageText}`)
 }

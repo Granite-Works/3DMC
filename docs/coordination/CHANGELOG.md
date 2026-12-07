@@ -478,4 +478,5 @@ Coordination history only. Product acceptance results stay in the completion led
 - The beach and river square matches surface water on 252 of 256 columns. The other four have prototype sand at or above the sea surface. GEN-05 stays not started.
 - The position seed now multiplies X as a 32-bit integer. Underwater sand stacks match on 53 of 55 columns, sandstone matches on 52 of those 53, and the ocean grid matches 42 of 49 names. GEN-04 stays failed.
 - The beach square matches ground height on 251 of 256 columns. The misses are a local depression, and the column path has no carver. GEN-04 stays failed.
+- A seed declared before generation produced an ocean box, so the forest tree draw was not scored. GEN-04 stays failed.
 - A trees_snowy decoration draw is deterministic. The fresh chunk used for it is plains, not snowy plains, so the draw was not compared. GEN-06 stays not started.

@@ -583,3 +583,4 @@ Coordination history only. Product acceptance results stay in the completion led
 - The tree block write's flag 19 combines neighbor updates, client updates, and known shape. It does not set the piston move or either skip. The write was not run. GEN-04 stays failed.
 - If a callback replaces the new block before the saved chunk finishes, the method returns without marking the chunk unsaved. The write was not run. GEN-04 stays failed.
 - A finished saved-chunk write sets the unsaved flag and returns the block that was replaced. The listener is told only when the chunk had been saved. The write was not run. GEN-04 stays failed.
+- A generating chunk returns the block that was replaced. The empty-section air skip returns the new air block instead. The write was not run. GEN-04 stays failed.

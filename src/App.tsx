@@ -28,7 +28,8 @@ import {
   Share2,
 } from "lucide-react";
 import { biomeGridQuery, dimensionId, libraryVersion, loadBiomeGrid, loadGroundGrid, sampleStep, signedSeed, GRID_COLUMNS, type BiomeGrid, type GroundGrid } from "./biomeGrid";
-import { EXPERIMENTAL_TERRAIN_LABEL, nearestExperimentalColumns, overlayExperimental, parseExperimentalTerrain, type ExperimentalColumn } from "./experimentalTerrain";
+import { sampleBrowserColumns } from "./browserColumn";
+import { EXPERIMENTAL_TERRAIN_LABEL, nearestExperimentalColumns, overlayExperimental, type ExperimentalColumn } from "./experimentalTerrain";
 import { attachGround, groundComponent } from "./terrainProvider";
 import { catalogIcon, productionCatalog, searchCatalog, villageExamples, type CatalogEntry, type Dimension } from "./catalog";
 import type { MapTile } from "./map/MapCanvas";
@@ -1061,18 +1062,12 @@ export function App() {
           setGround(groundGrid);
           if (version === "26.3" && nextDimension === "overworld") {
             try {
-              const response = await fetch("/api/experimental-terrain", {
-                method: "POST",
-                headers: { "content-type": "application/json" },
-                body: JSON.stringify({
-                  seed: generation.seed,
-                  columns: nearestExperimentalColumns(grid.cells, view.x, view.z),
-                }),
-                signal: controller.signal,
-              });
-              const text = await response.text();
-              if (!response.ok) throw new Error("The experimental terrain sample is unavailable.");
-              if (!stopped) setExperimental(parseExperimentalTerrain(text));
+              const columns = await sampleBrowserColumns(
+                generation.seed,
+                nearestExperimentalColumns(grid.cells, view.x, view.z),
+                controller.signal,
+              );
+              if (!stopped) setExperimental(columns);
             } catch {
               if (!stopped) setExperimental(null);
             }

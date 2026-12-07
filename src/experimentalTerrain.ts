@@ -1,7 +1,7 @@
 /** Experimental Java 26.3 columns from the existing Deepslate probe. Unvalidated. */
 
 export const EXPERIMENTAL_TERRAIN_LABEL =
-  "Experimental Java 26.3 terrain is unvalidated. Cubiomes biomes and density ground remain where this sample is missing.";
+  "Experimental Java 26.3 terrain is sampled in this browser and is unvalidated. Cubiomes biomes and density ground remain where this sample is missing.";
 
 export type ExperimentalRequestColumn = {
   x: string;

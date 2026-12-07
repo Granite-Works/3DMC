@@ -1,6 +1,10 @@
+import { createHash } from "node:crypto";
+import { readFileSync, readdirSync, statSync } from "node:fs";
 import { spawn } from "node:child_process";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
+import { sampleRecordedColumns } from "../prototypes/generation/deepslate-probe/browserWorld.ts";
+import md5 from "../prototypes/generation/deepslate-probe/md5Browser.ts";
 import { createPredictedGroup } from "./map/MapCanvas";
 import {
   experimentalBiome,
@@ -50,6 +54,38 @@ describe("experimental Java 26.3 terrain", () => {
     expect(cells[0]?.experimental).toBe(false);
     expect(cells[0]?.displayGroundY).toBe("64");
   });
+
+  it("matches the Node sampler for one column inside the browser bundle", async () => {
+    expect(md5("terrain", { asBytes: true })).toEqual([...createHash("md5").update("terrain").digest()]);
+    const cache = path.resolve("tests/fixtures/reference-worlds/disposable/java-26.3/datapack-cache/data/minecraft");
+    const records: Record<string, unknown> = {};
+    const walk = (directory: string) => {
+      for (const name of readdirSync(directory)) {
+        const full = path.join(directory, name);
+        if (statSync(full).isDirectory()) walk(full);
+        else if (name.endsWith(".json")) records[path.relative(cache, full).replaceAll("\\", "/")] = JSON.parse(readFileSync(full, "utf8"));
+      }
+    };
+    walk(cache);
+    const browser = parseExperimentalTerrain(sampleRecordedColumns("1", [{ x: "0", z: "0", biome: "minecraft:plains" }], records));
+    const runner = path.resolve("prototypes/generation/deepslate-probe/dist/deepslate-probe/column.js");
+    const nodeText = await new Promise<string>((resolve, reject) => {
+      const child = spawn(process.execPath, [runner, path.resolve("tests/fixtures/reference-worlds/disposable/java-26.3/datapack-cache"), "1", "26.3"], { windowsHide: true });
+      let stdout = "";
+      child.stdout.setEncoding("utf8");
+      child.stdout.on("data", (chunk: string) => {
+        stdout += chunk;
+      });
+      child.on("error", reject);
+      child.on("close", (code) => (code === 0 ? resolve(stdout) : reject(new Error(`column sampler exited ${code}`))));
+      child.stdin.end("0 0 minecraft:plains");
+    });
+    const node = parseExperimentalTerrain(nodeText);
+    expect(browser[0]).toEqual(node[0]);
+    expect(browser[0]?.groundY).toBe("41");
+    expect(browser[0]?.waterY).toBe("62");
+    expect(browser[0]?.surface).toBe("minecraft:gravel");
+  }, 20000);
 
   it("changes the column when the seed changes", async () => {
     const root = path.resolve(".");

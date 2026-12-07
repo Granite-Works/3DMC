@@ -40,10 +40,10 @@ export function createPredictedGroup(tiles: MapTile[]) {
     group.add(mesh);
     if (tile.experimental && tile.waterY !== null) {
       const waterHeight = Math.max(0.08, (tile.waterY - 48) / 12);
-      const water = new THREE.Mesh(
-        new THREE.BoxGeometry(0.92, 0.08, 0.92),
-        new THREE.MeshBasicMaterial({ color: 0x2f6fad, transparent: true, opacity: 0.55 }),
-      );
+      const waterMaterial = new THREE.MeshBasicMaterial({ color: 0x2f6fad });
+      waterMaterial.transparent = true;
+      waterMaterial.opacity = 0.55;
+      const water = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.08, 0.92), waterMaterial);
       water.name = "experimental-water";
       water.userData.waterY = tile.waterY;
       water.userData.experimental = true;

@@ -22,6 +22,26 @@ def replace(path: Path, old: str, new: str) -> None:
 
 
 def main() -> None:
+    replace(
+        ROOT / "src/worldgen/WorldgenRegistries.ts",
+        "Registry.createAndRegister('worldgen/noise', NormalNoise.fromJson)",
+        "Registry.createAndRegister('worldgen/noise', obj => NormalNoise.fromJson(obj))",
+    )
+    replace(
+        ROOT / "src/worldgen/WorldgenRegistries.ts",
+        "Registry.createAndRegister('worldgen/noise_settings', NoiseGeneratorSettings.fromJson)",
+        "Registry.createAndRegister('worldgen/noise_settings', obj => NoiseGeneratorSettings.fromJson(obj))",
+    )
+    replace(
+        ROOT / "src/worldgen/WorldgenRegistries.ts",
+        "Registry.createAndRegister('worldgen/material_rule', MaterialRule.fromJson)",
+        "Registry.createAndRegister('worldgen/material_rule', obj => MaterialRule.fromJson(obj))",
+    )
+    replace(
+        ROOT / "src/worldgen/WorldgenRegistries.ts",
+        "Registry.createAndRegister('worldgen/material_condition', MaterialCondition.fromJson)",
+        "Registry.createAndRegister('worldgen/material_condition', obj => MaterialCondition.fromJson(obj))",
+    )
     shims = ROOT / "shims"
     shims.mkdir(parents=True, exist_ok=True)
     (shims / "md5.ts").write_text(

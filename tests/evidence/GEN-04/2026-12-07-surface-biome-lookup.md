@@ -29,4 +29,4 @@ The same square has 20 columns where scale 4 and scale 1 differ. The solid under
 | beach | river | sand | 2 |
 | beach | river | seagrass | 1 |
 
-The column prototype was then given the scale-1 biome for those 20 columns. It matched the solid material on 14 and the solid Y on 19. The misses are sand against gravel at two beach columns, sand or gravel against dirt at three columns whose block sample is river, and seagrass one block above the prototype's dirt. The sampler was not changed. GEN-04 stays failed.
+The column prototype was then given the scale-1 biome for those 20 columns. It matched the solid material on 14 and the solid Y on 19. The misses are sand against gravel at two beach columns, sand or gravel against dirt at three columns whose block sample is river, and seagrass one block above the prototype's dirt. The beach surface sequence places sand, or sandstone on a ceiling. It does not place gravel, so those two gravel results did not come from that sequence. The sampler was not changed. GEN-04 stays failed.

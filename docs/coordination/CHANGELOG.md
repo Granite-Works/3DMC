@@ -603,3 +603,4 @@ Coordination history only. Product acceptance results stay in the completion led
 - A block's default post-process position is empty. Brown mushroom and red mushroom name their own position. Soul sand and magma name the block above. Every other block names nothing. The write was not run. GEN-04 stays failed.
 - Adding a point of interest leaves an existing record unchanged when its type is the same. A different type replaces it. Removing a missing record only logs the mismatch. The write was not run. GEN-04 stays failed.
 - The features step builds a generating region. Unless features are disabled for debugging, it decorates that chunk and then generates border ticks. The decoration was not run. GEN-04 stays failed.
+- Decoration places each selected feature with the biome check on. The check keeps the feature when the biome at the position lists it. A check without a stored feature fails. The placement was not run. GEN-04 stays failed.

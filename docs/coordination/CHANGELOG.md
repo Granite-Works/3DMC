@@ -486,4 +486,5 @@ Coordination history only. Product acceptance results stay in the completion led
 - The sorted positions are step 6 index 30 for disk_sand and step 9 index 28 for the forest trees. One draw at each position does not place the disk or the trees. The radius was not rolled and no other index was tried. GEN-04 stays failed.
 - A fixed scale-4 search for snowy plains found none in its declared grid. No chunk was generated and trees_snowy was not drawn. GEN-06 stays not started.
 - The first forest attempt at sorted index 28 selects the birch tree on a birch-log column. Later attempts were not drawn, and the trunk height was not sampled. GEN-04 stays failed.
+- Three forest attempts at sorted index 28 are rejected by the sapling filter. The next attempt samples a birch trunk of 6 on grass and meets no birch log. The height was not changed. GEN-04 stays failed.
 - A trees_snowy decoration draw is deterministic. The fresh chunk used for it is plains, not snowy plains, so the draw was not compared. GEN-06 stays not started.

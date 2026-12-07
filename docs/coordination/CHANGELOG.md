@@ -468,4 +468,5 @@ Coordination history only. Product acceptance results stay in the completion led
 - Recounting that 1.21.11 sample with stone variants kept as the floor matches 45 heights and 41 block names. The depth values were not changed. GEN-04 stays failed.
 - On the two tall 1.21.11 ocean misses the density stays positive below the prototype floor. It was not scaled. GEN-04 stays failed.
 - The declared forest columns and the declared ocean columns match the stored biome cell at both scales, 49 of 49 each. The beach and river border sample remains the scale-1 disagreement. GEN-02 stays failed.
+- Allowlisted structure starts in both fresh generated boxes had no false positive and no missed start. Unchecked candidate regions remain. GEN-03 stays not started.
 - A trees_snowy decoration draw is deterministic. The fresh chunk used for it is plains, not snowy plains, so the draw was not compared. GEN-06 stays not started.

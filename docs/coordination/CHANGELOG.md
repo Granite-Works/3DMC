@@ -665,3 +665,4 @@ Coordination history only. Product acceptance results stay in the completion led
 - A position seed multiplies X by 3129871 in 32 bits and sign-extends that product. It xors that with Z sign-extended and multiplied by 116129781, then with Y sign-extended. It squares that value, multiplies by 42317861, adds the value multiplied by 11, and returns an arithmetic right shift of 16. The mix was not run. GEN-04 stays failed.
 - An xoroshiro positional factory draws two longs and stores them. A position xors the position seed with the low long and pairs the result with the high long. The mix was not run. GEN-04 stays failed.
 - A positional from-seed xors its input with the low long and with the high long. The mix was not run. GEN-04 stays failed.
+- An xoroshiro fork draws two longs and stores them as a two-long seed. The draw was not run. GEN-04 stays failed.

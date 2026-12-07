@@ -588,3 +588,4 @@ Coordination history only. Product acceptance results stay in the completion led
 - A generating chunk does not read the block flags. The write was not run. GEN-04 stays failed.
 - A generating chunk updates light only when its status is initialize-light or later. A change in section emptiness updates that section's light status. Different light properties queue a light check. The write was not run. GEN-04 stays failed.
 - Before terrain, a generating status names the worldgen ocean floor and the worldgen surface. From terrain through full, it names ocean floor, world surface, motion blocking, and motion blocking without leaves. The write was not run. GEN-04 stays failed.
+- A status with no parent has index zero. Every later status is one past its parent. A status is at or after another when its index is greater or equal. The write was not run. GEN-04 stays failed.

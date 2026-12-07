@@ -567,3 +567,4 @@ Coordination history only. Product acceptance results stay in the completion led
 - When the requested heightmap is missing, the chunk fills it by scanning down from the top. Air is skipped. The first accepted block stores one above itself, and that column then stops. The litter check was not run. GEN-04 stays failed.
 - The downward scan skips the air block only. Every other block is tested against the heightmap. The litter check was not run. GEN-04 stays failed.
 - The fill starts at the top of the highest section whose non-empty block count is not zero. When every section's count is zero, it starts 15 above the chunk minimum. It covers X and Z from 0 through 15 and continues down through the chunk minimum. The litter check was not run. GEN-04 stays failed.
+- A section counts as filled when that count is not zero. The count tracks blocks whose air flag is not set. The litter check was not run. GEN-04 stays failed.

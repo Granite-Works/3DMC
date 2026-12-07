@@ -564,3 +564,4 @@ Coordination history only. Product acceptance results stay in the completion led
 - The litter solid-render test reads a cached flag that is true when the occlusion shape matches the full block shape. The test does not read the tree random. The tries were not drawn. GEN-04 stays failed.
 - An empty litter source returns before any position is drawn. Birch has logs, so that return was not used. GEN-04 stays failed.
 - The chunk height is the first available spot minus one. The generating region adds one back, so its height is the stored value plus the chunk minimum. The litter check was not run. GEN-04 stays failed.
+- When the requested heightmap is missing, the chunk fills it by scanning down from the top. Air is skipped. The first accepted block stores one above itself, and that column then stops. The litter check was not run. GEN-04 stays failed.

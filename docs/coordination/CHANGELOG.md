@@ -537,4 +537,5 @@ Coordination history only. Product acceptance results stay in the completion led
 - The forest selector draws one float per chance and stops at the first float below that chance. Birch is the second chance, at 0.2, and the later chances are not drawn after it. The selector was not drawn again. GEN-04 stays failed.
 - A chosen feature that fails does not fall through to a later chance or the default oak. Birch's survival test emits no position when it fails, so the tree is not called. The selector was not drawn again. GEN-04 stays failed.
 - A double trunk would extend the leaf row one past the radius and shrink each offset by one before the corner test. Birch uses the single-trunk row, and that widened form was not used. GEN-04 stays failed.
+- Each edge face updates the inside block first, then the neighbor in the opposite direction with that updated state. A write happens only when the returned state is a different object. The edge update was not run. GEN-04 stays failed.
 - A trees_snowy decoration draw is deterministic. The fresh chunk used for it is plains, not snowy plains, so the draw was not compared. GEN-06 stays not started.

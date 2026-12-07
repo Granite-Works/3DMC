@@ -541,4 +541,5 @@ Coordination history only. Product acceptance results stay in the completion led
 - A hive side is kept only when that block and its south neighbor both have the cached air flag. The test does not read the tree random, and the hive was not drawn. GEN-04 stays failed.
 - The birch placed feature is placed with the biome flag off, so it does not repeat the biome check. Its survival test does not read that flag. The selector was not drawn again. GEN-04 stays failed.
 - A failed tree returns false before its decorators, as does a tree with no logs and no leaves. When the roots, logs, leaves, and decorations form a box, the edge update runs and the place call returns true. The tree was not placed again. GEN-04 stays failed.
+- A tree position is valid when it is air or in the replaceable-by-trees tag, which includes water, vine, and leaves. The tag was not applied to the used column. GEN-04 stays failed.
 - A trees_snowy decoration draw is deterministic. The fresh chunk used for it is plains, not snowy plains, so the draw was not compared. GEN-06 stays not started.

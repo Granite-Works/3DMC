@@ -464,4 +464,5 @@ Coordination history only. Product acceptance results stay in the completion led
 - disk_sand is feature step 6 index 26. One decoration draw on the fresh beach chunk returns three attempts. The first attempt is still dirt, so the draw did not place the disk. The index was not changed. GEN-04 stays failed.
 - Forty-seven of forty-eight underwater sand stacks that match the surface depth also match the floored secondary depth in sandstone. The mapping was not changed. GEN-04 stays failed.
 - A seed declared before generation matched 48 of 49 forest top solids and all 49 heights. The other column is dirt under a log. The forest tree feature was not run. GEN-04 stays failed.
+- A 1.21.11 seed declared before generation matched 42 of 49 ocean top solids and 44 of 49 heights. The sampler was not changed. GEN-04 stays failed.
 - A trees_snowy decoration draw is deterministic. The fresh chunk used for it is plains, not snowy plains, so the draw was not compared. GEN-06 stays not started.

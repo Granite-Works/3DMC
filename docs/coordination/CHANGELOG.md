@@ -472,4 +472,5 @@ Coordination history only. Product acceptance results stay in the completion led
 - Ocean and deep ocean disk attempts at step 6 indices 26, 27, and 28 all fall outside the maximum radius of the three same-height material columns. The indices were not changed. GEN-04 stays failed.
 - The 26.3 final-density interpolator names a 4 by 8 cell. The 1.21.11 binder replaces the omitted default with the same 4 by 8 cell. The sampler was not changed. GEN-04 stays failed.
 - The two one-block ocean misses are positive at the prototype floor and more positive at the world floor. The aquifer does not turn that into water. GEN-04 stays failed.
+- The ocean final density is a minimum. The cave side stays positive, and the terrain side crosses zero at the prototype floor. The values were not scaled. GEN-04 stays failed.
 - A trees_snowy decoration draw is deterministic. The fresh chunk used for it is plains, not snowy plains, so the draw was not compared. GEN-06 stays not started.

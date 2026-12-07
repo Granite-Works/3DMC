@@ -548,3 +548,4 @@ Coordination history only. Product acceptance results stay in the completion led
 - The free scan starts at the origin and continues through one above the trunk height. A blocked cell returns two below that layer. The scan was not run again. GEN-04 stays failed.
 - A trees_snowy decoration draw is deterministic. The fresh chunk used for it is plains, not snowy plains, so the draw was not compared. GEN-06 stays not started.
 - A free result below the sampled height is rejected when no clipped height is stored. A stored clipped height accepts that shorter result only when the free result reaches it. Birch stores none, so that shorter acceptance was not used. GEN-04 stays failed.
+- Each trunk attachment is placed with the free-height result as its tree height. The foliage height and radius stored before the scan are reused and not sampled again. The attachment list was not walked again. GEN-04 stays failed.

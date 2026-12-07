@@ -515,4 +515,5 @@ Coordination history only. Product acceptance results stay in the completion led
 - A beehive roll that is not below 0.002 returns before any later hive random. The accepted trunk already rolled above that, so the hive position was not drawn. GEN-04 stays failed.
 - A successful hive roll places a south-facing bee nest on the first air side, east, south, or west, whose south neighbor is also air. That path was not drawn. GEN-04 stays failed.
 - The decorator sorts logs and leaves by ascending height before the hive roll. The first log is a lowest log and the last log is a highest log. The hive path was not drawn again. GEN-04 stays failed.
+- When the root list is empty, litter starts from every log and keeps only the lowest height. The birch feature does not name a root placer. The tries were not drawn. GEN-04 stays failed.
 - A trees_snowy decoration draw is deterministic. The fresh chunk used for it is plains, not snowy plains, so the draw was not compared. GEN-06 stays not started.

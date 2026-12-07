@@ -684,3 +684,4 @@ Coordination history only. Product acceptance results stay in the completion led
 - A single-threaded fork draws one long and passes it to a single-threaded seed store. The draw was not run. GEN-04 stays failed.
 - A single-threaded positional factory draws one long and stores it in a legacy positional factory. The draw was not run. GEN-04 stays failed.
 - A single-threaded Gaussian creates its helper on the first draw and then uses the Marsaglia polar method. The draw was not run. GEN-04 stays failed.
+- A noise router holds eight density functions: temperature, vegetation, continents, erosion, depth, ridges, chunk surface level, and final density. Its climate sampler binds the first six, in that order, as temperature, humidity, continentalness, erosion, depth, and weirdness. The sampler was not run. GEN-04 stays failed.

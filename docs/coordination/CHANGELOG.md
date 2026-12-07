@@ -573,3 +573,4 @@ Coordination history only. Product acceptance results stay in the completion led
 - The height is stored at local X plus local Z times 16. A read keeps the low four bits of X and of Z, and the stored number is that height minus the chunk minimum. The litter check was not run. GEN-04 stays failed.
 - A heightmap stores 256 cells. Each cell's bit width is the ceiling of the base-2 log of the level height plus one. The litter check was not run. GEN-04 stays failed.
 - A block more than one below the first free spot does not change the height. A blocking block at or above that spot stores one above itself. Removing the top block scans downward for the next accepted block, or stores the chunk minimum when none remains. The update was not run. GEN-04 stays failed.
+- The highest taken block is one below the first free spot. The lookup was not run. GEN-04 stays failed.

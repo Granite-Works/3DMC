@@ -560,3 +560,4 @@ Coordination history only. Product acceptance results stay in the completion led
 - The log, leaf, and root lists are copied and sorted once, before the first decorator. All three decorators share that context and do not rebuild the lists. They were not run again. GEN-04 stays failed.
 - A decorator write records its position in the decoration set and does not join the log, leaf, or root lists. The decorators were not run again. GEN-04 stays failed.
 - A litter try writes only when the block above is air or vine, the drawn block reports solid render, and the motion-blocking-no-leaves height is no higher than that block above. The tries were not drawn. GEN-04 stays failed.
+- The no-leaves motion height counts a block in the no-leaves motion tag, or a block whose fluid is not empty. The litter check reads that client height at the drawn column. The tries were not drawn. GEN-04 stays failed.

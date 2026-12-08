@@ -335,7 +335,7 @@ const char *cubiomes_sample(const char *version, const char *seed_text, const ch
     int dimension = 0;
     if (mc < 0 || !dimension_from(dimension_text ? dimension_text : "", &dimension)) return NULL;
     if (columns < 1 || columns > 32 || rows < 1 || rows > 32) return NULL;
-    if (step != 4 && step != 8 && step != 16 && step != 32 && step != 64) return NULL;
+    if (step < 1 || step > 8192 || (step & (step - 1)) != 0) return NULL;
     if (ground && (dimension != DIM_OVERWORLD || columns * rows > 384)) return NULL;
     char *end = NULL;
     long long seed_value = strtoll(seed_text ? seed_text : "", &end, 10);

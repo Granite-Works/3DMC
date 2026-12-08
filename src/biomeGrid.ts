@@ -1,6 +1,7 @@
 /** Local biome sample. Contract 0.2. Not a terrain payload and not a validated world. */
 
 import { sampleCubiomesText } from "./cubiomesWasm";
+import { experimentalSampleStep } from "./experimentalTerrain";
 import { withinHorizontalWorld } from "./worldBounds";
 
 export const GRID_COLUMNS = 24;
@@ -53,11 +54,10 @@ export function dimensionId(label: string): BiomeGrid["dimensionId"] | null {
 }
 
 export function sampleStep(zoom: number): number {
-  if (zoom === 8) return 8;
-  if (zoom === 4) return 16;
-  if (zoom === 2) return 32;
-  return 64;
+  return experimentalSampleStep(zoom);
 }
+
+const sampleSteps = new Set([1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024, 2048, 4096, 8192]);
 
 export function alignedOrigin(center: number, count: number, step: number): number {
   const raw = center - Math.floor(count / 2) * step;
@@ -120,14 +120,13 @@ export function biomeGridArguments(params: URLSearchParams): { args: string[] } 
   const step = Number(params.get("step"));
   const versions = new Set(["1.21.11", "26.3"]);
   const dimensions = new Set(["overworld", "nether", "end"]);
-  const steps = new Set([4, 8, 16, 32, 64]);
   if (!version || !versions.has(version) || !seed || !dimension || !dimensions.has(dimension)) {
     return { error: "The requested profile is unsupported." };
   }
   if (!withinHorizontalWorld(x, z)) {
     return { error: "The requested coordinates are unsupported." };
   }
-  if (!Number.isInteger(columns) || !Number.isInteger(rows) || columns < 1 || columns > 32 || rows < 1 || rows > 32 || !steps.has(step)) {
+  if (!Number.isInteger(columns) || !Number.isInteger(rows) || columns < 1 || columns > 32 || rows < 1 || rows > 32 || !sampleSteps.has(step)) {
     return { error: "The requested sample size is unsupported." };
   }
   const args = [version, seed, dimension, String(x), String(z), String(columns), String(rows), String(step)];

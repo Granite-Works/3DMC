@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, expect, it, vi } from "vitest";
 import { App } from "./App";
+import { zoomStatusLabel } from "./experimentalTerrain";
 
 beforeEach(() => {
   localStorage.clear();
@@ -32,7 +33,10 @@ it("uses one status pill for Java 1.21.11 and Java 26.3", async () => {
   fireEvent.change(version, { target: { value: "1.21.11" } });
   fireEvent.click(screen.getByRole("button", { name: "Generate" }));
   expect(await screen.findByText("Java 1.21.11 · Biomes Approximate · Water Unsupported")).toBeTruthy();
-  expect(screen.getByText("Biomes use 4-block resolution. 1-block borders may vary by 1–3 blocks.")).toBeTruthy();
+  expect(screen.getByText(zoomStatusLabel(1))).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Zoom in" }));
+  expect(screen.queryByText(zoomStatusLabel(1))).toBeNull();
+  expect(screen.getByText(zoomStatusLabel(2))).toBeTruthy();
   expect(screen.queryByText("Demo terrain · Simulated")).toBeNull();
   fireEvent.change(screen.getByLabelText("Version"), { target: { value: "26.3" } });
   expect(await screen.findByText("Java 26.3 · Predicted (Experimental)")).toBeTruthy();

@@ -65,7 +65,7 @@ int main(int argc, char **argv) {
     if (!parse_i32(argv[6], &columns) || !parse_i32(argv[7], &rows) || !parse_i32(argv[8], &step)) return 2;
     if (columns < 1 || columns > 32 || rows < 1 || rows > 32) return 2;
     if (ground_mode && (dimension != DIM_OVERWORLD || columns * rows > 384)) return 2;
-    if (step != 4 && step != 8 && step != 16 && step != 32 && step != 64) return 2;
+    if (step < 1 || step > 8192 || (step & (step - 1)) != 0) return 2;
 
     Generator generator;
     setupGenerator(&generator, mc, 0);

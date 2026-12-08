@@ -3,12 +3,77 @@
 export const EXPERIMENTAL_TERRAIN_LABEL =
   "Experimental Java 26.3 terrain is sampled in this browser for the visible map and is unvalidated. Distances and elevations use Minecraft blocks. Cubiomes biomes and density ground remain where this sample is missing.";
 
-export const EXPERIMENTAL_ZOOM_LADDER = [1, 2, 4, 8, 16, 32, 64] as const;
+/** Blocks across the lower edge of the viewport, from the regional view to the close view. */
+export const MACRO_VIEW_BLOCKS = 58_000;
+export const CLOSE_VIEW_BLOCKS = 16;
+export const ZOOM_STEP_COUNT = 24;
+export const SAMPLE_CELL_LIMIT = 384;
+export const SAMPLE_AXIS_LIMIT = 32;
+/** At this span and wider, the camera stays top-down. Closer spans tilt toward isometric. */
+export const RELIEF_SPAN = 256;
 
-const experimentalSteps: Record<number, number> = { 1: 64, 2: 32, 4: 16, 8: 8, 16: 4, 32: 2, 64: 1 };
+export const EXPERIMENTAL_ZOOM_LADDER = Array.from({ length: ZOOM_STEP_COUNT }, (_, index) => index + 1);
 
-export function experimentalSampleStep(zoom: number): number {
-  return experimentalSteps[zoom] ?? 64;
+export function clampZoom(zoom: number): number {
+  if (!Number.isInteger(zoom) || zoom < 1) return 1;
+  return zoom > ZOOM_STEP_COUNT ? ZOOM_STEP_COUNT : zoom;
+}
+
+export function viewportSpan(zoom: number): number {
+  const index = clampZoom(zoom) - 1;
+  if (index === 0) return MACRO_VIEW_BLOCKS;
+  if (index === ZOOM_STEP_COUNT - 1) return CLOSE_VIEW_BLOCKS;
+  const t = index / (ZOOM_STEP_COUNT - 1);
+  const span = Math.exp(Math.log(MACRO_VIEW_BLOCKS) + (Math.log(CLOSE_VIEW_BLOCKS) - Math.log(MACRO_VIEW_BLOCKS)) * t);
+  return Math.round(span);
+}
+
+export function stepForCoverage(widthBlocks: number, heightBlocks: number, cellLimit = SAMPLE_CELL_LIMIT): number {
+  const width = Math.max(widthBlocks, 1);
+  const height = Math.max(heightBlocks, 1);
+  let step = 1;
+  while (step <= 8192) {
+    const columns = Math.ceil(width / step);
+    const rows = Math.ceil(height / step);
+    if (columns <= SAMPLE_AXIS_LIMIT && rows <= SAMPLE_AXIS_LIMIT && columns * rows <= cellLimit) return step;
+    if (step === 8192) return step;
+    step *= 2;
+  }
+  return 8192;
+}
+
+export function experimentalSampleStep(zoom: number, aspect = 1.6): number {
+  const span = viewportSpan(zoom);
+  const safeAspect = Math.min(4, Math.max(0.25, aspect || 1));
+  return stepForCoverage(span, span / safeAspect);
+}
+
+/** Radians above the horizontal. Pi/2 looks straight down. */
+export function cameraPitch(span: number): number {
+  const topDown = Math.PI / 2;
+  const isometric = (35 * Math.PI) / 180;
+  if (span >= RELIEF_SPAN) return topDown;
+  if (span <= CLOSE_VIEW_BLOCKS) return isometric;
+  const t = (RELIEF_SPAN - span) / (RELIEF_SPAN - CLOSE_VIEW_BLOCKS);
+  const smooth = t * t * (3 - 2 * t);
+  return topDown + (isometric - topDown) * smooth;
+}
+
+export function showsRelief(zoom: number): boolean {
+  return viewportSpan(zoom) < RELIEF_SPAN;
+}
+
+export function zoomStatusLabel(zoom: number): string {
+  const span = viewportSpan(zoom);
+  const body = span.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  return `${body} blocks across`;
+}
+
+export function orbitAim(yaw: number, pitch: number, deltaX: number, deltaY: number): { yaw: number; pitch: number } {
+  return {
+    yaw: yaw - deltaX * 0.005,
+    pitch: Math.min(Math.PI / 2, Math.max((35 * Math.PI) / 180, pitch - deltaY * 0.003)),
+  };
 }
 
 export function experimentalScopeKey(scope: { version: string; dimension: string; seed: string }): string {

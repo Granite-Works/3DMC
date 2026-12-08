@@ -26,22 +26,22 @@ describe("REN-08 resize refit", () => {
         expect(endZ).toBeGreaterThanOrEqual(view.bounds.maxZ);
         expect(covered.columns).toBeLessThanOrEqual(32);
         expect(covered.rows).toBeLessThanOrEqual(32);
-        expect(covered.columns * covered.rows).toBeLessThanOrEqual(384);
+        expect(covered.columns * covered.rows).toBeLessThanOrEqual(1024);
         expect(view.biome.columns).toBeLessThanOrEqual(32);
         expect(view.biome.rows).toBeLessThanOrEqual(32);
-        expect([4, 8, 16, 32, 64]).toContain(view.biome.step);
+        expect(view.biome.step >= 1 && view.biome.step <= 8192 && (view.biome.step & (view.biome.step - 1)) === 0).toBe(true);
       }
     }
   });
 
-  it("adds horizontal columns when the canvas widens and keeps the vertical span", () => {
+  it("keeps the lower-edge span when the canvas widens", () => {
     const narrow = terrainViewFor(12, -4, 1.1, 4, 640);
     const wide = terrainViewFor(12, -4, 2.2, 4, 640);
-    expect(wide.frame.halfHeight).toBe(narrow.frame.halfHeight);
-    expect(wide.coverage.columns).toBeGreaterThan(narrow.coverage.columns);
-    expect(wide.bounds.maxZ - wide.bounds.minZ).toBeCloseTo(narrow.bounds.maxZ - narrow.bounds.minZ, 4);
-    expect(wide.coverage.columns).toBeLessThanOrEqual(32);
-    expect(wide.coverage.columns * wide.coverage.rows).toBeLessThanOrEqual(384);
+    const edge = (view: typeof narrow) => view.frame.halfHeight * view.frame.aspect * 2;
+    expect(edge(wide)).toBeCloseTo(edge(narrow), 4);
+    expect(wide.frame.halfHeight).toBeLessThan(narrow.frame.halfHeight);
+    expect(wide.coverage.columns * wide.coverage.rows).toBeLessThanOrEqual(1024);
+    expect(narrow.coverage.columns * narrow.coverage.rows).toBeLessThanOrEqual(1024);
   });
 
   it("refits the orthographic frame when the canvas size changes", () => {

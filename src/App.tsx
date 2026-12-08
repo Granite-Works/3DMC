@@ -30,8 +30,8 @@ import {
 } from "lucide-react";
 import { boundedBiomeGridQuery, dimensionId, libraryVersion, loadBiomeGrid, loadGroundGrid, signedSeed, GRID_COLUMNS, type BiomeGrid, type GroundGrid } from "./biomeGrid";
 import { clearExperimentalCache, cachedTerrain, experimentalCacheScope, sampleVisibleTerrain } from "./browserColumn";
-import { EXPERIMENTAL_ZOOM_LADDER, experimentalProgressLabel, experimentalSampleStep, experimentalScopeKey, overlayExperimental, visibleExperimentalColumns, type ExperimentalColumn } from "./experimentalTerrain";
-import { coverageLattice, panTarget, terrainTilesForCoverage, terrainViewFor, type RetainedColumn, type TerrainCoverage, type TerrainFrame } from "./terrainCoverage";
+import { EXPERIMENTAL_ZOOM_LADDER, cameraPitch, experimentalProgressLabel, experimentalSampleStep, experimentalScopeKey, orbitAim, overlayExperimental, showsRelief, viewportSpan, visibleExperimentalColumns, zoomStatusLabel, type ExperimentalColumn } from "./experimentalTerrain";
+import { blocksPerPixel, coverageLattice, groundToScreen, panTarget, terrainTilesForCoverage, terrainViewFor, type RetainedColumn, type TerrainCoverage, type TerrainFrame } from "./terrainCoverage";
 import { attachGround, groundComponent } from "./terrainProvider";
 import { catalogIcon, productionCatalog, searchCatalog, villageExamples, type CatalogEntry, type Dimension } from "./catalog";
 import type { MapTile } from "./map/MapCanvas";
@@ -725,7 +725,7 @@ function integerPoint(x: string, z: string): { x: number; z: number } | null {
 
 function planSegments(
   points: readonly { x: number; z: number }[],
-  view: { x: number; z: number; zoom: number },
+  view: { x: number; z: number; zoom: number; yaw?: number; width?: number },
   keyPrefix: string,
   kind?: "road" | "bridge" | "tunnel" | "draft" | "measure",
 ) {
@@ -733,10 +733,12 @@ function planSegments(
   for (let index = 1; index < points.length; index += 1) {
     const from = points[index - 1];
     const to = points[index];
-    const x1 = ((from.x - view.x) * view.zoom) / 16;
-    const z1 = ((from.z - view.z) * view.zoom) / 16;
-    const x2 = ((to.x - view.x) * view.zoom) / 16;
-    const z2 = ((to.z - view.z) * view.zoom) / 16;
+    const start = groundToScreen(from.x - view.x, from.z - view.z, view.zoom, view.width, view.yaw);
+    const end = groundToScreen(to.x - view.x, to.z - view.z, view.zoom, view.width, view.yaw);
+    const x1 = start.x;
+    const z1 = start.y;
+    const x2 = end.x;
+    const z2 = end.y;
     const length = Math.hypot(x2 - x1, z2 - z1);
     if (length === 0) continue;
     const angle = (Math.atan2(z2 - z1, x2 - x1) * 180) / Math.PI;
@@ -794,7 +796,8 @@ export function App() {
   const searchRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<HTMLElement>(null);
   const mapCameraRef = useRef<MapCameraHandle>(null);
-  const dragRef = useRef<{ id: number; x: number; y: number; originX: number; originZ: number } | null>(null);
+  const dragRef = useRef<{ id: number; x: number; y: number; originX: number; originZ: number; orbit: boolean; originYaw: number; originPitch: number } | null>(null);
+  const spaceRef = useRef(false);
   const cancelLoad = useRef<(() => void) | null>(null);
   const [loadingSample, setLoadingSample] = useState(false);
   const searchFieldId = useId();
@@ -821,6 +824,25 @@ export function App() {
     const stored = readWorkspace(window.localStorage);
     return { x: stored.viewX, z: stored.viewZ, zoom: stored.zoom };
   });
+  const [aim, setAim] = useState(() => ({ yaw: 0, pitch: cameraPitch(viewportSpan(readWorkspace(window.localStorage).zoom)) }));
+  useEffect(() => {
+    const down = (event: KeyboardEvent) => {
+      if (event.code !== "Space") return;
+      spaceRef.current = true;
+      const target = event.target;
+      if (target instanceof Element && target.closest("input, textarea, select")) return;
+      event.preventDefault();
+    };
+    const up = (event: KeyboardEvent) => {
+      if (event.code === "Space") spaceRef.current = false;
+    };
+    window.addEventListener("keydown", down);
+    window.addEventListener("keyup", up);
+    return () => {
+      window.removeEventListener("keydown", down);
+      window.removeEventListener("keyup", up);
+    };
+  }, []);
   const [edition, setEdition] = useState<"Java" | "Bedrock">(() => readWorkspace(window.localStorage).edition);
   const [versionLabel, setVersionLabel] = useState(() => readWorkspace(window.localStorage).versionLabel);
   const [generation, setGeneration] = useState<{ seed: string } | null>(null);
@@ -1114,7 +1136,7 @@ export function App() {
           if (stopped) return;
           setPrediction(grid);
           setGround(groundGrid);
-          if (experimentalView) {
+          if (experimentalView && showsRelief(view.zoom)) {
             const scope = { version, dimension: nextDimension, seed: generation.seed };
             const biomeByCell = new Map(grid.cells.map((cell) => [`${cell.x}:${cell.z}`, cell.registryId]));
             const requests = visibleExperimentalColumns(coverageLattice(framed.coverage).map((point) => {
@@ -1303,12 +1325,13 @@ export function App() {
     const index = Math.max(0, steps.indexOf(view.zoom));
     const nextIndex = Math.min(steps.length - 1, Math.max(0, index + direction));
     if (nextIndex === index) {
-      const kind = prediction ? "Sample" : "Simulated";
-      notify(`${kind} zoom stays at ${steps[index]}×.`);
+      notify(zoomStatusLabel(steps[index] ?? view.zoom));
       return;
     }
+    const nextZoom = steps[nextIndex] ?? view.zoom;
     if (!prediction) mapCameraRef.current?.zoomBy(direction === 1 ? 1.4 : 1 / 1.4);
-    setView((current) => ({ ...current, zoom: steps[nextIndex] }));
+    setView((current) => ({ ...current, zoom: nextZoom }));
+    setAim((current) => ({ ...current, pitch: cameraPitch(viewportSpan(nextZoom)) }));
   }
 
   function updateLayers(next: LayerSettings) {
@@ -1347,10 +1370,17 @@ export function App() {
     const rect = mapRef.current?.getBoundingClientRect();
     const centerX = rect ? rect.left + rect.width / 2 : 0;
     const centerY = rect ? rect.top + rect.height / 2 : 0;
-    const blocksPerPixel = 16 / view.zoom;
+    const width = rect?.width ?? mapSize.width;
+    const scale = blocksPerPixel(view.zoom, width || 960);
+    const pointerRight = event.clientX - centerX;
+    const pointerUp = centerY - event.clientY;
+    const rightX = Math.cos(aim.yaw);
+    const rightZ = Math.sin(aim.yaw);
+    const upX = Math.sin(aim.yaw);
+    const upZ = -Math.cos(aim.yaw);
     return {
-      x: clampHorizontal(view.x + Math.round((event.clientX - centerX) * blocksPerPixel)),
-      z: clampHorizontal(view.z + Math.round((event.clientY - centerY) * blocksPerPixel)),
+      x: clampHorizontal(view.x + Math.round(pointerRight * scale * rightX + pointerUp * scale * upX)),
+      z: clampHorizontal(view.z + Math.round(pointerRight * scale * rightZ + pointerUp * scale * upZ)),
     };
   }
 
@@ -1559,21 +1589,38 @@ export function App() {
   }
 
   function beginPan(event: ReactPointerEvent<HTMLElement>) {
-    if (event.button !== 0) return;
+    if (event.button !== 0 && event.button !== 1) return;
     const target = event.target;
     if (!(target instanceof Element) || target.closest("form, button, input, a, select")) return;
-    dragRef.current = { id: event.pointerId, x: event.clientX, y: event.clientY, originX: view.x, originZ: view.z };
+    if (event.button === 1) event.preventDefault();
+    dragRef.current = {
+      id: event.pointerId,
+      x: event.clientX,
+      y: event.clientY,
+      originX: view.x,
+      originZ: view.z,
+      orbit: event.button === 1 || spaceRef.current,
+      originYaw: aim.yaw,
+      originPitch: aim.pitch,
+    };
     event.currentTarget.setPointerCapture(event.pointerId);
   }
 
   function movePan(event: ReactPointerEvent<HTMLElement>) {
     const drag = dragRef.current;
     if (!drag || drag.id !== event.pointerId) return;
-    const next = panTarget(drag.originX, drag.originZ, drag.x, drag.y, event.clientX, event.clientY, view.zoom);
+    if (drag.orbit) {
+      setAim(orbitAim(drag.originYaw, drag.originPitch, event.clientX - drag.x, event.clientY - drag.y));
+      return;
+    }
+    const width = mapRef.current?.getBoundingClientRect().width ?? mapSize.width;
+    const next = panTarget(drag.originX, drag.originZ, drag.x, drag.y, event.clientX, event.clientY, view.zoom, width || 960, aim.yaw);
     setView((current) => ({ ...current, x: next.x, z: next.z }));
   }
 
   const workspaceClass = `workspace${leftClosed ? " leftclosed" : ""}${rightClosed ? " rightclosed" : ""}`;
+  const mapView = { ...view, yaw: aim.yaw, width: mapSize.width || 960 };
+  const aimedFrame = terrainFrame ? { ...terrainFrame, yaw: aim.yaw, pitch: aim.pitch } : null;
   const measureFrom = integerPoint(measureFromX, measureFromZ);
   const measureTo = integerPoint(measureToX, measureToZ);
   const measureWay = integerPoint(measureWayX, measureWayZ);
@@ -1837,7 +1884,7 @@ export function App() {
             }
           }}
         >
-          <MapCanvas ref={mapCameraRef} tiles={tiles} terrainFrame={terrainFrame} onStepZoom={changeZoom} onInspect={setInspectedColumn} onViewport={(size) => {
+          <MapCanvas ref={mapCameraRef} tiles={tiles} terrainFrame={aimedFrame} onStepZoom={changeZoom} onInspect={setInspectedColumn} onViewport={(size) => {
             setMapSize((current) => (
               Math.abs(current.width - size.width) < 2 && Math.abs(current.height - size.height) < 2 ? current : size
             ));
@@ -1850,8 +1897,8 @@ export function App() {
               className="marker-pin draft"
               aria-label={`Placing ${markerName.trim() || "Marker"} pin`}
               style={{
-                left: `calc(50% + ${((markerDraft.x - view.x) * view.zoom) / 16}px)`,
-                top: `calc(50% + ${((markerDraft.z - view.z) * view.zoom) / 16}px)`,
+                left: `calc(50% + ${groundToScreen(markerDraft.x - view.x, markerDraft.z - view.z, view.zoom, mapView.width, aim.yaw).x}px)`,
+                top: `calc(50% + ${groundToScreen(markerDraft.x - view.x, markerDraft.z - view.z, view.zoom, mapView.width, aim.yaw).y}px)`,
                 background: markerPinHex[markerColor],
               }}
             />
@@ -1863,8 +1910,8 @@ export function App() {
               className="marker-pin"
               aria-label={`${repeatedName(markers, marker)} pin`}
               style={{
-                left: `calc(50% + ${((marker.x - view.x) * view.zoom) / 16}px)`,
-                top: `calc(50% + ${((marker.z - view.z) * view.zoom) / 16}px)`,
+                left: `calc(50% + ${groundToScreen(marker.x - view.x, marker.z - view.z, view.zoom, mapView.width, aim.yaw).x}px)`,
+                top: `calc(50% + ${groundToScreen(marker.x - view.x, marker.z - view.z, view.zoom, mapView.width, aim.yaw).y}px)`,
                 background: markerPinHex[marker.color ?? "white"],
               }}
               onClick={(event) => {
@@ -1878,10 +1925,10 @@ export function App() {
               }}
             />
           )) : null}
-          {savedMeasurePoints.length >= 2 ? planSegments(savedMeasurePoints, view, "measure-saved", "measure") : null}
-          {tool === "measure" && !samePlan(measureLine, savedMeasurePoints) ? planSegments(measureLine, view, "measure", "draft") : null}
-          {tool === "infrastructure" && !routeMatchesDraft ? planSegments(routeLine, view, "route-draft", "draft") : null}
-          {routes.map((route) => planSegments(savedPlan(route), view, route.id, route.kind))}
+          {savedMeasurePoints.length >= 2 ? planSegments(savedMeasurePoints, mapView, "measure-saved", "measure") : null}
+          {tool === "measure" && !samePlan(measureLine, savedMeasurePoints) ? planSegments(measureLine, mapView, "measure", "draft") : null}
+          {tool === "infrastructure" && !routeMatchesDraft ? planSegments(routeLine, mapView, "route-draft", "draft") : null}
+          {routes.map((route) => planSegments(savedPlan(route), mapView, route.id, route.kind))}
           <div className="map-placeholder">
             {tool === "build" ? <BuildPlanning siteLimit={siteLimit} setSiteLimit={setSiteLimit} siteMoves={siteMoves} onMoveSite={(id) => {
               setSiteMoves((current) => {
@@ -2781,9 +2828,9 @@ export function App() {
             ) : null}
           </div>
           {catalogIcon("compass") ? (
-            <img className="compass-mark" src={catalogIcon("compass") ?? ""} alt="Compass" />
+            <img className="compass-mark" src={catalogIcon("compass") ?? ""} alt="Compass" style={{ transform: `rotate(${-aim.yaw}rad)` }} />
           ) : (
-            <div className="compass-mark" aria-label="Compass">N</div>
+            <div className="compass-mark" aria-label="Compass" style={{ transform: `rotate(${-aim.yaw}rad)` }}>N</div>
           )}
           <div className="map-controls">
             <div className="zoom">
@@ -2911,7 +2958,7 @@ export function App() {
             ? "Java 26.3 · Predicted (Experimental)"
             : `Java ${prediction.versionLabel} · Biomes Approximate · Water Unsupported`)
           : "Demo terrain · Simulated"}</span>
-        {prediction ? <span className="status-pill">Biomes use 4-block resolution. 1-block borders may vary by 1–3 blocks.</span> : null}
+        <span className="status-pill">{zoomStatusLabel(view.zoom)}</span>
         {prediction ? <span className="status-pill">{columnStatus(inspectedColumn ?? viewedColumn(tiles, view.x, view.z), layers.coordinates)}</span> : null}
         <button type="button" onClick={() => {
           const savedSeed = signedSeed(seed.trim());
@@ -3424,7 +3471,7 @@ export function App() {
         <p>A saved seed that is not a decimal string is not used. The rest of the workspace stays.</p>
         <p>A measurement with the same ends says so. The distance stays.</p>
         <p>A project seed must be a decimal string inside the seed range. Another seed is not saved.</p>
-        <p>Generated Java views zoom from 1× through 64×. The demo stops at 8×.</p>
+        <p>Generated Java views zoom from about 58,000 blocks across the map down to about 16 blocks along the lower edge. The demo uses the first steps of that ladder. Close views tilt from the top-down map into an isometric view. Hold Space and drag, or drag with the middle button, to turn the view. The compass follows that turn.</p>
         <p>Go to spawn stays put when the view is already at 0, 0.</p>
         <p>Enter chooses the first catalog match. No match leaves the selection unchanged.</p>
         <p>A hand-written gap does not count air as required fill. Unknown stays unknown.</p>

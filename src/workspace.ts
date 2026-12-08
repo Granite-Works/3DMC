@@ -1,4 +1,5 @@
 import { signedSeed } from "./biomeGrid";
+import { ZOOM_STEP_COUNT } from "./experimentalTerrain";
 import type { Dimension } from "./catalog";
 import { defaultThemeId, themes, type ThemeId } from "./themes";
 import { clampHorizontal } from "./worldBounds";
@@ -54,7 +55,8 @@ function integer(value: unknown): number {
 }
 
 function zoom(value: unknown): number {
-  return value === 2 || value === 4 || value === 8 || value === 16 || value === 32 || value === 64 ? value : 1;
+  if (typeof value !== "number" || !Number.isInteger(value) || value < 1) return 1;
+  return value > ZOOM_STEP_COUNT ? ZOOM_STEP_COUNT : value;
 }
 
 export function readWorkspace(storage: Storage): WorkspaceRecord {

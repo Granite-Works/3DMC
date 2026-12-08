@@ -25,9 +25,13 @@ function memoryStorage(): Storage {
   };
 }
 
+function widen<T>(value: T): T {
+  return value;
+}
+
 describe("simulated routes", () => {
   it("adds a waypoint to the horizontal length", () => {
-    expect(routeLength({ fromX: 0, fromZ: 0, toX: 3, toZ: 0, proposedY: 70 })).toBe(3);
+    expect(routeLength(widen({ fromX: 0, fromZ: 0, toX: 3, toZ: 0, proposedY: 70 }))).toBe(3);
     expect(routeSummary({
       id: "a", name: "Direct", fromX: 0, fromZ: 0, toX: 3, toZ: 0, origin: "simulated", proposedY: 70,
     })).toBe("Direct: length 3. Proposed Y 70. Ground elevation is unknown.");
@@ -170,7 +174,7 @@ describe("simulated routes", () => {
     expect(routeSitePointEndNote({ ...pointed, linkedSiteX: 0, linkedSiteZ: 0 })).toBe(
       "The saved site point is at an end. The site point was not moved.",
     );
-    expect(routeSitePointEndNote({ ...direct, linkedSiteId: "ground-66" })).toBeNull();
+    expect(routeSitePointEndNote(widen({ ...direct, linkedSiteId: "ground-66" }))).toBeNull();
     expect(routeSitePointWaypointNote({ ...bent, linkedSiteX: 0, linkedSiteZ: 4 })).toBe(
       "The saved site point is at the waypoint. The site point was not moved.",
     );
@@ -473,13 +477,13 @@ describe("simulated routes", () => {
     expect(listedSiteLinkedRouteWaypointNote([{ waypointX: 4, waypointZ: 0 }], [{ x: 0, z: 0 }])).toBeNull();
     expect(listedSiteLinkedRouteWaypointNote([], [{ x: 0, z: 0 }])).toBeNull();
     expect(listedSiteLinkedRouteWaypointNote([{ waypointX: 0, waypointZ: 0 }], [])).toBeNull();
-    expect(routeMissingWaypointNote([{ fromX: 0 }])).toBe("A saved route has no waypoint. The routes were not changed.");
+    expect(routeMissingWaypointNote([{ fromX: 0 } as never])).toBe("A saved route has no waypoint. The routes were not changed.");
     expect(routeMissingWaypointNote([{ waypointX: 0, waypointZ: 0 }])).toBeNull();
     expect(routeMissingWaypointNote([])).toBeNull();
     expect(routePresentWaypointNote([{ waypointX: 0, waypointZ: 0 }])).toBe(
       "A saved route has a waypoint. The routes were not changed.",
     );
-    expect(routePresentWaypointNote([{ fromX: 0 }])).toBeNull();
+    expect(routePresentWaypointNote([{ fromX: 0 } as never])).toBeNull();
     expect(routePresentWaypointNote([])).toBeNull();
     expect(routeMissingKindNote([{ kind: undefined }])).toBe("A saved route has no kind. The routes were not changed.");
     expect(routeMissingKindNote([{ kind: "road" }])).toBeNull();
@@ -493,12 +497,12 @@ describe("simulated routes", () => {
     expect(routeMissingElevationNote([{ proposedY: 0 }])).toBeNull();
     expect(routeMissingElevationNote([])).toBeNull();
     expect(missingLinkedSitePointNote(
-      { ...direct, linkedSiteId: "ground-66" },
-      [{ ...direct, linkedSiteId: "ground-66" }, { ...direct, linkedSiteId: "ground-66", linkedSiteX: 0, linkedSiteZ: 0 }],
+      widen({ ...direct, linkedSiteId: "ground-66" }),
+      [widen({ ...direct, linkedSiteId: "ground-66" }), widen({ ...direct, linkedSiteId: "ground-66", linkedSiteX: 0, linkedSiteZ: 0 })],
     )).toBe("No linked site point is saved. The saved ends stay.");
     expect(missingLinkedSitePointNote(direct, [direct, { ...direct, linkedSiteX: 0, linkedSiteZ: 0 }])).toBeNull();
     expect(lengthTradeoff([
-      { ...direct, linkedSiteId: "ground-66" },
+      widen({ ...direct, linkedSiteId: "ground-66" }),
       { ...direct, id: "c", name: "Also" },
     ])).toBe(
       "Direct and Also have the same horizontal length. The saved linked sites differ. Construction effort is unknown.",

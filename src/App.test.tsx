@@ -27,9 +27,8 @@ describe("exploration shell", () => {
     fireEvent.click(screen.getByRole("button", { name: "Zoom in" }));
     expect(screen.getByRole("status").textContent).toBe("The map picture stopped. Saved work stays in this browser.");
     expect(screen.queryByText("Simulated zoom stays at 1×.")).toBeNull();
-    expect(screen.getByText("Simulated zoom: 1×")).toBeTruthy();
-    expect(screen.queryByText("Simulated zoom: 2×")).toBeNull();
-    expect(screen.getByText("Simulated picture. This is not a generated Minecraft world.")).toBeTruthy();
+    expect(screen.getByText("Demo terrain · Simulated")).toBeTruthy();
+    expect(screen.queryByText("Simulated picture. This is not a generated Minecraft world.")).toBeNull();
     expect(localStorage.getItem("3dmc.markers.v1")).toBeNull();
   });
 
@@ -195,7 +194,7 @@ describe("exploration shell", () => {
     expect(screen.getByText("A saved seed that is not a decimal string is not used. The rest of the workspace stays.")).toBeTruthy();
     expect(screen.getByText("A measurement with the same ends says so. The distance stays.")).toBeTruthy();
     expect(screen.getByText("A project seed must be a decimal string inside the seed range. Another seed is not saved.")).toBeTruthy();
-    expect(screen.getByText("Zoom stops at 1× and 8×. It does not keep going.")).toBeTruthy();
+    expect(screen.getByText("Generated Java views zoom from 1× through 64×. The demo stops at 8×.")).toBeTruthy();
     expect(screen.getByText("Go to spawn stays put when the view is already at 0, 0.")).toBeTruthy();
     expect(screen.getByText("Enter chooses the first catalog match. No match leaves the selection unchanged.")).toBeTruthy();
     expect(screen.getByText("The density sample does not place snow or ice.")).toBeTruthy();

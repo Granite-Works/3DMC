@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { spawn } from "node:child_process";
 import path from "node:path";
+import * as THREE from "three";
 import { describe, expect, it } from "vitest";
 import { sampleRecordedColumns } from "../prototypes/generation/deepslate-probe/browserWorld.ts";
 import md5 from "../prototypes/generation/deepslate-probe/md5Browser.ts";
@@ -186,12 +187,13 @@ describe("experimental Java 26.3 terrain", () => {
     }]);
     const ground = group.getObjectByName("biome-tile");
     const water = group.getObjectByName("experimental-water");
-    const groundHeight = ground?.geometry.parameters.height ?? 0;
-    const waterHeight = water?.geometry.parameters.height ?? 0;
-    expect(ground?.geometry.parameters.width).toBe(16);
-    expect((ground?.position.y ?? 0) + groundHeight / 2).toBe(42);
-    expect((water?.position.y ?? 0) + waterHeight / 2).toBe(62);
-    expect(ground?.userData.accuracy).toBe("unknown");
+    if (!(ground instanceof THREE.Mesh) || !(water instanceof THREE.Mesh)) throw new Error("The terrain meshes were not created.");
+    const groundHeight = ground.geometry.parameters.height ?? 0;
+    const waterHeight = water.geometry.parameters.height ?? 0;
+    expect(ground.geometry.parameters.width).toBe(16);
+    expect(ground.position.y + groundHeight / 2).toBe(42);
+    expect(water.position.y + waterHeight / 2).toBe(62);
+    expect(ground.userData.accuracy).toBe("unknown");
   });
 
   it("leaves Cubiomes ground in place outside the experimental patch and hides ore names", () => {

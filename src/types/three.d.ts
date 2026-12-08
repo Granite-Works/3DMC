@@ -1,10 +1,21 @@
 /** Local declarations for the methods this shell uses. Three 0.187.0 does not ship its own types. */
 declare module "three" {
+  export class Vector2 {
+    x: number;
+    y: number;
+    constructor(x?: number, y?: number);
+  }
+
   export class Vector3 {
     x: number;
     y: number;
     z: number;
+    constructor(x?: number, y?: number, z?: number);
     set(x: number, y: number, z: number): this;
+    clone(): Vector3;
+    sub(vector: Vector3): this;
+    unproject(camera: Camera): this;
+    addScaledVector(vector: Vector3, scale: number): this;
   }
 
   export class Object3D {
@@ -19,6 +30,8 @@ declare module "three" {
     lookAt(x: number, y: number, z: number): void;
     traverse(callback: (object: Object3D) => void): void;
     getObjectByName(name: string): Object3D | undefined;
+    updateMatrixWorld(force?: boolean): void;
+    getWorldDirection(target: Vector3): Vector3;
   }
 
   export class Scene extends Object3D {}
@@ -30,6 +43,8 @@ declare module "three" {
     right: number;
     top: number;
     bottom: number;
+    near: number;
+    far: number;
     constructor(left: number, right: number, top: number, bottom: number, near?: number, far?: number);
     updateProjectionMatrix(): void;
   }
@@ -39,6 +54,7 @@ declare module "three" {
   }
 
   export class BufferGeometry {
+    parameters: { width?: number; height?: number; depth?: number };
     dispose(): void;
   }
 
@@ -58,7 +74,14 @@ declare module "three" {
   }
 
   export class MeshBasicMaterial extends Material {
+    transparent: boolean;
+    opacity: number;
     constructor(parameters?: { color?: number });
+  }
+
+  export class Raycaster {
+    setFromCamera(pointer: Vector2, camera: Camera): void;
+    intersectObjects(objects: Object3D[], recursive?: boolean): { object: Object3D }[];
   }
 
   export class Mesh extends Object3D {

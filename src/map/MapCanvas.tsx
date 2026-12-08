@@ -60,6 +60,8 @@ export function createPredictedGroup(tiles: MapTile[]) {
     mesh.userData.accuracy = tile.experimental ? "unknown" : tile.groundY === null ? "unsupported" : "approximate";
     mesh.userData.component = tile.groundY === null ? "biome" : "ground";
     mesh.userData.registryId = tile.registryId;
+    mesh.userData.blockX = tile.blockX ?? tile.column;
+    mesh.userData.blockZ = tile.blockZ ?? tile.row;
     mesh.userData.groundY = tile.groundY;
     mesh.userData.waterY = tile.waterY;
     mesh.userData.surface = tile.surface;
@@ -109,9 +111,10 @@ type MapCanvasProps = {
   onStepZoom?: (direction: 1 | -1) => void;
   onPictureLost?: () => void;
   onViewport?: (size: { width: number; height: number }) => void;
+  onInspect?: (column: { x: number; z: number; groundY: number | null } | null) => void;
 };
 
-export function MapCanvas({ ref, tiles = null, terrainFrame = null, onStepZoom, onPictureLost, onViewport }: MapCanvasProps) {
+export function MapCanvas({ ref, tiles = null, terrainFrame = null, onStepZoom, onPictureLost, onViewport, onInspect }: MapCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const viewRef = useRef<SyntheticView | null>(null);
   const rendererRef = useRef<THREE.WebGLRenderer | null>(null);
@@ -120,12 +123,14 @@ export function MapCanvas({ ref, tiles = null, terrainFrame = null, onStepZoom, 
   const zoomRef = useRef(onStepZoom);
   const pictureLostRef = useRef(onPictureLost);
   const viewportRef = useRef(onViewport);
+  const inspectRef = useRef(onInspect);
   const lostRef = useRef(false);
   tilesRef.current = tiles;
   frameRef.current = terrainFrame;
   zoomRef.current = onStepZoom;
   pictureLostRef.current = onPictureLost;
   viewportRef.current = onViewport;
+  inspectRef.current = onInspect;
 
   useImperativeHandle(ref, () => ({
     zoomBy(multiplier: number) {
@@ -181,7 +186,30 @@ export function MapCanvas({ ref, tiles = null, terrainFrame = null, onStepZoom, 
       event.stopPropagation();
       drag = { x: event.clientX, y: event.clientY };
     };
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+    const inspectColumn = (event: PointerEvent) => {
+      if (lostRef.current || !(view.camera instanceof THREE.OrthographicCamera)) return;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width < 1 || rect.height < 1) return;
+      pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+      pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(pointer, view.camera);
+      const hit = raycaster.intersectObjects(view.scene.children, true).find((item) => item.object.name === "biome-tile");
+      if (!hit) {
+        inspectRef.current?.(null);
+        return;
+      }
+      const data = hit.object.userData;
+      if (typeof data.blockX !== "number" || typeof data.blockZ !== "number") return;
+      inspectRef.current?.({
+        x: data.blockX,
+        z: data.blockZ,
+        groundY: typeof data.groundY === "number" ? data.groundY : null,
+      });
+    };
     const onMove = (event: PointerEvent) => {
+      inspectColumn(event);
       if (tilesRef.current || !drag || lostRef.current || !(view.camera instanceof THREE.OrthographicCamera)) return;
       event.stopPropagation();
       panTopDown(view.camera, (drag.x - event.clientX) * 0.02, (event.clientY - drag.y) * 0.02);
@@ -284,7 +312,7 @@ export function MapCanvas({ ref, tiles = null, terrainFrame = null, onStepZoom, 
       }
       if (tiles) view.scene.add(createPredictedGroup(tiles));
       applyTerrainCamera(camera, terrainFrame);
-      frameTopDown(camera, canvas.clientWidth / Math.max(canvas.clientHeight, 1));
+      frameTopDown(camera, canvas.clientWidth / Math.max(canvas.clientHeight, 1), terrainFrame.halfHeight);
     } else if (tiles === null) {
       camera.position.set(4.5, 20, 2);
       camera.lookAt(4.5, 0, 2);

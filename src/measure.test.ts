@@ -3,6 +3,10 @@ import { clearMarkers, markerCoordinateDifference, markerRouteEndDifference, mar
 import { bridgeSpanSentence, chunkIndex, chunkLabel, chunkSpan, clearMeasure, elevationDistinction, horizontalDistance, measureDimensionNote, measureMissingDimensionNote, measureDistanceSentence, measureWaypointCountSentence, measureElevationSentence, measuredEndGroundSentence, measuredWaypointGroundSentence, planColumnGroundSentence, measureMetadata, measureProjectNote, measurePlacementElevationMatchNote, measureProjectMarkerNote, measureMissingRouteProjectNote, measureMissingMarkerProjectNote, measureMissingProjectNote, measureMissingWorkspacePlacementNote, measureEndOffListedSiteNote, measureEndOnListedSiteNote, listedSiteMissingMeasureEndNote, listedSiteLinkedMeasureEndNote, listedSiteMissingMeasureWaypointNote, listedSiteLinkedMeasureWaypointNote, measureWaypointOffListedSiteNote, measureWaypointOnListedSiteNote, measureMissingWaypointNote, measurePresentWaypointNote, measurePlacementElevationNote, measureProposedHeightNote, measureEditionNote, measureMissingEditionNote, measureSamePoint, measureSameEndsLeaveNote, measureWaypointEndNote, measureSeedNote, measureMissingSeedNote, measureVersionNote, measureMissingVersionNote, measuredLength, planLength, railFixtureSentence, railStepKind, readMeasure, tunnelLengthSentence, writeMeasure } from "./measure";
 import { rankSites, readSiteMoves, separateSites, writeSiteMoves } from "./sites";
 
+function widen<T>(value: T): T {
+  return value;
+}
+
 describe("simulated measure and markers", () => {
   it("measures a horizontal 3-4-5 plan", () => {
     expect(horizontalDistance(0, 0, 3, 4)).toBe(5);
@@ -164,10 +168,10 @@ describe("simulated measure and markers", () => {
       { ...marker, linkedProjectId: "p1", linkedProjectPlacementY: null },
       [
         { ...marker, linkedProjectId: "p1", linkedProjectPlacementY: null },
-        { ...marker, id: "b", linkedProjectId: "p1", linkedProjectPlacementY: 70 },
+        widen({ ...marker, id: "b", linkedProjectId: "p1", linkedProjectPlacementY: 70 }),
       ],
     )).toBe("No project placement is saved. The marker was not moved.");
-    expect(missingMarkerPlacementNote(marker, [marker, { ...marker, id: "b", linkedProjectId: "p1", linkedProjectPlacementY: 70 }])).toBeNull();
+    expect(missingMarkerPlacementNote(marker, [marker, widen({ ...marker, id: "b", linkedProjectId: "p1", linkedProjectPlacementY: 70 })])).toBeNull();
     expect(markerMissingWorkspacePlacementNote([{ linkedProjectId: "p", linkedProjectPlacementY: null }], 70)).toBe(
       "A saved marker has no project placement. The markers were not moved.",
     );
@@ -240,7 +244,7 @@ describe("simulated measure and markers", () => {
     expect(markerMissingWorkspaceDimensionNote([marker], null)).toBeNull();
     expect(markerDimensionDifference([
       { ...marker, dimension: "Overworld" },
-      { ...marker, id: "b", dimension: "Nether" },
+      widen({ ...marker, id: "b", dimension: "Nether" }),
     ])).toBe("The saved markers were not all saved for the same dimension. The markers were not moved.");
     expect(markerDimensionDifference([marker])).toBeNull();
     expect(markerSeedDifference([
@@ -250,21 +254,21 @@ describe("simulated measure and markers", () => {
     expect(markerSeedDifference([marker])).toBeNull();
     expect(markerEditionDifference([
       { ...marker, edition: "Java" },
-      { ...marker, id: "b", edition: "Bedrock" },
+      widen({ ...marker, id: "b", edition: "Bedrock" }),
     ])).toBe("The saved markers were not all saved for the same edition. The markers were not moved.");
     expect(markerEditionDifference([marker])).toBeNull();
     expect(markerVersionDifference([
       { ...marker, versionLabel: "1.21.11" },
-      { ...marker, id: "b", versionLabel: "26.3" },
+      widen({ ...marker, id: "b", versionLabel: "26.3" }),
     ])).toBe("The saved markers were not all saved for the same version. The markers were not moved.");
     expect(markerVersionDifference([marker])).toBeNull();
     expect(markerProjectPlacementDifference([
       { ...marker, linkedProjectId: "p1", linkedProjectPlacementY: 70 },
-      { ...marker, id: "b", linkedProjectId: "p1", linkedProjectPlacementY: null },
+      widen({ ...marker, id: "b", linkedProjectId: "p1", linkedProjectPlacementY: null }),
     ])).toBe("The saved markers were not all saved with the same project placement. The markers were not moved.");
     expect(markerProjectPlacementDifference([
       { ...marker, linkedProjectId: "p1", linkedProjectPlacementY: 70 },
-      { ...marker, id: "b", linkedProjectId: "p1", linkedProjectPlacementY: 70 },
+      widen({ ...marker, id: "b", linkedProjectId: "p1", linkedProjectPlacementY: 70 }),
     ])).toBeNull();
     expect(markerProjectPlacementDifference([marker])).toBeNull();
     expect(markerCoordinateDifference([marker, { ...marker, id: "b", x: 1 }])).toBe(
@@ -283,20 +287,20 @@ describe("simulated measure and markers", () => {
     expect(markerRouteEndDifference([marker], [{ fromX: 0, fromZ: 0, toX: 3, toZ: 0 }])).toBeNull();
     expect(markerWaypointDifference(
       [marker, { ...marker, id: "b", x: 1, z: 0 }],
-      [{ fromX: 0, fromZ: 0, toX: 3, toZ: 0, waypointX: 1, waypointZ: 0 }],
+      [widen({ fromX: 0, fromZ: 0, toX: 3, toZ: 0, waypointX: 1, waypointZ: 0 })],
     )).toBe("The saved markers are not all at a waypoint. The markers were not moved.");
     expect(markerWaypointDifference(
       [{ ...marker, x: 0, z: 0 }, { ...marker, id: "b", x: 3, z: 0 }],
-      [{ fromX: 0, fromZ: 0, toX: 3, toZ: 0, waypointX: 1, waypointZ: 0 }],
+      [widen({ fromX: 0, fromZ: 0, toX: 3, toZ: 0, waypointX: 1, waypointZ: 0 })],
     )).toBeNull();
     expect(markerWaypointDifference([marker], [{ waypointX: 1, waypointZ: 0 }])).toBeNull();
     expect(markerSitePointDifference(
       [marker, { ...marker, id: "b", x: 1, z: 2 }],
-      [{ linkedSiteId: "ground-66", linkedSiteX: 1, linkedSiteZ: 2 }],
+      [widen({ linkedSiteId: "ground-66", linkedSiteX: 1, linkedSiteZ: 2 })],
     )).toBe("The saved markers are not all at a site point. The markers were not moved.");
     expect(markerSitePointDifference(
       [marker, { ...marker, id: "b", x: 1, z: 0 }],
-      [{ linkedSiteId: "ground-66" }],
+      [{ linkedSiteId: "ground-66" } as never],
     )).toBeNull();
     expect(markerSitePointDifference([marker], [{ linkedSiteX: 1, linkedSiteZ: 2 }])).toBeNull();
     const stored: SimulatedMarker = { ...marker, dimension: "Overworld" };
@@ -677,7 +681,7 @@ describe("simulated measure and markers", () => {
     expect(measureProjectNote(stored!, [])).toBe(
       "Linked project is not in the current list. The saved distance was not recalculated.",
     );
-    expect(measureProjectNote({ fromX: 0, fromZ: 0, toX: 3, toZ: 4 }, [lookout])).toBeNull();
+    expect(measureProjectNote({ fromX: 0, fromZ: 0, toX: 3, toZ: 4 } as never, [lookout])).toBeNull();
     storage.setItem("3dmc.measure.v1", JSON.stringify({
       fromX: 0, fromZ: 0, toX: 3, toZ: 4, linkedProjectId: "p1", linkedProjectPlacementY: 1.5,
     }));

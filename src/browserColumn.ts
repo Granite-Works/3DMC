@@ -1,19 +1,14 @@
-/** Runs the existing Deepslate column sampler in this page. Unvalidated. */
+/** Sends visible columns to the terrain worker. Unvalidated. */
 
-import { sampleRecordedColumns, type WorldgenRecords } from "../prototypes/generation/deepslate-probe/browserWorld.ts";
 import {
-  generateVisibleColumns,
-  parseExperimentalTerrain,
   experimentalScopeKey,
   terrainCacheKey,
   type ExperimentalColumn,
   type ExperimentalRequestColumn,
   type ExperimentalRunUpdate,
 } from "./experimentalTerrain";
-
 export type TerrainScope = { version: string; dimension: string; seed: string };
 
-let recordsRequest: Promise<WorldgenRecords> | null = null;
 let cacheScope: string | null = null;
 const sampleCache = new Map<string, { column: ExperimentalColumn; footprint: number }>();
 
@@ -39,17 +34,31 @@ export function cachedTerrain(scope: TerrainScope): { column: ExperimentalColumn
   return [...sampleCache.values()];
 }
 
-async function loadRecords(): Promise<WorldgenRecords> {
-  recordsRequest ??= fetch("/api/experimental-terrain-data").then(async (response) => {
-    if (!response.ok) throw new Error("The local worldgen data is unavailable.");
-    return response.json() as Promise<WorldgenRecords>;
-  });
-  try {
-    return await recordsRequest;
-  } catch (error) {
-    recordsRequest = null;
-    throw error;
-  }
+let worker: Worker | null = null;
+let nextJob = 0;
+
+export function resetTerrainWorkerForTests(): void {
+  worker?.terminate();
+  worker = null;
+}
+
+function terrainWorker(): Worker {
+  worker ??= new Worker(new URL("./terrainWorker.ts", import.meta.url), { type: "module" });
+  return worker;
+}
+
+function emptyRun(total: number, cancelled: boolean): ExperimentalRunUpdate & { cancelled: boolean } {
+  return {
+    ready: [],
+    completed: 0,
+    total,
+    sampled: 0,
+    reused: 0,
+    samplerColumnsPerSecond: 0,
+    maxBatchMs: 0,
+    lastYieldMs: 0,
+    cancelled,
+  };
 }
 
 export async function sampleVisibleTerrain(
@@ -59,37 +68,88 @@ export async function sampleVisibleTerrain(
   signal: AbortSignal,
   onBatch: (update: ExperimentalRunUpdate) => void,
 ): Promise<ExperimentalRunUpdate & { cancelled: boolean }> {
-  const records = await loadRecords();
-  if (signal.aborted) {
-    const empty: ExperimentalRunUpdate & { cancelled: boolean } = {
-      ready: [],
-      completed: 0,
-      total: columns.length,
-      sampled: 0,
-      reused: 0,
-      samplerColumnsPerSecond: 0,
-      maxBatchMs: 0,
-      lastYieldMs: 0,
-      cancelled: true,
-    };
-    return empty;
-  }
   useCache(scope);
-  return generateVisibleColumns({
-    columns,
-    signal,
-    cached: (column) => sampleCache.get(terrainCacheKey(scope, column))?.column,
-    sample: (batch) => {
-      const parsed = parseExperimentalTerrain(sampleRecordedColumns(scope.seed, batch, records));
-      for (const column of parsed) {
-        const request = batch.find((item) => item.x === column.x && item.z === column.z);
-        if (!request) continue;
-        const key = terrainCacheKey(scope, request);
-        const existing = sampleCache.get(key);
-        sampleCache.set(key, { column, footprint: Math.max(existing?.footprint ?? step, step) });
+  if (signal.aborted) return emptyRun(columns.length, true);
+  const pending = columns.filter((column) => !sampleCache.has(terrainCacheKey(scope, column)));
+  const reused = columns.length - pending.length;
+  const readyColumns = () => columns.flatMap((column) => {
+    const hit = sampleCache.get(terrainCacheKey(scope, column))?.column;
+    return hit ? [hit] : [];
+  });
+  let sampled = 0;
+  let sampleMs = 0;
+  let maxBatchMs = 0;
+  let lastYieldMs = 0;
+  let lastYield = performance.now();
+  const publish = () => {
+    const ready = readyColumns();
+    const update: ExperimentalRunUpdate = {
+      ready,
+      completed: ready.length,
+      total: columns.length,
+      sampled,
+      reused,
+      samplerColumnsPerSecond: sampleMs > 0 ? Math.round((sampled / sampleMs) * 1000) : 0,
+      maxBatchMs,
+      lastYieldMs,
+    };
+    onBatch(update);
+    return update;
+  };
+  let latest = publish();
+  if (pending.length === 0) return { ...latest, cancelled: false };
+  const job = nextJob + 1;
+  nextJob = job;
+  const port = terrainWorker();
+  return new Promise((resolve, reject) => {
+    const finish = (cancelled: boolean) => {
+      port.removeEventListener("message", onMessage);
+      signal.removeEventListener("abort", onAbort);
+      resolve({ ...latest, cancelled });
+    };
+    const onAbort = () => {
+      port.postMessage({ type: "cancel", id: job });
+      finish(true);
+    };
+    const onMessage = (event: MessageEvent) => {
+      const data = event.data as {
+        type?: string;
+        id?: number;
+        column?: ExperimentalColumn;
+        batchMs?: number;
+        message?: string;
+      };
+      if (!data || data.id !== job) return;
+      if (data.type === "column" && data.column) {
+        const now = performance.now();
+        lastYieldMs = now - lastYield;
+        lastYield = now;
+        sampleMs += data.batchMs ?? 0;
+        maxBatchMs = Math.max(maxBatchMs, data.batchMs ?? 0);
+        sampled += 1;
+        const request = pending.find((item) => item.x === data.column?.x && item.z === data.column?.z);
+        if (request) {
+          const key = terrainCacheKey(scope, request);
+          const existing = sampleCache.get(key);
+          sampleCache.set(key, { column: data.column, footprint: Math.max(existing?.footprint ?? step, step) });
+        }
+        latest = publish();
+        return;
       }
-      return parsed;
-    },
-    onBatch,
+      if (data.type === "done") finish(false);
+      else if (data.type === "cancelled") finish(true);
+      else if (data.type === "error") {
+        port.removeEventListener("message", onMessage);
+        signal.removeEventListener("abort", onAbort);
+        reject(new Error(data.message ?? "The experimental column was not returned."));
+      }
+    };
+    signal.addEventListener("abort", onAbort);
+    port.addEventListener("message", onMessage);
+    if (signal.aborted) {
+      onAbort();
+      return;
+    }
+    port.postMessage({ type: "run", id: job, seed: scope.seed, columns: pending });
   });
 }

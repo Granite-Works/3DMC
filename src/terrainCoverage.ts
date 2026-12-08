@@ -1,4 +1,4 @@
-/** Camera coverage for the experimental Java 26.3 view. Samples stay on the real lattice. */
+/** Camera coverage for every Java version. Samples stay on the real lattice. */
 
 import * as THREE from "three";
 import { experimentalSampleStep } from "./experimentalTerrain";
@@ -69,19 +69,19 @@ export function applyTerrainCamera(camera: THREE.OrthographicCamera, frame: Terr
 export function groundBounds(camera: THREE.OrthographicCamera, planeY = 64): TerrainBounds {
   camera.updateMatrixWorld();
   camera.updateProjectionMatrix();
-  const direction = new THREE.Vector3();
-  camera.getWorldDirection(direction);
   const corners = [
-    new THREE.Vector3(-1, -1, 0),
-    new THREE.Vector3(1, -1, 0),
-    new THREE.Vector3(-1, 1, 0),
-    new THREE.Vector3(1, 1, 0),
+    new THREE.Vector3(-1, -1, -1),
+    new THREE.Vector3(1, -1, -1),
+    new THREE.Vector3(-1, 1, -1),
+    new THREE.Vector3(1, 1, -1),
   ];
   const points = corners.map((corner) => {
-    const origin = corner.clone().unproject(camera);
-    if (Math.abs(direction.y) < 1e-6) return origin;
-    const distance = (planeY - origin.y) / direction.y;
-    return origin.addScaledVector(direction, distance);
+    const near = corner.clone().unproject(camera);
+    const far = new THREE.Vector3(corner.x, corner.y, 1).unproject(camera);
+    const direction = far.clone().sub(near);
+    if (Math.abs(direction.y) < 1e-6) return near;
+    const distance = (planeY - near.y) / direction.y;
+    return near.clone().addScaledVector(direction, distance);
   });
   return {
     minX: Math.min(...points.map((point) => point.x)),
@@ -133,31 +133,37 @@ export function terrainViewFor(centerX: number, centerZ: number, aspect: number,
 } {
   const safeAspect = Math.min(4, Math.max(0.25, aspect || 1));
   const sized = frameFor(zoom, safeAspect);
-  const frame: TerrainFrame = {
+  let frame: TerrainFrame = {
     centerX,
     centerZ,
     halfHeight: sized.halfHeight,
     aspect: safeAspect,
     zoom,
   };
-  const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 10);
-  applyTerrainCamera(camera, frame);
-  const bounds = groundBounds(camera);
+  let bounds = boundsFor(frame);
   let coverage = snappedCoverage(bounds, sized.step, TERRAIN_BUFFER_CELLS);
-  if (!withinLimits(coverage)) coverage = snappedCoverage(bounds, sized.step, 1);
-  if (!withinLimits(coverage)) coverage = snappedCoverage(bounds, sized.step, 0);
-  if (!withinLimits(coverage)) {
-    coverage = {
-      ...coverage,
-      columns: Math.min(coverage.columns, TERRAIN_AXIS_LIMIT),
-      rows: Math.min(coverage.rows, TERRAIN_AXIS_LIMIT),
-    };
-    while (coverage.columns * coverage.rows > TERRAIN_CELL_LIMIT && (coverage.columns > 1 || coverage.rows > 1)) {
-      if (coverage.columns >= coverage.rows) coverage = { ...coverage, columns: coverage.columns - 1 };
-      else coverage = { ...coverage, rows: coverage.rows - 1 };
-    }
+  for (let attempt = 0; attempt < 10 && !withinLimits(coverage); attempt += 1) {
+    const scale = Math.min(
+      TERRAIN_AXIS_LIMIT / coverage.columns,
+      TERRAIN_AXIS_LIMIT / coverage.rows,
+      Math.sqrt(TERRAIN_CELL_LIMIT / Math.max(1, coverage.columns * coverage.rows)),
+    );
+    frame = { ...frame, halfHeight: Math.max(sized.step, frame.halfHeight * scale * 0.9) };
+    bounds = boundsFor(frame);
+    coverage = snappedCoverage(bounds, sized.step, TERRAIN_BUFFER_CELLS);
+  }
+  while (!withinLimits(coverage) && frame.halfHeight > sized.step) {
+    frame = { ...frame, halfHeight: Math.max(sized.step, frame.halfHeight * 0.75) };
+    bounds = boundsFor(frame);
+    coverage = snappedCoverage(bounds, sized.step, TERRAIN_BUFFER_CELLS);
   }
   return { frame, bounds, coverage, biome: biomeCoverage(coverage) };
+}
+
+function boundsFor(frame: TerrainFrame): TerrainBounds {
+  const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 10);
+  applyTerrainCamera(camera, frame);
+  return groundBounds(camera);
 }
 
 export function biomeCoverage(coverage: TerrainCoverage): TerrainCoverage {

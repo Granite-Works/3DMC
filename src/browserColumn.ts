@@ -150,6 +150,6 @@ export async function sampleVisibleTerrain(
       onAbort();
       return;
     }
-    port.postMessage({ type: "run", id: job, seed: scope.seed, columns: pending });
+    port.postMessage({ type: "run", id: job, seed: scope.seed, version: scope.version, columns: pending });
   });
 }

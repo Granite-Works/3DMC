@@ -1,5 +1,6 @@
 /** Local biome sample. Contract 0.2. Not a terrain payload and not a validated world. */
 
+import { sampleCubiomesText } from "./cubiomesWasm";
 import { withinHorizontalWorld } from "./worldBounds";
 
 export const GRID_COLUMNS = 24;
@@ -227,6 +228,14 @@ export async function loadBiomeGrid(query: string, request: {
   dimension: BiomeGrid["dimensionId"];
   step: number;
 }, signal: AbortSignal): Promise<BiomeGrid> {
+  const wasmText = await sampleCubiomesText(query);
+  if (wasmText) {
+    try {
+      return parseBiomeGrid(wasmText, request);
+    } catch {
+      /* The browser build was unreadable, so the local adapter answers. */
+    }
+  }
   const response = await fetch(query, { signal });
   const text = await response.text();
   if (!response.ok) {
@@ -243,7 +252,16 @@ export async function loadBiomeGrid(query: string, request: {
 }
 
 export async function loadGroundGrid(query: string, signal: AbortSignal): Promise<GroundGrid> {
-  const response = await fetch(groundGridQuery(query), { signal });
+  const groundQuery = groundGridQuery(query);
+  const wasmText = await sampleCubiomesText(groundQuery);
+  if (wasmText) {
+    try {
+      return parseGroundGrid(wasmText);
+    } catch {
+      /* The browser build was unreadable, so the local adapter answers. */
+    }
+  }
+  const response = await fetch(groundQuery, { signal });
   const text = await response.text();
   if (!response.ok) throw new Error("The ground sample is unavailable.");
   return parseGroundGrid(text);

@@ -60,6 +60,7 @@ tests/fixtures/reference-worlds/
 *.exe
 *.dll
 *.wasm
+!public/wasm/cubiomes.wasm
 *.pdb
 
 # Logs

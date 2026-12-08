@@ -1,0 +1,10 @@
+misode/mcmeta worldgen tables
+Source: https://github.com/misode/mcmeta
+Tags: 1.21.11-data and 26.3-data
+
+The product task attributes these generated tables to the MIT-licensed mcmeta publication.
+The upstream repository did not ship a LICENSE file on 2026-12-08. Its README disclaimer says:
+
+mcmeta is not an official Minecraft product, and is not endorsed by or associated with Mojang Studios. All data and assets were obtained through Mojang's internal data generator and public API.
+
+This directory stores noise settings, density functions, noises, surface material rules, biome climate, and biome tags. It does not store loot tables, structures, or buried treasure.

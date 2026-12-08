@@ -1,21 +1,25 @@
 import { sampleRecordedColumns, type WorldgenRecords } from "../prototypes/generation/deepslate-probe/browserWorld.ts";
 import { parseExperimentalTerrain, type ExperimentalRequestColumn } from "./experimentalTerrain";
 import { runColumnSamples } from "./terrainSession";
+import { loadWorldgenRecords } from "./worldgenPaths";
 
 type WorkerScope = {
   onmessage: ((event: MessageEvent) => void) | null;
   postMessage(message: unknown): void;
 };
 
-let recordsRequest: Promise<WorldgenRecords> | null = null;
+const recordsByVersion = new Map<string, Promise<WorldgenRecords>>();
 let active: AbortController | null = null;
 
-function loadRecords(): Promise<WorldgenRecords> {
-  recordsRequest ??= fetch("/api/experimental-terrain-data").then(async (response) => {
-    if (!response.ok) throw new Error("The local worldgen data is unavailable.");
-    return response.json() as Promise<WorldgenRecords>;
+function loadRecords(version: string): Promise<WorldgenRecords> {
+  const existing = recordsByVersion.get(version);
+  if (existing) return existing;
+  const pending = loadWorldgenRecords(version).catch((error: unknown) => {
+    recordsByVersion.delete(version);
+    throw error;
   });
-  return recordsRequest;
+  recordsByVersion.set(version, pending);
+  return pending;
 }
 
 export function bindTerrainWorker(scope: WorkerScope) {
@@ -24,6 +28,7 @@ export function bindTerrainWorker(scope: WorkerScope) {
       type?: string;
       id?: number;
       seed?: string;
+      version?: string;
       columns?: ExperimentalRequestColumn[];
     };
     if (data.type === "cancel") {
@@ -37,7 +42,8 @@ export function bindTerrainWorker(scope: WorkerScope) {
     const id = data.id;
     const seed = data.seed;
     const columns = data.columns;
-    void loadRecords()
+    const version = data.version === "1.21.11" ? "1.21.11" : "26.3";
+    void loadRecords(version)
       .then((records) => runColumnSamples({
         columns,
         signal: controller.signal,
@@ -54,7 +60,6 @@ export function bindTerrainWorker(scope: WorkerScope) {
         scope.postMessage({ type: status, id });
       })
       .catch((error: unknown) => {
-        recordsRequest = null;
         if (controller.signal.aborted) {
           scope.postMessage({ type: "cancelled", id });
           return;

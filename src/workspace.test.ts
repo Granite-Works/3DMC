@@ -47,11 +47,11 @@ describe("local workspace", () => {
     expect(stored.dimension).toBe("Nether");
     expect(stored).toMatchObject({ viewX: -16, viewZ: 32, zoom: 4 });
     expect(stored.edition).toBe("Java");
-    expect(stored.versionLabel).toBe("1.21.11");
+    expect(stored.versionLabel).toBe("26.3");
     writeWorkspace(storage, { ...stored, edition: "Bedrock", versionLabel: "26.3" });
     expect(readWorkspace(storage)).toMatchObject({ edition: "Bedrock", versionLabel: "26.3" });
     storage.setItem("3dmc.workspace.v1", JSON.stringify({ seed: "1", edition: "Pocket", versionLabel: "1.20" }));
-    expect(readWorkspace(storage)).toMatchObject({ edition: "Java", versionLabel: "1.21.11", seed: "1" });
+    expect(readWorkspace(storage)).toMatchObject({ edition: "Java", versionLabel: "26.3", seed: "1" });
     storage.setItem("3dmc.workspace.v1", JSON.stringify({ seed: "1", viewX: 40_000_000, viewZ: -40_000_000 }));
     expect(readWorkspace(storage)).toMatchObject({ viewX: 30_000_000, viewZ: -30_000_000 });
     storage.setItem("3dmc.workspace.v1", JSON.stringify({ seed: "12.5", viewX: 12, viewZ: -4, zoom: 2, edition: "Java", versionLabel: "1.21.11" }));

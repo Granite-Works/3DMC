@@ -1,0 +1,78 @@
+name: Build Cubiomes WASM
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - prototypes/generation/xpple-biome-probe/cubiomes_wasm.c
+      - .github/workflows/build-cubiomes-wasm.yml
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: mymindstorm/setup-emsdk@v14
+        with:
+          version: 3.1.74
+
+      - name: Checkout Cubiomes c4d818d
+        run: |
+          git clone --filter=blob:none --no-checkout https://github.com/xpple/cubiomes.git "$RUNNER_TEMP/cubiomes"
+          git -C "$RUNNER_TEMP/cubiomes" fetch --depth 1 origin c4d818d3f29e0a3c920e27f6e64b6f159ecdc679
+          git -C "$RUNNER_TEMP/cubiomes" checkout FETCH_HEAD
+
+      - name: Compile biome and Overworld density entrypoints
+        run: |
+          mkdir -p public/wasm
+          emcc \
+            "$RUNNER_TEMP/cubiomes/biomes.c" \
+            "$RUNNER_TEMP/cubiomes/noise.c" \
+            "$RUNNER_TEMP/cubiomes/layers.c" \
+            "$RUNNER_TEMP/cubiomes/biomenoise.c" \
+            "$RUNNER_TEMP/cubiomes/generator.c" \
+            "$RUNNER_TEMP/cubiomes/terrainnoise.c" \
+            prototypes/generation/xpple-biome-probe/cubiomes_wasm.c \
+            -I "$RUNNER_TEMP/cubiomes" \
+            -O2 \
+            -s MODULARIZE=1 \
+            -s EXPORT_ES6=1 \
+            -s EXPORT_NAME=createCubiomes \
+            -s EXPORTED_FUNCTIONS='["_cubiomes_sample","_malloc","_free"]' \
+            -s EXPORTED_RUNTIME_METHODS='["ccall","UTF8ToString"]' \
+            -s ALLOW_MEMORY_GROWTH=1 \
+            -s ENVIRONMENT=web,worker \
+            -o public/wasm/cubiomes.js
+
+      - name: Reject restricted strings
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          blob = Path("public/wasm/cubiomes.wasm").read_bytes()
+          for needle in (b"buried_treasure", b"ancient_debris", b"diamond_ore"):
+              if needle in blob:
+                  raise SystemExit(f"restricted string in wasm: {needle.decode()}")
+          PY
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cubiomes-wasm
+          path: |
+            public/wasm/cubiomes.js
+            public/wasm/cubiomes.wasm
+
+      - name: Commit the browser build
+        run: |
+          git add -f public/wasm/cubiomes.js public/wasm/cubiomes.wasm
+          if git diff --cached --quiet; then
+            echo "No wasm changes."
+            exit 0
+          fi
+          git -C . config user.name "github-actions[bot]"
+          git -C . config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Add the Cubiomes browser build."
+          git push

@@ -26,6 +26,10 @@ it("uses one status pill for Java 1.21.11 and Java 26.3", async () => {
     "x=0 z=0 biome=plains color=80b497",
   ].join("\n"), { status: 200 })));
   render(<App />);
+  const version = screen.getByLabelText("Version") as HTMLSelectElement;
+  expect(version.value).toBe("26.3");
+  expect([...version.options].map((option) => option.value)).toEqual(["26.3", "1.21.11"]);
+  fireEvent.change(version, { target: { value: "1.21.11" } });
   fireEvent.click(screen.getByRole("button", { name: "Generate" }));
   expect(await screen.findByText("Java 1.21.11 · Biomes Approximate · Water Unsupported")).toBeTruthy();
   expect(screen.getByText("Biomes use 4-block resolution. 1-block borders may vary by 1–3 blocks.")).toBeTruthy();

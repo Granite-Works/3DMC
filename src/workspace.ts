@@ -25,7 +25,7 @@ export function emptyWorkspace(): WorkspaceRecord {
     themeId: defaultThemeId,
     seed: "847291630",
     edition: "Java",
-    versionLabel: "1.21.11",
+    versionLabel: "26.3",
     dimension: "Overworld",
     viewX: 0,
     viewZ: 0,
@@ -42,7 +42,7 @@ function edition(value: unknown): WorkspaceEdition {
 }
 
 function versionLabel(value: unknown): WorkspaceVersion {
-  return value === "26.3" ? "26.3" : "1.21.11";
+  return value === "1.21.11" ? "1.21.11" : "26.3";
 }
 
 function dimension(value: unknown): Dimension {

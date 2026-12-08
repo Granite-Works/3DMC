@@ -1763,8 +1763,8 @@ export function App() {
               const next = event.target.value;
               if (next === "1.21.11" || next === "26.3") setVersionLabel(next);
             }}>
-              <option>1.21.11</option>
               <option>26.3</option>
+              <option>1.21.11</option>
             </select>
           </label>
           <label>Dimension

@@ -18,6 +18,7 @@ type PreparedWorld = {
 }
 
 let prepared: PreparedWorld | null = null
+let preparedRecords: WorldgenRecords | null = null
 const states = new Map<string, RandomState>()
 
 function registerFolder<T>(registry: { register: (id: Identifier, value: () => T) => unknown; parse: (value: unknown) => T }, prefix: string, records: WorldgenRecords) {
@@ -36,7 +37,8 @@ function registerFolder<T>(registry: { register: (id: Identifier, value: () => T
 }
 
 export function prepareWorldgen(records: WorldgenRecords): PreparedWorld {
-	if (prepared) return prepared
+	if (prepared && preparedRecords === records) return prepared
+	if (prepared) throw new Error("The worldgen tables are already loaded.")
 	registerFolder(WorldgenRegistries.NOISE, 'worldgen/noise/', records)
 	registerFolder(WorldgenRegistries.DENSITY_FUNCTION, 'worldgen/density_function/', records)
 	registerFolder(WorldgenRegistries.MATERIAL_CONDITION, 'worldgen/material_condition/', records)
@@ -52,6 +54,7 @@ export function prepareWorldgen(records: WorldgenRecords): PreparedWorld {
 		biomeRegistry.getTagRegistry().register(id, HolderSet.fromJson(biomeRegistry, value, id))
 	}
 	const settings = NoiseGeneratorSettings.fromJson(records['worldgen/noise_settings/overworld.json'])
+	preparedRecords = records
 	prepared = {
 		settings,
 		climate(biome: string) {

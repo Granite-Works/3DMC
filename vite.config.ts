@@ -1,5 +1,5 @@
 import { spawn } from "node:child_process";
-import { readFileSync, readdirSync, statSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import type { IncomingMessage, ServerResponse } from "node:http";
@@ -16,48 +16,6 @@ function excludeBuriedTreasure(): Plugin {
       if (!file.endsWith("structures.json")) return null;
       const records = JSON.parse(readFileSync(file, "utf8")) as { id?: string }[];
       return JSON.stringify(records.filter((record) => record.id !== "buried-treasure"));
-    },
-  };
-}
-
-function experimentalTerrainData(): Plugin {
-  const root = path.dirname(fileURLToPath(import.meta.url));
-  const cache = path.join(root, "tests", "fixtures", "reference-worlds", "disposable", "java-26.3", "datapack-cache", "data", "minecraft");
-  let payload: string | null = null;
-  return {
-    name: "experimental-terrain-data",
-    configureServer(server) {
-      server.middlewares.use("/api/experimental-terrain-data", (req: IncomingMessage, res: ServerResponse) => {
-        const address = req.socket.remoteAddress ?? "";
-        const local = address === "127.0.0.1" || address === "::1" || address === "::ffff:127.0.0.1";
-        if (!local || req.method !== "GET") {
-          res.statusCode = local ? 405 : 403;
-          res.end(JSON.stringify({ message: "The experimental worldgen data is local only." }));
-          return;
-        }
-        try {
-          if (!payload) {
-            const records: Record<string, unknown> = {};
-            const walk = (directory: string) => {
-              for (const name of readdirSync(directory)) {
-                const full = path.join(directory, name);
-                if (statSync(full).isDirectory()) walk(full);
-                else if (name.endsWith(".json")) {
-                  records[path.relative(cache, full).replaceAll("\\", "/")] = JSON.parse(readFileSync(full, "utf8"));
-                }
-              }
-            };
-            walk(cache);
-            payload = JSON.stringify(records);
-          }
-        } catch {
-          res.statusCode = 503;
-          res.end(JSON.stringify({ message: "The local worldgen data is unavailable." }));
-          return;
-        }
-        res.setHeader("content-type", "application/json; charset=utf-8");
-        res.end(payload);
-      });
     },
   };
 }
@@ -130,7 +88,6 @@ export default defineConfig({
     },
     excludeBuriedTreasure(),
     localBiomeAdapter(),
-    experimentalTerrainData(),
     react(),
   ],
   test: {

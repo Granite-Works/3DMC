@@ -15,7 +15,10 @@ import {
   Minus,
   Mountain,
   Navigation,
+  PanelLeftClose,
+  PanelLeftOpen,
   PanelRightClose,
+  PanelRightOpen,
   Play,
   Plus,
   Route,
@@ -28,7 +31,7 @@ import {
 import { boundedBiomeGridQuery, dimensionId, libraryVersion, loadBiomeGrid, loadGroundGrid, signedSeed, GRID_COLUMNS, type BiomeGrid, type GroundGrid } from "./biomeGrid";
 import { clearExperimentalCache, cachedTerrain, experimentalCacheScope, sampleVisibleTerrain } from "./browserColumn";
 import { EXPERIMENTAL_ZOOM_LADDER, experimentalProgressLabel, experimentalSampleStep, experimentalScopeKey, overlayExperimental, visibleExperimentalColumns, type ExperimentalColumn } from "./experimentalTerrain";
-import { coverageLattice, terrainTilesForCoverage, terrainViewFor, type RetainedColumn, type TerrainCoverage, type TerrainFrame } from "./terrainCoverage";
+import { coverageLattice, panTarget, terrainTilesForCoverage, terrainViewFor, type RetainedColumn, type TerrainCoverage, type TerrainFrame } from "./terrainCoverage";
 import { attachGround, groundComponent } from "./terrainProvider";
 import { catalogIcon, productionCatalog, searchCatalog, villageExamples, type CatalogEntry, type Dimension } from "./catalog";
 import type { MapTile } from "./map/MapCanvas";
@@ -825,7 +828,7 @@ export function App() {
   const [ground, setGround] = useState<GroundGrid | null>(null);
   const [experimental, setExperimental] = useState<ExperimentalColumn[] | null>(null);
   const [experimentalProgress, setExperimentalProgress] = useState<string | null>(null);
-  const [mapAspect, setMapAspect] = useState(1);
+  const [mapSize, setMapSize] = useState({ width: 1, height: 1 });
   const [terrainFrame, setTerrainFrame] = useState<TerrainFrame | null>(null);
   const [coverage, setCoverage] = useState<TerrainCoverage | null>(null);
   const [inspectedColumn, setInspectedColumn] = useState<{ x: number; z: number; groundY: number | null } | null>(null);
@@ -1065,7 +1068,7 @@ export function App() {
       setNotice("This selection is unsupported by the local biome adapter.");
       return undefined;
     }
-    const framed = terrainViewFor(view.x, view.z, mapAspect, view.zoom);
+    const framed = terrainViewFor(view.x, view.z, mapSize.width / Math.max(mapSize.height, 1), view.zoom, mapSize.height);
     const experimentalView = version === "26.3" && nextDimension === "overworld";
     const query = boundedBiomeGridQuery({
       version,
@@ -1172,7 +1175,7 @@ export function App() {
       window.clearTimeout(timer);
       setLoadingSample(false);
     };
-  }, [generation, edition, versionLabel, dimension, view.x, view.z, view.zoom, mapAspect]);
+  }, [generation, edition, versionLabel, dimension, view.x, view.z, view.zoom, mapSize.width, mapSize.height]);
 
   function requestGeneration() {
     if (edition !== "Java") {
@@ -1566,12 +1569,8 @@ export function App() {
   function movePan(event: ReactPointerEvent<HTMLElement>) {
     const drag = dragRef.current;
     if (!drag || drag.id !== event.pointerId) return;
-    const blocksPerPixel = 16 / view.zoom;
-    setView((current) => ({
-      ...current,
-      x: clampHorizontal(drag.originX + Math.round((drag.x - event.clientX) * blocksPerPixel)),
-      z: clampHorizontal(drag.originZ + Math.round((event.clientY - drag.y) * blocksPerPixel)),
-    }));
+    const next = panTarget(drag.originX, drag.originZ, drag.x, drag.y, event.clientX, event.clientY, view.zoom);
+    setView((current) => ({ ...current, x: next.x, z: next.z }));
   }
 
   const workspaceClass = `workspace${leftClosed ? " leftclosed" : ""}${rightClosed ? " rightclosed" : ""}`;
@@ -1792,7 +1791,7 @@ export function App() {
           <div className="heading">
             <span>Tools</span>
             <button className="collapse" type="button" aria-expanded={!leftClosed} aria-label={leftClosed ? "Expand sidebar" : "Collapse sidebar"} onClick={() => setLeftClosed((closed) => !closed)}>
-              {leftClosed ? "»" : "«"}
+              {leftClosed ? <PanelLeftOpen {...iconProps} /> : <PanelLeftClose {...iconProps} />}
             </button>
           </div>
           <div className="tools">
@@ -1839,8 +1838,9 @@ export function App() {
           }}
         >
           <MapCanvas ref={mapCameraRef} tiles={tiles} terrainFrame={terrainFrame} onStepZoom={changeZoom} onInspect={setInspectedColumn} onViewport={(size) => {
-            const aspect = size.width / Math.max(size.height, 1);
-            setMapAspect((current) => (Math.abs(current - aspect) < 0.02 ? current : aspect));
+            setMapSize((current) => (
+              Math.abs(current.width - size.width) < 2 && Math.abs(current.height - size.height) < 2 ? current : size
+            ));
           }} onPictureLost={() => {
             setPictureStopped(true);
             setNotice(pictureStoppedNotice);
@@ -2811,7 +2811,7 @@ export function App() {
           <div className="heading">
             <h2>Search</h2>
             <button className="collapse" type="button" aria-expanded={!rightClosed} aria-label={rightClosed ? "Expand search" : "Collapse search"} onClick={() => setRightClosed((closed) => !closed)}>
-              <PanelRightClose {...iconProps} />
+              {rightClosed ? <PanelRightOpen {...iconProps} /> : <PanelRightClose {...iconProps} />}
             </button>
           </div>
           <div className="search-wrap" ref={searchRef}>

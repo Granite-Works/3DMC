@@ -165,20 +165,39 @@ export function MapCanvas({ ref, tiles = null, terrainFrame = null, onStepZoom, 
     viewRef.current = view;
     rendererRef.current = renderer;
 
-    const reportViewport = () => {
+    let announced = false;
+    let reportTimer = 0;
+    const publishViewport = () => {
       viewportRef.current?.({
         width: Math.max(canvas.clientWidth, 1),
         height: Math.max(canvas.clientHeight, 1),
       });
     };
+    const scheduleViewport = () => {
+      if (!announced) {
+        announced = true;
+        publishViewport();
+        return;
+      }
+      window.clearTimeout(reportTimer);
+      reportTimer = window.setTimeout(publishViewport, 200);
+    };
     const draw = () => {
       if (lostRef.current) return;
+      const width = Math.max(canvas.clientWidth, 1);
+      const height = Math.max(canvas.clientHeight, 1);
       if (view.camera instanceof THREE.OrthographicCamera) {
-        if (frameRef.current) applyTerrainCamera(view.camera, frameRef.current);
-        fitDrawingBuffer(renderer, canvas, view.camera);
+        const frame = frameRef.current;
+        if (frame) {
+          applyTerrainCamera(view.camera, frame);
+          frameTopDown(view.camera, width / height, frame.halfHeight);
+          renderer.setSize(width, height, false);
+        } else {
+          fitDrawingBuffer(renderer, canvas, view.camera);
+        }
       }
       renderer.render(view.scene, view.camera);
-      reportViewport();
+      scheduleViewport();
     };
 
     const onDown = (event: PointerEvent) => {
@@ -260,6 +279,18 @@ export function MapCanvas({ ref, tiles = null, terrainFrame = null, onStepZoom, 
         observer = null;
       }
     }
+    const shell = canvas.closest("main");
+    const onTransitionEnd = (event: Event) => {
+      if (!(event instanceof TransitionEvent) || event.propertyName !== "width") return;
+      window.clearTimeout(reportTimer);
+      try {
+        draw();
+      } catch {
+        // The test environment has no WebGL surface.
+      }
+      publishViewport();
+    };
+    shell?.addEventListener("transitionend", onTransitionEnd);
     try {
       draw();
     } catch {
@@ -267,6 +298,8 @@ export function MapCanvas({ ref, tiles = null, terrainFrame = null, onStepZoom, 
     }
 
     return () => {
+      window.clearTimeout(reportTimer);
+      shell?.removeEventListener("transitionend", onTransitionEnd);
       canvas.removeEventListener("webglcontextlost", onLost);
       canvas.removeEventListener("pointerdown", onDown);
       canvas.removeEventListener("pointermove", onMove);

@@ -4,6 +4,7 @@ import * as THREE from "three";
 import { experimentalSampleStep } from "./experimentalTerrain";
 import type { ExperimentalColumn } from "./experimentalTerrain";
 import { frameTopDown } from "./map/syntheticScene";
+import { clampHorizontal } from "./worldBounds";
 
 export const TERRAIN_BUFFER_CELLS = 2;
 export const TERRAIN_AXIS_LIMIT = 32;
@@ -91,16 +92,37 @@ export function groundBounds(camera: THREE.OrthographicCamera, planeY = 64): Ter
   };
 }
 
-function frameFor(zoom: number, aspect: number): { step: number; halfHeight: number } {
+/** Screen scale shared by panning and the vertical camera span. */
+export function blocksPerPixel(zoom: number): number {
+  return 16 / Math.max(zoom, 1);
+}
+
+/**
+ * Dragging moves the viewed column with the pointer.
+ * Horizontal and vertical both use the pointer-down origin, so rounding does not accumulate.
+ */
+export function panTarget(
+  originX: number,
+  originZ: number,
+  startX: number,
+  startY: number,
+  clientX: number,
+  clientY: number,
+  zoom: number,
+): { x: number; z: number } {
+  const scale = blocksPerPixel(zoom);
+  return {
+    x: clampHorizontal(originX + Math.round((startX - clientX) * scale)),
+    z: clampHorizontal(originZ + Math.round((startY - clientY) * scale)),
+  };
+}
+
+/** Vertical world span follows canvas height and zoom. Width never reduces it. */
+export function verticalHalfHeight(zoom: number, canvasHeight = 0): number {
   const step = experimentalSampleStep(zoom);
-  const safeAspect = Math.min(4, Math.max(0.25, aspect));
-  const stretch = 1.25;
-  const maxSpan = TERRAIN_AXIS_LIMIT - TERRAIN_BUFFER_CELLS * 2;
-  let shortSamples = 10;
-  const longFactor = safeAspect * stretch;
-  if (shortSamples * longFactor > maxSpan) shortSamples = maxSpan / longFactor;
-  const halfHeight = safeAspect >= 1 ? (shortSamples / 2) * step : ((shortSamples / safeAspect) / 2) * step;
-  return { step, halfHeight };
+  const design = 5 * step;
+  if (canvasHeight < 64) return design;
+  return Math.max(step, Math.min(design, (canvasHeight * blocksPerPixel(zoom)) / 2));
 }
 
 function snappedCoverage(bounds: TerrainBounds, step: number, buffer: number): TerrainCoverage {
@@ -125,39 +147,54 @@ function withinLimits(coverage: TerrainCoverage): boolean {
     && coverage.columns * coverage.rows <= TERRAIN_CELL_LIMIT;
 }
 
-export function terrainViewFor(centerX: number, centerZ: number, aspect: number, zoom: number): {
+function fitVertical(frame: TerrainFrame, step: number): { frame: TerrainFrame; bounds: TerrainBounds; coverage: TerrainCoverage } {
+  let next = frame;
+  let bounds = boundsFor(next);
+  let coverage = snappedCoverage(bounds, step, TERRAIN_BUFFER_CELLS);
+  for (let attempt = 0; attempt < 16 && coverage.rows > TERRAIN_AXIS_LIMIT && next.halfHeight > step; attempt += 1) {
+    next = {
+      ...next,
+      halfHeight: Math.max(step, next.halfHeight * Math.min(0.92, TERRAIN_AXIS_LIMIT / coverage.rows)),
+    };
+    bounds = boundsFor(next);
+    coverage = snappedCoverage(bounds, step, TERRAIN_BUFFER_CELLS);
+  }
+  return { frame: next, bounds, coverage };
+}
+
+function fitHorizontal(frame: TerrainFrame, step: number): { frame: TerrainFrame; bounds: TerrainBounds; coverage: TerrainCoverage } {
+  let next = frame;
+  let bounds = boundsFor(next);
+  let coverage = snappedCoverage(bounds, step, TERRAIN_BUFFER_CELLS);
+  for (let attempt = 0; attempt < 16 && !withinLimits(coverage) && next.aspect > 0.25; attempt += 1) {
+    const columnScale = Math.min(
+      TERRAIN_AXIS_LIMIT / Math.max(1, coverage.columns),
+      TERRAIN_CELL_LIMIT / Math.max(1, coverage.columns * coverage.rows),
+    );
+    next = { ...next, aspect: Math.max(0.25, next.aspect * Math.min(0.92, columnScale)) };
+    bounds = boundsFor(next);
+    coverage = snappedCoverage(bounds, step, TERRAIN_BUFFER_CELLS);
+  }
+  return { frame: next, bounds, coverage };
+}
+
+export function terrainViewFor(centerX: number, centerZ: number, aspect: number, zoom: number, canvasHeight = 0): {
   frame: TerrainFrame;
   bounds: TerrainBounds;
   coverage: TerrainCoverage;
   biome: TerrainCoverage;
 } {
   const safeAspect = Math.min(4, Math.max(0.25, aspect || 1));
-  const sized = frameFor(zoom, safeAspect);
-  let frame: TerrainFrame = {
+  const step = experimentalSampleStep(zoom);
+  const vertical = fitVertical({
     centerX,
     centerZ,
-    halfHeight: sized.halfHeight,
+    halfHeight: verticalHalfHeight(zoom, canvasHeight),
     aspect: safeAspect,
     zoom,
-  };
-  let bounds = boundsFor(frame);
-  let coverage = snappedCoverage(bounds, sized.step, TERRAIN_BUFFER_CELLS);
-  for (let attempt = 0; attempt < 10 && !withinLimits(coverage); attempt += 1) {
-    const scale = Math.min(
-      TERRAIN_AXIS_LIMIT / coverage.columns,
-      TERRAIN_AXIS_LIMIT / coverage.rows,
-      Math.sqrt(TERRAIN_CELL_LIMIT / Math.max(1, coverage.columns * coverage.rows)),
-    );
-    frame = { ...frame, halfHeight: Math.max(sized.step, frame.halfHeight * scale * 0.9) };
-    bounds = boundsFor(frame);
-    coverage = snappedCoverage(bounds, sized.step, TERRAIN_BUFFER_CELLS);
-  }
-  while (!withinLimits(coverage) && frame.halfHeight > sized.step) {
-    frame = { ...frame, halfHeight: Math.max(sized.step, frame.halfHeight * 0.75) };
-    bounds = boundsFor(frame);
-    coverage = snappedCoverage(bounds, sized.step, TERRAIN_BUFFER_CELLS);
-  }
-  return { frame, bounds, coverage, biome: biomeCoverage(coverage) };
+  }, step);
+  const fitted = fitHorizontal(vertical.frame, step);
+  return { ...fitted, biome: biomeCoverage(fitted.coverage) };
 }
 
 function boundsFor(frame: TerrainFrame): TerrainBounds {

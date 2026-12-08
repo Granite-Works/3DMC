@@ -198,3 +198,105 @@ dialog button {
   min-height: 36px;
   margin-top: 8px;
 }
+
+html,
+body,
+#root {
+  height: 100dvh;
+  margin: 0;
+  overflow: hidden;
+}
+
+html body,
+#root {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  min-height: 0;
+}
+
+html body main.workspace {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+  height: auto;
+  gap: 8px;
+  padding: 12px 6px 6px;
+  overflow: hidden;
+}
+
+html body main.workspace > .map {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+}
+
+html body main.workspace > .panel.left,
+html body main.workspace > .panel.right {
+  flex: 0 0 auto;
+  width: 12.12%;
+  min-width: 0;
+  overflow: hidden;
+  transition: width 200ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+html body main.workspace > .panel.right {
+  width: 15.4666666667%;
+}
+
+html body main.workspace.leftclosed > .panel.left,
+html body main.workspace.rightclosed > .panel.right {
+  width: 48px;
+}
+
+html body main.workspace > .panel .heading .collapse {
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border-radius: 6px;
+}
+
+html body main.workspace > .panel .heading .collapse:hover,
+html body main.workspace > .panel .heading .collapse:focus-visible {
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+
+footer.status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: none;
+  height: auto;
+  min-height: 38px;
+  margin: 0;
+  padding: 6px 10px;
+  border-radius: 0;
+}
+
+footer.status span,
+footer.status span.status-pill {
+  border: 0;
+  border-right: 0;
+  padding: 2px 10px;
+  text-align: start;
+}
+
+footer.status span.status-pill {
+  border: 1px solid color-mix(in srgb, currentColor 28%, transparent);
+  border-radius: 999px;
+}
+
+footer.status button {
+  margin-left: auto;
+  flex: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html body main.workspace > .panel.left,
+  html body main.workspace > .panel.right {
+    transition: none;
+  }
+}

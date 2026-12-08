@@ -1,7 +1,26 @@
 /** Experimental Java 26.3 columns from the existing Deepslate probe. Unvalidated. */
 
 export const EXPERIMENTAL_TERRAIN_LABEL =
-  "Experimental Java 26.3 terrain is sampled in this browser across the visible map and is unvalidated. Cubiomes biomes and density ground remain where this sample is missing.";
+  "Experimental Java 26.3 terrain is sampled in this browser for the visible map and is unvalidated. Distances and elevations use Minecraft blocks. Cubiomes biomes and density ground remain where this sample is missing.";
+
+export const EXPERIMENTAL_ZOOM_LADDER = [1, 2, 4, 8, 16, 32, 64] as const;
+
+const experimentalSteps: Record<number, number> = { 1: 64, 2: 32, 4: 16, 8: 8, 16: 4, 32: 2, 64: 1 };
+
+export function experimentalSampleStep(zoom: number): number {
+  return experimentalSteps[zoom] ?? 64;
+}
+
+export function experimentalScopeKey(scope: { version: string; dimension: string; seed: string }): string {
+  return `${scope.version}\n${scope.dimension}\n${scope.seed}`;
+}
+
+export function terrainCacheKey(
+  scope: { version: string; dimension: string; seed: string },
+  column: { x: string; z: string; biome: string },
+): string {
+  return `${experimentalScopeKey(scope)}\n${column.x}\n${column.z}\n${column.biome}`;
+}
 
 /** One sampler slice. The visible map is not generated in a single call. */
 export const EXPERIMENTAL_BATCH_SIZE = 8;

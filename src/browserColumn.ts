@@ -4,33 +4,39 @@ import { sampleRecordedColumns, type WorldgenRecords } from "../prototypes/gener
 import {
   generateVisibleColumns,
   parseExperimentalTerrain,
+  experimentalScopeKey,
+  terrainCacheKey,
   type ExperimentalColumn,
   type ExperimentalRequestColumn,
   type ExperimentalRunUpdate,
 } from "./experimentalTerrain";
 
-let recordsRequest: Promise<WorldgenRecords> | null = null;
-let cacheSeed: string | null = null;
-const sampleCache = new Map<string, ExperimentalColumn>();
+export type TerrainScope = { version: string; dimension: string; seed: string };
 
-export function experimentalCacheSeed(): string | null {
-  return cacheSeed;
+let recordsRequest: Promise<WorldgenRecords> | null = null;
+let cacheScope: string | null = null;
+const sampleCache = new Map<string, { column: ExperimentalColumn; footprint: number }>();
+
+export function experimentalCacheScope(): string | null {
+  return cacheScope;
 }
 
 export function clearExperimentalCache(): void {
-  cacheSeed = null;
+  cacheScope = null;
   sampleCache.clear();
 }
 
-function cacheKey(seed: string, column: ExperimentalRequestColumn): string {
-  return `${seed}\n${column.x}\n${column.z}\n${column.biome}`;
+function useCache(scope: TerrainScope) {
+  const next = experimentalScopeKey(scope);
+  if (cacheScope !== next) {
+    sampleCache.clear();
+    cacheScope = next;
+  }
 }
 
-function useCache(seed: string) {
-  if (cacheSeed !== seed) {
-    sampleCache.clear();
-    cacheSeed = seed;
-  }
+export function cachedTerrain(scope: TerrainScope): { column: ExperimentalColumn; footprint: number }[] {
+  useCache(scope);
+  return [...sampleCache.values()];
 }
 
 async function loadRecords(): Promise<WorldgenRecords> {
@@ -47,8 +53,9 @@ async function loadRecords(): Promise<WorldgenRecords> {
 }
 
 export async function sampleVisibleTerrain(
-  seed: string,
+  scope: TerrainScope,
   columns: ExperimentalRequestColumn[],
+  step: number,
   signal: AbortSignal,
   onBatch: (update: ExperimentalRunUpdate) => void,
 ): Promise<ExperimentalRunUpdate & { cancelled: boolean }> {
@@ -67,16 +74,19 @@ export async function sampleVisibleTerrain(
     };
     return empty;
   }
-  useCache(seed);
+  useCache(scope);
   return generateVisibleColumns({
     columns,
     signal,
-    cached: (column) => sampleCache.get(cacheKey(seed, column)),
+    cached: (column) => sampleCache.get(terrainCacheKey(scope, column))?.column,
     sample: (batch) => {
-      const parsed = parseExperimentalTerrain(sampleRecordedColumns(seed, batch, records));
+      const parsed = parseExperimentalTerrain(sampleRecordedColumns(scope.seed, batch, records));
       for (const column of parsed) {
         const request = batch.find((item) => item.x === column.x && item.z === column.z);
-        if (request) sampleCache.set(cacheKey(seed, request), column);
+        if (!request) continue;
+        const key = terrainCacheKey(scope, request);
+        const existing = sampleCache.get(key);
+        sampleCache.set(key, { column, footprint: Math.max(existing?.footprint ?? step, step) });
       }
       return parsed;
     },

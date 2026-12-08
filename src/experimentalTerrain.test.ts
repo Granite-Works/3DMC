@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 import { sampleRecordedColumns } from "../prototypes/generation/deepslate-probe/browserWorld.ts";
 import md5 from "../prototypes/generation/deepslate-probe/md5Browser.ts";
 import { createPredictedGroup } from "./map/MapCanvas";
+import { sampleIntersectsCoverage, terrainTilesForCoverage, terrainViewFor } from "./terrainCoverage";
 import {
   experimentalBiome,
   experimentalProgressLabel,
@@ -13,6 +14,7 @@ import {
   overlayExperimental,
   parseExperimentalTerrain,
   publicSurface,
+  terrainCacheKey,
   visibleExperimentalColumns,
 } from "./experimentalTerrain";
 
@@ -127,6 +129,69 @@ describe("experimental Java 26.3 terrain", () => {
     expect(cellsAfterCancel[1]?.displayGroundY).toBe("70");
     expect(experimentalProgressLabel(result)).toContain("Unvalidated.");
     expect(experimentalProgressLabel(result)).toContain("Experimental visible columns");
+  });
+
+  it("covers the camera bounds with a bounded buffer and keeps block proportions", () => {
+    const overview = terrainViewFor(1000, 2000, 1.4, 1);
+    expect(overview.coverage.step).toBe(64);
+    expect(overview.coverage.columns).toBeLessThanOrEqual(32);
+    expect(overview.coverage.rows).toBeLessThanOrEqual(32);
+    expect(overview.coverage.columns * overview.coverage.rows).toBeLessThanOrEqual(384);
+    expect(overview.coverage.originX).toBeLessThan(overview.bounds.minX);
+    expect(overview.coverage.originZ).toBeLessThan(overview.bounds.minZ);
+    expect(overview.coverage.originX + overview.coverage.columns * overview.coverage.step).toBeGreaterThan(overview.bounds.maxX);
+    expect(overview.coverage.originZ + overview.coverage.rows * overview.coverage.step).toBeGreaterThan(overview.bounds.maxZ);
+    const shifted = terrainViewFor(1600, 2000, 1.4, 1);
+    expect(shifted.coverage.originX).toBeGreaterThan(overview.coverage.originX);
+    expect(sampleIntersectsCoverage(overview.coverage.originX - overview.coverage.step, overview.coverage.originZ, overview.coverage.step, overview.coverage)).toBe(false);
+    const close = terrainViewFor(12, -4, 1.4, 64);
+    expect(close.coverage.step).toBe(1);
+    expect(close.biome.step).toBe(4);
+    const wide = terrainViewFor(0, 0, 3.2, 8);
+    expect(wide.coverage.columns * wide.coverage.rows).toBeLessThanOrEqual(384);
+    expect(terrainCacheKey({ version: "26.3", dimension: "overworld", seed: "1" }, { x: "0", z: "0", biome: "minecraft:plains" }))
+      .not.toBe(terrainCacheKey({ version: "1.21.11", dimension: "overworld", seed: "1" }, { x: "0", z: "0", biome: "minecraft:plains" }));
+    expect(terrainCacheKey({ version: "26.3", dimension: "overworld", seed: "1" }, { x: "0", z: "0", biome: "minecraft:plains" }))
+      .not.toBe(terrainCacheKey({ version: "26.3", dimension: "nether", seed: "1" }, { x: "0", z: "0", biome: "minecraft:plains" }));
+    expect(terrainCacheKey({ version: "26.3", dimension: "overworld", seed: "1" }, { x: "0", z: "0", biome: "minecraft:plains" }))
+      .not.toBe(terrainCacheKey({ version: "26.3", dimension: "overworld", seed: "2" }, { x: "0", z: "0", biome: "minecraft:plains" }));
+    const coverage = { originX: 0, originZ: 0, columns: 2, rows: 2, step: 16 };
+    const fallback = [{ x: "0", z: "0", step: 32, groundY: "70", color: "8db360", registryId: "plains" }];
+    const held = [{ x: "0", z: "0", step: 32, groundY: "41", waterY: "62", surface: "minecraft:gravel" }];
+    const waiting = terrainTilesForCoverage({
+      coverage,
+      ready: [{ x: "0", z: "0", groundY: "41", waterY: "62", surface: "minecraft:gravel" }],
+      held,
+      fallback,
+    });
+    expect(waiting.map((tile) => tile.step)).toEqual([32]);
+    const ready = [0, 16].flatMap((x) => [0, 16].map((z) => ({ x: String(x), z: String(z), groundY: "41", waterY: "62" as string | null, surface: "minecraft:gravel" })));
+    const replaced = terrainTilesForCoverage({ coverage, ready, held, fallback });
+    expect(replaced).toHaveLength(4);
+    expect(replaced.every((tile) => tile.step === 16 && tile.experimental)).toBe(true);
+    const cubiomes = terrainTilesForCoverage({ coverage, ready: [], held: [], fallback });
+    expect(cubiomes).toEqual([expect.objectContaining({ experimental: false, groundY: 70, step: 32 })]);
+    const group = createPredictedGroup([{
+      column: 0,
+      row: 0,
+      blockX: 0,
+      blockZ: 0,
+      step: 16,
+      color: 0x8db360,
+      registryId: "plains",
+      groundY: 41,
+      waterY: 62,
+      surface: "minecraft:gravel",
+      experimental: true,
+    }]);
+    const ground = group.getObjectByName("biome-tile");
+    const water = group.getObjectByName("experimental-water");
+    const groundHeight = ground?.geometry.parameters.height ?? 0;
+    const waterHeight = water?.geometry.parameters.height ?? 0;
+    expect(ground?.geometry.parameters.width).toBe(16);
+    expect((ground?.position.y ?? 0) + groundHeight / 2).toBe(42);
+    expect((water?.position.y ?? 0) + waterHeight / 2).toBe(62);
+    expect(ground?.userData.accuracy).toBe("unknown");
   });
 
   it("leaves Cubiomes ground in place outside the experimental patch and hides ore names", () => {

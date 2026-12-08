@@ -85,6 +85,29 @@ export function biomeGridQuery(input: {
   return `/api/biome-grid?${params.toString()}`;
 }
 
+export function boundedBiomeGridQuery(input: {
+  version: LibraryVersion;
+  seed: string;
+  dimension: BiomeGrid["dimensionId"];
+  originX: number;
+  originZ: number;
+  columns: number;
+  rows: number;
+  step: number;
+}): string {
+  const params = new URLSearchParams({
+    version: input.version,
+    seed: input.seed,
+    dimension: input.dimension,
+    x: String(input.originX),
+    z: String(input.originZ),
+    columns: String(input.columns),
+    rows: String(input.rows),
+    step: String(input.step),
+  });
+  return `/api/biome-grid?${params.toString()}`;
+}
+
 export function biomeGridArguments(params: URLSearchParams): { args: string[] } | { error: string } {
   const version = params.get("version");
   const seed = signedSeed(params.get("seed") ?? "");

@@ -54,7 +54,7 @@ function integer(value: unknown): number {
 }
 
 function zoom(value: unknown): number {
-  return value === 2 || value === 4 || value === 8 ? value : 1;
+  return value === 2 || value === 4 || value === 8 || value === 16 || value === 32 || value === 64 ? value : 1;
 }
 
 export function readWorkspace(storage: Storage): WorkspaceRecord {

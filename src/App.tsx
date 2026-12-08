@@ -27,9 +27,10 @@ import {
   Settings,
   Share2,
 } from "lucide-react";
-import { biomeGridQuery, dimensionId, libraryVersion, loadBiomeGrid, loadGroundGrid, sampleStep, signedSeed, GRID_COLUMNS, type BiomeGrid, type GroundGrid } from "./biomeGrid";
-import { clearExperimentalCache, experimentalCacheSeed, sampleVisibleTerrain } from "./browserColumn";
-import { EXPERIMENTAL_TERRAIN_LABEL, experimentalProgressLabel, overlayExperimental, visibleExperimentalColumns, type ExperimentalColumn } from "./experimentalTerrain";
+import { biomeGridQuery, boundedBiomeGridQuery, dimensionId, libraryVersion, loadBiomeGrid, loadGroundGrid, sampleStep, signedSeed, GRID_COLUMNS, type BiomeGrid, type GroundGrid } from "./biomeGrid";
+import { clearExperimentalCache, cachedTerrain, experimentalCacheScope, sampleVisibleTerrain } from "./browserColumn";
+import { EXPERIMENTAL_TERRAIN_LABEL, EXPERIMENTAL_ZOOM_LADDER, experimentalProgressLabel, experimentalSampleStep, experimentalScopeKey, overlayExperimental, visibleExperimentalColumns, type ExperimentalColumn } from "./experimentalTerrain";
+import { coverageLattice, terrainTilesForCoverage, terrainViewFor, type RetainedColumn, type TerrainCoverage, type TerrainFrame } from "./terrainCoverage";
 import { attachGround, groundComponent } from "./terrainProvider";
 import { catalogIcon, productionCatalog, searchCatalog, villageExamples, type CatalogEntry, type Dimension } from "./catalog";
 import type { MapTile } from "./map/MapCanvas";
@@ -804,6 +805,10 @@ export function App() {
   const [ground, setGround] = useState<GroundGrid | null>(null);
   const [experimental, setExperimental] = useState<ExperimentalColumn[] | null>(null);
   const [experimentalProgress, setExperimentalProgress] = useState<string | null>(null);
+  const [mapAspect, setMapAspect] = useState(1);
+  const [terrainFrame, setTerrainFrame] = useState<TerrainFrame | null>(null);
+  const [coverage, setCoverage] = useState<TerrainCoverage | null>(null);
+  const [heldColumns, setHeldColumns] = useState<RetainedColumn[]>([]);
   const [markers, setMarkers] = useState<SimulatedMarker[]>(() => readMarkers(window.localStorage));
   const [markerName, setMarkerName] = useState("Camp");
   const [markerColor, setMarkerColor] = useState<MarkerColor>("white");
@@ -1037,25 +1042,49 @@ export function App() {
       setNotice("This selection is unsupported by the local biome adapter.");
       return undefined;
     }
-    const step = sampleStep(view.zoom);
-    const query = biomeGridQuery({
-      version,
-      seed: generation.seed,
-      dimension: nextDimension,
-      x: view.x,
-      z: view.z,
-      zoom: view.zoom,
-    });
+    const closeTerrain = version === "26.3" && nextDimension === "overworld";
+    const framed = closeTerrain ? terrainViewFor(view.x, view.z, mapAspect, view.zoom) : null;
+    const step = framed ? framed.biome.step : sampleStep(view.zoom);
+    const query = framed
+      ? boundedBiomeGridQuery({
+        version,
+        seed: generation.seed,
+        dimension: nextDimension,
+        originX: framed.biome.originX,
+        originZ: framed.biome.originZ,
+        columns: framed.biome.columns,
+        rows: framed.biome.rows,
+        step: framed.biome.step,
+      })
+      : biomeGridQuery({
+        version,
+        seed: generation.seed,
+        dimension: nextDimension,
+        x: view.x,
+        z: view.z,
+        zoom: view.zoom,
+      });
     const controller = new AbortController();
     let stopped = false;
     setLoadingSample(true);
-    if (!(version === "26.3" && nextDimension === "overworld")) {
+    if (!closeTerrain) {
       setExperimental(null);
       setExperimentalProgress(null);
-    } else if (experimentalCacheSeed() !== generation.seed) {
-      clearExperimentalCache();
-      setExperimental(null);
-      setExperimentalProgress(null);
+      setTerrainFrame(null);
+      setCoverage(null);
+      setHeldColumns([]);
+    } else {
+      const scope = { version, dimension: nextDimension, seed: generation.seed };
+      setTerrainFrame(framed?.frame ?? null);
+      setCoverage(framed?.coverage ?? null);
+      if (experimentalCacheScope() !== experimentalScopeKey(scope)) {
+        clearExperimentalCache();
+        setExperimental(null);
+        setExperimentalProgress(null);
+        setHeldColumns([]);
+      } else {
+        setHeldColumns(cachedTerrain(scope).map((entry) => ({ ...entry.column, step: entry.footprint })));
+      }
     }
     const timer = window.setTimeout(() => {
       if (stopped) return;
@@ -1069,15 +1098,28 @@ export function App() {
           if (stopped) return;
           setPrediction(grid);
           setGround(groundGrid);
-          if (version === "26.3" && nextDimension === "overworld") {
+          if (framed) {
+            const scope = { version, dimension: nextDimension, seed: generation.seed };
+            const biomeByCell = new Map(grid.cells.map((cell) => [`${cell.x}:${cell.z}`, cell.registryId]));
+            const requests = visibleExperimentalColumns(coverageLattice(framed.coverage).map((point) => {
+              const biomeX = Math.floor(point.x / framed.biome.step) * framed.biome.step;
+              const biomeZ = Math.floor(point.z / framed.biome.step) * framed.biome.step;
+              return {
+                x: String(point.x),
+                z: String(point.z),
+                registryId: biomeByCell.get(`${biomeX}:${biomeZ}`) ?? "unknown",
+              };
+            }), view.x, view.z);
             try {
               await sampleVisibleTerrain(
-                generation.seed,
-                visibleExperimentalColumns(grid.cells, view.x, view.z),
+                scope,
+                requests,
+                framed.coverage.step,
                 controller.signal,
                 (update) => {
                   if (stopped || controller.signal.aborted) return;
                   setExperimental(update.ready);
+                  setHeldColumns(cachedTerrain(scope).map((entry) => ({ ...entry.column, step: entry.footprint })));
                   setExperimentalProgress(experimentalProgressLabel(update));
                 },
               );
@@ -1117,7 +1159,7 @@ export function App() {
       window.clearTimeout(timer);
       setLoadingSample(false);
     };
-  }, [generation, edition, versionLabel, dimension, view.x, view.z, view.zoom]);
+  }, [generation, edition, versionLabel, dimension, view.x, view.z, view.zoom, mapAspect]);
 
   function requestGeneration() {
     if (edition !== "Java") {
@@ -1151,6 +1193,35 @@ export function App() {
   const tiles = useMemo<MapTile[] | null>(() => {
     if (!prediction) return null;
     const component = groundComponent(ground?.samples ?? null);
+    if (coverage && terrainFrame && versionLabel === "26.3" && dimension === "Overworld" && edition === "Java") {
+      const attached = attachGround(prediction.cells, component);
+      const display = terrainTilesForCoverage({
+        coverage,
+        ready: experimental ?? [],
+        held: heldColumns,
+        fallback: attached.map((cell) => ({
+          x: cell.x,
+          z: cell.z,
+          step: prediction.step,
+          groundY: cell.groundY,
+          color: cell.color,
+          registryId: cell.registryId,
+        })),
+      });
+      return display.map((tile) => ({
+        column: 0,
+        row: 0,
+        blockX: tile.blockX,
+        blockZ: tile.blockZ,
+        step: tile.step,
+        color: tile.color,
+        registryId: tile.registryId,
+        groundY: tile.groundY,
+        waterY: tile.waterY,
+        surface: tile.surface,
+        experimental: tile.experimental,
+      }));
+    }
     return overlayExperimental(attachGround(prediction.cells, component), experimental).map((cell, index) => ({
       column: index % GRID_COLUMNS,
       row: Math.floor(index / GRID_COLUMNS),
@@ -1161,14 +1232,19 @@ export function App() {
       surface: cell.surface,
       experimental: cell.experimental,
     }));
-  }, [prediction, ground, experimental]);
+  }, [prediction, ground, experimental, coverage, terrainFrame, heldColumns, versionLabel, dimension, edition]);
 
   const centerBiome = prediction?.cells.find((cell) => {
     const x = Number(cell.x);
     const z = Number(cell.z);
     return view.x >= x && view.x < x + prediction.step && view.z >= z && view.z < z + prediction.step;
   });
-  const centerExperimental = experimental?.find((column) => column.x === centerBiome?.x && column.z === centerBiome?.z);
+  const sampleSpacing = coverage?.step ?? experimentalSampleStep(view.zoom);
+  const centerExperimental = experimental?.find((column) => {
+    const x = Number(column.x);
+    const z = Number(column.z);
+    return view.x >= x && view.x < x + sampleSpacing && view.z >= z && view.z < z + sampleSpacing;
+  });
 
   function changeDimension(next: Dimension) {
     setDimension(next);
@@ -1207,7 +1283,7 @@ export function App() {
 
   function changeZoom(direction: 1 | -1) {
     if (pictureStopped) return;
-    const steps = [1, 2, 4, 8];
+    const steps = edition === "Java" && versionLabel === "26.3" && dimension === "Overworld" ? [...EXPERIMENTAL_ZOOM_LADDER] : [1, 2, 4, 8];
     const index = Math.max(0, steps.indexOf(view.zoom));
     const nextIndex = Math.min(steps.length - 1, Math.max(0, index + direction));
     if (nextIndex === index) {
@@ -1753,7 +1829,10 @@ export function App() {
             }
           }}
         >
-          <MapCanvas ref={mapCameraRef} tiles={tiles} onStepZoom={changeZoom} onPictureLost={() => {
+          <MapCanvas ref={mapCameraRef} tiles={tiles} terrainFrame={terrainFrame} onStepZoom={changeZoom} onViewport={(size) => {
+            const aspect = size.width / Math.max(size.height, 1);
+            setMapAspect((current) => (Math.abs(current - aspect) < 0.02 ? current : aspect));
+          }} onPictureLost={() => {
             setPictureStopped(true);
             setNotice(pictureStoppedNotice);
           }} />
@@ -1802,6 +1881,7 @@ export function App() {
                 <span>Approximate · Java {prediction.versionLabel} · seed {prediction.seed}</span>
                 <small>{ground ? "Approximate ground from the density sample. Water and vegetation are unsupported. Not a validated surface." : "Stored-cell biomes. Ground, water, and vegetation are unsupported. Not a validated Minecraft world."}</small>
                 {experimentalProgress || (experimental && experimental.length > 0) ? <small>{EXPERIMENTAL_TERRAIN_LABEL}</small> : null}
+                {coverage ? <small>{`Sample spacing ${sampleSpacing} ${sampleSpacing === 1 ? "block" : "blocks"}. Elevations and distances use Minecraft blocks. Unvalidated.`}</small> : null}
                 {experimentalProgress ? <small>{experimentalProgress}</small> : null}
                 {centerExperimental ? <small>{`Experimental column at this view. Ground Y ${centerExperimental.groundY}. Water Y ${centerExperimental.waterY ?? "none"}. Surface ${centerExperimental.surface}. Unvalidated.`}</small> : null}
                 {snowyPlainsPlacementSentence(centerBiome) ? <small>{snowyPlainsPlacementSentence(centerBiome)}</small> : null}

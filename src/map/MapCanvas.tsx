@@ -1,6 +1,7 @@
 import { useEffect, useImperativeHandle, useRef, type Ref } from "react";
 import * as THREE from "three";
 import { GRID_COLUMNS, GRID_ROWS } from "../biomeGrid";
+import { applyTerrainCamera, columnBase, solidTop, type TerrainFrame } from "../terrainCoverage";
 import { createSyntheticView, fitDrawingBuffer, frameTopDown, panTopDown, zoomTopDown, zoomWhileDrawing, type SyntheticView } from "./syntheticScene";
 
 export type MapCameraHandle = {
@@ -10,6 +11,9 @@ export type MapCameraHandle = {
 export type MapTile = {
   column: number;
   row: number;
+  blockX?: number;
+  blockZ?: number;
+  step?: number;
   color: number;
   registryId: string;
   groundY: number | null;
@@ -18,14 +22,38 @@ export type MapTile = {
   experimental: boolean;
 };
 
+const surfaceColors: Record<string, number> = {
+  "minecraft:grass_block": 0x7cbd6b,
+  "minecraft:gravel": 0x8a8076,
+  "minecraft:sand": 0xdbd3a0,
+  "minecraft:stone": 0x7d7d7d,
+  "minecraft:dirt": 0x8a6a45,
+  "minecraft:snow_block": 0xf0f4f8,
+  "minecraft:snow": 0xf0f4f8,
+  "minecraft:ice": 0xa5d8e8,
+  "minecraft:sandstone": 0xd8c48a,
+  "minecraft:podzol": 0x6b5334,
+  "minecraft:mud": 0x3c3834,
+  "minecraft:clay": 0x9aa3b0,
+};
+
+function tileColor(tile: MapTile): number {
+  if (!tile.experimental || !tile.surface) return tile.color;
+  return surfaceColors[tile.surface] ?? tile.color;
+}
+
 export function createPredictedGroup(tiles: MapTile[]) {
   const group = new THREE.Group();
   group.name = "predicted-biomes";
   for (const tile of tiles) {
-    const height = tile.groundY === null ? 0.05 : Math.max(0.2, (tile.groundY - 48) / 12);
+    const blockUnits = tile.blockX !== undefined && tile.blockZ !== undefined && tile.step !== undefined;
+    const height = blockUnits
+      ? tile.groundY === null ? 0.2 : Math.max(1, solidTop(tile.groundY) - columnBase())
+      : tile.groundY === null ? 0.05 : Math.max(0.2, (tile.groundY - 48) / 12);
+    const width = blockUnits ? tile.step ?? 1 : 0.92;
     const mesh = new THREE.Mesh(
-      new THREE.BoxGeometry(0.92, height, 0.92),
-      new THREE.MeshBasicMaterial({ color: tile.color }),
+      new THREE.BoxGeometry(width, height, width),
+      new THREE.MeshBasicMaterial({ color: tileColor(tile) }),
     );
     mesh.name = "biome-tile";
     mesh.userData.origin = "predicted";
@@ -36,10 +64,29 @@ export function createPredictedGroup(tiles: MapTile[]) {
     mesh.userData.waterY = tile.waterY;
     mesh.userData.surface = tile.surface;
     mesh.userData.experimental = tile.experimental;
-    mesh.position.set(tile.column, height / 2, tile.row);
+    mesh.userData.step = tile.step ?? null;
+    if (blockUnits) {
+      const base = tile.groundY === null ? 64 : columnBase();
+      mesh.position.set((tile.blockX ?? 0) + width / 2, base + height / 2, (tile.blockZ ?? 0) + width / 2);
+    } else {
+      mesh.position.set(tile.column, height / 2, tile.row);
+    }
     group.add(mesh);
-    if (tile.experimental && tile.waterY !== null) {
-      const waterHeight = Math.max(0.08, (tile.waterY - 48) / 12);
+    if (blockUnits && tile.experimental && tile.groundY !== null && tile.waterY !== null && tile.waterY > solidTop(tile.groundY)) {
+      const groundTop = solidTop(tile.groundY);
+      const waterHeight = tile.waterY - groundTop;
+      const waterMaterial = new THREE.MeshBasicMaterial({ color: 0x2f6fad });
+      waterMaterial.transparent = true;
+      waterMaterial.opacity = 0.55;
+      const water = new THREE.Mesh(new THREE.BoxGeometry(width, waterHeight, width), waterMaterial);
+      water.name = "experimental-water";
+      water.userData.waterY = tile.waterY;
+      water.userData.experimental = true;
+      water.userData.accuracy = "unknown";
+      water.position.set((tile.blockX ?? 0) + width / 2, groundTop + waterHeight / 2, (tile.blockZ ?? 0) + width / 2);
+      group.add(water);
+    } else if (!blockUnits && tile.experimental && tile.waterY !== null) {
+      const waterLevel = Math.max(0.08, (tile.waterY - 48) / 12);
       const waterMaterial = new THREE.MeshBasicMaterial({ color: 0x2f6fad });
       waterMaterial.transparent = true;
       waterMaterial.opacity = 0.55;
@@ -48,7 +95,7 @@ export function createPredictedGroup(tiles: MapTile[]) {
       water.userData.waterY = tile.waterY;
       water.userData.experimental = true;
       water.userData.accuracy = "unknown";
-      water.position.set(tile.column, waterHeight, tile.row);
+      water.position.set(tile.column, waterLevel, tile.row);
       group.add(water);
     }
   }
@@ -58,21 +105,27 @@ export function createPredictedGroup(tiles: MapTile[]) {
 type MapCanvasProps = {
   ref?: Ref<MapCameraHandle>;
   tiles?: MapTile[] | null;
+  terrainFrame?: TerrainFrame | null;
   onStepZoom?: (direction: 1 | -1) => void;
   onPictureLost?: () => void;
+  onViewport?: (size: { width: number; height: number }) => void;
 };
 
-export function MapCanvas({ ref, tiles = null, onStepZoom, onPictureLost }: MapCanvasProps) {
+export function MapCanvas({ ref, tiles = null, terrainFrame = null, onStepZoom, onPictureLost, onViewport }: MapCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const viewRef = useRef<SyntheticView | null>(null);
   const rendererRef = useRef<THREE.WebGLRenderer | null>(null);
   const tilesRef = useRef(tiles);
+  const frameRef = useRef(terrainFrame);
   const zoomRef = useRef(onStepZoom);
   const pictureLostRef = useRef(onPictureLost);
+  const viewportRef = useRef(onViewport);
   const lostRef = useRef(false);
   tilesRef.current = tiles;
+  frameRef.current = terrainFrame;
   zoomRef.current = onStepZoom;
   pictureLostRef.current = onPictureLost;
+  viewportRef.current = onViewport;
 
   useImperativeHandle(ref, () => ({
     zoomBy(multiplier: number) {
@@ -107,10 +160,20 @@ export function MapCanvas({ ref, tiles = null, onStepZoom, onPictureLost }: MapC
     viewRef.current = view;
     rendererRef.current = renderer;
 
+    const reportViewport = () => {
+      viewportRef.current?.({
+        width: Math.max(canvas.clientWidth, 1),
+        height: Math.max(canvas.clientHeight, 1),
+      });
+    };
     const draw = () => {
       if (lostRef.current) return;
-      if (view.camera instanceof THREE.OrthographicCamera) fitDrawingBuffer(renderer, canvas, view.camera);
+      if (view.camera instanceof THREE.OrthographicCamera) {
+        if (frameRef.current) applyTerrainCamera(view.camera, frameRef.current);
+        fitDrawingBuffer(renderer, canvas, view.camera);
+      }
       renderer.render(view.scene, view.camera);
+      reportViewport();
     };
 
     const onDown = (event: PointerEvent) => {
@@ -215,7 +278,14 @@ export function MapCanvas({ ref, tiles = null, onStepZoom, onPictureLost }: MapC
     for (const child of view.scene.children) {
       if (child.name.startsWith("column-")) child.visible = tiles === null;
     }
-    if (tiles === null) {
+    if (terrainFrame) {
+      for (const child of view.scene.children) {
+        if (child.name.startsWith("column-")) child.visible = false;
+      }
+      if (tiles) view.scene.add(createPredictedGroup(tiles));
+      applyTerrainCamera(camera, terrainFrame);
+      frameTopDown(camera, canvas.clientWidth / Math.max(canvas.clientHeight, 1));
+    } else if (tiles === null) {
       camera.position.set(4.5, 20, 2);
       camera.lookAt(4.5, 0, 2);
       camera.up.set(0, 0, -1);
@@ -238,7 +308,7 @@ export function MapCanvas({ ref, tiles = null, onStepZoom, onPictureLost }: MapC
     }
     renderer.setSize(Math.max(canvas.clientWidth, 1), Math.max(canvas.clientHeight, 1), false);
     renderer.render(view.scene, camera);
-  }, [tiles]);
+  }, [tiles, terrainFrame]);
 
   return <canvas ref={canvasRef} className="map-canvas" aria-hidden="true" />;
 }

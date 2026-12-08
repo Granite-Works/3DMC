@@ -1,6 +1,7 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "./App";
+import { terrainViewFor } from "./terrainCoverage";
 
 beforeEach(() => localStorage.clear());
 afterEach(() => {
@@ -3685,7 +3686,11 @@ describe("exploration shell", () => {
     fireEvent.change(screen.getByLabelText("X"), { target: { value: "1000" } });
     fireEvent.change(screen.getByLabelText("Z"), { target: { value: "2000" } });
     fireEvent.click(screen.getByRole("button", { name: "Go" }));
-    await waitFor(() => expect(urls().some((url) => url.includes("x=192") && !url.includes("ground=1"))).toBe(true));
+    const covered = terrainViewFor(1000, 2000, 1, 1);
+    await waitFor(() => expect(urls().some((url) => url.includes(`x=${covered.biome.originX}`) && url.includes(`columns=${covered.biome.columns}`) && url.includes("version=26.3") && !url.includes("ground=1"))).toBe(true));
+    expect(covered.biome.columns).toBeLessThanOrEqual(32);
+    expect(covered.biome.rows).toBeLessThanOrEqual(32);
+    expect(covered.coverage.columns * covered.coverage.rows).toBeLessThanOrEqual(384);
     vi.unstubAllGlobals();
   });
 

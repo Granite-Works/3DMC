@@ -15,10 +15,10 @@ Java biomes use Xpple Cubiomes `c4d818d`. The local adapter remains the browser 
 
 The map's Overworld ground height stays the existing Cubiomes density sample from ADR 0007. It stays labelled approximate. GEN-04 stays failed.
 
-Java column work uses Deepslate. It stays under `prototypes/` and is not imported by `src/`. A further correction needs a new holdout chosen before the corrected code runs. The used holdouts are not retuned. Proprietary game logic is not copied.
+Java column work uses Deepslate under `prototypes/`. `src/browserColumn.ts` imports that prototype as an experimental, unvalidated Java 26.3 surface provider. That import is not a production selection, and the engine stays not selected. A further correction needs a new holdout chosen before the corrected code runs. The used holdouts are not retuned. Proprietary game logic is not copied.
 
 Cubitect Cubiomes, Chunker-worldgen, and Helix are not selected. Bedrock has no engine. Water, vegetation, and structure placement have no production provider. Nether and End ground stay unsupported.
 
 ## Consequences
 
-Selecting these roles does not pass GEN-02, GEN-04, GEN-05, GEN-06, or GEN-07. The integration contract does not gain a terrain payload. The shell does not draw Deepslate output. A production build still has no biome adapter.
+Selecting these roles does not pass GEN-02, GEN-04, GEN-05, GEN-06, or GEN-07. Contract 0.4 names `TerrainPayload` with origin `predicted` and accuracy `unknown`. The shell can draw that experimental Java 26.3 surface. It is not a production engine. A production build still has no biome adapter.

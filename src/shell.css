@@ -28,6 +28,11 @@
   pointer-events: none;
 }
 
+.status-pill {
+  border-radius: 999px;
+  padding: 2px 10px;
+}
+
 .map-placeholder form,
 .map-placeholder button,
 .map-placeholder input,

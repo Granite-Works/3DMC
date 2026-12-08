@@ -50,7 +50,9 @@ build/
 .gradle/
 *.class
 *.jar
-!tests/fixtures/schematics/**/*.jar
+preview.html
+**/buried-treasure*
+tests/fixtures/reference-worlds/
 
 # Native and WebAssembly build products
 *.o

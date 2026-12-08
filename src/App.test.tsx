@@ -40,7 +40,7 @@ describe("exploration shell", () => {
     const seed = screen.getByLabelText("Seed");
     expect(seed).toHaveProperty("value", "847291630");
     expect(seed.getAttribute("inputmode")).toBe("decimal");
-    expect(screen.getByText("Data origin: simulated. Not a validated world.")).toBeTruthy();
+    expect(screen.getByText("Location unknown. Catalog entries have no coordinates.")).toBeTruthy();
   });
 
   it("shows the synthetic terraforming recommendation", () => {
@@ -3673,9 +3673,9 @@ describe("exploration shell", () => {
     vi.stubGlobal("fetch", fetchMock);
     render(<App />);
     fireEvent.click(screen.getByRole("button", { name: "Generate" }));
-    expect(await screen.findByText("Predicted biomes")).toBeTruthy();
-    expect(screen.getByText("Approximate ground from the density sample. Water and vegetation are unsupported. Not a validated surface.")).toBeTruthy();
-    expect(screen.getByText("Ground Y at this view is unknown. The density sample does not cover this column.")).toBeTruthy();
+    expect(await screen.findByText("Java 1.21.11 · Biomes Approximate · Water Unsupported")).toBeTruthy();
+    expect(screen.getByText("Biomes use 4-block resolution. 1-block borders may vary by 1–3 blocks.")).toBeTruthy();
+    expect(screen.queryByText("Approximate ground from the density sample. Water and vegetation are unsupported. Not a validated surface.")).toBeNull();
     expect(screen.queryByText("Snow placement is not run.")).toBeNull();
     expect(screen.queryByText("Tree placement is not run.")).toBeNull();
     expect(screen.queryByText("Snowy plains has no temperature modifier. Snow was not added. It declares freeze_top_layer and trees_snowy. Those placements are not run. Not a validated surface.")).toBeNull();
@@ -3726,7 +3726,7 @@ describe("exploration shell", () => {
     vi.stubGlobal("fetch", vi.fn(async () => new Response(body("plains"), { status: 200 })));
     render(<App />);
     fireEvent.click(screen.getByRole("button", { name: "Generate" }));
-    expect(await screen.findByText("Predicted biomes")).toBeTruthy();
+    expect(await screen.findByText("Java 1.21.11 · Biomes Approximate · Water Unsupported")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Markers" }));
     fireEvent.contextMenu(screen.getByRole("region", { name: "Predicted biome sample" }));
     expect(screen.getByText("Biome plains. Predicted, approximate.")).toBeTruthy();
@@ -3736,7 +3736,7 @@ describe("exploration shell", () => {
     vi.stubGlobal("fetch", vi.fn(async () => new Response(body("snowy_plains"), { status: 200 })));
     render(<App />);
     fireEvent.click(screen.getByRole("button", { name: "Generate" }));
-    expect(await screen.findByText("Predicted biomes")).toBeTruthy();
+    expect(await screen.findByText("Java 1.21.11 · Biomes Approximate · Water Unsupported")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Markers" }));
     fireEvent.contextMenu(screen.getByRole("region", { name: "Predicted biome sample" }));
     expect(screen.getByText("Biome snowy-plains. Predicted, approximate. Snowy plains has no temperature modifier. Snow was not added. It declares freeze_top_layer and trees_snowy. Those placements are not run. Not a validated surface.")).toBeTruthy();
@@ -3954,7 +3954,7 @@ describe("exploration shell", () => {
     }));
     render(<App />);
     fireEvent.click(screen.getByRole("button", { name: "Generate" }));
-    expect(await screen.findByText("Predicted biomes")).toBeTruthy();
+    expect(await screen.findByText("Java 1.21.11 · Biomes Approximate · Water Unsupported")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Measure" }));
     expect(screen.getByText("Waypoint ground Y 64. Approximate. Not a validated surface. The distance was not recalculated.")).toBeTruthy();
     expect(screen.getByText("Distance 7. Includes one waypoint.")).toBeTruthy();
@@ -3972,7 +3972,7 @@ describe("exploration shell", () => {
     }));
     render(<App />);
     fireEvent.click(screen.getByRole("button", { name: "Generate" }));
-    expect(await screen.findByText("Predicted biomes")).toBeTruthy();
+    expect(await screen.findByText("Java 1.21.11 · Biomes Approximate · Water Unsupported")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Measure" }));
     expect(screen.getByText("Waypoint ground Y is approximate. Not a validated surface. The distance was not recalculated.")).toBeTruthy();
     expect(screen.queryByText("Waypoint ground Y 64. Approximate. Not a validated surface. The distance was not recalculated.")).toBeNull();
@@ -4035,7 +4035,7 @@ describe("exploration shell", () => {
     }));
     render(<App />);
     fireEvent.click(screen.getByRole("button", { name: "Generate" }));
-    expect(await screen.findByText("Predicted biomes")).toBeTruthy();
+    expect(await screen.findByText("Java 1.21.11 · Biomes Approximate · Water Unsupported")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Measure" }));
     expect(screen.getByText("Placing measurement ground: Placing start ground Y 64. Approximate. Not a validated surface. The distance was not recalculated.")).toBeTruthy();
     expect(screen.queryByText(/Placing end ground/)).toBeNull();
@@ -4163,7 +4163,7 @@ describe("exploration shell", () => {
     }));
     render(<App />);
     fireEvent.click(screen.getByRole("button", { name: "Generate" }));
-    expect(await screen.findByText("Predicted biomes")).toBeTruthy();
+    expect(await screen.findByText("Java 1.21.11 · Biomes Approximate · Water Unsupported")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Markers" }));
     fireEvent.contextMenu(screen.getByRole("region", { name: "Predicted biome sample" }), { clientX: 0.05, clientY: 0 });
     expect(screen.getByText("Placing marker cell: Camp uses the cell sample at 0, 0. Ground Y 64. Approximate. Not this marker. Not a validated surface. Not a generated location.")).toBeTruthy();
@@ -4230,14 +4230,14 @@ describe("exploration shell", () => {
     vi.stubGlobal("fetch", fetchMock);
     render(<App />);
     fireEvent.click(screen.getByRole("button", { name: "Generate" }));
-    expect(await screen.findByText("Predicted biomes")).toBeTruthy();
+    expect(await screen.findByText("Java 1.21.11 · Biomes Approximate · Water Unsupported")).toBeTruthy();
     hold = true;
     fireEvent.change(screen.getByLabelText("Version"), { target: { value: "26.3" } });
     const cancel = screen.getByRole("button", { name: "Cancel" });
     await waitFor(() => expect(cancel.hasAttribute("disabled")).toBe(false));
     fireEvent.click(cancel);
     expect(screen.getByRole("status").textContent).toBe("Generation cancelled. The previous sample stays.");
-    expect(screen.getByText("Predicted biomes")).toBeTruthy();
+    expect(screen.getByText("Java 1.21.11 · Biomes Approximate · Water Unsupported")).toBeTruthy();
     vi.unstubAllGlobals();
   });
 
@@ -4338,7 +4338,7 @@ describe("exploration shell", () => {
     fireEvent.change(screen.getByLabelText("Dimension"), { target: { value: "Nether" } });
     expect(screen.queryByText("Example structure")).toBeNull();
     expect(screen.getAllByText("Catalog entry · location unknown").length).toBeGreaterThan(0);
-    expect(screen.getByText("Coordinates not resolved")).toBeTruthy();
+    expect(screen.getByText("Demo terrain · Simulated")).toBeTruthy();
   });
 
   it("does not offer buried treasure in search", () => {
@@ -4405,7 +4405,7 @@ describe("exploration shell", () => {
     fireEvent.click(screen.getByRole("button", { name: "Village" }));
     fireEvent.change(screen.getByPlaceholderText("Name or describe…"), { target: { value: "plains" } });
     expect(screen.getAllByText("Name match").length).toBeGreaterThan(0);
-    expect(screen.getByText("Data origin: simulated. Not a validated world.")).toBeTruthy();
+    expect(screen.getByText("Location unknown. Catalog entries have no coordinates.")).toBeTruthy();
   });
 
   it("hides coordinates and marker names without deleting the marker", () => {

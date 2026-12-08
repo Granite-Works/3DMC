@@ -6,13 +6,11 @@ import {
   CircleHelp,
   CircleUserRound,
   Compass,
-  Copy,
   Crosshair,
   Folder,
   Layers,
   LayoutGrid,
   MapPin,
-  MapPinPlus,
   Maximize,
   Minus,
   Mountain,
@@ -29,7 +27,7 @@ import {
 } from "lucide-react";
 import { biomeGridQuery, boundedBiomeGridQuery, dimensionId, libraryVersion, loadBiomeGrid, loadGroundGrid, sampleStep, signedSeed, GRID_COLUMNS, type BiomeGrid, type GroundGrid } from "./biomeGrid";
 import { clearExperimentalCache, cachedTerrain, experimentalCacheScope, sampleVisibleTerrain } from "./browserColumn";
-import { EXPERIMENTAL_TERRAIN_LABEL, EXPERIMENTAL_ZOOM_LADDER, experimentalProgressLabel, experimentalSampleStep, experimentalScopeKey, overlayExperimental, visibleExperimentalColumns, type ExperimentalColumn } from "./experimentalTerrain";
+import { EXPERIMENTAL_ZOOM_LADDER, experimentalProgressLabel, experimentalSampleStep, experimentalScopeKey, overlayExperimental, visibleExperimentalColumns, type ExperimentalColumn } from "./experimentalTerrain";
 import { coverageLattice, terrainTilesForCoverage, terrainViewFor, type RetainedColumn, type TerrainCoverage, type TerrainFrame } from "./terrainCoverage";
 import { attachGround, groundComponent } from "./terrainProvider";
 import { catalogIcon, productionCatalog, searchCatalog, villageExamples, type CatalogEntry, type Dimension } from "./catalog";
@@ -123,10 +121,6 @@ function CatalogGlyph({ id }: { id: string }) {
   const src = catalogIcon(id);
   if (!src) return null;
   return <img className="catalog-icon" src={src} alt="" />;
-}
-
-function formatExample(value: number | null): string {
-  return value === null ? "—" : String(value);
 }
 
 const handWrittenLayer = [
@@ -1561,13 +1555,6 @@ export function App() {
     }));
   }
 
-  async function copyExample() {
-    if (!example) return;
-    const text = `${example.x}, ${formatExample(example.y)}, ${example.z}`;
-    await navigator.clipboard?.writeText(text);
-    notify("Copied example coordinates.");
-  }
-
   const workspaceClass = `workspace${leftClosed ? " leftclosed" : ""}${rightClosed ? " rightclosed" : ""}`;
   const measureFrom = integerPoint(measureFromX, measureFromZ);
   const measureTo = integerPoint(measureToX, measureToZ);
@@ -1874,56 +1861,6 @@ export function App() {
           {tool === "infrastructure" && !routeMatchesDraft ? planSegments(routeLine, view, "route-draft", "draft") : null}
           {routes.map((route) => planSegments(savedPlan(route), view, route.id, route.kind))}
           <div className="map-placeholder">
-            <div style={{ opacity: layers.opacity / 100 }}>
-            {prediction ? (
-              <>
-                <strong>Predicted biomes</strong>
-                <span>Approximate · Java {prediction.versionLabel} · seed {prediction.seed}</span>
-                <small>{ground ? "Approximate ground from the density sample. Water and vegetation are unsupported. Not a validated surface." : "Stored-cell biomes. Ground, water, and vegetation are unsupported. Not a validated Minecraft world."}</small>
-                {experimentalProgress || (experimental && experimental.length > 0) ? <small>{EXPERIMENTAL_TERRAIN_LABEL}</small> : null}
-                {coverage ? <small>{`Sample spacing ${sampleSpacing} ${sampleSpacing === 1 ? "block" : "blocks"}. Elevations and distances use Minecraft blocks. Unvalidated.`}</small> : null}
-                {experimentalProgress ? <small>{experimentalProgress}</small> : null}
-                {centerExperimental ? <small>{`Experimental column at this view. Ground Y ${centerExperimental.groundY}. Water Y ${centerExperimental.waterY ?? "none"}. Surface ${centerExperimental.surface}. Unvalidated.`}</small> : null}
-                {snowyPlainsPlacementSentence(centerBiome) ? <small>{snowyPlainsPlacementSentence(centerBiome)}</small> : null}
-                {frozenModifierSentence(centerBiome) ? <small>{frozenModifierSentence(centerBiome)}</small> : null}
-                {surfaceRuleSentence(centerBiome, prediction.versionLabel) ? <small>{surfaceRuleSentence(centerBiome, prediction.versionLabel)}</small> : null}
-                {layers.coordinates ? <small>View X {view.x} Z {view.z}. Step {prediction.step}. {centerBiome ? centerBiome.registryId : "No cell at this view."}</small> : <small>View coordinates hidden.</small>}
-              </>
-            ) : (
-              <>
-                <strong>Illustrative Minecraft terrain reference</strong>
-                <span>Demo terrain · no live seed</span>
-                <small>Simulated picture. This is not a generated Minecraft world.</small>
-                {layers.coordinates ? <small>Simulated view X {view.x} Z {view.z}. Zoom {view.zoom}×. The picture is the synthetic fixture, not terrain at that coordinate.</small> : <small>View coordinates hidden.</small>}
-              </>
-            )}
-            {layers.markers && markers.length > 0 ? <small>{savedMarkersSentence(markers.map((marker) => ({ name: repeatedName(markers, marker), color: marker.color })))}</small> : null}
-            {markerGround ? <small>{markerGround}</small> : null}
-            {markerCellGround ? <small>{markerCellGround}</small> : null}
-            {markerBiomeNote ? <small>{markerBiomeNote}</small> : null}
-            {placingMarkerGround ? <small>{placingMarkerGround}</small> : null}
-            {placingMarkerCell ? <small>{placingMarkerCell}</small> : null}
-            {placingMarkerBiome ? <small>{placingMarkerBiome}</small> : null}
-            {mapMeasurementSentence(savedMeasurePoints, layers.coordinates) ? <small>{mapMeasurementSentence(savedMeasurePoints, layers.coordinates)}</small> : null}
-            {measurementMapGround ? <small>{measurementMapGround}</small> : null}
-            {measurementCellGround ? <small>{measurementCellGround}</small> : null}
-            {measurementBiome ? <small>{measurementBiome}</small> : null}
-            {mapRoutesSentence(routes, layers.coordinates) ? <small>{mapRoutesSentence(routes, layers.coordinates)}</small> : null}
-            {routeMapGround ? <small>{routeMapGround}</small> : null}
-            {routeCellGround ? <small>{routeCellGround}</small> : null}
-            {routeBiome ? <small>{routeBiome}</small> : null}
-            {placingMeasure ? <small>{placingMeasure}</small> : null}
-            {placingMeasurementGround ? <small>{placingMeasurementGround}</small> : null}
-            {placingMeasurementCellGround ? <small>{placingMeasurementCellGround}</small> : null}
-            {placingMeasurementBiome ? <small>{placingMeasurementBiome}</small> : null}
-            {placingRoute ? <small>{placingRoute}</small> : null}
-            {placingRouteGround ? <small>{placingRouteGround}</small> : null}
-            {placingRouteCellGround ? <small>{placingRouteCellGround}</small> : null}
-            {placingRouteBiome ? <small>{placingRouteBiome}</small> : null}
-            {listedSiteBiome ? <small>{listedSiteBiome}</small> : null}
-            {layers.markers && placingMarker ? <small>{placingMarker}</small> : null}
-            {layers.markers ? <small>{viewMarkerSentence(markers.map((marker) => ({ ...marker, name: repeatedName(markers, marker) })), view.x, view.z)}</small> : null}
-            </div>
             {tool === "build" ? <BuildPlanning siteLimit={siteLimit} setSiteLimit={setSiteLimit} siteMoves={siteMoves} onMoveSite={(id) => {
               setSiteMoves((current) => {
                 const currentPoint = linkedSitePoint(id, siteLimit, current, avoided, requireSlope);
@@ -2941,43 +2878,18 @@ export function App() {
                 <small>{example ? "Example structure" : "Catalog entry · location unknown"}</small>
               </div>
             </div>
-            <div className="xyz">
-              <div><small>X</small><b>{example ? example.x : "—"}</b></div>
-              <div><small>Y</small><b>{example ? formatExample(example.y) : "—"}</b></div>
-              <div><small>Z</small><b>{example ? example.z : "—"}</b></div>
-            </div>
-            <div className="biome"><span>Biome</span><span>{example?.biome ?? "—"}</span></div>
-            <p className="origin">Data origin: simulated. Not a validated world.</p>
-            <button className="action" type="button" disabled={!example} onClick={() => void copyExample()}><Copy {...iconProps} />Copy</button>
-            <button className="action marker" type="button" disabled={!example} onClick={() => {
-              if (!example) return;
-              const exampleSeed = signedSeed(seed.trim());
-              const next = [
-                ...markers,
-                { id: crypto.randomUUID(), name: example.name, x: example.x, z: example.z, dimension, edition, versionLabel, ...(exampleSeed ? { seed: exampleSeed } : {}), origin: "simulated" as const },
-              ];
-              setMarkers(next);
-              try {
-                writeMarkers(window.localStorage, next);
-                notify("Saved a simulated marker in this browser.");
-              } catch {
-                notify("This browser did not keep the marker.");
-              }
-            }}><MapPinPlus {...iconProps} />Add marker</button>
+            <div className="biome"><span>Biome</span><span>{example?.biome ?? selection?.name ?? "—"}</span></div>
+            <p className="origin">Location unknown. Catalog entries have no coordinates.</p>
           </div>
         </section>
       </main>
       <footer className="status">
-        <span>{example ? `X: ${example.x}　Y: ${formatExample(example.y)}　Z: ${example.z}` : "Coordinates not resolved"}</span>
-        <span>{prediction ? `Predicted biome: ${centerBiome?.registryId ?? "outside the sample"} · approximate` : `Biome: ${example?.biome ?? "—"}`}</span>
-        {prediction ? <span>{viewGroundSentence(ground, layers.coordinates, view.x, view.z)}</span> : null}
-        {prediction && cellSampleGroundSentence(centerBiome, ground?.samples ?? [], view.x, view.z, layers.coordinates)
-          ? <span>{cellSampleGroundSentence(centerBiome, ground?.samples ?? [], view.x, view.z, layers.coordinates)}</span>
-          : null}
-        {prediction && cellExtentGroundSentence(centerBiome, ground?.samples ?? [], view.x, view.z)
-          ? <span>{cellExtentGroundSentence(centerBiome, ground?.samples ?? [], view.x, view.z)}</span>
-          : null}
-        <span>{layers.coordinates ? (prediction ? `Predicted view X: ${view.x} Z: ${view.z}` : `Simulated view X: ${view.x} Z: ${view.z}`) : "View coordinates hidden."}</span>
+        <span className="status-pill">{prediction
+          ? (prediction.versionLabel === "26.3" && edition === "Java" && dimension === "Overworld"
+            ? "Java 26.3 · Predicted (Experimental)"
+            : `Java ${prediction.versionLabel} · Biomes Approximate · Water Unsupported`)
+          : "Demo terrain · Simulated"}</span>
+        {prediction ? <span className="status-pill">Biomes use 4-block resolution. 1-block borders may vary by 1–3 blocks.</span> : null}
         <button type="button" onClick={() => {
           const savedSeed = signedSeed(seed.trim());
           void navigator.clipboard?.writeText(viewMetadata({
@@ -2988,10 +2900,6 @@ export function App() {
           }));
           notify("Copied the view. It has no terrain.");
         }}>Copy view</button>
-        {layers.coordinates ? <span>{chunkLabel(view.x, view.z)}</span> : null}
-        <span>{prediction ? `Sample zoom: ${view.zoom}×` : `Simulated zoom: ${view.zoom}×`}</span>
-        <span>Scale: illustrative</span>
-        <span>{prediction ? "Predicted biomes · approximate" : "Demo terrain · no live seed"}</span>
       </footer>
       {statusText ? <div className="notice panel" role="status">{statusText}</div> : null}
       <dialog ref={dialogRef} className="panel" aria-labelledby="appearance-title" onCancel={() => dialogRef.current?.close()}>
